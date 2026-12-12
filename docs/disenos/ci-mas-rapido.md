@@ -13,6 +13,8 @@ paralelo, el CI es el cuello de botella del equipo, y un e2e inestable lo vuelve
 - D2: batería completa siempre en el PR `Mantra-Development` → `main` y en `main`. Sin nocturna.
 - D3: se pueden mover chequeos de web a motor si cada spec sigue cubierta y la web conserva un recorrido por herramienta.
 - D4: `test_coleccion_guardar_abrir_y_borrar` se arregla en este encargo.
+- D5: los `.md` dentro de `engine/` y `web/` no son «solo docs» (corren todo).
+- D6: PER-005 (`test_la_maceta_por_defecto_arma_rapido`) se estabiliza en este encargo, sin cambiar el límite de producto de 1,5 s.
 
 **Supuestos (medidos o reportados).**
 - Runners `ubuntu-24.04` estándar; repo público: minutos sin costo, tope de 20 jobs simultáneos por cuenta (documentado por GitHub, no medido).
@@ -24,7 +26,7 @@ paralelo, el CI es el cuello de botella del equipo, y un e2e inestable lo vuelve
 **Fuera de alcance.** Qué se publica en Pages y cómo; comportamiento de web o motor; reglas de
 protección de ramas.
 
-**Criterios.** CA1–CA10 del encargo, sin cambios. Cómo se prueba cada uno: parte 5.
+**Criterios.** CA1–CA11 del encargo, sin cambios. Cómo se prueba cada uno: parte 5.
 
 ## 2. Dominio y contratos
 
@@ -211,6 +213,55 @@ historial tenga «Mateo» como último paso antes de abrir la colección. Si el 
 un bug del producto (un usuario real puede perder un paso), lo anota para un encargo aparte y el
 test igual espera el registro (fuera de alcance cambiar la web).
 
+### 3.8 D6: PER-005 sin ruido del runner (PR 7)
+
+**Medido.** `test_la_maceta_por_defecto_arma_rapido` arma la maceta por defecto 3 veces y exige
+que el mejor tiempo de reloj (`perf_counter`) sea < 1,5 s. Falló sin cambios en el motor en
+49009345487 (1,609 s), 49014753646 (1,572) y 49022963293 (1,56) (reportado por la Coordinadora).
+En los reportes bajados, el test entero (3 armados) tardó 4,70 s en la 48993621629 y 2,76 s en la
+49005576306: el mismo motor anda **1,7 veces más lento según qué máquina toca**. El mejor de N
+saca el ruido de otro proceso que roba CPU, no la diferencia de hardware entre runners; por eso
+subir los intentos no alcanza: hoy en un runner lento el motor ya está en el límite.
+
+**Diseño: tiempo normalizado a una máquina de referencia.** En el mismo proceso, intercalados
+(calibración, armado, calibración, armado… 5 veces cada uno, con `gc.collect()` y `gc.disable()`
+durante cada muestra):
+- *Calibración*: una carga fija de Python puro, **escrita en el propio archivo de test** (por
+  ejemplo, distancia de una grilla de puntos a una lista fija de segmentos, unos 0,3 s). No llama a
+  nada de `engine/`: si el motor se vuelve lento, la calibración no se mueve y el rojo no se tapa.
+- *Armado*: `eden_web.build({})` con las cachés vaciadas, como hoy.
+- `normalizado = min(armados) × CAL_REF / min(calibraciones)` y `assert normalizado < 1.5`
+  (el límite de producto no cambia; lo que se fija es en qué máquina vale: la de referencia, que
+  queda definida por su tiempo de calibración `CAL_REF`, una constante del test con su origen comentado).
+- Guarda: si `min(calibraciones)` está fuera de [CAL_REF/3, 3·CAL_REF], el test falla con «máquina
+  fuera de rango» en vez de escalar el límite sin control.
+- `record_property` deja crudo, calibración y normalizado en el junit, para ver la deriva.
+- La spec PER-005 mantiene ID y límite; su `criterio` agrega «medido en tiempo normalizado a la
+  máquina de referencia de CI» (aclaración, no cambio de exigencia).
+
+**Cómo se fija `CAL_REF` (lo mide el obrero, no se supone).** Un commit temporal corre la medición
+20 veces por corrida en 5 corridas de CI y otro hace lo mismo con el motor de antes de la
+optimización (`engine/` de `7a8db5b^`, el «antes ~2 s» de la spec). Con eso:
+1. El cociente armado/calibración tiene que ser estable entre runners (variación ≤ 10 %). Si no lo
+   es, la calibración no se parece al motor: se cambia la carga y se vuelve a medir.
+2. `CAL_REF` se elige para que el motor actual quede con margen (p95 del normalizado ≤ 1,3 s) y el
+   motor viejo en rojo (p5 del normalizado ≥ 1,6 s). Si no existe un `CAL_REF` que cumpla las dos,
+   el obrero para y sube la pregunta: no se afloja el límite por cuenta propia.
+
+**Otros tests de tiempo con el mismo patrón** (una sola muestra de reloj contra un límite fijo).
+Margen = límite / tiempo del test entero en la corrida lenta (48993621629), así que el margen real es mayor:
+
+| Test | Límite | Test entero (lenta / rápida) | Margen mínimo | Qué se hace |
+|---|---|---|---|---|
+| `test_rendimiento_motor.py::test_la_maceta_por_defecto_arma_rapido` (PER-005) | 1,5 s c/u | 4,70 / 2,76 s por 3 armados | ≈ 1,0 | PR 7 |
+| `test_motor.py::test_tiempos` (PER-001) | 3 s + 5 s | 3,14 / 2,33 s los dos | ≥ 2,5 | Nada: sin fallas registradas. |
+| `test_medallas.py::test_misma_capa_al_ras_y_sin_pisarse` (MED-003) | 3 s | 2,21 / 1,30 s | ≥ 1,36 | Vigilar: es el siguiente candidato. Si falla una vez por ruido, usa el mismo helper. |
+| `test_medallas.py::test_texto_atras_grabado_y_espejado` (MED-006) | 1,5 s | 0,67 / 0,52 s | ≥ 2,2 | Nada. |
+| `test_mate.py::test_rapido` (MAT-007), `test_sopa.py::test_rapido` (SOP-006), MED-002 | 3 / 3 / 2 s | ≤ 1,2 s | ≥ 2,5 | Nada. |
+
+La medición normalizada queda en un helper (`tests/motor/medir.py`), así MED-003 o PER-001 la
+pueden usar después sin rediseñar. En este PR solo la usa PER-005 (D6 pide ese test).
+
 ## 4. Riesgos y alternativas
 
 | Riesgo | Mitigación |
@@ -222,6 +273,7 @@ test igual espera el registro (fuera de alcance cambiar la web).
 | `tests/duraciones.json` envejece. | Solo afecta el balance, no la corrección; la línea por shard del resumen avisa. |
 | Un PR de solo docs rompe algo que lee un `.md` (los tests leen `engine/fuentes/LICENCIAS.md`; `build_site.py` copia `web/` entero). | Pregunta P1 al dueño. Sin respuesta, se implementa la recomendada (esos `.md` corren todo). La red de D2 lo agarraría igual en el PR a `main`. |
 | Re-correr solo los jobs fallidos mezcla artefactos de dos intentos. | Mismo SHA, así que son válidos; `overwrite: true` en cada subida. |
+| PER-005 normalizado tapa una lentitud real del motor. | La calibración no usa `engine/`; el rojo con el motor de antes y con un armado al doble se muestra en el PR 7; `CAL_REF` queda fijo en el test y solo se cambia con medición nueva en el PR que lo toque. |
 | `concurrency` + `!cancelled()`: una corrida cancelada no muestra gate. | Cancelado nunca es verde; el CI que vale es el del SHA final. |
 | Conflicto con el PR #47, que agrega `equipo_check` a `calidad.yml`. | El PR 4 se rebasa sobre lo que esté integrado y conserva el paso (condicional); el PR 5 lo mueve a `cambios`. |
 
@@ -262,7 +314,9 @@ Specs nuevas en `specs/calidad.yml` (nivel `motor`, prioridad alta). Cada una en
 | 5 `feature/ci-solo-docs` | `tools/ci_cambios.py`, jobs `cambios` y `control-docs`, modo colección en el plugin y `--solo-coleccion` en el gate; `equipo_check` pasa a `cambios`; README sección «Calidad». Depende de 4. | QA-005, QA-006 | CA2–CA4: tabla de casos de `ci_cambios` (solo `docs/`; `README.md`; `specs/README.md` → todo; `.github/x.md` → todo; `engine/fuentes/LICENCIAS.md` → todo (D5); renombre docs → código; lista vacía; base `main`; `push`; `workflow_dispatch`). QA-006: colección con spec sin tests / test sin spec → rojo; `coleccionado` sin `--solo-coleccion` → rojo `test-sin-correr`. | Sacar la excepción de `specs/`: rojo el caso `specs/README.md`. Sacar la regla de base `main`: rojo el caso D2. En real: PR descartable (borrador, base = rama del PR 5) con solo un `.md` en `docs/` → < 5 min, baterías saltadas; otro con solo `specs/README.md` → batería completa; si `equipo_check.py` ya está, uno con un estado de 61 líneas → `cambios` en rojo. Se cierran sin mergear. | — | sonnet |
 | 6 `test/web-por-herramienta` | `@pytest.mark.parametrize` por herramienta en `test_pantalla_de_carga_de_cada_motor` (9), `test_render_y_pdf_solo_premium` (7) y `test_vista_desde_todos_los_angulos` (9), mismos asserts; `tests/duraciones.json` regenerado con su propia corrida. Depende de 4. | WEB-015, WEB-016, WEB-017 (sin cambio) | CA5: el gate ve 709 + 127 y WEB-015/016/017 con todos sus casos verdes. CA9: un caso por herramienta en cada recorrido. | `assert False` temporal solo para `banda.html` en WEB-016: queda en rojo **solo** ese caso y los otros 6 verdes (hoy el loop cortaba en la primera falla). | — | sonnet |
 
-**Orden de integración:** 1 → 2 → 3 → 4 → 5 y 6 (5 y 6 en cualquier orden, ambos sobre 4).
+| 7 `fix/per-005-estable` | Medición normalizada de 3.8: `tests/motor/medir.py` (calibración + intercalado + guarda) y `test_la_maceta_por_defecto_arma_rapido` usándola; `CAL_REF` con su origen; criterio de PER-005 aclarado. Solo tests y `specs/rendimiento.yml`. | PER-005 (mismo ID y límite) | CA11: el test en verde en todas las corridas del PR (al menos 5, con el junit mostrando crudo y normalizado) y del resto del encargo; tests del helper con tiempos de mentira (escala bien, guarda «fuera de rango» en rojo). | Commits temporales, después revertidos: (a) `engine/` de `7a8db5b^` (motor sin la optimización) → PER-005 en rojo; (b) `eden_web.build` llamado dos veces por muestra (motor al doble) → rojo; (c) la versión vieja del test, repetida 20 veces en una corrida, al lado de la nueva repetida 20 veces: se informa cuántas fallan de cada una (la nueva, ninguna). Links a cada corrida. | — | **opus** |
+
+**Orden de integración (actualizado con D6 y el estado del 2026-12-12):** 3 (#53, PASA) → 1 (#52) y 7 → 2 (#56, se rebasa sobre 1 y 7 y se vuelve a correr su CI) → 4 → 5 y 6. El 7 es independiente de todo y va antes del 2 porque hoy PER-005 y el inestable son los únicos rojos del CI del #56 (el código del #56 ya está aprobado). Si el 7 tarda (por la medición en 5 corridas), el #56 espera: no se integra con CI en rojo.
 1, 2 y 3 se pueden trabajar a la vez (corren con el CI de hoy, ≈ 55 min cada uno). Desde el 4, el
 CI de cada PR baja a ≈ 11 min. Todos los PR tocan algo fuera de D1, así que corren la batería
 completa (CA3). CA4 queda probado por los tests de `ci_cambios` y, en real, por la primera
