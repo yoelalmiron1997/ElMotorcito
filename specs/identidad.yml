@@ -1,0 +1,15 @@
+area: Identidad visual
+prefijo: IDV
+specs:
+  - id: IDV-003
+    titulo: Las tipografías de marca están en el repo, con licencia y dentro del presupuesto
+    descripcion: >
+      Plus Jakarta Sans y JetBrains Mono (variables, solo caracteres latinos) viven en
+      web/fonts/ junto con su licencia, y web/tokens.css las declara sin depender de ningún CDN.
+    criterio: >
+      Existen los dos woff2 (firma wOF2), cada uno pesa 80 KB o menos y entre los dos 150 KB o
+      menos; cada uno tiene su LICENSE-*.txt con "SIL OPEN FONT LICENSE"; cada @font-face de
+      tokens.css apunta a un archivo existente con font-display swap y ninguna url() es absoluta.
+    prioridad: media
+    nivel: rendimiento
+    estado: activa
