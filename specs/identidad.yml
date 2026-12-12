@@ -44,7 +44,7 @@ specs:
       web/tokens.css apunta a un archivo existente, con font-display swap y sin URL absolutas.
     prioridad: media
     nivel: rendimiento
-    estado: pendiente
+    estado: activa
   - id: IDV-004
     titulo: La lámina de marca muestra paleta, tipografías y ejemplos en claro y oscuro
     descripcion: >
