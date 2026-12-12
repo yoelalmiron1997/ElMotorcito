@@ -43,18 +43,68 @@ def load_specs(folder):
     return areas, specs
 
 
+def _prob(problems, tipo, detalle):
+    problems.append({"tipo": tipo, "detalle": detalle})
+
+
 def load_results(paths):
-    suites, tests = [], []
+    """Lee los reportes. Devuelve (suites, tests, problemas, shards).
+
+    `suites` trae una entrada por nombre de suite (suma los shards); `shards` una por
+    reporte con bloque `reparto`, para el resumen. Los problemas son bloqueantes."""
+    por_suite, tests, problems, shards, faltan, reportes = {}, [], [], [], [], []
     for p in paths:
         if not os.path.isfile(p):
-            suites.append({"suite": os.path.basename(p), "missing": True})
+            faltan.append({"suite": os.path.basename(p), "missing": True})
+            _prob(problems, "reporte-faltante", p)
             continue
         with open(p, encoding="utf-8") as fh:
             d = json.load(fh)
-        suites.append({k: d[k] for k in ("suite", "seconds", "python", "started")})
+        reportes.append((p, d))
+        s = por_suite.setdefault(d["suite"], {"suite": d["suite"], "seconds": 0, "python": d["python"],
+                                              "started": d["started"]})
+        s["seconds"] = round(s["seconds"] + (d["seconds"] or 0), 3)
+        s["started"] = min(s["started"], d["started"])
         for t in d["tests"]:
             tests.append(dict(t, suite=d["suite"]))
-    return suites, tests
+    grupos = {}
+    for p, d in reportes:
+        r = d.get("reparto")
+        if not r:
+            continue
+        grupos.setdefault(d["suite"], []).append((p, d, r))
+        shards.append({"suite": d["suite"], "shard": r["shard"], "de": r["de"],
+                       "seconds": d["seconds"], "tests": len(d["tests"])})
+        hechos = {t["nodeid"] for t in d["tests"]}
+        for nid in r.get("elegidos", []):
+            if nid not in hechos:
+                _prob(problems, "test-sin-resultado", "%s: %s" % (os.path.basename(p), nid))
+        for e in r.get("errores_coleccion") or []:
+            _prob(problems, "error-de-coleccion", "%s: %s" % (os.path.basename(p), e))
+    for suite, g in grupos.items():
+        vistos = set()
+        for p, d, r in g:
+            if r["shard"] in vistos:
+                _prob(problems, "shard-repetido", "%s %d/%d" % (suite, r["shard"], r["de"]))
+            vistos.add(r["shard"])
+        des = {r["de"] for _, _, r in g}
+        if len(des) > 1:
+            _prob(problems, "reparto-inconsistente", "%s: distinto numero de shards %s" % (suite, sorted(des)))
+        for campo in ("coleccion", "huella"):
+            if len({r[campo] for _, _, r in g}) > 1:
+                _prob(problems, "reparto-inconsistente", "%s: distinto %s entre shards" % (suite, campo))
+        falta = [k for k in range(1, max(des) + 1) if k not in vistos]
+        for k in falta:
+            _prob(problems, "shard-faltante", "%s %d/%d" % (suite, k, max(des)))
+        if not falta and len(vistos) == len(g):
+            elegidos = [n for _, _, r in g for n in r.get("elegidos", [])]
+            if len(elegidos) != len(set(elegidos)):
+                _prob(problems, "reparto-inconsistente", "%s: un test elegido en dos shards" % suite)
+            if len(elegidos) != g[0][2]["coleccion"]:
+                _prob(problems, "reparto-inconsistente", "%s: elegidos %d, coleccion %d"
+                      % (suite, len(elegidos), g[0][2]["coleccion"]))
+    return (list(por_suite.values()) + faltan, tests, problems,
+            sorted(shards, key=lambda x: (x["suite"], x["shard"])))
 
 
 def git(*args):
@@ -81,9 +131,8 @@ def previous_history(src):
 
 def build(specs_dir, results, prev=None):
     areas, specs = load_specs(specs_dir)
-    suites, tests = load_results(results)
+    suites, tests, problems, shards = load_results(results)
     by_spec = {k: [] for k in specs}
-    problems = []
     for t in tests:
         if not t["specs"]:
             problems.append({"tipo": "test-sin-spec", "detalle": t["nodeid"]})
@@ -142,7 +191,7 @@ def build(specs_dir, results, prev=None):
     hist = (prev or []) + [dict(run, **{k: tot[k] for k in ("cobertura_specs_pct", "tests",
                                                           "passed", "failed", "segundos")})]
     return {"run": run, "totales": tot, "areas": areas, "specs": rows, "tests": tests,
-            "suites": suites, "problemas": problems, "historial": hist[-40:]}
+            "suites": suites, "shards": shards, "problemas": problems, "historial": hist[-40:]}
 
 
 def markdown(d):
@@ -156,6 +205,10 @@ def markdown(d):
     for r in d["specs"]:
         out.append("| %s | %s | %s %s | %d/%d |" % (r["id"], r["titulo"], icon.get(r["status"], ""),
                                                    r["status"], r["passed"], len(r["tests"])))
+    if d.get("shards"):
+        out += ["", "### Shards"] + ["- %s %d/%d: %s s · %d tests" % (x["suite"], x["shard"], x["de"],
+                                                                  x["seconds"], x["tests"])
+                                    for x in d["shards"]]
     if d["problemas"]:
         out += ["", "### Problemas"] + ["- **%s**: %s" % (p["tipo"], p["detalle"]) for p in d["problemas"]]
     return "\n".join(out) + "\n"

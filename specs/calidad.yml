@@ -31,4 +31,4 @@ specs:
       todos los shards completos.
     prioridad: alta
     nivel: motor
-    estado: pendiente
+    estado: activa
