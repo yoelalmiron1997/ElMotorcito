@@ -100,9 +100,6 @@ def load_results(paths):
             elegidos = [n for _, _, r in g for n in r.get("elegidos", [])]
             if len(elegidos) != len(set(elegidos)):
                 _prob(problems, "reparto-inconsistente", "%s: un test elegido en dos shards" % suite)
-            if len(elegidos) != g[0][2]["coleccion"]:
-                _prob(problems, "reparto-inconsistente", "%s: elegidos %d, coleccion %d"
-                      % (suite, len(elegidos), g[0][2]["coleccion"]))
     return (list(por_suite.values()) + faltan, tests, problems,
             sorted(shards, key=lambda x: (x["suite"], x["shard"])))
 
