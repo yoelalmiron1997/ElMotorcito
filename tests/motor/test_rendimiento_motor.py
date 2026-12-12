@@ -114,11 +114,13 @@ def _vaciar_caches():
 
 
 @pytest.mark.spec("PER-005")
-def test_la_maceta_por_defecto_arma_rapido(record_property):
+def test_la_maceta_por_defecto_arma_rapido(record_testsuite_property):
     import eden_web
     m = medir.medir(lambda: eden_web.build({}), _calibracion, CAL_REF, veces=5, preparar=_vaciar_caches)
+    # al junit, para ver la deriva entre runners (record_property no se escribe con xunit2,
+    # el formato por defecto de pytest; las propiedades de la suite sí)
     for clave in ("crudo", "calibracion", "normalizado"):
-        record_property(clave, round(m[clave], 4))
+        record_testsuite_property("PER-005_" + clave, "%.4f" % m[clave])
     assert m["normalizado"] < 1.5, "normalizado %.3f s (crudo %.3f s, calibración %.3f s, referencia %.3f s)" % (
         m["normalizado"], m["crudo"], m["calibracion"], CAL_REF)
 
