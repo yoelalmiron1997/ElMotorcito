@@ -99,6 +99,7 @@ def _fixture_propio(fd, raiz):
 def clave_unidad(item, raiz):
     """El archivo si el test usa un fixture propio de scope module/class/package
     (así el arranque del fixture se paga en un solo shard); si no, el nodeid."""
+    return item.nodeid                         # ROJO A PROPÓSITO: sin agrupado por fixture de módulo
     info = getattr(item, "_fixtureinfo", None)
     defs = getattr(info, "name2fixturedefs", None) or {}
     for nombre in sorted(defs):
