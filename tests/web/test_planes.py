@@ -119,7 +119,7 @@ def test_coleccion_guardar_abrir_y_borrar(browser, base_url):
     nombres("Mateo")
     # el historial mira cada 250 ms: si el armado de «abrir» cae en el mismo tic que el de «Mateo», ese
     # paso no se anota nunca. Esperar a que «Mateo» sea el último paso registrado antes de abrir.
-    pg.wait_for_function("JSON.parse(window.__historial.claves.at(-1))[0].nombres === 'Mateo'")
+    pg.wait_for_function("JSON.parse(window.__historial.claves.at(-1) ?? 'null')?.[0]?.nombres === 'Mateo'")
     pg.locator(T % "btn-coleccion").click()
     pg.wait_for_selector("[data-testid=coleccion][open]")
     i = [pg.locator(T % ("col-item-%d" % k)).inner_text() for k in range(5)].index(
@@ -131,7 +131,7 @@ def test_coleccion_guardar_abrir_y_borrar(browser, base_url):
     assert pg.evaluate(W + ".summary.total") == 5
     # el historial anota el paso al terminar el armado (cada 250 ms)
     pg.wait_for_function("window.__historial.posicion === window.__historial.pasos - 1 && "
-                         "JSON.parse(window.__historial.claves.at(-2))[0].nombres === 'Mateo'")
+                         "JSON.parse(window.__historial.claves.at(-2) ?? 'null')?.[0]?.nombres === 'Mateo'")
     pg.wait_for_timeout(400)
     n = pg.evaluate(W + ".builds")
     pg.keyboard.press("Control+z")
