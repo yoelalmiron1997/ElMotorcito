@@ -7,69 +7,88 @@
 web
 
 ## Users
-La comunidad del canal de YouTube de TecnoBear (Argentina): gente con impresora 3D, de
-principiante a intermedia, que quiere un archivo listo para imprimir sin modelar en CAD.
-Entran desde un video o desde el inicio, eligen una herramienta, la personalizan en el
-navegador (también desde el celular) y bajan el archivo.
+Makers de Argentina con impresora 3D (FDM, PLA), de principiante a intermedia, y también
+emprendedores y gente que fabrica por encargo (toppers, llaveros, chapitas, trofeos). Quieren
+un archivo listo para imprimir sin aprender CAD. Entran desde el celular o la computadora,
+eligen un generador, lo personalizan en el navegador y bajan el 3MF o STL. Parte de la
+comunidad viene del canal de YouTube de la marca anterior (TecnoBear).
 
 ## Product Purpose
-TecnoBear ofrece generadores gratuitos online para diseñar, personalizar y preparar
-proyectos de impresión 3D. El éxito es que el visitante encuentre la herramienta, la abra
-y se lleve un 3MF/STL que imprime bien a la primera.
+El Motorcito es una plataforma de generadores 3D paramétricos para impresión 3D: elegís el
+modelo, lo personalizás, lo ves en 3D y bajás el archivo listo para la impresora, sin
+instalar nada. El éxito es que la persona encuentre el generador, lo abra y se lleve un
+3MF/STL que imprime bien a la primera. Evoluciona desde TecnoBear / Eden3D Studio: el nombre
+"El Motorcito" es un motor compacto que corre en el navegador.
 
 ## Positioning
-Cada herramienta tiene un motor paramétrico propio que corre en el navegador (Pyodide) y
-garantiza piezas imprimibles: mallas cerradas, encastres con holgura, todo unido en una
-pieza. No son plantillas sueltas: el archivo sale calculado para lo que pediste.
+Cada generador tiene un motor paramétrico propio que corre en el navegador (Pyodide, en un
+Web Worker) y garantiza piezas imprimibles: mallas cerradas, encastres con holgura, todo
+unido en una pieza. No son plantillas sueltas: el archivo sale calculado para lo que
+pediste. Y es transparente: el tablero de calidad muestra cada requisito y los tests que lo
+verifican. La interfaz es App-first: se entra directo al catálogo, no a una landing.
 
 ## Operating Context
-Sitio estático en GitHub Pages (`web/`, armado con `tools/build_site.py`). Páginas:
-`index.html` (inicio), `macetas.html`, `mate.html`, `sopa.html`, `topper.html`,
-`admin.html`, `calidad/`, `licencia.html`. Cuentas opcionales con Supabase
-(`auth.js`, `auth-ui.js`): roles visitante, usuario, pro, admin; si no hay cuentas
-configuradas, todo es libre. Modo claro / oscuro / automático (`theme.js`). Tests e2e con
-Playwright y specs SDD en `specs/`.
+Sitio estático en GitHub Pages (`web/`, armado con `tools/build_site.py`). Páginas de
+generadores: `macetas.html`, `mate.html`, `sopa.html`, `topper.html`, `chapita.html`,
+`trofeo.html`, `banda.html`, `llaveros.html`, `medallas.html` y `logo.html`; además
+`index.html`, `admin.html`, `calidad/` y `licencia.html`. Cuentas con Supabase
+(`auth.js`, `auth-ui.js`; esquema y permisos en `supabase/esquema.sql`): roles usuario,
+Pro/Premium y admin; si no hay cuentas configuradas, todo es libre. Modo claro y oscuro
+(`theme.js`). Tests: pytest para los motores, Playwright e2e para la web, y specs con ID en
+`specs/` (Spec-Driven Development); el gate de CI falla si una spec activa no tiene tests.
+Repositorio: `yoelalmiron1997/ElMotorcito`.
 
 ## Capabilities and Constraints
-- Seis herramientas: Generador de macetas con autorriego (Impresión 3D), Mate con hueco
-  (Impresión 3D), Sopa de letras 3D (Entretenimiento), Topper para tortas
-  (Personalización), Chapitas para collares de perros y gatos (Personalización) y
-  Trofeos para eventos (Personalización). No se inventan ni se quitan herramientas.
-- Usar las herramientas es gratis; para descargar los archivos se crea una cuenta gratis
-  (cuando las cuentas están configuradas). Las piezas del plan gratis salen con la marca
-  de agua ("Eden3D" grabada).
-- Plan Premium para la comunidad (rol Pro): actualizaciones más directas, sin marca de
-  agua (la cuenta Pro saca o cambia la marca), render (Foto) y PDF con consideraciones
-  de impresión en cada motor para mandar a clientes (bloqueados en el plan gratis,
-  permiso `premium`). Colecciones preseteadas: anunciadas como "próximamente", todavía
-  no construidas. Se pide por Instagram; no hay precio ni
-  pago online definidos: no inventarlos.
+- Diez generadores: Macetas (autorriego, plantas y patitas), Mate con hueco, Sopa de letras
+  3D, Topper para tortas, Chapitas (collares para perros y gatos), Trofeos (de dos piezas),
+  Banda de recibida (collar de cuentas), Llaveros con nombre (por cantidad), Medallas (por
+  cantidad) y Llavero desde tu logo (a partir de una imagen). No se inventan ni se quitan
+  generadores sin decisión del dueño.
+- Cuentas: registro con email o con Google. Plan gratis: 5 descargas por día en cada
+  herramienta. Premium: sin límite y con colecciones de hasta 5 diseños guardados por
+  herramienta. Los límites los controla la base de datos, no la web. No hay precio ni pago
+  online definidos: no inventarlos.
+- La marca de agua "Eden3D" en las piezas y en el panel de Pro es un nombre interno de la
+  marca anterior; su cambio es una decisión pendiente.
+- Historial en cada generador (deshacer y rehacer).
+- Makes de la comunidad: fotos de piezas impresas; subir requiere cuenta, hasta 5 por día,
+  se borran EXIF/GPS antes de subir y con 3 denuncias se oculta sola y decide el admin.
+- Feedback: botón en todas las páginas para dejar ideas, avisar errores, votar y responder.
+- Tablero de calidad público (`calidad/`) con la matriz specs → tests y su historial.
 - HTML/CSS/JS sin framework, módulos ES; sin dependencias nuevas en el inicio.
 - Los `data-testid` existentes son contrato con los tests.
 
 ## Brand Commitments
-- Nombre: TecnoBear. Lema: "Despertá tu tecnología". Voz: español rioplatense, directa.
-- Logo: el isotipo original (silueta amarilla pálida #E9EB9F con dos antenas, sobre
-  círculo oscuro). Se usa `web/assets/marca/logo-tecnobear.svg`, calcado a vector del original
-  `logo-tecnobear-original.png` (coincide en un 99,4 %; pedido del usuario). No se redibuja, no se
-  reinterpreta, no se cambia por emoji ni ícono. El logo no gira: en el navbar y el footer
-  está quieto y en el hero flota suave (pedido del usuario).
-- Redes reales: YouTube https://www.youtube.com/@TecnoBearARG e Instagram
-  https://www.instagram.com/tecnobearr/. No inventar otras.
-- Inicio: oscuro por defecto con acentos verde lima y amarillo de la marca (pedido del
-  usuario: estilo Industrial Tech / InfraCore, bordes rectos 0–4 px).
+- Nombre: El Motorcito (antes TecnoBear / Eden3D Studio). Voz: español rioplatense, directa
+  y práctica ("Elegís el modelo, lo personalizás, lo ves en 3D y bajás el archivo"); sin
+  tecnicismos de más, con datos exactos (mm, capas, holgura) cuando hacen falta. Pendiente: el
+  lema anterior "Despertá tu tecnología" era de TecnoBear; a confirmar con el dueño si se
+  mantiene.
+- Logo: isotipo de una "M" isométrica con un cubo flotante. Pendiente: todavía no hay un
+  archivo de ese logo en el repo (sólo existe `web/assets/marca/logo-tecnobear.svg`, de la
+  marca anterior); hay que agregarlo y definir su ruta. Cuando exista, no se redibuja ni se
+  recolorea ni se cambia por un emoji o ícono.
+- Identidad visual: azul (primario `#0095F6` en claro, `#00A8FF` en oscuro), claro y oscuro,
+  App-first. El detalle está en `DESIGN.md`; el sitio publicado todavía muestra el sistema
+  anterior hasta el refactor.
+- Redes: las de TecnoBear que figuraban en el repo son YouTube
+  https://www.youtube.com/@TecnoBearARG e Instagram https://www.instagram.com/tecnobearr/.
+  A confirmar con el dueño si siguen siendo las de la marca. No inventar otras.
 
 ## Evidence on Hand
 Imágenes reales de cada herramienta renderizadas por los motores en
-`web/assets/herramientas/` (`*_v.jpg`, `*_v_450.jpg`, `*.jpg`). No hay testimonios,
-cifras de usuarios ni email de contacto: no inventarlos.
+`web/assets/herramientas/`. Datos reales del tablero de calidad en `reports/motor.json` y
+`reports/web.json`. No hay testimonios, cifras de usuarios, precios ni email de contacto: no
+inventarlos. Los mockups de `Proposals/` traen datos de ejemplo (usuarios, cifras) que no son
+reales.
 
 ## Product Principles
 1. El archivo tiene que imprimir bien: la garantía de imprimibilidad es el producto.
 2. Todo desde el navegador, sin instalar nada, también en el celular.
-3. Gratis para la comunidad; la cuenta sólo para descargar.
-4. Cada herramienta nueva entra al catálogo sin rehacer el inicio.
+3. El modelo 3D es el protagonista; la interfaz lo acompaña.
+4. Transparencia: lo que el producto afirma lo verifica el tablero de calidad.
+5. Cada generador nuevo entra al catálogo sin rehacer el shell.
 
 ## Accessibility & Inclusion
-WCAG AA de contraste, navegación por teclado con foco visible, `prefers-reduced-motion`
-respetado, sin scroll horizontal en 390 px.
+WCAG AA de contraste en ambos temas, navegación por teclado con foco visible,
+`prefers-reduced-motion` respetado, sin scroll horizontal en 390 px.
