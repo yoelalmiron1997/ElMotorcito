@@ -87,5 +87,6 @@ En los cuatro casos eligió la recomendada.
   conserva al menos un recorrido por herramienta.
 - **D4 (P4):** El test inestable `test_coleccion_guardar_abrir_y_borrar` se arregla en este encargo.
 - **D5 (P5, la hizo el Arquitecto):** Un `.md` dentro de `engine/` o `web/` es parte del producto: corre la batería completa.
+- **D6 (P6, surgió durante el encargo):** El test de rendimiento `test_rendimiento_motor.py::test_la_maceta_por_defecto_arma_rapido` (PER-005) falló por ruido del runner en 3 corridas sin cambios en el motor (49009345487, 49014753646, 49022963293). Se estabiliza en este encargo, con el mismo límite de producto.
 
 Pasa a encargo: [`docs/encargos/ci-mas-rapido.md`](../encargos/ci-mas-rapido.md).

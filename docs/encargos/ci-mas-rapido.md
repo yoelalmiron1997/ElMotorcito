@@ -15,6 +15,7 @@ El plugin de trazabilidad (`conftest.py`) escribe un solo JSON por proceso; el g
 - D2: Red: batería completa en el PR en borrador `Mantra-Development` → `main` y en `main`. Sin nocturna.
 - D3: Se pueden mover chequeos de web a motor si cada spec sigue cubierta y la web conserva al menos un recorrido por herramienta.
 - D4: El e2e inestable se arregla en este encargo.
+- D6: PER-005 (`test_la_maceta_por_defecto_arma_rapido`) se estabiliza en este encargo, sin cambiar el límite de producto.
 - D5: Un `.md` dentro de `engine/` o `web/` no es «solo docs»: corre la batería completa.
 
 ## Propuesta por etapas
@@ -46,6 +47,8 @@ El orden y el corte en PR los decide el Arquitecto.
   conserva al menos un recorrido por herramienta.
 - **CA10.** `test_coleccion_guardar_abrir_y_borrar` deja de fallar por timeout (D4): pasa en todas
   las corridas del encargo, y la causa queda explicada en el PR.
+
+- **CA11.** Dado el runner compartido de GitHub, cuando corre PER-005 sin cambios en el motor, entonces no falla por ruido; y si el motor se vuelve de verdad más lento que el límite, sigue fallando (se muestra el rojo).
 
 ## Fuera de alcance
 - Cambiar qué se publica en Pages o cómo.
