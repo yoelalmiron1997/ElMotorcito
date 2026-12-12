@@ -1,0 +1,13 @@
+# Índice de memorias
+
+Un hecho por archivo, con el porqué y cómo aplicarlo. Tope: 40 líneas; agrupado por tema.
+Lo que ya dice el código o git no va acá. Lo viejo se mueve a `archivo/`.
+
+## Motor
+- [motor-solo-stdlib](motor-solo-stdlib.md) — el motor usa solo stdlib: corre en CPython y en Pyodide.
+
+## Marca y diseño
+- [marca-en-transicion](marca-en-transicion.md) — web publicada en TecnoBear; DESIGN.md es el objetivo El Motorcito.
+
+## Proceso
+- [ci-y-ramas](ci-y-ramas.md) — el CI corre en PR y en main; a Mantra-Development se entra solo por PR.
