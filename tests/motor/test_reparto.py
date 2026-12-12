@@ -162,9 +162,14 @@ def test_coleccion_real_de_la_web_en_6_shards(tmp_path):
     assert len(elegidos) == len(set(elegidos))                      # ninguno repetido
     assert sorted(elegidos) == sorted(todo["elegidos"])             # no falta ninguno
     assert plugin.huella(elegidos) == todo["huella"]
-    mate = [k for k, r in enumerate(partes) for nid in r["elegidos"]
-            if nid.startswith("tests/web/test_mate.py::")]
-    assert mate and len(set(mate)) == 1
+    # los que piden mate_app (scope module); los otros del archivo abren su propia página
+    con_mate_app = ("test_carga_y_muestra_el_mate", "test_cambiar_modelo_e_inserto",
+                    "test_descarga_stl", "test_sube_stl_propio",
+                    "test_nombres_de_insertos_en_la_web")
+    mate = {nid: k for k, r in enumerate(partes) for nid in r["elegidos"]
+            if nid.startswith("tests/web/test_mate.py::")
+            and nid.split("::")[1].split("[")[0] in con_mate_app}
+    assert len(mate) == len(con_mate_app) and len(set(mate.values())) == 1, mate
 
 
 @pytest.mark.spec("QA-004")
