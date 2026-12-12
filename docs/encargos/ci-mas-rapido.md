@@ -15,6 +15,7 @@ El plugin de trazabilidad (`conftest.py`) escribe un solo JSON por proceso; el g
 - D2: Red: batería completa en el PR en borrador `Mantra-Development` → `main` y en `main`. Sin nocturna.
 - D3: Se pueden mover chequeos de web a motor si cada spec sigue cubierta y la web conserva al menos un recorrido por herramienta.
 - D4: El e2e inestable se arregla en este encargo.
+- D5: Un `.md` dentro de `engine/` o `web/` no es «solo docs»: corre la batería completa.
 
 ## Propuesta por etapas
 1. Paralelizar sin cambiar tests: jobs separados para motor y web, shards de e2e, xdist en el

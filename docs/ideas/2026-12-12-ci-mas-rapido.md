@@ -86,5 +86,6 @@ En los cuatro casos eligió la recomendada.
 - **D3 (P3):** Se pueden mover chequeos de la web al motor si cada spec sigue cubierta y la web
   conserva al menos un recorrido por herramienta.
 - **D4 (P4):** El test inestable `test_coleccion_guardar_abrir_y_borrar` se arregla en este encargo.
+- **D5 (P5, la hizo el Arquitecto):** Un `.md` dentro de `engine/` o `web/` es parte del producto: corre la batería completa.
 
 Pasa a encargo: [`docs/encargos/ci-mas-rapido.md`](../encargos/ci-mas-rapido.md).
