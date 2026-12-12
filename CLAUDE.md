@@ -14,7 +14,7 @@ Sitio estático publicado en GitHub Pages desde `main`. Detalle de producto: [RE
 
 | Carpeta | Qué hay |
 |---|---|
-| `engine/` | Motores en Python puro: `<herramienta>_core.py` (geometría) y `<herramienta>_web.py` (entrada/salida para la web). El mismo código corre en CPython (tests) y en Pyodide (navegador). |
+| `engine/` | Motores en Python: `<herramienta>_core.py` (geometría) y `<herramienta>_web.py` (entrada/salida para la web); las macetas usan los `eden_*.py` (`eden_core.py`, `eden_web.py`…). Lo que carga el navegador corre igual en CPython (tests) y en Pyodide, y es solo stdlib; `eden_validate.py`, `eden_preview.py` y los scripts de Rhino son de escritorio. |
 | `web/` | HTML/CSS/JS sin framework, módulos ES. Una página por herramienta (`<herramienta>.html` + `.js` + `-worker.js`). |
 | `specs/` | Requisitos con ID estable (`CHA-005`, `WEB-004`…). Ver [specs/README.md](specs/README.md). |
 | `tests/motor/` | pytest sobre el motor. `tests/web/`: Playwright de punta a punta con el motor real. `tests/servidor/`: API. |

@@ -4,7 +4,7 @@ Un hecho por archivo, con el porqué y cómo aplicarlo. Tope: 40 líneas; agrupa
 Lo que ya dice el código o git no va acá. Lo viejo se mueve a `archivo/`.
 
 ## Motor
-- [motor-solo-stdlib](motor-solo-stdlib.md) — el motor usa solo stdlib: corre en CPython y en Pyodide.
+- [motor-solo-stdlib](motor-solo-stdlib.md) — lo que carga el navegador es solo stdlib (no todo `engine/`).
 
 ## Marca y diseño
 - [marca-en-transicion](marca-en-transicion.md) — web publicada en TecnoBear; DESIGN.md es el objetivo El Motorcito.

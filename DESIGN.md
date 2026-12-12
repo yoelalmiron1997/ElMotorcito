@@ -12,6 +12,7 @@ colors:
   primary: "#0095F6"
   primary-hover: "#00A8FF"
   primary-pressed: "#0061A3"
+  on-primary: "#082A4D"
   canvas-dark: "#041527"
   panel-dark: "#08223D"
   input-dark: "#0F3154"
@@ -22,6 +23,7 @@ colors:
   primary-dark: "#00A8FF"
   primary-hover-dark: "#38BDF8"
   primary-pressed-dark: "#0077CC"
+  on-primary-dark: "#041527"
   success: "#10B981"
   warning: "#F59E0B"
   error: "#EF4444"
@@ -95,7 +97,7 @@ spacing:
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
-    textColor: "#FFFFFF"
+    textColor: "{colors.on-primary}"
     typography: "{typography.body-md}"
     rounded: "{rounded.md}"
     padding: "0 14px"
@@ -120,7 +122,7 @@ components:
     height: "32px"
   filter-pill-active:
     backgroundColor: "{colors.primary}"
-    textColor: "#FFFFFF"
+    textColor: "{colors.on-primary}"
   search-input:
     backgroundColor: "{colors.input}"
     textColor: "{colors.text}"
@@ -134,7 +136,7 @@ components:
     width: "{spacing.rail-width}"
   nav-item-active:
     backgroundColor: "{colors.input}"
-    textColor: "{colors.primary}"
+    textColor: "{colors.primary-pressed}"
     rounded: "{rounded.md}"
   top-bar:
     backgroundColor: "{colors.panel}"
@@ -213,7 +215,7 @@ Una rampa neutra azulada con un solo azul de acción. Los hex son los del briefi
 
 **Regla del Estado.** Verde, ámbar y rojo sólo comunican estado (con ícono o texto además del color, nunca sólo color). No se usan como acento de marca.
 
-**Regla del Doble Tema.** Todo componente se escribe con tokens (`--bg-canvas`, `--bg-panel`, `--bg-input`, `--bg-hover`, `--border-subtle`, `--text-primary`, `--text-secondary`, `--brand-primary`, `--brand-hover`, `--brand-pressed`, `--status-ok`), definidos en `:root` y redefinidos bajo el selector del tema oscuro. Prohibido escribir hex sueltos en componentes.
+**Regla del Doble Tema.** Todo componente se escribe con tokens (`--bg-canvas`, `--bg-panel`, `--bg-input`, `--bg-hover`, `--border-subtle`, `--text-primary`, `--text-secondary`, `--brand-primary`, `--brand-hover`, `--brand-pressed`, `--on-primary`, `--status-ok`), definidos en `:root` y redefinidos bajo el selector del tema oscuro. Prohibido escribir hex sueltos en componentes.
 
 ## Typography
 
@@ -273,18 +275,18 @@ El isotipo se usa a 32–36px con radio 8px en el rail; sin recortes en diagonal
 ## Components
 
 ### Botones
-- **Primario:** fondo `--brand-primary`, texto blanco, 8px de radio, 36px de alto en la barra superior (44px en celular), hover `--brand-hover`, pressed `--brand-pressed`. Uno por región de vista ("Nuevo diseño", "Abrir", "Descargar .3MF").
+- **Primario:** fondo `--brand-primary`, texto `--on-primary` (ver la Regla del Contraste), 8px de radio, 36px de alto en la barra superior (44px en celular), hover `--brand-hover`, pressed `--brand-pressed`. Uno por región de vista ("Nuevo diseño", "Abrir", "Descargar .3MF").
 - **Secundario:** fondo `--bg-panel`, borde de 1px, texto `--text-primary`; hover `--bg-hover`.
 - **Foco:** anillo de 2px en `--brand-primary` con 2px de separación, visible en todo elemento enfocable.
 
 ### Pills y tabs de filtro
-Pills de 32px, 9999px de radio, `--bg-input` en reposo y `--brand-primary` con texto blanco cuando están activas (`aria-pressed` o `aria-selected`). Una sola activa por grupo (Todos, Hogar y Jardín, Eventos, Mascotas, Lotes y Negocio; en Makes: Más votados, Bambu Lab, Multicolor AMS, PLA Matte, PETG).
+Pills de 32px, 9999px de radio, `--bg-input` en reposo y `--brand-primary` con texto `--on-primary` cuando están activas (`aria-pressed` o `aria-selected`). Una sola activa por grupo (Todos, Hogar y Jardín, Eventos, Mascotas, Lotes y Negocio; en Makes: Más votados, Bambu Lab, Multicolor AMS, PLA Matte, PETG).
 
 ### Tarjeta de generador
 Panel de 12px de radio y borde de 1px. Miniatura isométrica o render real del propio generador (4:3), título, descripción de una línea, tags técnicos en mono y botón "Abrir". Los diez generadores reales: Macetas, Mate con hueco, Sopa de letras 3D, Topper para tortas, Chapitas, Trofeos, Banda de recibida, Llaveros con nombre, Medallas y Llavero desde tu logo. Los renders de cada herramienta viven en `web/assets/herramientas/`; no se usan imágenes de los mockups.
 
 ### Rail y navegación
-Ítem de 8px de radio, ícono Material Symbols más texto; el activo lleva fondo `--bg-input`, texto en `--brand-primary`, `font-weight` 600, borde sutil y el símbolo con `FILL` 1. En celular, la barra inferior repite las cuatro rutas con ícono y rótulo corto.
+Ítem de 8px de radio, ícono Material Symbols más texto; el activo lleva fondo `--bg-input`, texto en `--brand-pressed` en claro y `--brand-primary` en oscuro, `font-weight` 600, borde sutil y el símbolo con `FILL` 1. En celular, la barra inferior repite las cuatro rutas con ícono y rótulo corto.
 
 ### Widget de plan
 Anclado al pie del rail. Plan gratis: barra de progreso de la cuota diaria (5 descargas por día por herramienta), enlace a Premium. Plan Premium: badge "Premium · sin límite de descargas". Sin precios (no existen). El texto exacto se define con el dueño del producto.
@@ -293,7 +295,7 @@ Anclado al pie del rail. Plan gratis: barra de progreso de la cuota diaria (5 de
 Buscador de 36px con ícono, `--bg-input`, atajo `⌘K` en mono. Selector de impresora con punto de estado y valor en mono. El toggle Claro/Oscuro es un botón con `aria-pressed` y nombre accesible; su mecanismo (clase o atributo) está pendiente (ver Estado).
 
 ### KPI y tablas
-Tarjetas KPI de 12px de radio con el valor en JetBrains Mono. Tablas de Colecciones y de Trazabilidad: encabezado en `label-sm`, filas separadas por bordes de 1px, hover `--bg-hover`, IDs de spec (`AUT-001`, `WEB-004`) en mono y en `--brand-primary`, badge `PASS` en `--status-ok` con texto además del color.
+Tarjetas KPI de 12px de radio con el valor en JetBrains Mono. Tablas de Colecciones y de Trazabilidad: encabezado en `label-sm`, filas separadas por bordes de 1px, hover `--bg-hover`, IDs de spec (`AUT-001`, `WEB-004`) en mono y en el azul de texto (`--brand-pressed` en claro, `--brand-primary` en oscuro), badge `PASS` en `--status-ok` con texto además del color.
 
 ### Feed de Makes y Feedback
 Tarjeta con foto de la pieza impresa, badge de impresora y filamento en mono, usuario del maker, enlace "Abrir base" al generador de origen y contador de votos. Las fotos se suben sin datos EXIF/GPS (se borran antes de subir) y con límite diario; la nota técnica se muestra en mono. Ideas de Feedback con botón de voto y pill de estado.
@@ -311,7 +313,7 @@ Transiciones cortas (120–200 ms) de color y fondo; el único desplazamiento es
 - **Do** usar azul sólo para acción y estado activo, y los semánticos sólo para estado, siempre con texto o ícono además del color.
 - **Do** componer los datos técnicos (mm, capas, IDs, cuotas) en JetBrains Mono con cifras tabulares.
 - **Do** separar superficies por tono y bordes de 1px; sombras sólo en capas flotantes.
-- **Do** mantener contraste WCAG AA en ambos temas, foco visible en cada control, `prefers-reduced-motion` respetado y cero scroll horizontal en 390px. Cuidado: el blanco sobre `#0095F6` da alrededor de 3,2:1, que no alcanza para texto normal; en tema claro, usar `--brand-pressed` (`#0061A3`) para enlaces y texto de acento, y reservar el relleno `#0095F6` para botones con texto de 14px en negrita o más grande, o para componentes gráficos, hasta que se confirme el par definitivo.
+- **Do** mantener contraste WCAG AA en ambos temas, foco visible en cada control, `prefers-reduced-motion` respetado y cero scroll horizontal en 390px. **Regla del Contraste** (relaciones calculadas con la fórmula WCAG, no medidas en pantalla): el blanco sobre `#0095F6` da ~3,2:1 y sobre `#00A8FF` ~2,6:1, así que **no se usa texto blanco sobre el azul de marca** en ningún tamaño de la UI (para WCAG, "texto grande" empieza en 18,66px en negrita o 24px; ningún botón ni pill llega). Sobre un relleno azul el texto es `--on-primary`: `#082A4D` en claro (~4,6:1 sobre `#0095F6`) y `#041527` en oscuro (~7,0:1 sobre `#00A8FF`). En tema claro, el azul usado como texto (enlaces, ítem activo, IDs de spec) es `--brand-pressed` (`#0061A3`, ~6,5:1 sobre blanco), nunca `#0095F6` (~3,2:1). Los mockups usan blanco sobre azul: si el dueño prefiere texto blanco, el relleno tiene que pasar a `#0061A3`; queda a decidir.
 - **Do** conservar HTML, CSS y JS sin framework y con módulos ES, y los `data-testid` existentes, que son contrato con los tests.
 - **Do** usar el isotipo "M" isométrica con cubo flotante, sin redibujar ni recolorear, cuando el archivo del logo esté en el repo (hoy sólo existe `web/assets/marca/logo-tecnobear.svg`, de la marca anterior).
 

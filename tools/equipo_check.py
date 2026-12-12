@@ -51,10 +51,10 @@ def revisar():
 def main():
     errores = revisar()
     for e in errores:
-        print("✗", e)
+        print("ERROR:", e)
     if errores:
         return 1
-    print("✓ memoria y estado del equipo dentro de los topes")
+    print("OK: memoria y estado del equipo dentro de los topes")
     return 0
 
 
