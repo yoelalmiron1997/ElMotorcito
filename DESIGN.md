@@ -11,22 +11,36 @@ colors:
   text-muted: "#3F4752"
   primary: "#0095F6"
   primary-hover: "#00A8FF"
-  primary-pressed: "#0061A3"
+  primary-pressed: "#38BDF8"
   on-primary: "#082A4D"
+  primary-text: "#0061A3"
+  focus: "#0061A3"
   canvas-dark: "#041527"
   panel-dark: "#08223D"
   input-dark: "#0F3154"
-  hover-dark: "#133B63"
+  hover-dark: "#113659"
   border-dark: "#1E3A5F"
   text-dark: "#F1F5F9"
   text-muted-dark: "#94A3B8"
   primary-dark: "#00A8FF"
   primary-hover-dark: "#38BDF8"
-  primary-pressed-dark: "#0077CC"
+  primary-pressed-dark: "#0088D1"
   on-primary-dark: "#041527"
+  primary-text-dark: "#00A8FF"
+  focus-dark: "#00A8FF"
   success: "#10B981"
   warning: "#F59E0B"
   error: "#EF4444"
+  info: "#818CF8"
+  on-status: "#041527"
+  success-text: "#065F46"
+  warning-text: "#92400E"
+  error-text: "#B91C1C"
+  info-text: "#4F46E5"
+  success-text-dark: "#34D399"
+  warning-text-dark: "#FBBF24"
+  error-text-dark: "#FCA5A5"
+  info-text-dark: "#A5B4FC"
 typography:
   headline-lg:
     fontFamily: "Plus Jakarta Sans, system-ui, sans-serif"
@@ -136,7 +150,7 @@ components:
     width: "{spacing.rail-width}"
   nav-item-active:
     backgroundColor: "{colors.input}"
-    textColor: "{colors.primary-pressed}"
+    textColor: "{colors.primary-text}"
     rounded: "{rounded.md}"
   top-bar:
     backgroundColor: "{colors.panel}"
@@ -165,7 +179,7 @@ components:
 
 El sitio publicado todavía usa el sistema anterior (TecnoBear: verde lima sobre fondo oscuro industrial, Barlow Condensed e Inter), que vive en `web/style.css` y `web/home.css`. Este documento describe el sistema objetivo de El Motorcito (azul, App-first, claro y oscuro). Hasta que se haga el refactor App-first, el sitio no lo cumple; para trabajo nuevo, la autoridad es este documento y no esos CSS.
 
-Pendiente, a definir por arquitectura: cómo se activa el tema oscuro. El handoff (`Proposals/FRONTEND_HANDOFF.md`) pide `html.dark` (clase en `<html>`, como en los mockups con Tailwind `darkMode: "class"`); la web actual usa `html[data-theme="light"]` (`web/theme.js`, `web/home.css`, `web/style.css`, `web/calidad/calidad.css`). Este documento usa `html.dark` como notación, pero la decisión final (y la migración de `theme.js` y del selector de tema) no está tomada.
+**Mecanismo del tema (decidido, encargo 043):** atributo `data-theme="light" | "dark"` en `<html>`, como ya hace la web (`web/theme.js`, el script previo al pintado de cada página, `web/home.css`, `web/style.css`, `web/calidad/calidad.css`). `html.dark` (clase en `<html>`, Tailwind `darkMode: "class"`) queda solo como notación de los mockups del handoff (`Proposals/FRONTEND_HANDOFF.md`): no usamos Tailwind. En los tokens, `:root, [data-theme="light"]` es el claro y `[data-theme="dark"]` el oscuro (sin `:root`, para que una sección pueda forzar un tema); sin atributo manda el claro. Qué tema ve quien entra por primera vez lo decide el script previo al pintado: el del dispositivo (`prefers-color-scheme`) y después lo que elija con el selector (decisión D6, se aplica en #44).
 
 ## Overview
 
@@ -181,14 +195,14 @@ Pilares: precisión sin fricción (controles claros, textos cortos, secciones pl
 
 **Key Characteristics:**
 - App Shell persistente: rail de 240px, barra superior de 56px y, en el celular, barra inferior fija.
-- Azul como único color de marca; semánticos (verde, ámbar, rojo) sólo para estado.
+- Azul como único color de marca; semánticos (verde, ámbar, rojo, índigo) sólo para estado.
 - Separación por contraste tonal entre superficies y bordes de 1px; elevación mínima.
 - Plus Jakarta Sans para la interfaz y JetBrains Mono con cifras tabulares para todo dato técnico.
 - Radios medidos (4 / 8 / 12px, pills de 9999px sólo en filtros): piezas con chaflán suave, no cápsulas por todos lados.
 
 ## Colors
 
-Una rampa neutra azulada con un solo azul de acción. Los hex son los del briefing y del handoff; en caso de duda manda `Proposals/FRONTEND_HANDOFF.md`, sección 2.
+Una rampa neutra azulada con un solo azul de acción. La paleta es la del briefing y del handoff, ajustada donde no cumplía contraste (encargo 043, ver "Desvíos del briefing"). La autoridad es el frontmatter de este documento: si un valor cambia, cambia acá, en la tabla de "Contraste" y en `web/tokens.css` en el mismo PR.
 
 ### Tema claro (principal)
 - **Canvas** (`#F7F9FB`): fondo de la app.
@@ -198,24 +212,145 @@ Una rampa neutra azulada con un solo azul de acción. Los hex son los del briefi
 - **Borde** (`#BFC7D4`): bordes y divisores de 1px.
 - **Texto** (`#082A4D`): azul marino de marca, títulos y texto principal.
 - **Texto secundario** (`#3F4752`): labels, subtítulos, placeholders.
-- **Primario** (`#0095F6`): CTA, estados activos, foco. **Hover** `#00A8FF`. **Pressed** `#0061A3`.
+- **Primario** (`#0095F6`): relleno de CTA y de pill activa. **Hover** `#00A8FF`. **Pressed** `#38BDF8`. Texto sobre el relleno: **on-primary** `#082A4D`.
+- **Azul de texto** (`primary-text`, `#0061A3`): azul usado como texto (enlaces, ítem activo del rail, IDs de spec).
+- **Foco** (`focus`, `#0061A3`): anillo de foco.
 
 ### Tema oscuro
-- **Canvas** `#041527`, **Panel** `#08223D`, **Input / hover de controles** `#0F3154`, **Hover** `#133B63`, **Borde** `#1E3A5F`.
+- **Canvas** `#041527`, **Panel** `#08223D`, **Input / hover de controles** `#0F3154`, **Hover** `#113659`, **Borde** `#1E3A5F`.
 - **Texto** `#F1F5F9`, **Texto secundario** `#94A3B8`.
-- **Primario** `#00A8FF`, **Hover** `#38BDF8`, **Pressed** `#0077CC`.
+- **Primario** `#00A8FF`, **Hover** `#38BDF8`, **Pressed** `#0088D1`, **on-primary** `#041527`.
+- **Azul de texto** `#00A8FF`, **Foco** `#00A8FF`.
 
 ### Semánticos (ambos temas)
-- **Éxito** `#10B981`: listo para imprimir, test OK, specs en verde.
-- **Advertencia** `#F59E0B`: pared fina, revisar holgura, cuota por agotarse.
-- **Error** `#EF4444`: malla abierta, límite alcanzado, fallo.
+Los rellenos son iguales en los dos temas; el texto sobre un relleno de estado es **on-status** `#041527`. Para texto o ícono de estado sobre una superficie (canvas, panel, input, hover) se usan las variantes `-text`, que sí cambian con el tema.
+- **Éxito** `#10B981`: listo para imprimir, test OK, specs en verde. Texto: `#065F46` claro, `#34D399` oscuro.
+- **Advertencia** `#F59E0B`: pared fina, revisar holgura, cuota por agotarse. Texto: `#92400E` claro, `#FBBF24` oscuro.
+- **Error** `#EF4444`: malla abierta, límite alcanzado, fallo. Texto: `#B91C1C` claro, `#FCA5A5` oscuro.
+- **Info** `#818CF8` (índigo): avisos informativos. Texto: `#4F46E5` claro, `#A5B4FC` oscuro. Es índigo y no azul por la Regla del Azul Único: un "info" azul se confundiría con un enlace o un botón.
+
+### Desvíos del briefing
+Todos salen de calcular el contraste (ver "Contraste"):
+- **primary-pressed** claro: `#0061A3` → `#38BDF8`. Con texto `#082A4D` (decisión del dueño: azul marino sobre el azul, no blanco), ningún azul más oscuro que `#0095F6` llega a 4,5 (`#0061A3` daba 2,24). El pressed se aclara: junto con el `scale(0.98)` se lee como una tecla que se ilumina. El `#0061A3` pasa a `primary-text` y `focus`.
+- **primary-pressed** oscuro: `#0077CC` → `#0088D1` (con `#041527`, `#0077CC` daba 3,95).
+- **hover** oscuro: `#133B63` → `#113659` (con el original, el texto secundario daba 4,47 y el azul de texto 4,39 en filas con hover).
+- **Nuevos**: `primary-text`, `focus`, `info`, `on-status` y las variantes `-text`. Los semánticos del briefing no sirven como texto en claro (`#10B981` da 2,54 y `#F59E0B` 2,15 sobre blanco); sobre relleno de estado el texto es `#041527` (con `#082A4D` el rojo daba 3,85).
 
 ### Named Rules
 **Regla del Azul Único.** El azul primario es acción y estado activo: CTA, ítem activo del rail, pill activa, foco, enlaces de acción. No se usa para decorar grandes superficies ni como fondo de secciones.
 
-**Regla del Estado.** Verde, ámbar y rojo sólo comunican estado (con ícono o texto además del color, nunca sólo color). No se usan como acento de marca.
+**Regla del Estado.** Verde, ámbar, rojo e índigo sólo comunican estado (con ícono o texto además del color, nunca sólo color). No se usan como acento de marca.
 
-**Regla del Doble Tema.** Todo componente se escribe con tokens (`--bg-canvas`, `--bg-panel`, `--bg-input`, `--bg-hover`, `--border-subtle`, `--text-primary`, `--text-secondary`, `--brand-primary`, `--brand-hover`, `--brand-pressed`, `--on-primary`, `--status-ok`), definidos en `:root` y redefinidos bajo el selector del tema oscuro. Prohibido escribir hex sueltos en componentes.
+**Regla del Doble Tema.** Todo componente se escribe con tokens, nunca con hex sueltos. Cada clave de `colors:` del frontmatter es una custom property `--color-<clave>` (`--color-canvas`, `--color-primary`, `--color-on-primary`…). Las claves con sufijo `-dark` no generan nombre propio: son el valor de `--color-<clave sin -dark>` bajo el tema oscuro (`primary: "#0095F6"` y `primary-dark: "#00A8FF"` → `--color-primary` vale `#0095F6` en claro y `#00A8FF` en oscuro); las claves sin pareja `-dark` valen lo mismo en los dos temas. Las tipografías son `--font-ui` y `--font-mono`, con el `fontFamily` de `typography`. Se definen **solo** en `web/tokens.css`, con `:root, [data-theme="light"]` para el claro y `[data-theme="dark"]` para el oscuro; ningún otro CSS los redefine.
+
+Equivalencias con los nombres del handoff y de los mockups (para leerlos; en el código se usan los de la derecha):
+
+| Handoff / mockups | Token |
+|---|---|
+| `--bg-canvas` | `--color-canvas` |
+| `--bg-panel` | `--color-panel` |
+| `--bg-input` | `--color-input` |
+| `--bg-hover` | `--color-hover` |
+| `--border-subtle` | `--color-border` |
+| `--text-primary` | `--color-text` |
+| `--text-secondary` | `--color-text-muted` |
+| `--brand-primary` | `--color-primary` (relleno); como texto, `--color-primary-text`; como anillo, `--color-focus` |
+| `--brand-hover` | `--color-primary-hover` |
+| `--brand-pressed` | `--color-primary-pressed` (relleno); como texto, `--color-primary-text` |
+| `--on-primary` | `--color-on-primary` |
+| `--status-ok` | `--color-success` (relleno); como texto, `--color-success-text` |
+
+## Contraste
+
+Relaciones de contraste WCAG 2.x de cada par que usa la paleta, en los dos temas, calculadas con la fórmula de luminancia relativa sobre los HEX del frontmatter (no medidas en pantalla) y redondeadas a dos decimales. Mínimos: **4,5** para `texto` (ningún texto de la UI llega a "texto grande") y **3** para `no-texto` (anillo de foco, WCAG 1.4.11). El test de IDV-002 (`tests/motor/test_identidad.py`) recalcula cada fila desde el frontmatter y falla si un valor no coincide, no llega al mínimo o falta un par obligatorio: si se cambia un HEX, se actualiza esta tabla en el mismo PR.
+
+Superficies: `canvas`, `panel`, `input` y `hover`. El botón primario usa el mismo relleno en reposo y con foco (el foco agrega el anillo, no cambia el relleno), así que `on-primary` sobre `primary` cubre los dos estados.
+
+| Tema | Primer plano | Fondo | Tipo | Relación |
+|---|---|---|---|---|
+| claro | text | canvas | texto | 13,74 |
+| claro | text | panel | texto | 14,50 |
+| claro | text | input | texto | 12,46 |
+| claro | text | hover | texto | 11,80 |
+| claro | text-muted | canvas | texto | 8,91 |
+| claro | text-muted | panel | texto | 9,40 |
+| claro | text-muted | input | texto | 8,08 |
+| claro | text-muted | hover | texto | 7,65 |
+| claro | primary-text | canvas | texto | 6,14 |
+| claro | primary-text | panel | texto | 6,48 |
+| claro | primary-text | input | texto | 5,57 |
+| claro | primary-text | hover | texto | 5,28 |
+| claro | success-text | canvas | texto | 7,28 |
+| claro | success-text | panel | texto | 7,68 |
+| claro | success-text | input | texto | 6,61 |
+| claro | success-text | hover | texto | 6,26 |
+| claro | warning-text | canvas | texto | 6,72 |
+| claro | warning-text | panel | texto | 7,09 |
+| claro | warning-text | input | texto | 6,10 |
+| claro | warning-text | hover | texto | 5,77 |
+| claro | error-text | canvas | texto | 6,13 |
+| claro | error-text | panel | texto | 6,47 |
+| claro | error-text | input | texto | 5,56 |
+| claro | error-text | hover | texto | 5,27 |
+| claro | info-text | canvas | texto | 5,96 |
+| claro | info-text | panel | texto | 6,29 |
+| claro | info-text | input | texto | 5,41 |
+| claro | info-text | hover | texto | 5,12 |
+| claro | on-primary | primary | texto | 4,58 |
+| claro | on-primary | primary-hover | texto | 5,55 |
+| claro | on-primary | primary-pressed | texto | 6,77 |
+| claro | on-status | success | texto | 7,25 |
+| claro | on-status | warning | texto | 8,56 |
+| claro | on-status | error | texto | 4,89 |
+| claro | on-status | info | texto | 6,17 |
+| claro | focus | canvas | no-texto | 6,14 |
+| claro | focus | panel | no-texto | 6,48 |
+| claro | focus | input | no-texto | 5,57 |
+| claro | focus | hover | no-texto | 5,28 |
+| oscuro | text | canvas | texto | 16,79 |
+| oscuro | text | panel | texto | 14,67 |
+| oscuro | text | input | texto | 12,07 |
+| oscuro | text | hover | texto | 11,30 |
+| oscuro | text-muted | canvas | texto | 7,17 |
+| oscuro | text-muted | panel | texto | 6,27 |
+| oscuro | text-muted | input | texto | 5,16 |
+| oscuro | text-muted | hover | texto | 4,83 |
+| oscuro | primary-text | canvas | texto | 7,05 |
+| oscuro | primary-text | panel | texto | 6,16 |
+| oscuro | primary-text | input | texto | 5,07 |
+| oscuro | primary-text | hover | texto | 4,74 |
+| oscuro | success-text | canvas | texto | 9,57 |
+| oscuro | success-text | panel | texto | 8,36 |
+| oscuro | success-text | input | texto | 6,88 |
+| oscuro | success-text | hover | texto | 6,44 |
+| oscuro | warning-text | canvas | texto | 11,02 |
+| oscuro | warning-text | panel | texto | 9,63 |
+| oscuro | warning-text | input | texto | 7,92 |
+| oscuro | warning-text | hover | texto | 7,42 |
+| oscuro | error-text | canvas | texto | 9,69 |
+| oscuro | error-text | panel | texto | 8,47 |
+| oscuro | error-text | input | texto | 6,97 |
+| oscuro | error-text | hover | texto | 6,52 |
+| oscuro | info-text | canvas | texto | 9,23 |
+| oscuro | info-text | panel | texto | 8,06 |
+| oscuro | info-text | input | texto | 6,63 |
+| oscuro | info-text | hover | texto | 6,21 |
+| oscuro | on-primary | primary | texto | 7,05 |
+| oscuro | on-primary | primary-hover | texto | 8,59 |
+| oscuro | on-primary | primary-pressed | texto | 4,77 |
+| oscuro | on-status | success | texto | 7,25 |
+| oscuro | on-status | warning | texto | 8,56 |
+| oscuro | on-status | error | texto | 4,89 |
+| oscuro | on-status | info | texto | 6,17 |
+| oscuro | focus | canvas | no-texto | 7,05 |
+| oscuro | focus | panel | no-texto | 6,16 |
+| oscuro | focus | input | no-texto | 5,07 |
+| oscuro | focus | hover | no-texto | 4,74 |
+
+Pares que quedan fuera de la tabla, a propósito:
+- **`border`**: es decorativo. Los controles se identifican por su relleno y su rótulo, no por el borde de 1px.
+- **Rellenos de estado y `primary` como gráfico**: siempre van con texto o ícono además del color (Regla del Estado), y ese texto sí está en la tabla (`on-status`, `on-primary`, variantes `-text`).
+- **Controles deshabilitados**: exentos de contraste en WCAG.
 
 ## Typography
 
@@ -255,7 +390,7 @@ Una rampa neutra azulada con un solo azul de acción. Los hex son los del briefi
 
 ## Elevation & Depth
 
-La profundidad es tonal: `canvas` detrás, `panel` encima, `input` hundido, separados por bordes de 1px (`--border-subtle`) en ambos temas. Las tarjetas y controles no ganan sombra ni se levantan al hover: responden con cambio de fondo (`--bg-hover`) o de borde.
+La profundidad es tonal: `canvas` detrás, `panel` encima, `input` hundido, separados por bordes de 1px (`--color-border`) en ambos temas. Las tarjetas y controles no ganan sombra ni se levantan al hover: responden con cambio de fondo (`--color-hover`) o de borde.
 
 Sombras sólo en capas flotantes: modales, menús desplegables, toasts y el panel del menú móvil, suaves y cortas. Sin glows, sin halos de neón. Un blur de fondo no se usa.
 
@@ -275,27 +410,27 @@ El isotipo se usa a 32–36px con radio 8px en el rail; sin recortes en diagonal
 ## Components
 
 ### Botones
-- **Primario:** fondo `--brand-primary`, texto `--on-primary` (ver la Regla del Contraste), 8px de radio, 36px de alto en la barra superior (44px en celular), hover `--brand-hover`, pressed `--brand-pressed`. Uno por región de vista ("Nuevo diseño", "Abrir", "Descargar .3MF").
-- **Secundario:** fondo `--bg-panel`, borde de 1px, texto `--text-primary`; hover `--bg-hover`.
-- **Foco:** anillo de 2px en `--brand-primary` con 2px de separación, visible en todo elemento enfocable.
+- **Primario:** fondo `--color-primary`, texto `--color-on-primary` en todos los estados (ver la Regla del Contraste), 8px de radio, 36px de alto en la barra superior (44px en celular), hover `--color-primary-hover`, pressed `--color-primary-pressed`. Uno por región de vista ("Nuevo diseño", "Abrir", "Descargar .3MF").
+- **Secundario:** fondo `--color-panel`, borde de 1px, texto `--color-text`; hover `--color-hover`.
+- **Foco:** anillo de 2px en `--color-focus` con 2px de separación, visible en todo elemento enfocable.
 
 ### Pills y tabs de filtro
-Pills de 32px, 9999px de radio, `--bg-input` en reposo y `--brand-primary` con texto `--on-primary` cuando están activas (`aria-pressed` o `aria-selected`). Una sola activa por grupo (Todos, Hogar y Jardín, Eventos, Mascotas, Lotes y Negocio; en Makes: Más votados, Bambu Lab, Multicolor AMS, PLA Matte, PETG).
+Pills de 32px, 9999px de radio, `--color-input` en reposo y `--color-primary` con texto `--color-on-primary` cuando están activas (`aria-pressed` o `aria-selected`). Una sola activa por grupo (Todos, Hogar y Jardín, Eventos, Mascotas, Lotes y Negocio; en Makes: Más votados, Bambu Lab, Multicolor AMS, PLA Matte, PETG).
 
 ### Tarjeta de generador
 Panel de 12px de radio y borde de 1px. Miniatura isométrica o render real del propio generador (4:3), título, descripción de una línea, tags técnicos en mono y botón "Abrir". Los diez generadores reales: Macetas, Mate con hueco, Sopa de letras 3D, Topper para tortas, Chapitas, Trofeos, Banda de recibida, Llaveros con nombre, Medallas y Llavero desde tu logo. Los renders de cada herramienta viven en `web/assets/herramientas/`; no se usan imágenes de los mockups.
 
 ### Rail y navegación
-Ítem de 8px de radio, ícono Material Symbols más texto; el activo lleva fondo `--bg-input`, texto en `--brand-pressed` en claro y `--brand-primary` en oscuro, `font-weight` 600, borde sutil y el símbolo con `FILL` 1. En celular, la barra inferior repite las cuatro rutas con ícono y rótulo corto.
+Ítem de 8px de radio, ícono Material Symbols más texto; el activo lleva fondo `--color-input`, texto en `--color-primary-text`, `font-weight` 600, borde sutil y el símbolo con `FILL` 1. En celular, la barra inferior repite las cuatro rutas con ícono y rótulo corto.
 
 ### Widget de plan
 Anclado al pie del rail. Plan gratis: barra de progreso de la cuota diaria (5 descargas por día por herramienta), enlace a Premium. Plan Premium: badge "Premium · sin límite de descargas". Sin precios (no existen). El texto exacto se define con el dueño del producto.
 
 ### Buscador, selector de impresora y toggle de tema
-Buscador de 36px con ícono, `--bg-input`, atajo `⌘K` en mono. Selector de impresora con punto de estado y valor en mono. El toggle Claro/Oscuro es un botón con `aria-pressed` y nombre accesible; su mecanismo (clase o atributo) está pendiente (ver Estado).
+Buscador de 36px con ícono, `--color-input`, atajo `⌘K` en mono. Selector de impresora con punto de estado y valor en mono. El toggle Claro/Oscuro es un botón con `aria-pressed` y nombre accesible; cambia el atributo `data-theme` de `<html>` y guarda la elección (ver Estado).
 
 ### KPI y tablas
-Tarjetas KPI de 12px de radio con el valor en JetBrains Mono. Tablas de Colecciones y de Trazabilidad: encabezado en `label-sm`, filas separadas por bordes de 1px, hover `--bg-hover`, IDs de spec (`AUT-001`, `WEB-004`) en mono y en el azul de texto (`--brand-pressed` en claro, `--brand-primary` en oscuro), badge `PASS` en `--status-ok` con texto además del color.
+Tarjetas KPI de 12px de radio con el valor en JetBrains Mono. Tablas de Colecciones y de Trazabilidad: encabezado en `label-sm`, filas separadas por bordes de 1px, hover `--color-hover`, IDs de spec (`AUT-001`, `WEB-004`) en mono y en el azul de texto (`--color-primary-text`), badge `PASS` con relleno `--color-success` y texto `--color-on-status` (el texto, además del color).
 
 ### Feed de Makes y Feedback
 Tarjeta con foto de la pieza impresa, badge de impresora y filamento en mono, usuario del maker, enlace "Abrir base" al generador de origen y contador de votos. Las fotos se suben sin datos EXIF/GPS (se borran antes de subir) y con límite diario; la nota técnica se muestra en mono. Ideas de Feedback con botón de voto y pill de estado.
@@ -313,7 +448,7 @@ Transiciones cortas (120–200 ms) de color y fondo; el único desplazamiento es
 - **Do** usar azul sólo para acción y estado activo, y los semánticos sólo para estado, siempre con texto o ícono además del color.
 - **Do** componer los datos técnicos (mm, capas, IDs, cuotas) en JetBrains Mono con cifras tabulares.
 - **Do** separar superficies por tono y bordes de 1px; sombras sólo en capas flotantes.
-- **Do** mantener contraste WCAG AA en ambos temas, foco visible en cada control, `prefers-reduced-motion` respetado y cero scroll horizontal en 390px. **Regla del Contraste** (relaciones calculadas con la fórmula WCAG, no medidas en pantalla): el blanco sobre `#0095F6` da ~3,2:1 y sobre `#00A8FF` ~2,6:1, así que **no se usa texto blanco sobre el azul de marca** en ningún tamaño de la UI (para WCAG, "texto grande" empieza en 18,66px en negrita o 24px; ningún botón ni pill llega). Sobre un relleno azul el texto es `--on-primary`: `#082A4D` en claro (~4,6:1 sobre `#0095F6`) y `#041527` en oscuro (~7,0:1 sobre `#00A8FF`). En tema claro, el azul usado como texto (enlaces, ítem activo, IDs de spec) es `--brand-pressed` (`#0061A3`, ~6,5:1 sobre blanco), nunca `#0095F6` (~3,2:1). Los mockups usan blanco sobre azul: si el dueño prefiere texto blanco, el relleno tiene que pasar a `#0061A3`; queda a decidir.
+- **Do** mantener contraste WCAG AA en ambos temas, foco visible en cada control, `prefers-reduced-motion` respetado y cero scroll horizontal en 390px. **Regla del Contraste** (relaciones calculadas con la fórmula WCAG, no medidas en pantalla): el blanco sobre `#0095F6` da ~3,2:1 y sobre `#00A8FF` ~2,6:1, así que **no se usa texto blanco sobre el azul de marca** en ningún tamaño de la UI (para WCAG, "texto grande" empieza en 18,66px en negrita o 24px; ningún botón ni pill llega). Sobre un relleno azul el texto es `--color-on-primary` en reposo, hover, pressed y foco: `#082A4D` en claro (4,58:1 sobre `#0095F6`, el piso: por eso el pressed se aclara a `#38BDF8`) y `#041527` en oscuro (7,05:1 sobre `#00A8FF`). El azul usado como texto (enlaces, ítem activo, IDs de spec) es `--color-primary-text` (`#0061A3` en claro, 6,48:1 sobre blanco; `#00A8FF` en oscuro), nunca `#0095F6` en claro (3,17:1). El texto o ícono de estado sobre una superficie usa las variantes `-text`, y sobre un relleno de estado, `--color-on-status`. Los mockups usan blanco sobre azul: no se copia (decisión del dueño, D4 del encargo 043). Todas las relaciones están en la tabla de "Contraste".
 - **Do** conservar HTML, CSS y JS sin framework y con módulos ES, y los `data-testid` existentes, que son contrato con los tests.
 - **Do** usar el isotipo "M" isométrica con cubo flotante, sin redibujar ni recolorear, cuando el archivo del logo esté en el repo (hoy sólo existe `web/assets/marca/logo-tecnobear.svg`, de la marca anterior).
 
