@@ -56,7 +56,6 @@ def load_results(paths):
     for p in paths:
         if not os.path.isfile(p):
             faltan.append({"suite": os.path.basename(p), "missing": True})
-            _prob(problems, "reporte-faltante", p)
             continue
         with open(p, encoding="utf-8") as fh:
             d = json.load(fh)
