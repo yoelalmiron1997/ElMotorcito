@@ -35,4 +35,4 @@ specs:
       trae el bloque reparto (shard, de, coleccion, huella, elegidos, errores_coleccion).
     prioridad: alta
     nivel: motor
-    estado: pendiente
+    estado: activa
