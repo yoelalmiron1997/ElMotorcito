@@ -1,15 +1,74 @@
 area: Identidad visual
 prefijo: IDV
 specs:
+  - id: IDV-001
+    titulo: Los tokens de web/tokens.css son los de DESIGN.md y nadie más los define
+    descripcion: >
+      Los colores y las tipografías de la marca El Motorcito se escriben una sola vez, en
+      DESIGN.md, y se consumen desde CSS como custom properties (--color-<clave>, --font-ui,
+      --font-mono) definidas solo en web/tokens.css. Así no vuelve a pasar lo de los cinco
+      bloques de tokens que se pisan en web/style.css.
+    criterio: >
+      Por cada clave de colors en DESIGN.md hay un --color-<clave> con ese valor en el bloque
+      claro de web/tokens.css, y por cada <clave>-dark el mismo --color-<clave> con ese valor en
+      el bloque oscuro, sin variables de más ni de menos; --font-ui y --font-mono son las
+      familias de typography; ningún otro .css ni <style> de web/ declara --color- o --font-.
+    prioridad: alta
+    nivel: web
+    estado: pendiente
+  - id: IDV-002
+    titulo: Cada par de la paleta cumple WCAG AA en los dos temas y está en la tabla
+    descripcion: >
+      Todo texto, ícono y anillo de foco de la marca se lee bien en claro y en oscuro,
+      incluido el botón primario en reposo, hover, apretado y con foco. La sección Contraste de
+      DESIGN.md tiene una fila por par con su relación calculada, y un test la recalcula desde
+      los HEX del documento para que no se desactualice.
+    criterio: >
+      Para cada fila de la tabla de contraste de DESIGN.md, la relación WCAG 2.x calculada con
+      los colores del frontmatter da al menos 4,5 (texto) o 3 (no-texto) y difiere de la anotada
+      en menos de 0,01; y están todos los pares obligatorios en los dos temas (texto, texto
+      secundario, azul de texto y textos de estado sobre las cuatro superficies; on-primary sobre
+      primary, primary-hover y primary-pressed; on-status sobre los cuatro rellenos de estado;
+      foco sobre las cuatro superficies).
+    prioridad: alta
+    nivel: web
+    estado: activa
   - id: IDV-003
     titulo: Las tipografías de marca están en el repo, con licencia y dentro del presupuesto
     descripcion: >
-      Plus Jakarta Sans y JetBrains Mono (variables, solo caracteres latinos) viven en
-      web/fonts/ junto con su licencia, y web/tokens.css las declara sin depender de ningún CDN.
+      Plus Jakarta Sans y JetBrains Mono se sirven desde el propio sitio (sin CDN), con su
+      licencia al lado y sin hacer pesada la carga.
     criterio: >
-      Existen los dos woff2 (firma wOF2), cada uno pesa 80 KB o menos y entre los dos 150 KB o
-      menos; cada uno tiene su LICENSE-*.txt con "SIL OPEN FONT LICENSE"; cada @font-face de
-      tokens.css apunta a un archivo existente con font-display swap y ninguna url() es absoluta.
+      En web/fonts/ están los dos woff2 (firma wOF2), cada uno de 80 KB o menos y los dos juntos
+      150 KB o menos, cada uno con su LICENSE-*.txt de la SIL Open Font License; cada @font-face de
+      web/tokens.css apunta a un archivo existente, con font-display swap y sin URL absolutas.
     prioridad: media
     nivel: rendimiento
     estado: activa
+  - id: IDV-004
+    titulo: La lámina de marca muestra paleta, tipografías y ejemplos en claro y oscuro
+    descripcion: >
+      Una página interna del sitio (/marca/, sin enlace en el menú y con noindex) junta la
+      paleta con sus HEX, las tipografías y ejemplos aplicados (botón, tarjeta de generador y
+      barra superior) en los dos temas a la vez, para que el dueño apruebe la marca mirándola.
+    criterio: >
+      Al abrir /marca/ en el sitio armado no hay errores de consola; en el tema claro y en el
+      oscuro hay una muestra por token cuyo color calculado coincide con el HEX escrito y con
+      DESIGN.md, las dos tipografías cargadas y los tres ejemplos visibles; todas las peticiones
+      son del mismo origen y a 390 px no hay scroll horizontal.
+    prioridad: media
+    nivel: web
+    estado: pendiente
+  - id: IDV-005
+    titulo: El logo existe en todas sus variantes y formatos
+    descripcion: >
+      A partir del archivo del dueño, el logo de El Motorcito está en web/assets/marca/ en sus
+      variantes (principal, horizontal, isotipo, un color) y formatos de uso (SVG, PNG y
+      favicon), y el isotipo se distingue a 16 px.
+    criterio: >
+      Existen todas las variantes; ningún SVG tiene <text>, <tspan>, <image> ni href a otro
+      origen; hay PNG de 512, 192 y 32 px con canal alfa y favicon.ico con cuadros de 16, 32 y
+      48; el cuadro de 16 tiene entre 15 % y 85 % de píxeles opacos y al menos dos colores.
+    prioridad: media
+    nivel: web
+    estado: pendiente
