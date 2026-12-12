@@ -20,3 +20,19 @@ specs:
     prioridad: media
     nivel: web
     estado: activa
+  - id: QA-004
+    titulo: El reparto en shards no pierde ni repite tests
+    descripcion: >
+      La batería se puede partir en varias máquinas (pytest --shard K/N) para que el CI
+      termine antes, sin que ningún test quede sin correr ni corra dos veces.
+    criterio: >
+      Para una misma colección y un mismo tests/duraciones.json, los N shards forman una
+      partición exacta (la unión es toda la colección), disjunta (ningún test en dos
+      shards) y determinista (el mismo reparto en cada corrida); los tests de un archivo
+      que comparten un fixture propio de scope module, class o package caen en el mismo
+      shard; un test que no figura en las duraciones pesa el resto de su suite; con más
+      shards que unidades, los que quedan vacíos terminan bien. El reporte de cada shard
+      trae el bloque reparto (shard, de, coleccion, huella, elegidos, errores_coleccion).
+    prioridad: alta
+    nivel: motor
+    estado: pendiente
