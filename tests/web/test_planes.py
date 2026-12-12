@@ -117,6 +117,9 @@ def test_coleccion_guardar_abrir_y_borrar(browser, base_url):
     pg.keyboard.press("Escape")
     # otro diseño en la página; abrir el guardado lo vuelve a poner (y se puede deshacer)
     nombres("Mateo")
+    # el historial mira cada 250 ms: si el armado de «abrir» cae en el mismo tic que el de «Mateo», ese
+    # paso no se anota nunca. Esperar a que «Mateo» sea el último paso registrado antes de abrir.
+    pg.wait_for_function("JSON.parse(window.__historial.claves.at(-1))[0].nombres === 'Mateo'")
     pg.locator(T % "btn-coleccion").click()
     pg.wait_for_selector("[data-testid=coleccion][open]")
     i = [pg.locator(T % ("col-item-%d" % k)).inner_text() for k in range(5)].index(
