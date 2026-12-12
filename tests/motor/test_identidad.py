@@ -150,3 +150,85 @@ def test_fuentes_de_marca():
     # Ninguna url() de todo el archivo es absoluta (sin CDN).
     for u in re.findall(r"url\(\s*['\"]?([^'\")]+?)['\"]?\s*\)", css_sin_comentarios):
         assert not re.match(r"^(?:[a-z][a-z0-9+.-]*:|//|/)", u, flags=re.I), "url absoluta: " + u
+
+
+def _tokens():
+    """Declaraciones --color-*/--font-* de web/tokens.css por tema: {"claro": {...}, "oscuro": {...}}."""
+    with open(os.path.join(WEB, "tokens.css"), encoding="utf-8") as f:
+        css = re.sub(r"/\*.*?\*/", "", f.read(), flags=re.S)
+    css = re.sub(r"@font-face\s*\{.*?\}", "", css, flags=re.S)
+    temas = {}
+    for selector, cuerpo in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        selector = " ".join(selector.split())
+        tema = {':root, [data-theme="light"]': "claro", '[data-theme="dark"]': "oscuro"}.get(selector)
+        assert tema, "selector inesperado en tokens.css: %r" % selector
+        assert tema not in temas, "bloque repetido: " + selector
+        decls = re.findall(r"(--[\w-]+)\s*:\s*([^;]+?)\s*;", cuerpo)
+        nombres = [n for n, _ in decls]
+        assert len(nombres) == len(set(nombres)), "variable repetida en " + selector
+        temas[tema] = dict(decls)
+    assert set(temas) == set(TEMAS), "faltan bloques de tema: %s" % sorted(temas)
+    return temas
+
+
+def _familia(texto):
+    """Lista de familias sin comillas ni espacios de más, para comparar --font-* con fontFamily."""
+    return [p.strip().strip("'\"").strip() for p in texto.split(",")]
+
+
+@pytest.mark.spec("IDV-001")
+def test_tokens_igual_a_design():
+    """web/tokens.css repite DESIGN.md: cada clave de colors es --color-<clave> (claro, y oscuro con
+    su -dark), sin variables de más ni de menos; --font-* son los fontFamily de typography."""
+    esperado = colores()
+    temas = _tokens()
+    errores = []
+    for tema in TEMAS:
+        hechos = {n: v for n, v in temas[tema].items() if n.startswith("--color-")}
+        for clave, valor in esperado[tema].items():
+            nombre = "--color-" + clave
+            if nombre not in hechos:
+                errores.append("%s: falta %s" % (tema, nombre))
+            elif hechos[nombre].upper() != valor.upper():
+                errores.append("%s: %s vale %s y DESIGN.md dice %s" % (tema, nombre, hechos[nombre], valor))
+        for nombre in hechos:
+            if nombre[len("--color-"):] not in esperado[tema]:
+                errores.append("%s: %s no está en DESIGN.md" % (tema, nombre))
+
+    tipografia = yaml.safe_load(_design().split("---\n", 2)[1])["typography"]
+    familias = {"--font-ui": tipografia["headline-lg"]["fontFamily"], "--font-mono": tipografia["label-lg"]["fontFamily"]}
+    for estilo, datos in tipografia.items():
+        if datos["fontFamily"] not in familias.values():
+            errores.append("typography.%s usa una familia sin token: %s" % (estilo, datos["fontFamily"]))
+    claro = {n: v for n, v in temas["claro"].items() if n.startswith("--font-")}
+    for nombre, familia in familias.items():
+        if nombre not in claro:
+            errores.append("falta %s" % nombre)
+        elif _familia(claro[nombre]) != _familia(familia):
+            errores.append("%s vale %s y DESIGN.md dice %s" % (nombre, claro[nombre], familia))
+    for nombre in claro:
+        if nombre not in familias:
+            errores.append("%s no está en DESIGN.md" % nombre)
+    assert not [n for n in temas["oscuro"] if n.startswith("--font-")], "--font-* va solo en el bloque claro"
+    assert not errores, "\n".join(errores)
+
+
+@pytest.mark.spec("IDV-001")
+def test_solo_tokens_define_colores():
+    """Ningún .css ni <style> de web/ declara --color-* o --font-* fuera de web/tokens.css."""
+    declara = re.compile(r"(?<![\w-])--(?:color|font)-[\w-]*\s*:")
+    culpables = []
+    for base, _, archivos in os.walk(WEB):
+        for nombre in archivos:
+            ruta = os.path.join(base, nombre)
+            rel = os.path.relpath(ruta, WEB).replace(os.sep, "/")
+            if rel == "tokens.css" or not nombre.endswith((".css", ".html")):
+                continue
+            with open(ruta, encoding="utf-8") as f:
+                texto = f.read()
+            if nombre.endswith(".html"):
+                texto = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", texto, flags=re.S | re.I))
+            texto = re.sub(r"/\*.*?\*/", "", texto, flags=re.S)
+            if declara.search(texto):
+                culpables.append(rel)
+    assert not culpables, "declaran --color-/--font- fuera de tokens.css: %s" % ", ".join(sorted(culpables))
