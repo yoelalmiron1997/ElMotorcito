@@ -1,9 +1,54 @@
-# Herramientas de TecnoBear · Eden3D Studio
+# El Motorcito 🇦🇷
 
 [![Calidad y GitHub Pages](https://github.com/yoelalmiron1997/ElMotorcito/actions/workflows/calidad.yml/badge.svg)](https://github.com/yoelalmiron1997/ElMotorcito/actions/workflows/calidad.yml)
 
-Configurador web de **macetas paramétricas para impresión 3D (FDM, PLA)** de Eden3D:
-elegís diseño, tamaño, plato con autorriego y drenaje, lo ves en 3D y bajás el 3MF.
+**El Motorcito** es una plataforma web de **generadores 3D paramétricos para impresión 3D**
+(FDM, PLA): elegís el modelo, lo personalizás, lo ves en 3D y bajás el 3MF o STL listo para
+la impresora. Todo corre en el navegador: no hay que instalar nada.
+
+🌐 **Web:** https://yoelalmiron1997.github.io/ElMotorcito/
+
+> Antes se llamaba *TecnoBear / Eden3D Studio*. El repositorio pasó de `eden3d` a
+> `ElMotorcito`, y la web, de `/eden3d/` a `/ElMotorcito/`. Algunos nombres internos (archivos `eden_*`,
+> la variable `EDEN3D_SITE`, la marca de agua "Eden3D") todavía conservan el nombre anterior;
+> el cambio de marca en la web se sigue en las issues #43 y #44.
+
+## Generadores
+
+| Generador | Qué hace | Abrir |
+|---|---|---|
+| Macetas | Macetas paramétricas con plato de autorriego, plantas y patitas | [macetas.html](https://yoelalmiron1997.github.io/ElMotorcito/macetas.html) |
+| Mate con hueco | Mates imperiales con el hueco exacto del inserto | [mate.html](https://yoelalmiron1997.github.io/ElMotorcito/mate.html) |
+| Sopa de letras 3D | Sopas de letras en piezas de rompecabezas que encastran | [sopa.html](https://yoelalmiron1997.github.io/ElMotorcito/sopa.html) |
+| Topper para tortas | Toppers de una sola pieza, con años y vista en la torta | [topper.html](https://yoelalmiron1997.github.io/ElMotorcito/topper.html) |
+| Chapitas | Chapitas con el nombre de tu perro o gato | [chapita.html](https://yoelalmiron1997.github.io/ElMotorcito/chapita.html) |
+| Trofeos | Trofeos de dos piezas para torneos y eventos | [trofeo.html](https://yoelalmiron1997.github.io/ElMotorcito/trofeo.html) |
+| Banda de recibida | El collar de cuentas con tu texto | [banda.html](https://yoelalmiron1997.github.io/ElMotorcito/banda.html) |
+| Llaveros con nombre | Tandas de llaveros por cantidad, acomodados en placas | [llaveros.html](https://yoelalmiron1997.github.io/ElMotorcito/llaveros.html) |
+| Medallas | Tandas de medallas con estrellas, texto adelante y atrás | [medallas.html](https://yoelalmiron1997.github.io/ElMotorcito/medallas.html) |
+| Llavero desde tu logo | Llavero de dos caras a partir de una imagen | [logo.html](https://yoelalmiron1997.github.io/ElMotorcito/logo.html) |
+
+Y además: el **[tablero de calidad](https://yoelalmiron1997.github.io/ElMotorcito/calidad/)**, con cada requisito y los tests que lo verifican.
+
+## Cuentas, planes y comunidad
+
+* **Cuentas** con Supabase: registro con email (nombre, apellido, cumpleaños e impresora) o
+  con **Google**. Roles: usuario, **Pro / Premium** y **admin** (panel `admin.html`).
+  Configuración: [docs/SUPABASE.md](docs/SUPABASE.md); esquema y permisos (RLS) en
+  `supabase/esquema.sql`.
+* **Planes**: gratis, 5 descargas por día en cada herramienta; **Premium**, sin límite y con
+  **colecciones** de hasta 5 diseños guardados por herramienta. Los límites los controla la
+  base de datos, no la web.
+* **Historial** en cada generador: deshacer y rehacer los cambios.
+* **Makes de la comunidad**: en cada generador, fotos de lo que otros imprimieron. Para subir hace falta una cuenta
+  (hasta 5 por día); la foto se achica y se le borran los datos EXIF/GPS antes de subirla;
+  con 3 denuncias se oculta sola y el admin decide.
+* **Feedback**: un botón en todas las páginas para dejar ideas, avisar errores, votar y responder.
+
+## Macetas
+
+Configurador de **macetas paramétricas**: elegís diseño, tamaño, plato con autorriego y
+drenaje, lo ves en 3D y bajás el 3MF.
 
 * **20 plantas en 3D**, agrupadas por tipo (**una por tipo**, hasta 4 por maceta):
   * suculentas: echeveria, haworthia, aloe, jade, lithops;
@@ -41,13 +86,11 @@ elegís diseño, tamaño, plato con autorriego y drenaje, lo ves en 3D y bajás 
 * Panel con textos cortos y secciones plegables, pensado para el celular.
 * **Foto** de producto 1080×1350 (formato Instagram) con un clic.
 
-* **Cuentas y roles** (Supabase): usuario, **Pro** (paquete extra: cambia el texto de
+* **Cuentas y roles**: usuario, **Pro** (además cambia el texto de
   la marca de agua) y **admin** (panel `admin.html` con roles y cobertura de la marca
   en cada maceta). Configuración: [docs/SUPABASE.md](docs/SUPABASE.md).
 * **Perfil** (nombre, dónde vive, oficio, impresora, Instagram, "Sobre vos" y una foto o
-  una de 16 imágenes minimalistas prediseñadas) y **feedback de la comunidad**: un botón
-  en todas las páginas para dejar ideas, avisar lo que no anda o comentar, sumarse y
-  responder a lo de los demás (tablas con RLS en `supabase/esquema.sql`).
+  una de 16 imágenes minimalistas prediseñadas).
 * **Marca de agua personalizada**: texto libre (letras, números, acentos, ñ y signos)
   grabado en la base; un test arma los 17 diseños con textos de prueba y verifica que
   ninguna pieza se rompa.
@@ -119,22 +162,6 @@ Tercera herramienta: **sopas de letras para imprimir, cortadas en piezas que enc
 * Vista 3D con piezas separables y la **solución** resaltada; vista 2D de la sopa.
   Descarga en 3MF (una pieza por objeto, acomodadas en la cama) o STL. Para letras de
   otro color: cambio de filamento a la altura de la base.
-
-* **Web (home de herramientas):** https://yoelalmiron1997.github.io/ElMotorcito/
-* **Sopa de letras 3D:** https://yoelalmiron1997.github.io/ElMotorcito/sopa.html
-* **Mate con hueco:** https://yoelalmiron1997.github.io/ElMotorcito/mate.html
-* **Topper para tortas:** https://yoelalmiron1997.github.io/ElMotorcito/topper.html
-* **Chapitas para collares:** https://yoelalmiron1997.github.io/ElMotorcito/chapita.html
-* **Trofeos para eventos:** https://yoelalmiron1997.github.io/ElMotorcito/trofeo.html
-* **Banda de recibida:** https://yoelalmiron1997.github.io/ElMotorcito/banda.html
-* **Generador de macetas:** https://yoelalmiron1997.github.io/ElMotorcito/macetas.html
-* **Llaveros con nombre:** https://yoelalmiron1997.github.io/ElMotorcito/llaveros.html
-* **Medallas:** https://yoelalmiron1997.github.io/ElMotorcito/medallas.html
-* **Llavero desde tu logo:** https://yoelalmiron1997.github.io/ElMotorcito/logo.html
-* **Tablero de calidad:** https://yoelalmiron1997.github.io/ElMotorcito/calidad/
-
-> © 2026 Eden3D — Yoel Almirón. **Todos los derechos reservados.** El repositorio es
-> público para poder verse, pero no es código abierto: ver [LICENSE](LICENSE).
 
 ### Topper para tortas
 
@@ -225,6 +252,38 @@ Séptima herramienta: **el collar de cuentas de recibida con tu texto** (`web/ba
   en 3MF (todas las cuentas; cada disco con sus partes disco y letras para AMS) o un ZIP con
   un STL por pieza y un LEEME con las cantidades.
 
+### Llaveros con nombre
+
+Octava herramienta: **tandas de llaveros por cantidad** (`web/llaveros.html`, motor
+`engine/llavero_core.py`).
+
+* Una **lista de nombres con su cantidad** (`Lucas x10`): genera todos de una vez.
+* El llavero **sigue el contorno del nombre**, con el ojal a la izquierda.
+* **En relieve** o con los dos colores **en la misma capa** (A1 mini con AMS lite).
+* Todo **acomodado en la cama**, en una o varias placas, con vista de cada placa en la impresora.
+* Descarga en **3MF por placa** o STL.
+
+### Medallas
+
+Novena herramienta: **tandas de medallas para eventos** (`web/medallas.html`, motor
+`engine/medalla_core.py`).
+
+* Por **cantidad**, con estrellas y texto como en la foto de referencia, y el espacio entre estrellas ajustable.
+* Un color, el relieve de otro color, o **los dos colores en la misma capa** (AMS).
+* **Texto atrás** de la medalla.
+* Placas, 3MF, STL y cotizador; **doble clic** en la vista para verla en grande.
+
+### Llavero desde tu logo
+
+Décima herramienta: **un llavero de dos caras a partir de una imagen** (`web/logo.html`,
+motor `web/logo-motor.js`).
+
+* Se sube el logo, se separan los colores y se arma el llavero con el **agujero debajo del
+  contorno**, sin tocar el dibujo.
+* **Bordes lisos**: contornos suavizados, sin escalones de grilla, para menos retracciones.
+* Misma capa (AMS) o en relieve.
+* Trae un ejemplo y el texto para pedirle el logo a ChatGPT.
+
 En todas las herramientas la vista 3D se mira **desde todos los ángulos**: la cámara gira
 libre (también por debajo; la mesa y el escenario se esconden para ver la base) y hay
 botones Frente, Atrás, Izq., Der., Arriba, Abajo, 3/4 y 360°.
@@ -239,7 +298,9 @@ engine/          motor paramétrico en Python puro (el mismo que usa Grasshopper
                  chapita_core.py / chapita_web.py: motor de las Chapitas para collares
                  trofeo_core.py / trofeo_web.py: motor de los Trofeos para eventos
                  banda_core.py / banda_web.py: motor de la Banda de recibida
+                 llavero_core.py / medalla_core.py: Llaveros y Medallas
 web/             página estática: visor three.js + motor corriendo en el navegador (Pyodide)
+supabase/        esquema de la base: cuentas, planes, colecciones, feedback y makes
 specs/           requisitos con ID (Spec-Driven Development)
 tests/motor/     pytest: geometría, autorriego (booleanas exactas), exportación, licencia
 tests/web/       Playwright: la web de punta a punta, con el motor real
@@ -285,6 +346,10 @@ python tools/spec_matrix.py --strict --resultados reports/motor.json reports/web
 *Settings → Pages → Build and deployment → Source: **GitHub Actions***.
 
 ## Licencia
+
+© 2026 Yoel Almirón — El Motorcito. **Todos los derechos reservados.** El repositorio es
+público para poder verse, pero no es código abierto.
+
 
 Propietaria, todos los derechos reservados: [LICENSE](LICENSE). Las bibliotecas de
 terceros conservan sus licencias: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
