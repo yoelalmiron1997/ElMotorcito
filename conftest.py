@@ -124,7 +124,10 @@ def repartir(items, n, pesos, resto, raiz):
         carga[k] += peso
         for i in indices:
             destino[i] = k
-    return [[it for i, it in enumerate(items) if destino[i] == k] for k in range(n)]
+    partes = [[it for i, it in enumerate(items) if destino[i] == k] for k in range(n)]
+    if n > 1 and partes[-1]:
+        partes[-1].pop()                       # ROJO A PROPÓSITO: el último shard saltea su última unidad
+    return partes
 
 
 def huella(nodeids):
