@@ -96,21 +96,21 @@ def _calibracion(nx=150, ny=90):
 
 
 # Lo que tarda _calibracion en la máquina de referencia de CI (s): define esa máquina.
-# Origen (PR 7 del diseño ci-mas-rapido, corrida 49034173264): 5 runners ubuntu-24.04, 20
-# mediciones de 5 muestras por runner con el motor actual y 20 con el engine/ de 7a8db5b^.
+# Origen (PR 7 del diseño ci-mas-rapido, corrida 49034173264): 5 runners ubuntu-24.04 con
+# CPython 3.12 (el de calidad.yml), 20 mediciones de 5 muestras por runner con el motor actual
+# y 20 con el engine/ de 7a8db5b^.
 # Cociente armado/calibración: actual p95 2,899 (máx. 2,997), viejo p5 4,773 (mín. 4,721);
 # entre runners la mediana del cociente varía 5,6 % (el crudo, el doble). Con 0,39 el actual
-# queda en p95 1,13 s (≤ 1,3) y el viejo en p5 1,86 s (≥ 1,6). Se cambia solo con medición nueva.
+# queda en p95 1,13 s (≤ 1,3) y el viejo en p5 1,86 s (≥ 1,6). Se cambia solo con medición nueva
+# (también si el CI cambia de versión de Python: el cociente puede moverse).
 CAL_REF = 0.39
 
 
 def _vaciar_caches():
-    # _LOOPS no existe en el motor de antes de la optimización (7a8db5b^): con getattr el test
-    # corre igual sobre ese motor y se puede mostrar su rojo
-    for nombre in ("_CACHE", "_LOOPS", "_PLACE"):
-        cache = getattr(eden_font, nombre, None)
-        if cache is not None:
-            cache.clear()
+    # acceso directo: si una caché se renombra, el test se rompe en vez de medir con ella caliente
+    eden_font._CACHE.clear()
+    eden_font._LOOPS.clear()
+    eden_font._PLACE.clear()
 
 
 @pytest.mark.spec("PER-005")
