@@ -56,9 +56,10 @@ instalación limpia.
 
 ## Ramas
 
-- `main`: producción (GitHub Pages). **Solo la persona dueña del producto hace merge a `main`.**
-- `Mantra-Development`: desarrollo. Entra todo lo aprobado (PASA del Analista sobre el SHA exacto
-  + CI en verde sobre ese mismo commit). Integra la Coordinadora.
+- `main`: producción (GitHub Pages). **Nosotros nunca mergeamos a `main`.** Para promover, se abre
+  un PR **en borrador** `Mantra-Development` → `main`; el **team-leader** lo revisa y hace el merge.
+- `Mantra-Development`: desarrollo. Es la única rama donde mergeamos nosotros: entra todo lo
+  aprobado (PASA del Analista sobre el SHA exacto + CI en verde sobre ese mismo commit). Integra la Coordinadora.
 - Trabajo: una rama por PR, cortada de `Mantra-Development` (`feature/…`, `fix/…`, `docs/…`,
   `equipo/…`), cada obrero en su propio worktree. Los PR apuntan a `Mantra-Development`.
 

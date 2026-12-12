@@ -8,7 +8,8 @@ decide con preguntas cerradas, todo se revisa con evidencia y lo que aprendemos 
 
 | Rol | Quién | Qué hace | Qué NO hace |
 |---|---|---|---|
-| **Dueño del producto** | La persona | Decide el negocio, aprueba encargos, hace el merge a `main`. | No programa ni revisa código. |
+| **Dueño del producto** | La persona | Decide el negocio y aprueba encargos. | No programa ni revisa código. |
+| **Team-leader** | Persona, fuera de este equipo | Revisa el PR en borrador `Mantra-Development` → `main` y hace el merge a `main`. | — |
 | **Consultor + Coordinadora** | La sesión principal de Claude | Madura ideas con el dueño, escribe el encargo, lleva la cola, pasa encargos al Arquitecto, integra a `Mantra-Development` lo aprobado. | No diseña lo técnico ni programa piezas del encargo. |
 | **Arquitecto** | Agente [`arquitecto`](../../.claude/agents/arquitecto.md) | Por encargo, escribe el diseño en 6 partes, lo parte en PR chicos y elige modelo por PR. Decide lo técnico. | No revisa PR. |
 | **Obreros** | Agente [`obrero`](../../.claude/agents/obrero.md), uno por PR | Implementan un PR chico con sus tests, en su worktree. | No deciden alcance: preguntan hacia arriba. |
@@ -32,12 +33,15 @@ prototipador) se agregan cuando un problema real lo pida, con su decisión en
 6. **Revisión** (Analista) → [veredicto](plantillas/veredicto.md) como comentario en el PR, sobre el SHA exacto.
 7. **Integración** (Coordinadora) → merge a `Mantra-Development` en el orden del diseño, solo con
    PASA + CI verde sobre ese mismo SHA.
-8. **Promoción** (Dueño) → merge de `Mantra-Development` a `main` (publica la web).
+8. **Promoción** (Coordinadora + team-leader) → la Coordinadora abre un PR **en borrador**
+   `Mantra-Development` → `main`; el team-leader lo revisa y hace el merge (publica la web).
+   Nosotros nunca mergeamos a `main`.
 9. **Al usuario** → README / Novedades actualizados en el mismo PR: no hay «terminado» sin eso.
 
 ## Ramas (decisión D3)
 
-`feature/…` → PR → **`Mantra-Development`** (integra la Coordinadora) → PR → **`main`** (merge de la persona).
+`feature/…` → PR → **`Mantra-Development`** (integra la Coordinadora; único merge nuestro) →
+PR en borrador → **`main`** (revisa y mergea el team-leader).
 
 ## Memoria del proyecto
 
