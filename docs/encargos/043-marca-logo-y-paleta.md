@@ -23,6 +23,9 @@ Desbloquea: #44 (pasar las páginas a la marca nueva).
 - **D3.** #44 es solo colores, nombre y logo sobre la estructura actual de las páginas. La
   estructura App-first del handoff va en otra issue, más adelante.
 - **D4.** Botones y pills azules: texto azul marino `#082A4D` sobre `#0095F6`, no texto blanco.
+- **D5.** El dueño trae el isotipo y el logo con el nombre, los dos en SVG (para el PR 5).
+- **D6.** En la primera visita, el tema es el del dispositivo (`prefers-color-scheme`); después
+  manda el selector. Se aplica en #44.
 
 ## Propuesta por etapas
 1. **Paleta y tipografía** (no depende del logo): tokens definitivos para claro y oscuro, tabla de
