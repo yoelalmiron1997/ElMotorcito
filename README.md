@@ -282,11 +282,11 @@ Undécima herramienta: **bolitas de Navidad con nombre y motivo, en dos mitades 
 (`web/navidad.html`, motor `engine/navidad_core.py`).
 
 * Una **lista de nombres con su cantidad** (`Lucas x2`): sale una bolita por nombre, acomodadas en la cama.
-* **Diámetro** de 50 a 100 mm, nombre con acentos y ñ en relieve, y motivo copo de nieve, estrella, rayas o ninguno.
+* **Diámetro** de 50 a 100 mm, nombre con acentos y ñ en relieve, y motivo copo de nieve, estrella o rayas, o sin motivo.
 * Dos mitades (frente y dorso) con **argolla** para colgar, pensadas para imprimirse **sin soportes**; la holgura del encastre se ajusta.
 * Un color, o dos (texto y motivo aparte; hace falta un sistema multicolor, AMS). No tiene «misma capa»: sobre una esfera el relieve cruza decenas de capas.
 * 3MF por placa o STL; vista 3D de la bolita y de las placas en la impresora.
-* La miniatura de la portada es una vista 3D del propio generador, no una imagen de una pieza real.
+* La miniatura de la portada es una escena 3D armada aparte, con mallas del motor (tres bolitas colgadas), con el cartel «Vista 3D»; no es una imagen de una pieza real.
 
 ### Llavero desde tu logo
 

@@ -43,7 +43,7 @@ def test_navidad_esta_en_la_web_y_la_base():
 
 @pytest.mark.spec("NAV-009")
 def test_navidad_esta_en_el_servidor_y_en_el_armado_del_sitio():
-    """Los trae el PR del motor: hasta que entre, este test queda en rojo."""
+    """Los trae el PR del motor."""
     assert re.search(r'"navidad":\s*"navidad_web"', _leer("server", "api.py"))
     armado = _leer("tools", "build_site.py")
     assert '"navidad_core.py"' in armado and '"navidad_web.py"' in armado

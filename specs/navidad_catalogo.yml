@@ -30,8 +30,8 @@ specs:
   - id: NAV-011
     titulo: La portada tiene la tarjeta de las bolitas, con su miniatura y su pop-up
     descripcion: >
-      La tarjeta aparece entre los generadores de Personalización, la miniatura es una vista 3D del propio
-      generador (no se hace pasar por una foto) y el pop-up abre la página.
+      La tarjeta aparece entre los generadores de Personalización, la miniatura es una escena 3D armada
+      aparte con mallas del motor (no se hace pasar por una foto) y el pop-up abre la página.
     criterio: >
       La portada muestra 11 tarjetas y la de navidad aparece al filtrar por Personalización; la imagen carga, la
       de 1200 por 675 pesa menos de 200 KB y la de 600 por 338, menos de 70 KB; el alt empieza con «Vista 3D» y

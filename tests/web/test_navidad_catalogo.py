@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # © 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
 """Bolitas de Navidad: catálogo y cuentas (NAV-010, NAV-011; CA8 y CA9 del encargo 040). La página sale del PR de la
-página y la miniatura de la segunda vuelta: hasta entonces estos tests quedan en rojo."""
+página y la miniatura."""
 import base64
 import io
 import json
@@ -119,7 +119,8 @@ def test_tarjeta_pop_up_y_miniatura_en_la_portada(browser, base_url):
     # el texto alternativo dice vista 3D (ni «foto» ni «impres»); la tarjeta y el pop-up, ni «foto», «impresa» ni «probado»
     alt = pg.locator(T % "tool-imagen-navidad").get_attribute("alt")
     assert alt.startswith("Vista 3D") and "foto" not in alt.lower() and "impres" not in alt.lower(), alt
-    visible = card.inner_text()
+    tarjeta = pg.locator(".tb-card[data-id=navidad]")           # la tarjeta entera: título, descripción y rubros
+    visible = tarjeta.inner_text()
     card.click()
     modal = pg.locator(T % "popup-navidad")
     assert modal.is_visible()

@@ -177,6 +177,8 @@ puente del frente. Reno y pino son dos contornos más en `motivo()`.
    de DESIGN.md), y se guardan `navidad.webp` (1200 × 675) y `navidad_600.webp` (600 × 338).
 4. El `alt` empieza con «Vista 3D de…». Ni el `alt`, ni la tarjeta, ni el pop-up dicen «foto» o «impresa».
 
+**Cambio pedido por el dueño (2026-12-13):** en lugar de la vista del generador, la miniatura es una escena con tres bolitas armada aparte con mallas del motor, con el mismo cartel «Vista 3D». Los pasos 1 y 2 ya no valen tal cual; el `alt`, el cartel y los pesos siguen.
+
 No entra en `tools/marca/miniaturas.json`: esa lista compara contra originales con lima y acá no hay. No se suma
 una herramienta al repo para una sola imagen; el PR describe los pasos. Cuando haya una foto real, se cambia.
 
@@ -188,7 +190,7 @@ Descartable, en Pyodide sobre Node en esta PC. **No** es el tiempo del navegador
 
 | Qué | 50 mm | 80 mm | 100 mm |
 |---|---|---|---|
-| Mallas cerradas (4 motivos × sin texto, «Sofía», «María Ángeles Muñoz») | 12 de 12 | 12 de 12 | 12 de 12 |
+| Mallas cerradas (3 motivos y sin motivo × sin texto, «Sofía», «María Ángeles Muñoz») | 12 de 12 | 12 de 12 | 12 de 12 |
 | Armar una bolita | hasta 0,14 s | hasta 0,17 s | hasta 0,19 s |
 | 3MF de una bolita | 114 a 360 KB | 185 a 518 KB | 207 a 581 KB |
 | STL de una bolita | 0,7 a 1,9 MB | 1,1 a 2,7 MB | 1,4 a 3,1 MB |
@@ -255,7 +257,7 @@ navegador no encuentra el motor), `server/api.py` (`MODULOS`), `specs/navidad.ym
 
 | Spec | Qué | Cómo se mide |
 |---|---|---|
-| NAV-001 | Mallas cerradas y nada suelto (CA1) | Diámetros 50, 63, 80 y 100 × 4 motivos × con y sin texto: cada cáscara cerrada, volumen positivo, z mínimo 0. Por cáscara del relieve, todos los vértices del piso entre `R − 2` y `R`. **El área de las letras coincide con la del contorno rellenado en grilla, ±2 %** (atrapa letras que desaparecen con la malla cerrada). Para `topper_core.Grilla`, corré el origen una fracción: con coordenadas enteras se saltea filas. |
+| NAV-001 | Mallas cerradas y nada suelto (CA1) | Diámetros 50, 63, 80 y 100 × 3 motivos y sin motivo × con y sin texto: cada cáscara cerrada, volumen positivo, z mínimo 0. Por cáscara del relieve, todos los vértices del piso entre `R − 2` y `R`. **El área de las letras coincide con la del contorno rellenado en grilla, ±2 %** (atrapa letras que desaparecen con la malla cerrada). Para `topper_core.Grilla`, corré el origen una fracción: con coordenadas enteras se saltea filas. |
 | NAV-002 | Encastre (CA2) | 50 a 100 cada 5, holgura 0,1, 0,2 y 0,4: se sacan los perfiles de las **mallas devueltas**, se pasa el dorso a la posición armada, se muestrea cada 0,1 mm. Ningún punto del dorso adentro del frente; distancia entre cilindros `h` ±0,03 y entre conos 0,15 ±0,03. |
 | NAV-003 | Sin soportes (CA3) | Por triángulo de `FRENTE` y `DORSO` que mira abajo, sin los de la cama: ángulo con la vertical de 45,5° o menos. Los horizontales solo pueden ser un disco de Ø 10 o menos. Pared mínima 1,95. Con la argolla, todo apoya en z = 0. |
 | NAV-004 | Argolla (CA4) | Agujero de 5,0 ±0,05; corte del anillo por su centro de 7,5 mm² o más; el cuello entra 0,8 mm o más en el canto y ningún vértice pasa de `R − 1,2`. |
@@ -310,7 +312,7 @@ en la descripción va qué cambia respecto de ella.
 ## 6. Impacto en el usuario
 
 - Tarjeta nueva en la portada y página propia. README con la sección «Bolitas de Navidad».
-- El pop-up cuenta: nombre con acentos, cuatro motivos, dos mitades que encastran, argolla, sin soportes, por cantidad.
+- El pop-up cuenta: nombre con acentos, tres motivos o sin motivo, dos mitades que encastran, argolla, sin soportes, por cantidad.
 - **Para el dueño al publicar:** correr `supabase/esquema.sql` antes de mergear a `main`.
 
 ### Pregunta para el dueño (no frena a los obreros)
