@@ -49,7 +49,7 @@ specs:
       Un color da FIGURA y BASE; dos colores da además DETALLE (del grosor al grosor + relieve,
       con el cambio de filamento en `cambio_mm`) y TEXTO; el STL es binario y se llama
       Trofeo-<Figura>-<Texto>_<PIEZA>.stl; el 3MF trae dos objetos en la cama (figura y base),
-      cada uno con sus partes, y los metadatos de licencia de TecnoBear.
+      cada uno con sus partes, y los metadatos de licencia de El Motorcito.
     prioridad: media
     nivel: motor
     estado: activa

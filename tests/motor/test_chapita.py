@@ -125,7 +125,7 @@ def test_descargas():
     assert name == "Chapita-Gato-Michi.3mf"
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         m = z.read("3D/3dmodel.model").decode()
-    assert m.count("<component ") == 2 and "TecnoBear" in m and "LicenseTerms" in m
+    assert m.count("<component ") == 2 and '<metadata name="Designer">El Motorcito</metadata>' in m and "LicenseTerms" in m
     with pytest.raises(ValueError):
         cw.export_stl({"nombre": "Roma"}, "LETRAS")
     assert len(cw.info()["formas"]) == 12

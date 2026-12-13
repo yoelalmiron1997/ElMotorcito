@@ -325,14 +325,14 @@ def pdf(cuerpo):
         raise Error(500, "No se pudo armar el PDF.")
     paginas = r.stdout.count(b"/Type /Page\n") or r.stdout.count(b"/Type /Page ") or 1
     s = cuerpo.get("summary") or cuerpo["datos"]["summary"]
-    sku = "".join(c for c in str(s.get("sku", "TecnoBear")) if c.isalnum() or c in "-_")[:80] or "TecnoBear"
+    sku = "".join(c for c in str(s.get("sku", "ElMotorcito")) if c.isalnum() or c in "-_")[:80] or "ElMotorcito"
     nombre = "%s_%s.pdf" % (sku, "guia" if tipo == "guia" else "consideraciones")
     return nombre, r.stdout, paginas
 
 
 # ------------------------------------------------------------------ HTTP
 class Manejador(BaseHTTPRequestHandler):
-    server_version = "TecnoBear"
+    server_version = "ElMotorcito"
     timeout = 30                       # socket: corta conexiones que no mandan nada
     sys_version = ""
     protocol_version = "HTTP/1.1"
@@ -417,7 +417,7 @@ def main():
     srv = ThreadingHTTPServer(("0.0.0.0", PUERTO), Manejador)
     srv.daemon_threads = True
     srv.request_queue_size = 64
-    print("TecnoBear API en :%d · %d procesos del motor" % (PUERTO, WORKERS), flush=True)
+    print("El Motorcito API en :%d · %d procesos del motor" % (PUERTO, WORKERS), flush=True)
     try:
         srv.serve_forever()
     finally:

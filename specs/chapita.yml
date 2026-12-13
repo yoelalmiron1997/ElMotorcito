@@ -47,7 +47,7 @@ specs:
       Studio (A1 mini con AMS lite, A1 / P1 / X1 con AMS u otra impresora).
     criterio: >
       El STL es binario y se llama Chapita-<Forma>-<Nombre>_<PIEZA>.stl; el 3MF trae un
-      objeto con un componente por pieza y los metadatos de licencia de TecnoBear, centrado
+      objeto con un componente por pieza y los metadatos de licencia de El Motorcito, centrado
       en la cama de la impresora elegida (90 mm para la A1 mini, 128 mm para 256 mm), y un
       Metadata/model_settings.config que asigna la placa al filamento 1 y las letras al 2
       (Bambu Studio las abre así, verificado en Bambu Studio 2.2 con la A1 mini).

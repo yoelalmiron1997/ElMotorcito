@@ -21,7 +21,7 @@ import trofeo_core as tr
 import cotizador
 
 VERSION = "1.0.0"
-LICENSE_NOTE = ("© TecnoBear — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
+LICENSE_NOTE = ("© El Motorcito — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
                 "Prohibida la venta o redistribución del archivo.")
 
 
@@ -84,7 +84,7 @@ def export_stl(opts, pieza="FIGURA"):
             name = "%s_%s.stl" % (_sku(o), nombre)
             from eden_core import write_stl
             path = _tmp(name)
-            write_stl(path, V, F, name="TecnoBear Trofeo (c) Yoel Almiron - uso personal")
+            write_stl(path, V, F, name="El Motorcito Trofeo (c) Yoel Almiron - uso personal")
             with open(path, "rb") as fh:
                 data = fh.read()
             os.remove(path)
@@ -113,8 +113,8 @@ def export_3mf(opts):
     o = _normal(opts)
     r = tr.construir(o)
     sku = _sku(o)
-    meta = {"Title": sku, "Designer": "TecnoBear", "Copyright": "© TecnoBear — Yoel Almirón.",
-            "LicenseTerms": LICENSE_NOTE, "Application": "TecnoBear Trofeos %s" % VERSION,
+    meta = {"Title": sku, "Designer": "El Motorcito", "Copyright": "© El Motorcito — Yoel Almirón.",
+            "LicenseTerms": LICENSE_NOTE, "Application": "El Motorcito Trofeos %s" % VERSION,
             "CreationDate": time.strftime("%Y-%m-%d")}
     grupos = [("FIGURA", ("FIGURA", "DETALLE")), ("BASE", ("BASE", "TEXTO"))]
     por_nombre = {n: (V, F) for n, V, F in r["piezas"]}

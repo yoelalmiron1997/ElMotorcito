@@ -17,8 +17,23 @@ specs:
     titulo: Los archivos llevan la autoría
     descripcion: Los 3MF/STL descargados identifican al autor y el uso permitido.
     criterio: >
-      Los metadatos del 3MF incluyen Copyright con "Eden3D" y los términos de uso
-      personal; el STL lleva "Eden3D" en el encabezado.
+      En los 9 generadores, los metadatos del 3MF dicen El Motorcito (Designer y Copyright
+      empiezan con ese nombre, y Application donde existe) junto a los términos de uso
+      personal, y nada dice TecnoBear; fuera del SKU, tampoco Eden3D. El STL es binario
+      (84 bytes más 50 por triángulo), su encabezado de 80 bytes es ASCII, empieza con
+      "El Motorcito" y no con "solid", y no nombra a TecnoBear ni a Eden3D. La geometría no
+      cambia. La marca grabada en la pieza (Eden3D) no entra: es el issue #72.
     prioridad: alta
+    nivel: motor
+    estado: activa
+  - id: LIC-003
+    titulo: El servidor se presenta como El Motorcito
+    descripcion: >
+      El servidor de descargas usa el nombre de la marca en lo que se ve de afuera: el nombre del
+      PDF cuando el pedido no trae SKU, el encabezado Server de las respuestas y el aviso de arranque.
+    criterio: >
+      El nombre por defecto del PDF y server_version son "ElMotorcito" y el aviso de arranque dice
+      "El Motorcito API"; ninguno nombra a TecnoBear.
+    prioridad: baja
     nivel: motor
     estado: activa
