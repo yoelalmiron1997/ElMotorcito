@@ -222,6 +222,22 @@ def procesar(cfg, nombre, reg, carpeta=None, escribir=True):
     return datos, nuevo, info
 
 
+def guardar(cfg):
+    """Escribe el JSON legible: una linea por miniatura y, en las huellas, una por imagen."""
+    j = lambda v: json.dumps(v, ensure_ascii=False)
+    lineas = ["{", " \"base\": %s," % j(cfg["base"]), " \"grilla\": %s," % j(cfg["grilla"]), " \"miniaturas\": {"]
+    items = list(cfg["miniaturas"].items())
+    for i, (n, r) in enumerate(items):
+        lineas.append("  %s: %s%s" % (j(n), j(r), "," if i < len(items) - 1 else ""))
+    lineas += [" },", " \"huellas\": {"]
+    items = list(cfg["huellas"].items())
+    for i, (n, r) in enumerate(items):
+        lineas.append("  %s: %s%s" % (j(n), j(r), "," if i < len(items) - 1 else ""))
+    lineas += [" }", "}"]
+    with open(JSON, "w", encoding="utf-8") as f:
+        f.write("\n".join(lineas) + "\n")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--lamina", metavar="DIR", help="deja antes.png y despues.png en DIR")
@@ -239,9 +255,7 @@ def main():
             total[1] += len(nuevo)
             print("%-14s %7d -> %7d bytes" % (nombre, len(datos), len(nuevo)))
     print("total %d -> %d bytes (%+.1f %%)" % (total[0], total[1], 100.0 * (total[1] - total[0]) / total[0]))
-    with open(JSON, "w", encoding="utf-8") as f:
-        json.dump(cfg, f, ensure_ascii=False, indent=1)
-        f.write("\n")
+    guardar(cfg)
     if args.lamina:
         os.makedirs(args.lamina, exist_ok=True)
         for nombre_png, fuente in (("antes.png", antes), ("despues.png", despues)):
