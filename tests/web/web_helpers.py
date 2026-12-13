@@ -5,11 +5,13 @@ import json
 READY_MS = 180_000
 
 
-def open_app(browser, base_url, viewport=(1360, 900), role=None, path="macetas.html", users=None):
+def open_app(browser, base_url, viewport=(1360, 900), role=None, path="macetas.html", users=None, color_scheme=None):
     """Abre el generador. role = None (simula la web sin cuentas configuradas, descarga
-    libre) o "visitante" / "usuario" / "pro" / "admin" con un login simulado (sólo localhost)."""
+    libre) o "visitante" / "usuario" / "pro" / "admin" con un login simulado (sólo localhost).
+    color_scheme ("light" / "dark") es el tema del dispositivo; sin él, el que traiga el navegador."""
+    opciones = {"color_scheme": color_scheme} if color_scheme else {}
     ctx = browser.new_context(viewport={"width": viewport[0], "height": viewport[1]},
-                              accept_downloads=True)
+                              accept_downloads=True, **opciones)
     if True:
         mock = {"role": role or "sin-cuentas", "email": "%s@eden3d.test" % role}
         if users:

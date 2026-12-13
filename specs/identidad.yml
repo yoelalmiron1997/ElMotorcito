@@ -79,3 +79,100 @@ specs:
     prioridad: media
     nivel: web
     estado: activa
+  - id: IDV-006
+    titulo: "Cada página se presenta como El Motorcito: título, descripción, og:*, íconos, logo, pie y tema"
+    descripcion: >
+      Las 14 páginas (la portada, las 10 herramientas, administración, el tablero de calidad y la licencia)
+      dicen El Motorcito donde se las nombra: pestaña, vista previa al compartir, pie y logo. El logo es el
+      isotipo claro u oscuro según el tema, y la primera visita toma el tema del dispositivo.
+    criterio: >
+      En cada página el título es "<Herramienta> · El Motorcito" (la portada, "Herramientas de El Motorcito"), la
+      descripción y el copyright no nombran a TecnoBear ni a Eden3D, hay favicon.ico y el favicon SVG de la marca
+      (archivos que existen), una precarga de Plus Jakarta Sans, tokens.css antes de style.css y dos theme-color
+      con el canvas claro y el oscuro de DESIGN.md. Las 10 herramientas y la portada traen og:site_name, og:type,
+      og:locale es_AR, og:title y og:description iguales al título y la descripción, y og:image con la dirección
+      absoluta del isotipo de 512 px. El script del tema es idéntico en las 14, va antes de pintar y deja siempre
+      data-theme en light o dark. El logo es un elemento marca-iso con el isotipo claro (y el oscuro con el tema
+      oscuro), no una imagen de TecnoBear. La portada no tiene el lema "Despertá tu tecnología" y el anillo dice
+      EL MOTORCITO. En el navegador, sin tema guardado se ve el del dispositivo, el guardado manda y el botón de
+      tema actualiza el theme-color; en 390 px las otras 13 no tienen scroll horizontal (administración,
+      que ya desborda, lo arregla el PR 3 con IDV-007).
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: IDV-007
+    titulo: Los generadores, admin, calidad y licencia usan los colores y las tipografías de la marca
+    descripcion: >
+      Las 10 herramientas, administración, el tablero de calidad y la licencia usan los tokens de la marca y sus
+      tipografías, sin los colores ni las fuentes de TecnoBear. Lo implementa el PR 3 del diseño 044.
+    criterio: >
+      A definir al implementarla (diseño 044, PR 3): por página y tema, fondo, texto, botón primario, foco y
+      familia calculados coinciden con DESIGN.md.
+    prioridad: alta
+    nivel: web
+    estado: pendiente
+  - id: IDV-008
+    titulo: La portada usa la marca y no muestra el lema viejo
+    descripcion: >
+      La portada usa los tokens y las tipografías de la marca en los dos temas y no muestra el lema viejo.
+      Lo implementa el PR 4 del diseño 044.
+    criterio: >
+      A definir al implementarla (diseño 044, PR 4): colores y familia por tema; sin lema en el texto ni en el
+      anillo; el hero no se solapa a 1360 ni a 390 px.
+    prioridad: alta
+    nivel: web
+    estado: pendiente
+  - id: IDV-009
+    titulo: Los colores que se eligen para la pieza no dependen de la marca
+    descripcion: >
+      Pasar la interfaz al azul no cambia los colores que el usuario elige para su pieza ni lo que se exporta.
+      Lo implementa el PR 3 del diseño 044.
+    criterio: >
+      A definir al implementarla (diseño 044, PR 3): las opciones y los colores por defecto de cada herramienta
+      son los de la foto tomada de 71074dc.
+    prioridad: alta
+    nivel: web
+    estado: pendiente
+  - id: IDV-010
+    titulo: Los PDF usan el nombre y los colores de la marca
+    descripcion: >
+      La guía de impresión y la guía del producto dicen El Motorcito y usan los colores del tema claro de la
+      marca. Lo implementa el PR 6 del diseño 044.
+    criterio: >
+      A definir al implementarla (diseño 044, PR 6): los dos PDF dicen El Motorcito y PDF_MARCA coincide con
+      DESIGN.md.
+    prioridad: media
+    nivel: web
+    estado: pendiente
+  - id: IDV-011
+    titulo: No hay colores de interfaz fuera de tokens.css
+    descripcion: >
+      Una guarda en la batería falla si aparece un color de interfaz fuera de tokens.css; los de la pieza 3D y
+      el visor van en una lista de excepciones justificada. Lo implementa el PR 7 del diseño 044.
+    criterio: >
+      A definir al implementarla (diseño 044, PR 7): HEX y rgb() en CSS, HTML y JS de web/ contra la lista de
+      excepciones; falla también si una excepción sobra.
+    prioridad: alta
+    nivel: web
+    estado: pendiente
+  - id: IDV-012
+    titulo: El nombre TecnoBear solo queda en los enlaces a las redes
+    descripcion: >
+      Una guarda en la batería falla si "TecnoBear" aparece fuera de los enlaces a Instagram y YouTube, la clave
+      del cotizador guardada en el navegador y las líneas de copyright. Lo implementa el PR 7 del diseño 044.
+    criterio: >
+      A definir al implementarla (diseño 044, PR 7): búsqueda sin distinguir mayúsculas en web/.
+    prioridad: alta
+    nivel: web
+    estado: pendiente
+  - id: IDV-013
+    titulo: Los textos cumplen AA en los dos temas y ninguna página desborda a 390 px
+    descripcion: >
+      Se mide el contraste real de botones, enlaces, textos suaves, avisos y diálogos de las 14 páginas en claro y
+      oscuro, y que ninguna desborde a 390 px. Lo implementa el PR 7 del diseño 044.
+    criterio: >
+      A definir al implementarla (diseño 044, PR 7): relación de contraste mínima 4,5 (3 para no-texto) y sin
+      scroll horizontal, a 1360 y 390 px.
+    prioridad: alta
+    nivel: web
+    estado: pendiente
