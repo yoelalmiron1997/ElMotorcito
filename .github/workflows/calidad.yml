@@ -62,10 +62,15 @@ jobs:
       - name: Dependencias
         run: pip install -r requirements-dev.txt
 
+      # la lista de tests va a un archivo: un caso de test_mate_deco.py trae 700 000 bytes en
+      # su id y el log del runner no aguanta esa línea (la primera corrida se colgó ahí)
       - name: Colección de tests (sin correrlos)
-        run: >
-          python -m pytest tests/motor tests/web --collect-only -q
-          --resultados reports/coleccion.json --suite coleccion
+        run: |
+          mkdir -p reports
+          python -m pytest tests/motor tests/web --collect-only -q \
+            --resultados reports/coleccion.json --suite coleccion > reports/coleccion.txt \
+            || { echo "::error::falló la colección"; tail -n 40 reports/coleccion.txt | cut -c1-300; exit 1; }
+          tail -n 3 reports/coleccion.txt | cut -c1-300
 
       - name: Gate estático de specs
         run: >
