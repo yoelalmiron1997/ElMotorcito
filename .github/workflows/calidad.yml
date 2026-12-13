@@ -1,7 +1,9 @@
 # © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
-# Forma (docs/disenos/ci-mas-rapido.md 3.1): motor ×2 y web ×6 en paralelo (shards de
+# Forma (docs/disenos/ci-mas-rapido.md 3.1): `cambios` decide si corren las baterías (PR de
+# solo docs: no) y controla la memoria del equipo; motor ×2 y web ×6 en paralelo (shards de
 # conftest.py, --shard K/N); `calidad` une los reportes con la lista explícita de esperados
-# y corre el gate; `deploy` publica Pages solo desde main.
+# y corre el gate; `control-docs` reemplaza todo eso en un PR de solo docs; `deploy` publica
+# Pages solo desde main.
 name: Calidad y GitHub Pages
 
 on:
@@ -18,8 +20,72 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Decide si corren las baterías (tools/ci_cambios.py, 3.5 del diseño) y controla la memoria
+  # del equipo en todo PR. Solo stdlib: sin setup-python, alcanza el python3 del runner.
+  cambios:
+    name: Cambios (¿solo docs?)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      baterias: ${{ steps.filtro.outputs.baterias }}
+    steps:
+      # fetch-depth 2: el commit de merge del PR y su primer padre (la punta de la base)
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: ¿Corren las baterías?
+        id: filtro
+        run: python3 tools/ci_cambios.py
+
+      # el filtro ya escribió su salida: si esto falla, el job queda en rojo pero decidió igual
+      - name: Memoria del equipo (topes de estado e índice)
+        run: |
+          if [ -f tools/equipo_check.py ]; then python3 tools/equipo_check.py; else echo "::notice::sin tools/equipo_check.py"; fi
+
+  # PR de solo docs: control de specs sin correr tests (QA-006). No usa Node ni Chromium.
+  control-docs:
+    name: Control de specs (solo docs)
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.baterias == 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Dependencias
+        run: pip install -r requirements-dev.txt
+
+      # la lista de tests va a un archivo: un caso de test_mate_deco.py trae 700 000 bytes en
+      # su id y el log del runner no aguanta esa línea (la primera corrida se colgó ahí)
+      # motor y web por separado, como en las baterías: comparten nombres de archivo
+      # (test_mate.py, test_sopa.py...) y en una sola corrida pytest los confunde
+      - name: Colección de tests (sin correrlos)
+        run: |
+          mkdir -p reports
+          for s in motor web; do
+            python -m pytest tests/$s --collect-only -q \
+              --resultados reports/coleccion-$s.json --suite $s > reports/coleccion-$s.txt \
+              || { echo "::error::falló la colección de $s"; tail -n 40 reports/coleccion-$s.txt | cut -c1-300; exit 1; }
+            tail -n 1 reports/coleccion-$s.txt | cut -c1-300
+          done
+
+      - name: Gate estático de specs
+        run: >
+          python tools/spec_matrix.py --strict --solo-coleccion
+          --resultados reports/coleccion-motor.json reports/coleccion-web.json
+          --out reports/coleccion-matriz.json --resumen-md "$GITHUB_STEP_SUMMARY"
+
   motor:
     name: Motor (shard ${{ matrix.shard }}/2)
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.baterias != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -71,6 +137,8 @@ jobs:
 
   web:
     name: Web (shard ${{ matrix.shard }}/6)
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.baterias != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -135,9 +203,10 @@ jobs:
 
   calidad:
     name: Calidad (gate + tablero)
-    needs: [motor, web]
+    needs: [cambios, motor, web]
     # corre aunque se caiga un shard (el gate lo marca); no si se canceló la corrida entera
-    if: ${{ !cancelled() }}
+    # ni en un PR de solo docs (ahí corre control-docs)
+    if: ${{ !cancelled() && needs.cambios.outputs.baterias != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -155,13 +224,6 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-
-      # hasta el PR 5 (job `cambios`), condicional: el archivo llegó con el #47
-      - name: Memoria del equipo (topes de estado e índice)
-        id: equipo
-        continue-on-error: true
-        run: |
-          if [ -f tools/equipo_check.py ]; then python tools/equipo_check.py; else echo "::notice::sin tools/equipo_check.py"; fi
 
       - name: Dependencias
         run: |
@@ -222,9 +284,9 @@ jobs:
           path: _site
 
       - name: Resultado
-        if: always() && (needs.motor.result != 'success' || needs.web.result != 'success' || steps.gate.outcome != 'success' || steps.equipo.outcome != 'success')
+        if: always() && (needs.cambios.result != 'success' || needs.motor.result != 'success' || needs.web.result != 'success' || steps.gate.outcome != 'success')
         run: |
-          echo "::error title=Resultado::motor=${{ needs.motor.result }} web=${{ needs.web.result }} gate=${{ steps.gate.outcome }} equipo=${{ steps.equipo.outcome }}"
+          echo "::error title=Resultado::cambios=${{ needs.cambios.result }} motor=${{ needs.motor.result }} web=${{ needs.web.result }} gate=${{ steps.gate.outcome }}"
           # cada test en rojo como anotación (se leen por la API aunque los logs no estén a mano)
           python tools/fallas_ci.py reports/motor-1-junit.xml reports/motor-2-junit.xml \
             reports/web-1-junit.xml reports/web-2-junit.xml reports/web-3-junit.xml \

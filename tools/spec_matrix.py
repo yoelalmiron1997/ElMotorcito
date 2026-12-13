@@ -4,7 +4,7 @@
 
     python tools/spec_matrix.py --resultados reports/motor.json reports/web.json \
         --out _site/calidad/data.json [--historial-previo URL_o_archivo] \
-        [--resumen-md $GITHUB_STEP_SUMMARY] [--strict]
+        [--resumen-md $GITHUB_STEP_SUMMARY] [--strict] [--solo-coleccion]
 
 Estados por spec activa: ok (todos sus tests pasan) | falla | sin-tests.
 Con --strict sale con código 1 si hay specs activas sin tests o en falla, tests
@@ -129,9 +129,17 @@ def previous_history(src):
         return []
 
 
-def build(specs_dir, results, prev=None):
+def build(specs_dir, results, prev=None, solo_coleccion=False):
+    """`solo_coleccion`: los reportes vienen de pytest --collect-only y un test
+    `coleccionado` cuenta como cubierto (control estático, QA-006). Sin eso, un
+    `coleccionado` es `test-sin-correr`: una colección nunca pasa el gate completo."""
     areas, specs = load_specs(specs_dir)
     suites, tests, problems, shards = load_results(results)
+    sin_correr = [t["nodeid"] for t in tests if t["outcome"] == "coleccionado"]
+    if sin_correr and not solo_coleccion:
+        problems.append({"tipo": "test-sin-correr",
+                         "detalle": "%d tests solo coleccionados, p. ej. %s"
+                                    % (len(sin_correr), sin_correr[0])})
     by_spec = {k: [] for k in specs}
     for t in tests:
         if not t["specs"]:
@@ -222,8 +230,10 @@ if __name__ == "__main__":
     ap.add_argument("--historial-previo", default=None)
     ap.add_argument("--resumen-md", default=None)
     ap.add_argument("--strict", action="store_true")
+    ap.add_argument("--solo-coleccion", action="store_true",
+                    help="reportes de pytest --collect-only: un test coleccionado cuenta como cubierto")
     a = ap.parse_args()
-    d = build(a.specs, a.resultados, previous_history(a.historial_previo))
+    d = build(a.specs, a.resultados, previous_history(a.historial_previo), a.solo_coleccion)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as fh:
         json.dump(d, fh, ensure_ascii=False, indent=1)
