@@ -1,6 +1,6 @@
 # Encargo: Bolitas de Navidad
 
-Fecha: 2026-12-13 · Pedido por: dueño del producto (issue #40) · Estado: listo
+Fecha: 2026-12-13 · Pedido por: dueño del producto (issue #40) · Estado: en curso
 Idea de origen: issue #40 de yoelalmiron1997/ElMotorcito
 
 ## Cómo está hoy (medido)
