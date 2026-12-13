@@ -11,8 +11,13 @@ T = "[data-testid=%s]"
 W = "window.__navidad"
 
 
+# el historial guarda cada paso con un reloj de 250 ms: se espera a que el último ya esté guardado (si no, "Deshacer" vuelve de más)
+GUARDADO = """(n) => { const h = window.__historial, k = h.claves;
+  return window.__navidad.builds > n && !window.__navidad.busy && k.length > 0 && k[h.posicion] === h.capturar().clave; }"""
+
+
 def esperar(pg, n):
-    pg.wait_for_function("(n) => window.__navidad.builds > n && !window.__navidad.busy", arg=n, timeout=READY_MS)
+    pg.wait_for_function(GUARDADO, arg=n, timeout=READY_MS)
 
 
 def abrir(browser, base_url, ancho=1280, alto=900, **kw):
