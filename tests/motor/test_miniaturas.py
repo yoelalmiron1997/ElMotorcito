@@ -41,6 +41,7 @@ def _cerca_de_lima(rgb):
     return herramienta.cerca_de_lima(rgb, CERCA)
 
 
+@pytest.mark.spec("MIN-001")
 def test_hay_20_miniaturas_con_huella():
     assert len(NOMBRES) == 20
     assert set(CFG["huellas"]) == set(NOMBRES)
