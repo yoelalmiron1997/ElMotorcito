@@ -26,6 +26,17 @@ Desbloquea: #44 (pasar las páginas a la marca nueva).
 - **D5.** El dueño trae el isotipo y el logo con el nombre, los dos en SVG (para el PR 5).
 - **D6.** En la primera visita, el tema es el del dispositivo (`prefers-color-scheme`); después
   manda el selector. Se aplica en #44.
+- **D7.** Los archivos del dueño están en `../Proposals/Logo/Export/` (`isotipo-elmotorcito.svg`,
+  `logotipo-elmotorcito.svg`): vectores sin `<text>` ni imágenes. Sus colores (`#00B8FE`/`#01B9FE`,
+  `#0155B3`/`#015CBC`, `#0D2645`, `#E5E5E7`) no son los del briefing. La paleta de la web sigue
+  siendo la del briefing, y **el logo se recolorea con los colores del briefing**, no al revés.
+  La correspondencia exacta la define arquitectura guiándose por el briefing (cian de la M →
+  `#00A8FF`, azul del cubo → `#0095F6`, marino de las paredes → `#082A4D`), y el dueño la aprueba
+  mirando la lámina.
+- **D8.** Colores del logo: **opción A** de las tres que armó arquitectura (tabla pieza por pieza en
+  la parte 3 del diseño). Donde difiere de la guía de D7, manda D8.
+- **D9.** Paleta **aprobada** mirando la página de muestra (PR 4), incluidos el botón apretado que se
+  aclara en el tema claro y el índigo de "info".
 
 ## Propuesta por etapas
 1. **Paleta y tipografía** (no depende del logo): tokens definitivos para claro y oscuro, tabla de
