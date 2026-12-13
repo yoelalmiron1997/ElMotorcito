@@ -43,3 +43,13 @@ def test_ninguna_variable_sin_definir_ni_con_nombre_de_la_marca_vieja():
     assert not usadas & VIEJAS and not definidas & VIEJAS, sorted((usadas | definidas) & VIEJAS)
     assert usadas - definidas <= {"--max"}, sorted(usadas - definidas)          # --max: lo puede poner la página
     assert not re.search(r"Barlow|Inter\b|Segoe", css)
+
+
+@pytest.mark.spec("IDV-007")
+def test_con_movimiento_reducido_la_pantalla_de_carga_queda_quieta():
+    """La regla estaba cortada (".carga-carrete, .carga-gota, }") y el navegador la descartaba."""
+    css = _leer("style.css")
+    assert css.count("{") == css.count("}") and not re.search(r",\s*\}", css)
+    reducido = re.search(r"@media \(prefers-reduced-motion: reduce\) \{(.*?)\n\}", css, re.S).group(1)
+    for parte in re.findall(r"(\.carga-[\w-]+)[^{};]*\{[^}]*animation: carga-", css):
+        assert re.search(re.escape(parte) + r"\b[^{}]*\{ animation: none;", reducido), parte
