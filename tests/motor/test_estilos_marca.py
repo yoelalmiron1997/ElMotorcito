@@ -57,9 +57,10 @@ def test_con_movimiento_reducido_la_pantalla_de_carga_queda_quieta():
 
 @pytest.mark.spec("IDV-008")
 def test_la_portada_no_define_alias_con_nombre_de_la_marca_vieja():
-    """--tb-lima, --tb-lima-ink y --tb-acento eran alias de --color-primary, --color-on-primary y --color-primary-text
+    """--tb-lima, --tb-lima-ink y --tb-acento (y la clase .tb-btn-lima) eran alias de --color-primary, --color-on-primary y --color-primary-text
     con el nombre de TecnoBear: los tokens se usan directo. Tampoco vuelve ninguno de los otros nombres que mienten."""
-    mienten = re.compile(r"--(?:tb-)?(?:lima(?:-hover|-ink)?|green(?:-2)?|logo|accent|acento|danger)(?![\w-])")
+    # variables (--tb-lima, --green…) y la clase .tb-btn-lima, que se llama ahora .tb-btn-primario
+    mienten = re.compile(r"--(?:tb-)?(?:lima(?:-hover|-ink)?|green(?:-2)?|logo|accent|acento|danger)(?![\w-])|(?<![\w-])tb-btn-lima(?![\w-])")
     culpables = {}
     for base, _, nombres in os.walk(WEB):
         for n in sorted(nombres):

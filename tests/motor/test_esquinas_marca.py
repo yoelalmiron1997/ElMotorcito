@@ -13,7 +13,13 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WEB = os.path.join(ROOT, "web")
-RADIO = re.compile(r"border-(?:(?:top|bottom)-(?:left|right)-)?radius\s*:\s*([^;}]+)", re.I)
+# border-radius y sus variantes: por esquina física (border-top-left-radius), lógica (border-start-start-radius) y puestas
+# desde JS (style.borderRadius = ..., setProperty("border-radius", ...))
+RADIO = re.compile(r"border-(?:(?:top|bottom)-(?:left|right)|(?:start|end)-(?:start|end))?-?radius\s*:\s*([^;}]+)", re.I)
+RADIO_JS = re.compile(r"""\.(?:borderRadius|clipPath|border(?:Top|Bottom)(?:Left|Right)Radius)\s*=\s*([^;\n]+)|setProperty\(\s*["'](?:border-[\w-]*radius|clip-path)["']\s*,\s*([^)]+)\)""")
+# los únicos lugares donde un radio de 0 es lo correcto: las caras del cubo de vistas, que tienen que encajar sin huecos, el
+# isotipo (una imagen) y los botones del medio del selector de dos botones (las puntas llevan --radius-md)
+CERO = {".marca-iso", ".cubo .cara", ".modo-vista .seg-modo button"}
 PERMITIDO = re.compile(r"^(?:var\(--radius(?:-sm|-md|-lg|-full)?\)|0|50%|inherit)(?: (?:var\(--radius(?:-sm|-md|-lg|-full)?\)|0))*$")
 # la lámina de la marca escribe los valores de DESIGN.md a la vista: ahí se comparan con DESIGN.md
 LAMINA = "marca/lamina.css"
@@ -57,6 +63,33 @@ def test_ningun_clip_path_ni_radio_suelto_en_web():
                 sueltos.append((nombre, valor))
     assert not recortes, "clip-path (esquinas cortadas) en: %s" % recortes
     assert not sueltos, "radios fuera de los --radius-* de tokens.css: %s" % sueltos
+
+
+@pytest.mark.spec("IDV-007")
+def test_un_radio_de_cero_solo_donde_corresponde():
+    """Un `border-radius: 0` suelto deja una pieza con esquinas rectas al lado de las redondeadas: solo se acepta en CERO."""
+    flojos = []
+    for nombre, texto in _fuentes((".css",)):
+        for selector, cuerpo in re.findall(r"([^{}]+)\{([^{}]*)\}", texto):
+            for valor in RADIO.findall(cuerpo):
+                if valor.strip().split()[0] == "0" and " ".join(selector.split()) not in CERO and not valor.strip().startswith("0 var("):
+                    flojos.append((nombre, " ".join(selector.split()), valor.strip()))
+    assert not flojos, "radio de 0 fuera de CERO: %s" % flojos
+
+
+@pytest.mark.spec("IDV-007")
+def test_ni_el_js_ni_otro_css_redefinen_los_radios():
+    """Nada de `el.style.borderRadius = ...`, `clipPath` o `setProperty("border-radius", ...)` desde el JS (el atributo
+    clip-path de un <svg> es otra cosa), ni un `--radius*` redefinido fuera de tokens.css, salvo el alias de style.css."""
+    puestos, redefinidos = [], []
+    for nombre, texto in _fuentes((".js", ".html")):
+        puestos += [(nombre, "".join(m).strip()) for m in RADIO_JS.findall(texto)]
+    for nombre, texto in _fuentes((".css", ".html")):
+        for m in re.finditer(r"(?<![\w-])(--radius[\w-]*)\s*:\s*([^;}]+)", texto):
+            if nombre != "tokens.css" and (nombre, m.group(1), m.group(2).strip()) != ("style.css", "--radius", "var(--radius-md)"):
+                redefinidos.append((nombre, m.group(1), m.group(2).strip()))
+    assert not puestos, "radios o recortes puestos desde el JS: %s" % puestos
+    assert not redefinidos, "--radius redefinido fuera de tokens.css: %s" % redefinidos
 
 
 @pytest.mark.spec("IDV-007")

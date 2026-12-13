@@ -27,7 +27,7 @@ PUNTOS_DEL_ANILLO = """(selector) => {
   const d = parseFloat(cs.outlineOffset) + parseFloat(cs.outlineWidth) / 2;      // el centro del anillo
   const k = .70710678, [l, t, rg, b] = [r.left, r.top, r.right, r.bottom], mx = (l + rg) / 2, my = (t + b) / 2;
   const esq = (cx, cy, sx, sy) => [cx + sx * (rr + d) * k, cy + sy * (rr + d) * k];
-  return { visible: e.getClientRects().length > 0, foco: e.matches(':focus-visible'), color: cs.outlineColor, estilo: cs.outlineStyle,
+  return { ancho: parseFloat(cs.outlineWidth), visible: e.getClientRects().length > 0, foco: e.matches(':focus-visible'), color: cs.outlineColor, estilo: cs.outlineStyle,
     clip: cs.clipPath, rect: [r.left, r.top, r.width, r.height], radio: rr,
     puntos: { arriba: [mx, t - d], abajo: [mx, b + d], izquierda: [l - d, my], derecha: [rg + d, my],
       'arriba-izquierda': esq(l + rr, t + rr, -1, -1), 'arriba-derecha': esq(rg - rr, t + rr, 1, -1),
@@ -76,6 +76,29 @@ RECORTES = r"""(raiz) => {
         if (![[t.left, t.top], [t.right, t.top], [t.left, t.bottom], [t.right, t.bottom]].every(([x, y]) => dentro(r, rad, x, y)))
           malos.push((e.tagName + '.' + String(e.className).slice(0, 30) + ' | ' + n.textContent.trim().slice(0, 24) + ' | r=' + rad)); } } }
   return malos;
+}"""
+
+# piezas que se ven (caja de 4 bordes o relleno) y tienen las cuatro esquinas rectas: lo que falta, no lo que sobra.
+# Quedan afuera lo que no es una caja (barras de lado a lado, controles que dibuja el sistema, el isotipo, las caras del cubo
+# de vistas) y lo que ya recorta un contenedor redondeado con overflow.
+RECTAS = r"""() => {
+  const out = new Set();
+  for (const e of document.querySelectorAll('body *')) {
+    if (e.closest('svg, [hidden], .tb-sr, option, canvas') || ['IMG', 'TR', 'TD', 'TH', 'THEAD', 'TBODY', 'TABLE', 'HR', 'SCRIPT', 'STYLE'].includes(e.tagName)) continue;
+    if (e.matches('input[type=range], progress, .marca-iso, .cara')) continue;
+    const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+    if (r.width < 8 || r.height < 8 || !e.getClientRects().length || cs.visibility === 'hidden' || cs.display === 'none') continue;
+    if (['TopLeft', 'TopRight', 'BottomLeft', 'BottomRight'].some((c) => parseFloat(cs['border' + c + 'Radius']) > 0)) continue;
+    const visible = (c) => !/, 0\)$|transparent/.test(c);
+    const caja = ['Top', 'Right', 'Bottom', 'Left'].every((s) => parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none' && visible(cs['border' + s + 'Color']));
+    if (!(caja || visible(cs.backgroundColor) || cs.backgroundImage !== 'none')) continue;
+    if (r.width >= innerWidth - 2 && r.left <= 1) continue;
+    let recorta = false;
+    for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const k = getComputedStyle(a);
+      if (k.overflow !== 'visible' && parseFloat(k.borderTopLeftRadius) > 0) { recorta = true; break; } }
+    if (!recorta) out.add(e.tagName.toLowerCase() + '.' + String(e.className).trim().split(/\s+/).join('.') + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+  }
+  return [...out];
 }"""
 
 RADIOS = """(selectores) => Object.fromEntries(selectores.map((s) => { const e = document.querySelector(s);
@@ -139,6 +162,11 @@ def test_portada_foco_entero_radios_y_nada_recortado(browser, base_url):
             info = anillo(page, sel, "index.html " + t)
             assert info["radio"] == MD, (sel, "el botón principal de la portada tiene 8 px", info["radio"])
             page.evaluate("document.activeElement.blur()")
+        anillo(page, ".tb-filtro", "index.html filtro " + t)                   # las píldoras del catálogo
+        page.evaluate("document.activeElement.blur()")
+        assert anillo(page, "a.tb-saltar", "index.html saltar al contenido " + t)["radio"] == MD
+        page.evaluate("document.activeElement.blur()")
+    sin_esquinas_rectas(page, "index.html")
     # radios que calcula el navegador (la portada pone las tarjetas y la placa a 12 px, los controles a 8, los filtros en píldora)
     r = page.evaluate(RADIOS, [".tb-card", ".tb-placa", ".tb-plan", ".tb-btn", ".tb-buscar input", ".tb-filtro", ".tb-card-ir", ".tb-red",
                                ".tb .acc-btn", ".tb-plan-tag"])
@@ -187,6 +215,9 @@ def test_herramienta_foco_entero_radios_y_nada_recortado(browser, base_url):
         if page.locator(".fb-flotante").count() and page.locator(".fb-flotante").is_visible():
             anillo(page, ".fb-flotante", "sopa.html feedback flotante " + t)
             page.evaluate("document.activeElement.blur()")
+    sin_esquinas_rectas(page, "sopa.html")
+    info = anillo(page, "input[type=checkbox]", "sopa.html casilla")
+    assert info["ancho"] == 2, ("el anillo de las casillas es de 2 px (DESIGN.md)", info["ancho"])
     r = page.evaluate(RADIOS, [".panel", ".stage", "button.primary#build", ".panel select", ".role"])
     for sel, px in {".panel": 12, ".stage": 12, "button.primary#build": 8, ".panel select": 8, ".role": 4}.items():
         assert r[sel] and r[sel]["clip"] == "none", (sel, "tiene clip-path", r[sel])
@@ -207,5 +238,42 @@ def test_herramienta_foco_entero_radios_y_nada_recortado(browser, base_url):
                     assert r["dialog[open] .modal-box"]["radio"] == "12px", r
                 page.keyboard.press("Escape")
                 page.wait_for_function("() => !document.querySelector('dialog[open]')")
+    assert not errores, errores
+    ctx.close()
+
+
+def sin_esquinas_rectas(page, donde):
+    rectas = page.evaluate(RECTAS)
+    assert not rectas, (donde, "piezas con esquinas rectas al lado de las redondeadas", rectas[:8])
+
+
+def abrir_menu(page):
+    page.locator("[data-testid=btn-cuenta]").click()
+    page.wait_for_selector("[data-testid=menu-cuenta]", state="visible")
+
+
+@pytest.mark.spec("IDV-007")
+def test_el_menu_de_la_cuenta_y_el_editor_de_logos_tienen_esquinas_de_la_marca(browser, base_url):
+    """El menú de la cuenta (en casi todas las páginas) con su ítem resaltado, y logo.html (los dos recuadros de subir,
+    sus etiquetas y el desplegable de ayuda): radios calculados, nada recortado y ninguna pieza recta, en los dos temas."""
+    ctx, page, errores = abrir(browser, base_url, "logo.html", "pro")
+    sin_esquinas_rectas(page, "logo.html")
+    r = page.evaluate(RADIOS, [".lg-drop", ".lg-tag", ".lg-ia"])
+    for sel, px in {".lg-drop": 8, ".lg-tag": 4, ".lg-ia": 8}.items():
+        assert r[sel] and r[sel]["radio"] == "%dpx" % px and r[sel]["abajo"] == "%dpx" % px, (sel, r[sel], px)
+    for ancho in (1360, 390):
+        page.set_viewport_size({"width": ancho, "height": 900 if ancho > 600 else 844})
+        for t in ("light", "dark"):
+            tema(page, t)
+            sin_recortes(page, "logo.html %d %s" % (ancho, t))
+    abrir_menu(page)
+    r = page.evaluate(RADIOS, ["[data-testid=menu-cuenta]", "[data-testid=menu-cuenta] [role=menuitem]"])
+    assert r["[data-testid=menu-cuenta]"]["radio"] == "12px" and r["[data-testid=menu-cuenta] [role=menuitem]"]["radio"] == "8px", r
+    for ancho in (1360, 390):
+        page.set_viewport_size({"width": ancho, "height": 900 if ancho > 600 else 844})
+        for t in ("light", "dark"):
+            tema(page, t)
+            sin_recortes(page, "menu de la cuenta %d %s" % (ancho, t), "[data-testid=menu-cuenta]")
+            sin_esquinas_rectas(page, "menu de la cuenta %d %s" % (ancho, t))
     assert not errores, errores
     ctx.close()
