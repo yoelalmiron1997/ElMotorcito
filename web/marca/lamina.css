@@ -34,23 +34,6 @@ h2, h3, h4, h5 { text-wrap: balance; }
 .salto a { color: var(--color-primary-text); font-weight: 600; text-underline-offset: 3px; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
-.logo-pendiente {
-  width: 100%;
-  max-width: 420px;
-  min-height: 96px;
-  display: grid;
-  place-content: center;
-  gap: 4px;
-  text-align: center;
-  padding: 16px;
-  border: 2px dashed var(--color-border);
-  border-radius: 12px;
-  color: var(--color-text-muted);
-  background: repeating-linear-gradient(135deg, transparent 0 10px, var(--color-input) 10px 20px);
-}
-.logo-pendiente span { font-weight: 600; color: var(--color-text); }
-.logo-pendiente small { font-size: 12px; line-height: 16px; }
-
 /* Los dos temas */
 .temas {
   max-width: 1280px;
@@ -86,6 +69,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--color-focus); o
 .grupo { font-size: 14px; line-height: 20px; font-weight: 600; margin-top: 8px; }
 .nota { font-size: 12px; line-height: 16px; color: var(--color-text-muted); max-width: 64ch; }
 .et { font-family: var(--font-mono); font-size: 11px; line-height: 14px; font-weight: 500; color: var(--color-text-muted); }
+
+/* Logo: va directo sobre el fondo del tema, que es donde se eligieron los colores */
+.logos { display: flex; flex-wrap: wrap; gap: 32px 24px; align-items: end; padding: 8px 0; }
+.logo-celda { display: grid; gap: 12px; justify-items: start; min-width: 0; }
+.logo-ancha { flex: 1 1 100%; }
+.logo-celda img { display: block; max-width: 100%; }
+.logos img { height: auto; }
+.logo-tamanos { display: flex; flex-wrap: wrap; gap: 24px; align-items: end; }
 
 /* Paleta */
 .muestras { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
@@ -185,13 +176,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--color-focus); o
   border-radius: 12px;
   min-width: 0;
 }
-.barra-isotipo {
-  flex: none; display: grid; place-items: center;
-  width: 32px; height: 32px; border-radius: 8px;
-  border: 2px dashed var(--color-border);
-  font: 700 14px/1 var(--font-mono);
-  color: var(--color-text-muted);
-}
+.barra-isotipo { flex: none; display: block; }
 .barra-nombre { flex: none; font-size: 16px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; }
 .buscador {
   flex: 1; min-width: 0; height: 36px; padding: 0 12px;

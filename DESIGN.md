@@ -187,7 +187,7 @@ El sitio publicado todavía usa el sistema anterior (TecnoBear: verde lima sobre
 
 El Motorcito es una app, no una landing: una caja de herramientas de fabricación digital que se abre y se usa. La interfaz es un shell persistente (rail lateral, barra superior, contenido) pensado para entrar directo al catálogo, a las colecciones, a los Makes de la comunidad y al tablero de calidad. El protagonista siempre es el modelo 3D (el visor interactivo, la pieza lista para imprimir); la UI lo acompaña sin competir con él.
 
-La identidad viene del isotipo: una "M" isométrica (estructura, precisión, soporte) con un cubo flotante (la pieza generada). De ahí sale el azul: el azul marino profundo de las paredes de la M como tinta y fondo oscuro, el azul vibrante de la cara iluminada del cubo como color de acción y el cian eléctrico de la cara superior como acento.
+La identidad viene del isotipo: una "M" isométrica (estructura, precisión, soporte) con un cubo flotante (la pieza generada). De ahí sale el azul: el azul marino de las paredes de la M (`#082A4D`) es la tinta de los textos, el azul vibrante de la parte superior de la M y de la cara iluminada del cubo (`#00A8FF`) es el color de acción en oscuro y el hover en claro, y el azul profundo de la cara en sombra (`#0061A3`) es el azul de texto. El relleno de los botones en claro (`#0095F6`) es de la misma familia, pero no aparece en el logo. Sobre fondo oscuro, las paredes pasan a casi blanco para que la M no se pierda (ver "Logo").
 
 Dos temas con las mismas reglas: **claro** (principal, lienzo blanco con planos de luz) y **oscuro** (estudio nocturno para sesiones largas, donde las piezas iluminadas destacan). Cambian sólo los valores de los tokens, nunca la estructura.
 
@@ -352,6 +352,39 @@ Pares que quedan fuera de la tabla, a propósito:
 - **Rellenos de estado y `primary` como gráfico**: siempre van con texto o ícono además del color (Regla del Estado), y ese texto sí está en la tabla (`on-status`, `on-primary`, variantes `-text`).
 - **Controles deshabilitados**: exentos de contraste en WCAG.
 
+## Logo
+
+Los archivos del dueño están sin cambios en `tools/marca/originales/` y las variantes, en `web/assets/marca/`. Las genera `python tools/marca_exportar.py` leyendo la tabla de acá abajo: si cambia un color, se cambia en la tabla, se vuelve a exportar y se commitean las salidas en el mismo PR. Los tests de IDV-005 comparan los SVG con la tabla y con los originales.
+
+**Regla del Logo.** Recolorear, solo con los colores de esta tabla; redibujar, no. Los trazos son los del original: lo único permitido es mover y escalar el isotipo o el nombre enteros. Cada forma de los SVG lleva `data-pieza` con su clave. "Claro" y "oscuro" nombran el fondo sobre el que va la variante.
+
+| Pieza | Claro | Oscuro |
+|---|---|---|
+| `m-tapa`: parte superior de la M | `#00A8FF` | `#00A8FF` |
+| `m-pared`: las dos paredes de la M | `#082A4D` | `#F1F5F9` |
+| `cubo-tapa`: cara superior del cubo | `#E6E8EA` | `#F1F5F9` |
+| `cubo-izq`: cara del cubo con luz | `#00A8FF` | `#38BDF8` |
+| `cubo-der`: cara del cubo con sombra | `#0061A3` | `#0077CC` |
+| `nombre-el`: "El" | `#082A4D` | `#F1F5F9` |
+| `nombre-motorcito`: "Motorcito", con el punto de la i | `#0061A3` | `#00A8FF` |
+| `nombre-barra`: barra de abajo del nombre | `#00A8FF` | `#38BDF8` |
+
+`#0077CC` es exclusivo del logo: no es un token ni se usa en la interfaz.
+
+**Contraste del logo.** WCAG 1.4.11 exceptúa los logotipos del mínimo de 3:1, así que estos colores no están en la tabla de "Contraste". En claro, sobre `#F7F9FB`, `m-tapa`, `cubo-izq` y `nombre-barra` dan 2,47:1 y `cubo-tapa` 1,16:1 contra el fondo: se aceptó con la opción de color A (decisión del dueño, D8 del encargo 043). En oscuro, sobre `#041527`, todas las piezas pasan 3:1. Las dos caras del cubo se separan al menos 2:1 entre sí (2,48 en claro y 2,17 en oscuro).
+
+**Variantes** (todas con prefijo `elmotorcito-`, salvo `favicon.ico`):
+
+| Archivo | Qué es | Cuándo se usa |
+|---|---|---|
+| `principal-{claro,oscuro}.svg` | Isotipo arriba del nombre | Portadas y piezas con lugar en alto |
+| `horizontal-{claro,oscuro}.svg` | Isotipo a la izquierda del nombre | Cabeceras y pies anchos |
+| `logotipo-{claro,oscuro}.svg` | Solo el nombre | Donde el isotipo ya está cerca |
+| `isotipo-{claro,oscuro}.svg` | Solo la M con el cubo | Rail, barra superior y espacios chicos, desde 16px |
+| `isotipo-tinta.svg`, `isotipo-blanco.svg` | Un solo color (`#082A4D` para fondo claro, `#FFFFFF` para fondo oscuro); las caras se separan por opacidad | Grabado, sellos e impresión a una tinta |
+| `isotipo-{claro,oscuro}-{512,192,32}.png` | Isotipo en lienzo cuadrado transparente | Donde no se acepta SVG |
+| `favicon.svg`, `favicon.ico` (16, 32 y 48) | Ícono de pestaña; el SVG cambia solo a los colores de fondo oscuro | Todas las páginas |
+
 ## Typography
 
 **Fuente de interfaz:** Plus Jakarta Sans (400, 500, 600, 700, 800).
@@ -450,7 +483,7 @@ Transiciones cortas (120–200 ms) de color y fondo; el único desplazamiento es
 - **Do** separar superficies por tono y bordes de 1px; sombras sólo en capas flotantes.
 - **Do** mantener contraste WCAG AA en ambos temas, foco visible en cada control, `prefers-reduced-motion` respetado y cero scroll horizontal en 390px. **Regla del Contraste** (relaciones calculadas con la fórmula WCAG, no medidas en pantalla): el blanco sobre `#0095F6` da ~3,2:1 y sobre `#00A8FF` ~2,6:1, así que **no se usa texto blanco sobre el azul de marca** en ningún tamaño de la UI (para WCAG, "texto grande" empieza en 18,66px en negrita o 24px; ningún botón ni pill llega). Sobre un relleno azul el texto es `--color-on-primary` en reposo, hover, pressed y foco: `#082A4D` en claro (4,58:1 sobre `#0095F6`, el piso: por eso el pressed se aclara a `#38BDF8`) y `#041527` en oscuro (7,05:1 sobre `#00A8FF`). El azul usado como texto (enlaces, ítem activo, IDs de spec) es `--color-primary-text` (`#0061A3` en claro, 6,48:1 sobre blanco; `#00A8FF` en oscuro), nunca `#0095F6` en claro (3,17:1). El texto o ícono de estado sobre una superficie usa las variantes `-text`, y sobre un relleno de estado, `--color-on-status`. Los mockups usan blanco sobre azul: no se copia (decisión del dueño, D4 del encargo 043). Todas las relaciones están en la tabla de "Contraste".
 - **Do** conservar HTML, CSS y JS sin framework y con módulos ES, y los `data-testid` existentes, que son contrato con los tests.
-- **Do** usar el isotipo "M" isométrica con cubo flotante, sin redibujar ni recolorear, cuando el archivo del logo esté en el repo (hoy sólo existe `web/assets/marca/logo-tecnobear.svg`, de la marca anterior).
+- **Do** usar el isotipo "M" isométrica con cubo flotante, sin redibujar y solo con los colores de la tabla "Logo", en la versión que corresponde al fondo.
 
 ### Don't:
 - **Don't** reutilizar la estética TecnoBear: lima, biseles de 45°, cuadrícula técnica, Barlow Condensed en mayúsculas, radios de 2px.

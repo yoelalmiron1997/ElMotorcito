@@ -6,8 +6,8 @@
   <meta name="robots" content="noindex">
   <title>Lámina de marca · El Motorcito</title>
   <meta name="description" content="Lámina interna con la paleta, las tipografías y ejemplos de la marca El Motorcito, en tema claro y oscuro.">
-  <!-- Sin ícono por ahora: el PR 5 lo reemplaza por el ícono definitivo de la marca. -->
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="../assets/marca/favicon.ico" sizes="32x32">
+  <link rel="icon" href="../assets/marca/elmotorcito-favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../tokens.css">
   <link rel="stylesheet" href="lamina.css">
 </head>
@@ -15,17 +15,31 @@
   <header class="portada">
     <p class="sobre">Página interna · no está en el menú</p>
     <h1>Lámina de marca de El Motorcito</h1>
-    <p class="intro">Paleta, tipografías y ejemplos en tema claro y oscuro, lado a lado. Los valores son los de <code>DESIGN.md</code> y se leen de <code>web/tokens.css</code>. Cada color muestra su nombre y su HEX escrito.</p>
-    <div class="logo-pendiente" data-testid="marca-logo-pendiente" role="img" aria-label="Lugar reservado para el logo">
-      <span>Acá va el logo</span>
-      <small>Pendiente: falta elegir los colores.</small>
-    </div>
+    <p class="intro">Logo, paleta, tipografías y ejemplos en tema claro y oscuro, lado a lado. Los valores son los de <code>DESIGN.md</code> y se leen de <code>web/tokens.css</code>. Cada color muestra su nombre y su HEX escrito.</p>
     <nav class="salto" aria-label="Ir a un tema"><a href="#h-claro">Tema claro</a><a href="#h-oscuro">Tema oscuro</a></nav>
   </header>
 
   <main class="temas">
     <section class="tema" data-theme="light" data-testid="marca-tema-claro" aria-labelledby="h-claro">
       <header class="tema-cab"><h2 id="h-claro">Tema claro</h2><p>El principal: lienzo claro con texto azul marino.</p></header>
+
+      <div class="bloque" data-testid="marca-logo">
+        <h3>Logo</h3>
+        <div class="logos">
+          <figure class="logo-celda logo-ancha"><img src="../assets/marca/elmotorcito-principal-claro.svg" alt="El Motorcito, principal" width="280" height="184"><figcaption class="et">Principal</figcaption></figure>
+          <figure class="logo-celda logo-ancha"><img src="../assets/marca/elmotorcito-horizontal-claro.svg" alt="El Motorcito, horizontal" width="360" height="75"><figcaption class="et">Horizontal</figcaption></figure>
+          <figure class="logo-celda logo-ancha"><img src="../assets/marca/elmotorcito-logotipo-claro.svg" alt="El Motorcito, solo el nombre" width="240" height="46"><figcaption class="et">Solo el nombre</figcaption></figure>
+          <figure class="logo-celda"><img src="../assets/marca/elmotorcito-isotipo-claro.svg" alt="El Motorcito, isotipo" width="102" height="96"><figcaption class="et">Isotipo</figcaption></figure>
+          <figure class="logo-celda"><img src="../assets/marca/elmotorcito-isotipo-tinta.svg" alt="El Motorcito, un color: azul marino" width="102" height="96"><figcaption class="et">Un color: azul marino</figcaption></figure>
+        </div>
+        <h4 class="grupo">El isotipo en sus tamaños de uso</h4>
+        <div class="logo-tamanos">
+          <figure class="logo-celda"><img src="../assets/marca/elmotorcito-isotipo-claro.svg" alt="Isotipo a 16 píxeles" width="16" height="16" data-tamano="16"><figcaption class="et">16 px · pestaña</figcaption></figure>
+          <figure class="logo-celda"><img src="../assets/marca/elmotorcito-isotipo-claro.svg" alt="Isotipo a 32 píxeles" width="32" height="32" data-tamano="32"><figcaption class="et">32 px · barra</figcaption></figure>
+          <figure class="logo-celda"><img src="../assets/marca/elmotorcito-isotipo-claro.svg" alt="Isotipo a 36 píxeles" width="36" height="36" data-tamano="36"><figcaption class="et">36 px · rail</figcaption></figure>
+          <figure class="logo-celda"><img src="../assets/marca/elmotorcito-isotipo-claro.svg" alt="Isotipo a 192 píxeles" width="192" height="192" data-tamano="192"><figcaption class="et">192 px · app</figcaption></figure>
+        </div>
+      </div>
 
       <div class="bloque">
         <h3>Paleta</h3>
@@ -193,7 +207,7 @@
 
         <h4 class="grupo">Barra superior</h4>
         <div class="barra" data-testid="marca-ejemplo-barra">
-          <span class="barra-isotipo" aria-hidden="true">M</span>
+          <img class="barra-isotipo" src="../assets/marca/elmotorcito-isotipo-claro.svg" alt="" width="32" height="32">
           <strong class="barra-nombre">El Motorcito</strong>
           <span class="buscador"><span class="buscador-texto">Buscar generadores</span><kbd>⌘K</kbd></span>
           <button type="button" class="btn btn-primario">Crear</button>
@@ -202,6 +216,24 @@
     </section>
     <section class="tema" data-theme="dark" data-testid="marca-tema-oscuro" aria-labelledby="h-oscuro">
       <header class="tema-cab"><h2 id="h-oscuro">Tema oscuro</h2><p>Para sesiones largas: fondo azul noche.</p></header>
+
+      <div class="bloque" data-testid="marca-logo">
+        <h3>Logo</h3>
+        <div class="logos">
+          <figure class="logo-celda logo-ancha"><img src="../assets/marca/elmotorcito-principal-oscuro.svg" alt="El Motorcito, principal" width="280" height="184"><figcaption class="et">Principal</figcaption></figure>
+          <figure class="logo-celda logo-ancha"><img src="../assets/marca/elmotorcito-horizontal-oscuro.svg" alt="El Motorcito, horizontal" width="360" height="75"><figcaption class="et">Horizontal</figcaption></figure>
+          <figure class="logo-celda logo-ancha"><img src="../assets/marca/elmotorcito-logotipo-oscuro.svg" alt="El Motorcito, solo el nombre" width="240" height="46"><figcaption class="et">Solo el nombre</figcaption></figure>
+          <figure class="logo-celda"><img src="../assets/marca/elmotorcito-isotipo-oscuro.svg" alt="El Motorcito, isotipo" width="102" height="96"><figcaption class="et">Isotipo</figcaption></figure>
+          <figure class="logo-celda"><img src="../assets/marca/elmotorcito-isotipo-blanco.svg" alt="El Motorcito, un color: blanco" width="102" height="96"><figcaption class="et">Un color: blanco</figcaption></figure>
+        </div>
+        <h4 class="grupo">El isotipo en sus tamaños de uso</h4>
+        <div class="logo-tamanos">
+          <figure class="logo-celda"><img src="../assets/marca/elmotorcito-isotipo-oscuro.svg" alt="Isotipo a 16 píxeles" width="16" height="16" data-tamano="16"><figcaption class="et">16 px · pestaña</figcaption></figure>
+          <figure class="logo-celda"><img src="../assets/marca/elmotorcito-isotipo-oscuro.svg" alt="Isotipo a 32 píxeles" width="32" height="32" data-tamano="32"><figcaption class="et">32 px · barra</figcaption></figure>
+          <figure class="logo-celda"><img src="../assets/marca/elmotorcito-isotipo-oscuro.svg" alt="Isotipo a 36 píxeles" width="36" height="36" data-tamano="36"><figcaption class="et">36 px · rail</figcaption></figure>
+          <figure class="logo-celda"><img src="../assets/marca/elmotorcito-isotipo-oscuro.svg" alt="Isotipo a 192 píxeles" width="192" height="192" data-tamano="192"><figcaption class="et">192 px · app</figcaption></figure>
+        </div>
+      </div>
 
       <div class="bloque">
         <h3>Paleta</h3>
@@ -369,7 +401,7 @@
 
         <h4 class="grupo">Barra superior</h4>
         <div class="barra" data-testid="marca-ejemplo-barra">
-          <span class="barra-isotipo" aria-hidden="true">M</span>
+          <img class="barra-isotipo" src="../assets/marca/elmotorcito-isotipo-oscuro.svg" alt="" width="32" height="32">
           <strong class="barra-nombre">El Motorcito</strong>
           <span class="buscador"><span class="buscador-texto">Buscar generadores</span><kbd>⌘K</kbd></span>
           <button type="button" class="btn btn-primario">Crear</button>
