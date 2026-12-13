@@ -179,8 +179,21 @@ def pytest_runtest_makereport(item, call):
         r["message"] = str(rep.longrepr[-1]) if isinstance(rep.longrepr, tuple) else ""
 
 
+def _registrar_coleccion(session):
+    """Con --collect-only no corre ningún test: cada coleccionado queda con outcome
+    "coleccionado" (spec QA-006). Solo lo acepta spec_matrix.py --solo-coleccion."""
+    for item in session.items:
+        _RESULTS.setdefault(item.nodeid, {
+            "nodeid": item.nodeid, "name": item.name, "file": item.location[0],
+            "doc": (item.function.__doc__ or "").strip().split("\n")[0]
+            if getattr(item, "function", None) else "",
+            "specs": _specs(item), "outcome": "coleccionado", "duration": 0.0, "message": ""})
+
+
 def pytest_sessionfinish(session, exitstatus):
     config = session.config
+    if config.option.collectonly:
+        _registrar_coleccion(session)
     k, n = config._eden_shard
     rep = config._eden_reparto or {"coleccion": 0, "huella": huella([]), "elegidos": []}
     # a un shard le tocó cero tests (N mayor que las unidades): no es error

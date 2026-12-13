@@ -61,7 +61,7 @@ specs:
       dan baterias=true; un renombre cuenta origen y destino.
     prioridad: alta
     nivel: motor
-    estado: pendiente
+    estado: activa
   - id: QA-006
     titulo: El control de specs por colección no puede dar verde al gate completo
     descripcion: >
@@ -75,4 +75,4 @@ specs:
       problema test-sin-correr y el gate falla.
     prioridad: alta
     nivel: motor
-    estado: pendiente
+    estado: activa

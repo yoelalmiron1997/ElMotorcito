@@ -318,10 +318,13 @@ se sube nada. El mismo módulo (`engine/eden_web.py`) se testea con CPython en
 1. Cada requisito vive en `specs/*.yml` con un ID (`AUT-001`, `WEB-004`, …) y un
    criterio de aceptación. Ver [specs/README.md](specs/README.md).
 2. Cada test declara qué verifica: `@pytest.mark.spec("AUT-001")`.
-3. En cada push, GitHub Actions corre los tests del motor y los e2e, arma la
-   **matriz de trazabilidad** y aplica el **gate**: falla si una spec activa no tiene
-   tests, si un test no está atado a una spec, si referencia un ID inexistente o si
-   algo falla.
+3. En cada PR, GitHub Actions corre los tests en paralelo (motor en 2 partes y los e2e en 6),
+   arma la **matriz de trazabilidad** y aplica el **gate**: falla si una spec activa no tiene
+   tests, si un test no está atado a una spec, si referencia un ID inexistente, si falta el
+   resultado de alguna parte o si algo falla.
+   Un PR de **solo docs** (`docs/`, `Proposals/` y `*.md`, salvo `specs/`, `.github/` y los
+   `.md` de `engine/` y `web/`) saltea las baterías: corre el chequeo de la memoria del equipo
+   y el control de specs por colección, en unos 2 minutos. `main` y el PR hacia `main` corren todo.
 4. En `main` se publica la web y el tablero de calidad (con historial por versión).
 
 ## Correr en local
@@ -337,6 +340,9 @@ python -m http.server 8000 -d _site      # http://localhost:8000
 python -m pytest tests/motor --resultados reports/motor.json
 EDEN3D_SITE=_site python -m pytest tests/web --resultados reports/web.json
 python tools/spec_matrix.py --strict --resultados reports/motor.json reports/web.json
+
+# opcional: partir una suite en N partes y correr solo la K (como hace el CI)
+python -m pytest tests/motor --shard 1/2 --resultados reports/motor-1.json
 ```
 
 `EDEN3D_TODO=1` corre los tests del motor sobre los 17 diseños (por defecto, una muestra de 4).
