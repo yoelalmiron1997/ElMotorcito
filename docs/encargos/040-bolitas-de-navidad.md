@@ -12,6 +12,7 @@ cama y opción "misma capa". Ningún generador arma una esfera hueca en dos mita
 ## Decisiones del dueño
 - D1: Se hace ya, antes que #75, y **solo con las bolitas**. Los demás adornos quedan para después.
 - D2: La tarjeta queda en su lugar, con una imagen de portada hecha para las bolitas. (La escena, tres bolitas en un pino, la armó la Coordinadora.)
+- D3 (2026-12-13): Las bolitas se suman a la promoción #70, aunque esté abierta, para salir en una sola publicación.
 
 ## Supuestos de la Coordinadora (el dueño puede cambiarlos)
 - S1: La primera entrega es la versión más chica que sirve para vender o regalar: bolita con nombre y
@@ -60,6 +61,6 @@ Adornos planos, estrella para la punta, cartel de mesa, traducción (#39), panta
 - Sin una impresión de prueba no se puede dar por probado el encastre. (Resuelto: el dueño imprimió una con holgura
   0,20 y encastra bien.)
 
-## Restricción de integración
-Mientras la promoción #70 esté abierta no se integra a `Mantra-Development`. Los PR van a
-`integracion/40-navidad` y entran completos.
+## Integración
+Los PR fueron a `integracion/40-navidad` y entran completos a `Mantra-Development` por el #90, con la promoción #70 abierta (D3).
+Antes de mergear la #70 hay que correr `supabase/esquema.sql` con la versión que incluye `navidad`.

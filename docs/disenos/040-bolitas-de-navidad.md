@@ -219,7 +219,7 @@ Descartable, en Pyodide sobre Node en esta PC. **No** es el tiempo del navegador
 | Dos colores cuesta unas 80 a 130 capas con cambio. | Se informa el número antes de bajar y «un color» está al lado. |
 | El frente apoya en un aro de 1,2 mm. | Más la argolla, 184 mm² o más. Ayuda: si la cama no agarra, usar borde (brim). |
 | Escalones de capa cerca del polo, donde está el nombre. | Es propio de imprimir una esfera así; el relieve de 0,8 mm lo tapa en parte. Con capa de 0,12 mejora. Va en la ayuda. |
-| Relieve y cuerpo se superponen 0,6 mm en dos filamentos. | El laminador tiene que darle ese volumen al relieve, que va último. **Sin verificar** en Bambu Studio: es prueba manual del PR 1. |
+| Relieve y cuerpo se superponen 0,6 mm en dos filamentos. | El laminador tiene que darle ese volumen al relieve, que va último. Visto por el dueño en el laminado: el relieve sale entero en el segundo color. Sin imprimir en dos colores. |
 | Un nombre largo frena toda la tanda. | El error dice cuál y cómo arreglarlo. Es preferible a entregar algo ilegible. |
 
 ### Alternativas descartadas
