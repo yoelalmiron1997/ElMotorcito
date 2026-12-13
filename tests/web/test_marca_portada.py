@@ -206,3 +206,26 @@ def test_celular_390_sin_desborde_ni_solapes_y_con_movimiento_reducido(browser, 
     ctx, page = abrir(browser, base_url, 1360)
     assert estilo(page, "[data-testid=logo-hero]", "animationName") != "none", "sin preferencia, el logo flota"
     ctx.close()
+
+
+@pytest.mark.spec("IDV-008")
+@pytest.mark.parametrize("tema", ["light", "dark"])
+def test_boton_principal_deshabilitado_se_distingue_en_el_ingreso(browser, base_url, tema):
+    """En los diálogos de la portada el botón principal deshabilitado no se ve igual que el habilitado
+    (relleno, borde o texto calculados distintos) y su texto también llega a 4,5:1."""
+    ctx, page = abrir(browser, base_url, 1360)
+    poner_tema(page, tema)
+    page.locator("[data-testid=btn-ingresar]").click()
+    page.wait_for_selector("dialog[open] [data-testid=login-ok]")
+    page.mouse.move(0, 0)
+    sel = "dialog[open] [data-testid=login-ok]"
+    props = ("backgroundColor", "borderTopColor", "color", "opacity")
+    leer = "(e, ps) => ps.map((p) => getComputedStyle(e)[p])"
+    habilitado = page.locator(sel).evaluate(leer, list(props))
+    assert page.evaluate(CONTRASTE, sel)["min"] >= 4.5
+    page.locator(sel).evaluate("(e) => { e.disabled = true; }")
+    deshabilitado = page.locator(sel).evaluate(leer, list(props))
+    assert habilitado != deshabilitado, (tema, habilitado, deshabilitado)
+    r = page.evaluate(CONTRASTE, sel)
+    assert r["min"] >= 4.5, (tema, r)
+    ctx.close()

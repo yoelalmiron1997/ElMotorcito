@@ -307,6 +307,7 @@ body.tb {
 .tb .modal-box .btn:hover { border-color: var(--tb-acento); }
 .tb .modal-box .btn.primary:hover, .tb .modal-box button.primary:hover { background: var(--color-primary-hover); border-color: var(--color-primary-hover); color: var(--tb-lima-ink); }
 .tb .modal-box .btn.primary:active, .tb .modal-box button.primary:active { background: var(--color-primary-pressed); border-color: var(--color-primary-pressed); }
+.tb .modal-box button.primary:disabled { background: var(--tb-surf-2); border-color: var(--tb-line); color: var(--tb-muted); }
 .tb .modal-box input { border-radius: 2px; background: var(--tb-surf-2); border-color: var(--tb-line); color: var(--tb-txt); }
 .tb .modal-box input:focus { outline: none; border-color: var(--tb-acento); }
 .tb .modal-box .link { color: var(--tb-acento); }
