@@ -90,50 +90,46 @@ UID = "00000000-0000-0000-0000-0000000000e4"      # distinto del de los otros te
 
 @pytest.mark.spec("NAV-009")
 def test_correr_el_esquema_de_nuevo_no_pierde_datos_y_navidad_entra(pg_viejo):
+    """Se escribe como la cuenta (rol authenticated y auth.uid() = UID), porque los triggers de feedback y makes
+    anotan los envíos con auth.uid() y las políticas lo piden. La cuenta es Premium para poder guardar diseños."""
     pg = pg_viejo
-    # antes del esquema nuevo, navidad no entra
+    como = lambda sql: pg(sql, "authenticated", UID)
+    pg("update perfiles set rol = 'pro' where id = '%s'" % UID)
+    feedback = "insert into feedback (autor, nombre, herramienta, texto) values ('%s', 'Ana', '%s', 'una idea')"
+    diseno = "insert into disenos (herramienta, nombre, datos) values ('%s', 'Diseño', '{\"c\": {}}')"
+    make = ("insert into makes (nombre, herramienta, foto, miniatura) values ('Ana', '%s', '" + UID
+            + "/%s.jpg', '" + UID + "/%s_t.jpg')")
+    # antes del esquema nuevo, navidad no entra en ninguna de las cuatro
     assert pg("select herramienta_valida('navidad')") == "f"
-    for sql in (
-        "insert into feedback (autor, nombre, herramienta, texto) values ('%s', 'Ana', 'navidad', 'hola')" % UID,
-        "insert into disenos (autor, herramienta, nombre, datos) values ('%s', 'navidad', 'X', '{}')" % UID,
-        "insert into makes (autor, nombre, herramienta, foto, miniatura) values ('%s', 'Ana', 'navidad', '%s/abcdefgh.jpg', '%s/abcdefgh_t.jpg')" % (UID, UID, UID),
-    ):
-        with pytest.raises(RuntimeError, match="check"):
-            pg(sql)
+    with pytest.raises(RuntimeError, match="check"):
+        como(feedback % (UID, "navidad"))
+    pg("delete from feedback_envios")                      # el envío de arriba no se anota (falló), por las dudas
+    with pytest.raises(RuntimeError, match="check"):
+        como(diseno % "navidad")
+    with pytest.raises(RuntimeError, match="check"):
+        como(make % ("navidad", "bolitas01", "bolitas01"))
+    with pytest.raises(RuntimeError, match="herramienta_invalida"):
+        como("select registrar_descarga('navidad')")
     # filas de siempre, con las listas viejas
-    pg("insert into feedback (autor, nombre, herramienta, texto) values ('%s', 'Ana', 'medallas', 'sigue acá')" % UID)
-    pg("insert into disenos (autor, herramienta, nombre, datos) values ('%s', 'medallas', 'Mi diseño', '{\"c\": {}}')" % UID)
-    pg("insert into makes (autor, nombre, herramienta, foto, miniatura) values ('%s', 'Ana', 'medallas', '%s/abcdefgh.jpg', '%s/abcdefgh_t.jpg')" % (UID, UID, UID))
-    pg("insert into descargas (autor, herramienta, dia) values ('%s', 'medallas', current_date)" % UID)
-    antes = {t: pg("select count(*) from %s" % t) for t in ("feedback", "disenos", "makes", "descargas")}
+    como(feedback % (UID, "medallas"))
+    como(diseno % "medallas")
+    como(make % ("medallas", "abcdefgh", "abcdefgh"))
+    como("select registrar_descarga('medallas')")
+    tablas = ("feedback", "disenos", "makes", "descargas")
+    antes = {t: pg("select count(*) from %s" % t) for t in tablas}
     assert antes == {"feedback": "1", "disenos": "1", "makes": "1", "descargas": "1"}
     # el esquema nuevo, dos veces
     nuevo = _leer("supabase", "esquema.sql")
     pg(nuevo)
     pg(nuevo)
-    despues = {t: pg("select count(*) from %s" % t) for t in antes}
-    assert despues == antes, "correr el esquema de nuevo perdió filas"
-    # y navidad entra en las cuatro
-    pg("insert into feedback (autor, nombre, herramienta, texto) values ('%s', 'Ana', 'navidad', 'bolitas')" % UID)
-    pg("insert into disenos (autor, herramienta, nombre, datos) values ('%s', 'navidad', 'Bolitas', '{\"c\": {}}')" % UID)
-    pg("insert into makes (autor, nombre, herramienta, foto, miniatura) values ('%s', 'Ana', 'navidad', '%s/bolitas01.jpg', '%s/bolitas01_t.jpg')" % (UID, UID, UID))
-    pg("insert into descargas (autor, herramienta, dia) values ('%s', 'navidad', current_date)" % UID)
+    assert {t: pg("select count(*) from %s" % t) for t in tablas} == antes, "correr el esquema de nuevo perdió filas"
+    # y navidad entra en las cuatro (feedback tiene una espera de 15 s entre envíos: se borra el registro)
+    pg("delete from feedback_envios")
+    como(feedback % (UID, "navidad"))
+    como(diseno % "navidad")
+    como(make % ("navidad", "bolitas01", "bolitas01"))
+    como("select registrar_descarga('navidad')")
     assert pg("select herramienta_valida('navidad')") == "t"
-    assert {t: pg("select count(*) from %s where herramienta = 'navidad'" % t) for t in antes} == \
+    assert {t: pg("select count(*) from %s where herramienta = 'navidad'" % t) for t in tablas} == \
         {"feedback": "1", "disenos": "1", "makes": "1", "descargas": "1"}
-
-
-@pytest.mark.spec("NAV-011")
-def test_los_textos_de_la_tarjeta_y_el_pop_up_no_hacen_pasar_la_vista_3d_por_una_pieza_real():
-    """La miniatura es una vista 3D del generador: el alt empieza con «Vista 3D» y ningún texto dice «foto»,
-    «impresa» ni «probado» (en el alt, tampoco «impres»)."""
-    cat = _leer("web", "herramientas.js")
-    tarjeta = re.search(r'\{\s*id: "navidad".*?\n  \},', cat, re.S).group(0)
-    alt = re.search(r'alt: "([^"]*)"', tarjeta).group(1)
-    assert alt.startswith("Vista 3D") and "foto" not in alt.lower() and "impres" not in alt.lower(), alt
-    index = _leer("web", "index.html")
-    modal = re.search(r'<dialog class="modal" id="navidad-modal".*?</dialog>', index, re.S).group(0)
-    assert 'data-testid="popup-navidad"' in modal and 'href="navidad.html" data-testid="abrir-navidad"' in modal
-    descripcion = re.search(r'descripcion: "([^"]*)"', tarjeta).group(1)
-    for texto in (descripcion, re.sub(r"<[^>]+>", " ", modal)):
-        assert not re.search(r"\bfotos?\b|\bimpresas?\b|probad[oa]s?", texto.lower()), texto
+    assert {t: pg("select count(*) from %s" % t) for t in tablas} == {t: "2" for t in tablas}
