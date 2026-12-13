@@ -1,0 +1,31 @@
+area: "Bolitas de Navidad: página"
+prefijo: NAV
+specs:
+  - id: NAV-007
+    titulo: Bolitas de Navidad en la web
+    descripcion: >
+      La página navidad.html arma la bolita (frente, dorso y relieve) con el motor en el navegador,
+      deja cambiar los nombres con su cantidad, el motivo, el diámetro y los colores, muestra la
+      bolita y las piezas en la impresora, avisa cuando una letra no entra y baja los archivos.
+    criterio: >
+      Arranca con 3 bolitas (Lucas x2 y Sofía) de 70 mm, con copo y dos colores; cambiar el nombre,
+      el motivo, el diámetro o los colores recalcula; − y + cambian la cantidad; "La bolita" muestra
+      FRENTE, DORSO y RELIEVE (sin RELIEVE en un color) y "En la impresora" las 6 piezas de la tanda
+      repartidas en placas; una letra que no entra se avisa con el nombre y apaga 3MF y STL; el 3MF
+      y el STL bajan; deshacer restaura lo cambiado; la nota del encastre ("todavía no se probó con
+      una impresión") y las capas con cambio de color se ven; sin errores en la consola.
+    prioridad: alta
+    nivel: web
+    estado: pendiente
+  - id: NAV-008
+    titulo: La página de las bolitas se lee y entra en el celular
+    descripcion: >
+      La página se ve bien en los dos temas, en escritorio (1360 px) y en celular (390 px), con el
+      resultado dibujado, y la vista 3D se agranda con doble clic.
+    criterio: >
+      Sin scroll horizontal en 1360 y 390 px; todo el texto visible llega a contraste AA (4,5:1) en
+      claro y oscuro, con el reporte, la nota, la tabla y las placas dibujados; el doble clic en la
+      vista la agranda y Escape la devuelve.
+    prioridad: media
+    nivel: web
+    estado: pendiente
