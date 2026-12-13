@@ -101,10 +101,11 @@ specs:
     nivel: web
     estado: activa
   - id: IDV-007
-    titulo: Los generadores, admin, calidad y licencia usan los colores y las tipografías de la marca
+    titulo: Los generadores, admin, calidad y licencia usan los colores, las tipografías y las esquinas de la marca
     descripcion: >
       Las 10 herramientas, administración, el tablero de calidad y la licencia usan los tokens de la marca y sus
-      tipografías, sin los colores ni las fuentes de TecnoBear.
+      tipografías, sin los colores ni las fuentes de TecnoBear. Todas las páginas (también la portada) usan las
+      esquinas redondeadas de DESIGN.md, no las cortadas en diagonal del sistema anterior (PR 8 del diseño 044).
     criterio: >
       En cada página y en los dos temas, el fondo, el texto, el botón principal, el anillo de foco y la familia
       que calcula el navegador son los de DESIGN.md: Plus Jakarta Sans en la interfaz y JetBrains Mono en los
@@ -113,7 +114,13 @@ specs:
       primary-hover y primary-pressed, y ningún texto de botones, etiquetas, avisos y campos, tampoco el
       deshabilitado, baja de 4,5. web/style.css y calidad.css tienen un solo bloque de alias que apunta a los
       tokens, sin variables sin definir ni con los nombres viejos (--lima, --green, --danger…). A 390 px ninguna
-      tiene scroll horizontal y "El Motorcito" entra en un renglón del encabezado.
+      tiene scroll horizontal y "El Motorcito" entra en un renglón del encabezado. Esquinas: web/tokens.css define
+      --radius-sm, -md, -lg y -full con los rounded de DESIGN.md (4, 8, 12 y 9999 px) y todo border-radius de los
+      CSS y del JS de web/ sale de ahí (o es 0 o 50%); no hay clip-path ni radios de 2 px. Los botones y campos
+      tienen 8 px, las tarjetas, los paneles, los diálogos y la placa del hero 12 px, las etiquetas 4 px y los
+      filtros de la portada son píldoras. El anillo de foco se ve entero, en los dos temas, en "Explorar
+      herramientas", "Quiero Premium" y el botón principal de una herramienta (se mide sobre lo pintado), y ningún
+      texto queda recortado por una esquina.
     prioridad: alta
     nivel: web
     estado: activa
@@ -206,5 +213,20 @@ specs:
       diálogos de feedback, perfil e ingreso) tiene un contraste de 4,5 o más, salvo lo deshabilitado; el anillo de
       foco, 3 o más; y no hay scroll horizontal. En macetas, llaveros y mate se espera el primer resultado del motor.
     prioridad: alta
+    nivel: web
+    estado: activa
+  - id: IDV-014
+    titulo: Las imágenes de perfil de la marca van en azul y las que ya elegiste se ven en azul
+    descripcion: >
+      Los cuatro dibujos que estaban en lima (oso, mate, gato y engranaje) pasan a azules de DESIGN.md. Los
+      identificadores guardados no cambian: quien ya eligió uno lo ve en azul (decisión D8 del encargo 044).
+    criterio: >
+      Las 16 imágenes de web/avatares.js conservan sus identificadores (av:oso, av:mate, av:gato, av:engranaje y las
+      demás). Oso, mate, gato y engranaje usan solo colores de DESIGN.md de la familia azul (el matiz del fondo y el
+      de la figura entre 190 y 215 grados, o blanco), ya no queda el lima, la figura se separa del fondo con un
+      contraste de 3 o más, el fondo se separa del lienzo y del panel de los dos temas con 1,3 o más, y cada una
+      de las cuatro se distingue de las otras 15 (60 o más de distancia de color en el fondo o en la figura). Dibujadas a 32 px, en el navegador, la figura se ve: entre 8 y 60 por ciento de los
+      píxeles se separan del fondo, y los cuatro fondos que pinta el navegador son los de la paleta.
+    prioridad: media
     nivel: web
     estado: activa

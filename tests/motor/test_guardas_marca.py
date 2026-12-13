@@ -48,10 +48,11 @@ EXCEPCIONES = {
     "style.css": ("#1f1f1f #d0d0d0 #f4f4f4 #fff", "botón de Google (.btn-social): sus colores los fija la guía de marca de Google"),
     # --- dibujos que eligió la persona
     "avatares.js": (
-        "#0b1204 #0d2b27 #0e2236 #101719 #121a10 #1e1540 #3a1408 #3a2a12 #8fd3c7 #9cc8f0 #c3b5f2 #c5f05b #e6d3b3 "
-        "#e9eb9f #f2a48b",
-        "paletas de las imágenes de perfil (el oso, el mate, el gato y el engranaje): hay personas que ya las "
-        "eligieron; pasarlas al azul es la pregunta P2 del diseño 044 (PR 8)"),
+        "#0061a3 #0095f6 #082a4d #0d2b27 #0e2236 #101719 #121a10 #1e1540 #1e3a5f #38bdf8 #3a1408 #3a2a12 #8fd3c7 "
+        "#9cc8f0 #c3b5f2 #e6d3b3 #e9eb9f #f2a48b #f7f9fb",
+        "paletas de las imágenes de perfil: son SVG que se guardan como imagen y no leen el CSS. Las cuatro de la "
+        "marca (oso, mate, gato y engranaje) usan azules de DESIGN.md (los chequea test_avatares_marca.py); el resto "
+        "son pasteles propios, que no son de la marca ni de la interfaz"),
     # --- colores que salen de DESIGN.md pero no pueden leer el CSS
     "guia.js": ("design", "PDF_MARCA: el PDF no tiene CSS ni tema; test_pdf_marca.py los compara con DESIGN.md"),
     "marca/index.html": ("design", "lámina de marca: escribe a la vista el HEX de cada token; IDV-004 lo compara con DESIGN.md"),
