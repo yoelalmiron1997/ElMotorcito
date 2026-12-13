@@ -3,9 +3,37 @@
 // los cuidados de cada planta, la tierra y cómo cuidar la pieza de PLA.
 import { fillMl } from "./care.js";
 
-const VERDE = [47, 79, 46];
-const GRIS = [109, 106, 99];
-const TINTA = [43, 42, 39];
+// Colores de los PDF (RGB 0-255). El PDF no tiene tema ni CSS y el servidor lo arma en Node, así que
+// los valores van escritos acá: son los del tema claro de DESIGN.md (sobre papel blanco). Los dos PDF
+// (este y guia-impresion.js) los usan; un test los compara con DESIGN.md.
+export const PDF_MARCA = {
+  tinta: [8, 42, 77],     // text            #082A4D
+  gris: [63, 71, 82],     // text-muted      #3F4752
+  azul: [0, 97, 163],     // primary-text    #0061A3
+  linea: [191, 199, 212], // border          #BFC7D4
+  claro: [255, 255, 255], // panel           #FFFFFF
+  acento: [56, 189, 248], // primary-pressed #38BDF8: solo sobre tinta (6,77:1)
+};
+const { tinta: TINTA, gris: GRIS, azul: AZUL, linea: LINEA, claro: CLARO, acento: ACENTO } = PDF_MARCA;
+
+// Pie de página, igual en los dos PDF: el SKU y el copyright no se cortan ni se pisan con el número de página.
+// Va en un renglón si entra ("El Motorcito · SKU · © …"; si no, sin la repetición: el renglón empieza por el
+// SKU) y, si tampoco entra, en dos o más renglones hacia arriba. Quien arma la página resta `alto` al margen
+// de abajo. `sku` y `copia` ya vienen limpios para Helvetica.
+const PIE_Y = 290, PIE_RENGLON = 3.4, PIE_NUMERO_MAX = "000";
+export function armarPie(doc, sku, copia, M, W) {
+  doc.setFont("helvetica", "normal"); doc.setFontSize(8);
+  const ancho = W - 2 * M - doc.getTextWidth(PIE_NUMERO_MAX) - 4;
+  const uno = [`El Motorcito · ${sku} · ${copia}`, `${sku} · ${copia}`].find((t) => doc.getTextWidth(t) <= ancho);
+  const renglones = uno ? [uno] : [...doc.splitTextToSize(sku, ancho), ...doc.splitTextToSize(copia, ancho)];
+  return { renglones, alto: (renglones.length - 1) * PIE_RENGLON };
+}
+export function dibujarPie(doc, pie, page, M, W, color) {
+  doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...color);
+  const n = pie.renglones.length;
+  pie.renglones.forEach((t, i) => doc.text(t, M, PIE_Y - (n - 1 - i) * PIE_RENGLON));
+  doc.text(String(page), W - M, PIE_Y, { align: "right" });
+}
 
 let jspdfLoading = null;
 export function loadJsPDF() {
@@ -32,25 +60,22 @@ export async function makeGuide({ summary, plantas, compat, cobertura, selfWater
   let y = 0;
   let page = 1;
 
-  const footer = () => {
-    doc.setFontSize(8);
-    doc.setTextColor(...GRIS);
-    doc.text(clean(`Eden3D · ${summary.sku} · © 2026 Eden3D — Yoel Almirón. Uso personal, no comercial.`), M, 290);
-    doc.text(String(page), W - M, 290, { align: "right" });
-  };
+  const pie = armarPie(doc, clean(summary.sku), "© 2026 El Motorcito — Yoel Almirón. Uso personal, no comercial.", M, W);
+  const LIMITE = 280 - pie.alto;
+  const footer = () => dibujarPie(doc, pie, page, M, W, GRIS);
   const newPage = () => {
     // el pie cambia la letra: se guarda y se restaura la que estaba en uso
     const f = doc.getFont(), size = doc.getFontSize(), color = doc.getTextColor();
     footer(); doc.addPage(); page++; y = 18;
     doc.setFont(f.fontName, f.fontStyle); doc.setFontSize(size); doc.setTextColor(color);
   };
-  const need = (h) => { if (y + h > 280) newPage(); };
+  const need = (h) => { if (y + h > LIMITE) newPage(); };
   const h2 = (t) => {
-    need(14);
+    need(24);   // el título nunca queda solo al pie: entra con su primer renglón
     y += 4;
-    doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(...VERDE);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(...AZUL);
     doc.text(clean(t), M, y);
-    doc.setDrawColor(226, 220, 207); doc.line(M, y + 1.8, W - M, y + 1.8);
+    doc.setDrawColor(...LINEA); doc.line(M, y + 1.8, W - M, y + 1.8);
     y += 7;
   };
   const para = (t, opt = {}) => {
@@ -73,25 +98,27 @@ export async function makeGuide({ summary, plantas, compat, cobertura, selfWater
   };
   const steps = (list) => list.forEach((t, i) => {
     need(6);
-    doc.setFillColor(...VERDE); doc.circle(M + 2.6, y - 1.3, 2.6, "F");
-    doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(255, 255, 255);
+    doc.setFillColor(...AZUL); doc.circle(M + 2.6, y - 1.3, 2.6, "F");
+    doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(...CLARO);
     doc.text(String(i + 1), M + 2.6, y - 0.3, { align: "center" });
     para(t, { indent: 8, after: 1.2 });
   });
 
   // ---------------------------------------------------------------- portada
-  doc.setFillColor(...VERDE);
+  doc.setFillColor(...TINTA);
   doc.rect(0, 0, W, 30, "F");
-  doc.setTextColor(255, 255, 255);
+  doc.setFillColor(...ACENTO); doc.rect(0, 30, W, 1.2, "F");
+  doc.setTextColor(...CLARO);
   doc.setFont("helvetica", "bold"); doc.setFontSize(20);
-  doc.text("Eden3D · Guía de uso", M, 14);
+  doc.text("El Motorcito · Guía de uso", M, 14);
   doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+  doc.setTextColor(...ACENTO);
   doc.text(clean(`${summary.sku} · ${fecha}`), M, 22);
   y = 38;
   const imgW = 78, imgH = 97.5;
   if (photo) {
     doc.addImage(photo, "JPEG", M, y, imgW, imgH);
-    doc.setDrawColor(226, 220, 207); doc.rect(M, y, imgW, imgH);
+    doc.setDrawColor(...LINEA); doc.rect(M, y, imgW, imgH);
   }
   // datos al lado de la foto
   const x0 = M + imgW + 8;
