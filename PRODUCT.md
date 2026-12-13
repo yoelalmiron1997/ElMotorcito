@@ -69,7 +69,7 @@ Repositorio: `yoelalmiron1997/ElMotorcito`.
   en la versión que corresponde al fondo.
 - Identidad visual: azul (primario `#0095F6` en claro, `#00A8FF` en oscuro), claro y oscuro,
   App-first. El detalle está en `DESIGN.md`; todas las páginas lo usan. Quedan para un paso aparte las esquinas
-  cortadas en diagonal y los bordes de 2 px del sistema anterior.
+  cortadas en diagonal, los bordes de 2 px del sistema anterior y las imágenes de perfil en verde lima.
 - Redes: siguen siendo las de TecnoBear, YouTube https://www.youtube.com/@TecnoBearARG e Instagram
   https://www.instagram.com/tecnobearr/, hasta que haya cuentas nuevas (decisión del dueño, encargo 044). Los
   enlaces no cambian. No inventar otras.

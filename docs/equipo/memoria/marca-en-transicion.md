@@ -15,7 +15,7 @@ La marca está en transición: TecnoBear / Eden3D Studio → **El Motorcito**.
 - Siguen vivos a propósito: `eden_*`, `EDEN3D_SITE`, la marca de agua "Eden3D" y el prefijo `Eden3D-` de los
   archivos de macetas (#72), los enlaces a `@tecnobearr` y `@TecnoBearARG`, la clave `tecnobear.cotizador` del
   navegador (renombrarla borra los precios que guardó cada persona) y las cabeceras de copyright; dominio y repo, en #73.
-- Pendiente: esquinas cortadas en diagonal y bordes de 2 px (`clip-path`), que `DESIGN.md` prohíbe: PR 8 si el dueño lo aprueba.
+- Pendiente (PR 8, si el dueño lo aprueba): esquinas cortadas en diagonal y bordes de 2 px (`clip-path`), que `DESIGN.md` prohíbe; y las imágenes de perfil en verde lima (`web/avatares.js`, pregunta P2), hoy en `EXCEPCIONES`. También los alias `--tb-lima*`, `--tb-acento` y `.tb-btn-lima` de `home.css`, que el diseño 3.1 manda a reemplazar por los tokens.
 
 **Cómo aplicarlo:** no agregar un HEX ni "TecnoBear" de pasada: las guardas lo frenan. Si hace falta un color
 que no es de la pieza, se pide un token al Arquitecto.

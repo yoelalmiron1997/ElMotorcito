@@ -23,7 +23,7 @@ SIN_MOTOR = re.compile(r"(worker\.js|/vendor/pyodide/|/py/|\.wasm)")
 MINIMO_TEXTO, MINIMO_FOCO = 4.5, 3.0
 
 # luminancia y contraste del anillo de foco contra el fondo que tiene detrás el elemento enfocado
-FOCO = """() => {
+FOCO = r"""() => {
   const cv = document.createElement('canvas'); cv.width = cv.height = 1;
   const cx = cv.getContext('2d', { willReadFrequently: true });
   const rgba = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1);
@@ -34,7 +34,8 @@ FOCO = """() => {
   const capas = []; for (let p = e.parentElement; p; p = p.parentElement) { const a = rgba(getComputedStyle(p).backgroundColor);
     if (a[3] > 0) capas.push(a); if (a[3] === 1) break; }
   let f = [255, 255, 255]; for (const a of capas.reverse()) f = f.map((v, i) => a[i] * a[3] + v * (1 - a[3]));
-  const caja = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0 ? s.outlineColor : s.boxShadow.split(' ')[0];
+  const sombra = (s.boxShadow.match(/^(rgba?\([^)]*\)|color\([^)]*\))/) || [])[1];
+  const caja = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0 ? s.outlineColor : sombra || 'rgba(0, 0, 0, 0)';
   const c = rgba(caja), a = lum(c), b = lum(f);
   return { k: (Math.max(a, b) + .05) / (Math.min(a, b) + .05), que: e.tagName + ' ' + String(e.className).slice(0, 30) };
 }"""
@@ -78,16 +79,23 @@ def medir(page, donde, raiz):
     return r["min"]
 
 
+# un elemento de cada clase que la página tenga: enlaces, botones, el botón principal, campos, listas y chips
+ENFOCABLES = ["a[href]", "button:not(.primary):not(.chip)", "button.primary", "input:not([type=hidden]):not([type=file])",
+              "select", "textarea", ".chip", "[role=menuitem]", "summary"]
+
+
 def medir_foco(page, donde):
-    """Con el teclado (así se ve el anillo) en el primer elemento que se puede enfocar y se ve."""
-    hay = page.evaluate("""() => { const e = [...document.querySelectorAll('a[href], button, input, select, textarea')]
-        .find((x) => x.offsetParent && !x.disabled); if (!e) return false; e.focus(); return true; }""")
-    if not hay:
-        assert donde.startswith("licencia.html"), (donde, "una página sin nada que enfocar")   # la licencia es solo texto
-        return None
-    f = page.evaluate(FOCO)
-    assert f["k"] >= MINIMO_FOCO, (donde, "anillo de foco", f)
-    return f["k"]
+    """Con el teclado (así se ve el anillo): el primer elemento visible y habilitado de cada clase, no solo el primero."""
+    n = 0
+    for sel in ENFOCABLES:
+        hay = page.evaluate("""(sel) => { const e = [...document.querySelectorAll(sel)].find((x) => x.offsetParent && !x.disabled
+            && getComputedStyle(x).visibility !== 'hidden'); if (!e) return false; e.focus(); return true; }""", sel)
+        if hay:
+            f = page.evaluate(FOCO)
+            assert f["k"] >= MINIMO_FOCO, (donde, "anillo de foco en " + sel, f)
+            n += 1
+    assert n or donde.startswith("licencia.html"), (donde, "una página sin nada que enfocar")   # la licencia es solo texto
+    return n
 
 
 @pytest.mark.spec("IDV-013")
