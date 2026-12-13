@@ -1,0 +1,42 @@
+area: "Bolitas de Navidad: catálogo y cuentas"
+prefijo: NAV
+specs:
+  - id: NAV-009
+    titulo: "«navidad» está en la web, la base y el servidor, y el esquema se puede correr de nuevo"
+    descripcion: >
+      La herramienta nueva entra en todas las listas del repo (planes, colecciones, feedback, makes, catálogo,
+      servidor y armado del sitio) y en la base de datos, y publicar el esquema otra vez no pierde ninguna fila.
+    criterio: >
+      Las listas de web/planes.js, web/feedback.js, web/colecciones.js, web/makes.js, web/herramientas.js, los
+      tres sitios de supabase/esquema.sql, MODULOS de server/api.py y WEB_MODULES de tools/build_site.py nombran
+      navidad. En un Postgres, con el esquema anterior (sin navidad) y una fila en feedback, disenos, makes y
+      descargas, se corre el esquema nuevo dos veces: las filas siguen y navidad entra en las cuatro.
+    prioridad: alta
+    nivel: motor
+    estado: activa
+  - id: NAV-010
+    titulo: La página de las bolitas tiene el cupo, las colecciones, el feedback y los makes de los demás generadores
+    descripcion: >
+      Una cuenta gratis ve cuántas descargas le quedan, una cuenta Premium guarda y vuelve a abrir sus diseños, el
+      botón de feedback viene con la herramienta elegida y la sección de makes habla de las bolitas de Navidad.
+    criterio: >
+      En navidad.html, con 1 descarga usada el cupo dice «4 de 5» y se puede guardar en una colección; con una
+      cuenta Premium se guarda un diseño con nombre y al abrirlo vuelven la lista, el motivo y el diámetro; el
+      feedback viene con «navidad» preseleccionada y lo publicado se ve con «Bolitas de Navidad»; los makes de la
+      comunidad dicen «las bolitas de Navidad»; sin errores en la consola.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: NAV-011
+    titulo: La portada tiene la tarjeta de las bolitas, con su miniatura y su pop-up
+    descripcion: >
+      La tarjeta aparece entre los generadores de Personalización, la miniatura es una escena 3D armada
+      aparte con mallas del motor (no se hace pasar por una foto) y el pop-up abre la página.
+    criterio: >
+      La portada muestra 11 tarjetas y la de navidad aparece al filtrar por Personalización; la imagen carga, la
+      de 1200 por 675 pesa menos de 200 KB y la de 600 por 338, menos de 70 KB; el alt empieza con «Vista 3D» y
+      no dice «foto» ni «impres»; ni la tarjeta ni el pop-up dicen «foto», «impresa» ni «probado»; el pop-up
+      abre navidad.html.
+    prioridad: alta
+    nivel: web
+    estado: activa

@@ -30,7 +30,7 @@ verifican. La interfaz es App-first: se entra directo al catálogo, no a una lan
 ## Operating Context
 Sitio estático en GitHub Pages (`web/`, armado con `tools/build_site.py`). Páginas de
 generadores: `macetas.html`, `mate.html`, `sopa.html`, `topper.html`, `chapita.html`,
-`trofeo.html`, `banda.html`, `llaveros.html`, `medallas.html` y `logo.html`; además
+`trofeo.html`, `banda.html`, `llaveros.html`, `medallas.html`, `navidad.html` y `logo.html`; además
 `index.html`, `admin.html`, `calidad/` y `licencia.html`. Cuentas con Supabase
 (`auth.js`, `auth-ui.js`; esquema y permisos en `supabase/esquema.sql`): roles usuario,
 Pro/Premium y admin; si no hay cuentas configuradas, todo es libre. Modo claro y oscuro
@@ -39,10 +39,10 @@ Pro/Premium y admin; si no hay cuentas configuradas, todo es libre. Modo claro y
 Repositorio: `yoelalmiron1997/ElMotorcito`.
 
 ## Capabilities and Constraints
-- Diez generadores: Macetas (autorriego, plantas y patitas), Mate con hueco, Sopa de letras
+- Once generadores: Macetas (autorriego, plantas y patitas), Mate con hueco, Sopa de letras
   3D, Topper para tortas, Chapitas (collares para perros y gatos), Trofeos (de dos piezas),
   Banda de recibida (collar de cuentas), Llaveros con nombre (por cantidad), Medallas (por
-  cantidad) y Llavero desde tu logo (a partir de una imagen). No se inventan ni se quitan
+  cantidad), Bolitas de Navidad (con nombre, por cantidad) y Llavero desde tu logo (a partir de una imagen). No se inventan ni se quitan
   generadores sin decisión del dueño.
 - Cuentas: registro con email o con Google. Plan gratis: 5 descargas por día en cada
   herramienta. Premium: sin límite y con colecciones de hasta 5 diseños guardados por

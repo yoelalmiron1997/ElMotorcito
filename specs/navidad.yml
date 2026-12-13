@@ -1,0 +1,77 @@
+area: Bolitas de Navidad
+prefijo: NAV
+specs:
+  - id: NAV-001
+    titulo: La bolita sale cerrada y con todo unido
+    descripcion: >
+      La bolita se parte en un frente (con el nombre, el motivo y la argolla) y un dorso (con el
+      motivo). El texto y los motivos suben derecho hasta la esfera y quedan metidos en la pared.
+    criterio: >
+      De 50 a 100 mm, con cada motivo, con y sin texto: todas las mallas son cerradas, con volumen
+      positivo, y cada mitad apoya en z = 0; cada pieza del relieve tiene el piso adentro de la
+      pared (entre el radio menos 2 mm y el radio); el área de las letras y los motivos coincide con
+      la de sus contornos rellenos, con 2 % de diferencia o menos (no desaparece ninguna letra).
+    prioridad: alta
+    nivel: motor
+    estado: activa
+  - id: NAV-002
+    titulo: Las dos mitades encastran con la holgura elegida
+    descripcion: >
+      El dorso tiene una espiga con cuello cónico que entra a presión en el frente. La holgura por
+      lado se elige entre 0,1 y 0,4 mm.
+    criterio: >
+      De 50 a 100 mm cada 5, con holgura 0,1, 0,2 y 0,4, medido sobre las mallas y con las mitades
+      armadas: no se pisan, la distancia entre los cilindros es la holgura (±0,03 mm) y entre los
+      conos 0,15 mm (±0,03 mm).
+    prioridad: alta
+    nivel: motor
+    estado: activa
+  - id: NAV-003
+    titulo: Cada mitad se imprime sin soportes
+    descripcion: >
+      Las mitades se imprimen con la boca en la cama. La cavidad es un cono a 45° en vez de una cúpula.
+    criterio: >
+      Ninguna cara que mira abajo pasa de 45,5° respecto de la vertical, salvo lo apoyado en la cama
+      y un solo puente redondo plano de 10 mm de diámetro o menos; la pared mide 1,95 mm o más; la
+      argolla también apoya en z = 0.
+    prioridad: alta
+    nivel: motor
+    estado: activa
+  - id: NAV-004
+    titulo: Argolla unida al frente
+    descripcion: >
+      La argolla va apoyada en la cama y pegada al canto del frente, así el nombre cuelga derecho.
+    criterio: >
+      El agujero mide 5,0 mm (±0,05); el corte del anillo por su centro es de 7,5 mm² o más; el cuello
+      entra 0,8 mm o más en el canto y no asoma al encastre.
+    prioridad: alta
+    nivel: motor
+    estado: activa
+  - id: NAV-005
+    titulo: Textos y motivos legibles
+    descripcion: >
+      El nombre se acomoda en uno, dos o tres renglones con la letra más grande que entra. Si no entra
+      legible, no se genera y se dice cuál es y cómo arreglarlo: nunca se corta un texto.
+    criterio: >
+      Las 9 tipografías, con ÁÉÍÓÚÜÑ, minúsculas y números, dan mallas cerradas; la mayúscula mide
+      6 mm o más, o se avisa con el nombre y la medida que sí sirve (y con esa medida, genera); todo el
+      relieve queda a 0,78 del radio o menos; con mayúscula de 6 mm, un trazo de 0,8 mm conserva el
+      95 % o más del área del alfabeto, y los motivos no tienen trazos de menos de 1,2 mm.
+    prioridad: alta
+    nivel: motor
+    estado: activa
+  - id: NAV-006
+    titulo: Lista de nombres, placas y archivos
+    descripcion: >
+      Una lista como la de los llaveros ("Lucas x2"); un guion es una bolita sin texto. Los frentes y
+      los dorsos se acomodan en la cama elegida y bajan en 3MF (con el relieve en otro filamento) y STL.
+    criterio: >
+      "Lucas x2" y "Sofía" dan 3 frentes y 3 dorsos adentro de la cama y separados; si no entran en una
+      placa se avisa cuántas son y el 3MF baja en un ZIP; el 3MF trae un objeto por mitad con el relieve
+      en el extrusor 2; los STL salen uno por pieza distinta, con su cantidad en el nombre; el servidor
+      también los arma; la lista vacía, los caracteres que la tipografía no trae y pasarse de 24 letras,
+      30 nombres, 99 copias o 60 bolitas se avisan en español; una bolita se arma en menos de 2 segundos
+      y siempre se avisa que el encastre se probó en una impresión con holgura de 0,20 mm y que hay que probar con la propia.
+    prioridad: alta
+    nivel: motor
+    estado: activa

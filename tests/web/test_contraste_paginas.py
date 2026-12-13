@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # © 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
-"""Las 14 páginas se leen y entran en el celular (IDV-013, CA5 del encargo 044).
+"""Las 15 páginas se leen y entran en el celular (IDV-013, CA5 del encargo 044).
 
 Cada página se abre UNA vez y en esa carga se miden los dos temas, los dos anchos (1360 y 390 px), el menú de la
 cuenta y los diálogos: el contraste de todo texto visible (4,5:1, también el texto de ejemplo de los campos y lo
@@ -14,7 +14,7 @@ import pytest
 
 from web_helpers import CONTRASTE, READY_MS
 
-HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo"]
+HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "navidad", "logo"]
 PAGINAS = ["index.html"] + [h + ".html" for h in HERRAMIENTAS] + ["admin.html", "calidad/", "licencia.html"]
 # con motor: el estado que dice que el primer resultado ya está dibujado
 CON_MOTOR = {"macetas.html": "__eden", "llaveros.html": "__llaveros", "mate.html": "__mate"}
@@ -57,6 +57,8 @@ def abrir(browser, base_url, pagina):
     if pagina in CON_MOTOR:
         n = CON_MOTOR[pagina]
         page.wait_for_function("() => window.%s && window.%s.builds >= 1 && !window.%s.busy" % (n, n, n), timeout=READY_MS)
+        # la pantalla de carga se desvanece y sale del DOM un rato después del primer resultado: mientras tanto su título mide contraste 1
+        page.wait_for_selector("[data-testid=carga]", state="detached", timeout=READY_MS)
     elif pagina == "index.html":
         page.wait_for_selector("[data-testid=tool-macetas]")
     if pagina != "licencia.html":

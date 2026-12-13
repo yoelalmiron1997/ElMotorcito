@@ -2,7 +2,7 @@
 # © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
 """Autoría de los archivos descargados y del servidor (LIC-002, LIC-003; diseño 044, PR 5).
 
-Los 9 generadores firman sus 3MF y sus STL como El Motorcito. Solo cambia el texto de los
+Los 10 generadores firman sus 3MF y sus STL como El Motorcito. Solo cambia el texto de los
 metadatos y de los 80 bytes de cabecera del STL: la geometría es la misma."""
 import ast
 import io
@@ -19,6 +19,7 @@ import eden_web
 import llavero_web
 import mate_web
 import medalla_web
+import navidad_web
 import sopa_web
 import topper_web
 import trofeo_web
@@ -40,6 +41,7 @@ MOTORES = [
     ("chapita", chapita_web, {"nombre": "Roma"}),
     ("llaveros", llavero_web, {"nombres": "Lucas x2\nSofia", "colores": "ams"}),
     ("medallas", medalla_web, {"colores": "relieve", "centros": "1 x2"}),
+    ("navidad", navidad_web, {"nombres": "Lucas"}),
     ("trofeo", trofeo_web, {}),
 ]
 IDS = [m[0] for m in MOTORES]
