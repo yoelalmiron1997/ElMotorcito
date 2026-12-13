@@ -136,14 +136,21 @@ specs:
   - id: IDV-010
     titulo: Los PDF usan el nombre y los colores de la marca
     descripcion: >
-      La guía de impresión y la guía del producto dicen El Motorcito y usan los colores del tema claro de la
-      marca. Lo implementa el PR 6 del diseño 044.
+      La guía de uso de las macetas y las consideraciones de impresión de las demás herramientas (los dos PDF
+      que arma web/guia.js y web/guia-impresion.js, en el navegador y en server/pdf.mjs) dicen El Motorcito y
+      usan los colores del tema claro de la marca, que se leen bien sobre papel blanco. La marca de agua y los
+      colores de la pieza no cambian.
     criterio: >
-      A definir al implementarla (diseño 044, PR 6): los dos PDF dicen El Motorcito y PDF_MARCA coincide con
-      DESIGN.md.
+      PDF_MARCA (web/guia.js) vale, uso por uso, lo de DESIGN.md: tinta = text, gris = text-muted, azul =
+      primary-text, linea = border, claro = panel y acento = primary-pressed; tinta, gris y azul pasan AA (4,5)
+      sobre claro y el acento sobre tinta. Ningún color del PDF queda como número suelto en el código. Armados
+      con server/pdf.mjs, los dos PDF traen el encabezado "El Motorcito · Guía de uso" (la guía) y el pie
+      "El Motorcito · <SKU> · © 2026 El Motorcito — Yoel Almirón.", ni TecnoBear ni Eden3D fuera del SKU, el
+      SKU y los textos con tildes y eñes bien escritos, y todos sus colores de relleno, trazo y letra son de
+      PDF_MARCA (más el negro inicial de jsPDF) y están los seis.
     prioridad: media
     nivel: web
-    estado: pendiente
+    estado: activa
   - id: IDV-011
     titulo: No hay colores de interfaz fuera de tokens.css
     descripcion: >
