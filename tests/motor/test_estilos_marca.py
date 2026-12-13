@@ -53,3 +53,20 @@ def test_con_movimiento_reducido_la_pantalla_de_carga_queda_quieta():
     reducido = re.search(r"@media \(prefers-reduced-motion: reduce\) \{(.*?)\n\}", css, re.S).group(1)
     for parte in re.findall(r"(\.carga-[\w-]+)[^{};]*\{[^}]*animation: carga-", css):
         assert re.search(re.escape(parte) + r"\b[^{}]*\{ animation: none;", reducido), parte
+
+
+@pytest.mark.spec("IDV-008")
+def test_la_portada_no_define_alias_con_nombre_de_la_marca_vieja():
+    """--tb-lima, --tb-lima-ink y --tb-acento eran alias de --color-primary, --color-on-primary y --color-primary-text
+    con el nombre de TecnoBear: los tokens se usan directo. Tampoco vuelve ninguno de los otros nombres que mienten."""
+    mienten = re.compile(r"--(?:tb-)?(?:lima(?:-hover|-ink)?|green(?:-2)?|logo|accent|acento|danger)(?![\w-])")
+    culpables = {}
+    for base, _, nombres in os.walk(WEB):
+        for n in sorted(nombres):
+            if n.endswith((".css", ".js", ".html")):
+                ruta = os.path.join(base, n)
+                with open(ruta, encoding="utf-8") as fh:
+                    hallados = set(mienten.findall(re.sub(r"/\*.*?\*/", "", fh.read(), flags=re.S)))
+                if hallados:
+                    culpables[os.path.relpath(ruta, WEB).replace(os.sep, "/")] = sorted(hallados)
+    assert not culpables, culpables

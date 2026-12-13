@@ -135,7 +135,7 @@ specs:
       aparece el lema viejo ni en el texto ni en el anillo (que dice solo El Motorcito). A 1360 px la placa del
       logo queda centrada junto al texto, sin hueco debajo; a 390 px va sobre el texto sin pisarlo y sin scroll
       horizontal. Todo texto llega a 4,5:1 en reposo, con el mouse encima, apretado, en el menú del celular, en
-      el pop-up de herramienta y en el ingreso. Con movimiento reducido el logo no flota. En los diálogos, el botón principal deshabilitado se ve distinto del habilitado y también llega a 4,5:1.
+      el pop-up de herramienta y en el ingreso. Los CSS de web/ no definen ni usan alias con el nombre de la marca vieja (--tb-lima, --tb-lima-ink, --tb-acento, --lima, --green, --logo, --accent…): la portada usa --color-primary, --color-on-primary y --color-primary-text directo. Con movimiento reducido el logo no flota. En los diálogos, el botón principal deshabilitado se ve distinto del habilitado y también llega a 4,5:1.
     prioridad: alta
     nivel: web
     estado: activa
