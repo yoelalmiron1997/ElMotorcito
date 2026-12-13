@@ -414,6 +414,10 @@ h1, h2, h3 { font-family: "Barlow Condensed", "Inter", sans-serif; font-weight: 
 }
 .brand { gap: 10px; }
 .brand-logo { display: block; width: 36px; height: 36px; border-radius: 50%; }
+/* logo de la marca: el isotipo claro u oscuro según el tema (decorativo; el nombre va al lado, en texto) */
+.marca-iso { display: block; flex: none; border-radius: 0; box-shadow: none;
+  background: url("assets/marca/elmotorcito-isotipo-claro.svg") center / contain no-repeat; }
+html[data-theme="dark"] .marca-iso { background-image: url("assets/marca/elmotorcito-isotipo-oscuro.svg"); }
 .brand-tb { font: 700 22px/1 "Barlow Condensed", sans-serif; letter-spacing: .02em; color: var(--ink); }
 .brand-sub { font: 600 15px/1 "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
   padding-left: 12px; margin-left: 2px; border-left: 1px solid var(--line); }

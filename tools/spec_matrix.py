@@ -197,7 +197,7 @@ def build(specs_dir, results, prev=None):
 def markdown(d):
     t = d["totales"]
     icon = {"ok": "✅", "falla": "❌", "sin-tests": "⚠️", "pendiente": "🕒", "obsoleta": "🗄️"}
-    out = ["## Calidad Eden3D — %s" % ("gate OK ✅" if d["run"]["gate"] else "gate FALLA ❌"), "",
+    out = ["## Calidad El Motorcito — %s" % ("gate OK ✅" if d["run"]["gate"] else "gate FALLA ❌"), "",
            "Specs activas cubiertas: **%d/%d (%.0f%%)** · tests: %d ✅ %d ❌ %d ⏭️ · %s s"
            % (t["cubiertas"], t["activas"], t["cobertura_specs_pct"], t["passed"], t["failed"],
               t["skipped"], t["segundos"]), "",
