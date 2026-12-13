@@ -33,6 +33,10 @@ Desbloquea: #44 (pasar las páginas a la marca nueva).
   La correspondencia exacta la define arquitectura guiándose por el briefing (cian de la M →
   `#00A8FF`, azul del cubo → `#0095F6`, marino de las paredes → `#082A4D`), y el dueño la aprueba
   mirando la lámina.
+- **D8.** Colores del logo: **opción A** de las tres que armó arquitectura (tabla pieza por pieza en
+  la parte 3 del diseño). Donde difiere de la guía de D7, manda D8.
+- **D9.** Paleta **aprobada** mirando la página de muestra (PR 4), incluidos el botón apretado que se
+  aclara en el tema claro y el índigo de "info".
 
 ## Propuesta por etapas
 1. **Paleta y tipografía** (no depende del logo): tokens definitivos para claro y oscuro, tabla de
