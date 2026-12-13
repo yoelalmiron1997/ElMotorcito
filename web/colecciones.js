@@ -8,7 +8,7 @@ import { pedirPremium } from "./premium.js";
 import { MAX_DISENOS, listarDisenos, guardarDiseno, borrarDiseno } from "./planes.js";
 
 const NOMBRES = { macetas: "Macetas", mate: "Mates", sopa: "Sopa de letras", topper: "Toppers", chapita: "Chapitas",
-  trofeo: "Trofeos", banda: "Bandas", llaveros: "Llaveros", medallas: "Medallas" };
+  trofeo: "Trofeos", banda: "Bandas", llaveros: "Llaveros", medallas: "Medallas", navidad: "Bolitas de Navidad" };
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /**

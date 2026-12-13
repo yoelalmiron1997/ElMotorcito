@@ -28,6 +28,7 @@ la impresora. Todo corre en el navegador: no hay que instalar nada.
 | Banda de recibida | El collar de cuentas con tu texto | [banda.html](https://yoelalmiron1997.github.io/ElMotorcito/banda.html) |
 | Llaveros con nombre | Tandas de llaveros por cantidad, acomodados en placas | [llaveros.html](https://yoelalmiron1997.github.io/ElMotorcito/llaveros.html) |
 | Medallas | Tandas de medallas con estrellas, texto adelante y atrás | [medallas.html](https://yoelalmiron1997.github.io/ElMotorcito/medallas.html) |
+| Bolitas de Navidad | Bolitas con nombre y motivo, en dos mitades que encastran, por cantidad | [navidad.html](https://yoelalmiron1997.github.io/ElMotorcito/navidad.html) |
 | Llavero desde tu logo | Llavero de dos caras a partir de una imagen | [logo.html](https://yoelalmiron1997.github.io/ElMotorcito/logo.html) |
 
 Y además: el **[tablero de calidad](https://yoelalmiron1997.github.io/ElMotorcito/calidad/)**, con cada requisito y los tests que lo verifican.
@@ -275,6 +276,18 @@ Novena herramienta: **tandas de medallas para eventos** (`web/medallas.html`, mo
 * **Texto atrás** de la medalla.
 * Placas, 3MF, STL y cotizador; **doble clic** en la vista para verla en grande.
 
+### Bolitas de Navidad
+
+Undécima herramienta: **bolitas de Navidad con nombre y motivo, en dos mitades que encastran**
+(`web/navidad.html`, motor `engine/navidad_core.py`).
+
+* Una **lista de nombres con su cantidad** (`Lucas x2`): sale una bolita por nombre, acomodadas en la cama.
+* **Diámetro** de 50 a 100 mm, nombre con acentos y ñ en relieve, y motivo copo de nieve, estrella, rayas o ninguno.
+* Dos mitades (frente y dorso) con **argolla** para colgar, pensadas para imprimirse **sin soportes**; la holgura del encastre se ajusta.
+* Un color, o dos (texto y motivo aparte; hace falta un sistema multicolor, AMS). No tiene «misma capa»: sobre una esfera el relieve cruza decenas de capas.
+* 3MF por placa o STL; vista 3D de la bolita y de las placas en la impresora.
+* La miniatura de la portada es una vista 3D del propio generador, no una imagen de una pieza real.
+
 ### Llavero desde tu logo
 
 Décima herramienta: **un llavero de dos caras a partir de una imagen** (`web/logo.html`,
@@ -301,6 +314,7 @@ engine/          motor paramétrico en Python puro (el mismo que usa Grasshopper
                  trofeo_core.py / trofeo_web.py: motor de los Trofeos para eventos
                  banda_core.py / banda_web.py: motor de la Banda de recibida
                  llavero_core.py / medalla_core.py: Llaveros y Medallas
+                 navidad_core.py / navidad_web.py: motor de las Bolitas de Navidad
 web/             página estática: visor three.js + motor corriendo en el navegador (Pyodide)
 supabase/        esquema de la base: cuentas, planes, colecciones, feedback y makes
 specs/           requisitos con ID (Spec-Driven Development)
@@ -326,7 +340,7 @@ claro y oscuro a la vez: [web/marca/index.html](web/marca/index.html). Las varia
 Dos guardas de la batería cuidan que la marca no se ensucie (`tests/motor/test_guardas_marca.py`): ningún color de
 interfaz fuera de `web/tokens.css` (lo único que se permite está en la tabla `EXCEPCIONES`, con su motivo: la pieza
 3D, el visor, el botón de Google y las paletas de las imágenes de perfil) y el nombre TecnoBear solo en los enlaces a las redes, la
-clave del cotizador y el copyright. `tests/web/test_contraste_paginas.py` mide el contraste (AA) de las 14 páginas
+clave del cotizador y el copyright. `tests/web/test_contraste_paginas.py` mide el contraste (AA) de las 15 páginas
 en los dos temas y que ninguna desborde a 390 px. Las esquinas son las de `DESIGN.md` (4, 8 y 12 px y la píldora, desde
 `--radius-*` de `web/tokens.css`, sin recortes en diagonal) y `tests/web/test_esquinas.py` mira lo pintado: el anillo de
 foco entero en los botones principales y ningún texto metido en una esquina.

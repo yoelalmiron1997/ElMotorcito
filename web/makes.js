@@ -13,7 +13,7 @@ const MAX_LADO = 1600, MAX_MINI = 480;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const iniciales = (n) => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
 const NOMBRES = { macetas: "las macetas", mate: "los mates", sopa: "la sopa de letras", topper: "los toppers", chapita: "las chapitas",
-  trofeo: "los trofeos", banda: "las bandas", llaveros: "los llaveros", medallas: "las medallas", logo: "el llavero desde tu logo" };
+  trofeo: "los trofeos", banda: "las bandas", llaveros: "los llaveros", medallas: "las medallas", navidad: "las bolitas de Navidad", logo: "el llavero desde tu logo" };
 
 function hace(iso) {
   const s = (Date.now() - new Date(iso).getTime()) / 1000;

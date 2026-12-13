@@ -82,20 +82,20 @@ specs:
   - id: IDV-006
     titulo: "Cada página se presenta como El Motorcito: título, descripción, og:*, íconos, logo, pie y tema"
     descripcion: >
-      Las 14 páginas (la portada, las 10 herramientas, administración, el tablero de calidad y la licencia)
+      Las 15 páginas (la portada, las 11 herramientas, administración, el tablero de calidad y la licencia)
       dicen El Motorcito donde se las nombra: pestaña, vista previa al compartir, pie y logo. El logo es el
       isotipo claro u oscuro según el tema, y la primera visita toma el tema del dispositivo.
     criterio: >
       En cada página el título es "<Herramienta> · El Motorcito" (la portada, "Herramientas de El Motorcito"), la
       descripción y el copyright no nombran a TecnoBear ni a Eden3D, hay favicon.ico y el favicon SVG de la marca
       (archivos que existen), una precarga de Plus Jakarta Sans, tokens.css antes de style.css y dos theme-color
-      con el canvas claro y el oscuro de DESIGN.md. Las 10 herramientas y la portada traen og:site_name, og:type,
+      con el canvas claro y el oscuro de DESIGN.md. Las 11 herramientas y la portada traen og:site_name, og:type,
       og:locale es_AR, og:title y og:description iguales al título y la descripción, y og:image con la dirección
-      absoluta del isotipo de 512 px. El script del tema es idéntico en las 14, va antes de pintar y deja siempre
+      absoluta del isotipo de 512 px. El script del tema es idéntico en las 15, va antes de pintar y deja siempre
       data-theme en light o dark. El logo es un elemento marca-iso con el isotipo claro (y el oscuro con el tema
       oscuro), no una imagen de TecnoBear. La portada no tiene el lema "Despertá tu tecnología" y el anillo dice
       EL MOTORCITO. En el navegador, sin tema guardado se ve el del dispositivo, el guardado manda y el botón de
-      tema actualiza el theme-color; en 390 px las otras 13 no tienen scroll horizontal (administración,
+      tema actualiza el theme-color; en 390 px las otras 14 no tienen scroll horizontal (administración,
       que ya desborda, lo arregla el PR 3 con IDV-007).
     prioridad: alta
     nivel: web
@@ -103,7 +103,7 @@ specs:
   - id: IDV-007
     titulo: Los generadores, admin, calidad y licencia usan los colores, las tipografías y las esquinas de la marca
     descripcion: >
-      Las 10 herramientas, administración, el tablero de calidad y la licencia usan los tokens de la marca y sus
+      Las 11 herramientas, administración, el tablero de calidad y la licencia usan los tokens de la marca y sus
       tipografías, sin los colores ni las fuentes de TecnoBear. Todas las páginas (también la portada) usan las
       esquinas redondeadas de DESIGN.md, no las cortadas en diagonal del sistema anterior (PR 8 del diseño 044).
     criterio: >
@@ -144,7 +144,7 @@ specs:
     descripcion: >
       Pasar la interfaz al azul no cambia los colores que el usuario elige para su pieza ni lo que se exporta.
     criterio: >
-      En las 10 herramientas, las 117 opciones de color (valor, nombre y orden) y la que viene elegida son las de la
+      En las 11 herramientas, las 129 opciones de color (valor, nombre y orden) y la que viene elegida son las de la
       foto tomada de 71074dc (tests/motor/colores_pieza.json), y también los colores escritos en el código de la
       pieza y del visor.
     prioridad: alta
@@ -205,10 +205,10 @@ specs:
   - id: IDV-013
     titulo: Los textos cumplen AA en los dos temas y ninguna página desborda a 390 px
     descripcion: >
-      Se mide el contraste real de botones, enlaces, textos suaves, avisos y diálogos de las 14 páginas en claro y
+      Se mide el contraste real de botones, enlaces, textos suaves, avisos y diálogos de las 15 páginas en claro y
       oscuro, y que ninguna desborde a 390 px.
     criterio: >
-      En las 14 páginas, abiertas una vez cada una, y en los dos temas y a 1360 y 390 px: todo texto visible (también
+      En las 15 páginas, abiertas una vez cada una, y en los dos temas y a 1360 y 390 px: todo texto visible (también
       el texto de ejemplo de los campos, el anillo del logo, el menú de la cuenta con su etiqueta de rol y los
       diálogos de feedback, perfil e ingreso) tiene un contraste de 4,5 o más, salvo lo deshabilitado; el anillo de
       foco, 3 o más; y no hay scroll horizontal. En macetas, llaveros y mate se espera el primer resultado del motor.

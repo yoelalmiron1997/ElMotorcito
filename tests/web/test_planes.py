@@ -63,7 +63,7 @@ def test_premium_descarga_sin_limite(browser, base_url):
 def test_cupo_en_todas_las_herramientas(browser, base_url):
     estados = {"macetas.html": "__eden", "mate.html": "__mate", "sopa.html": "__sopa", "topper.html": "__topper",
                "chapita.html": "__chapita", "trofeo.html": "__trofeo", "banda.html": "__banda",
-               "medallas.html": "__medallas"}
+               "medallas.html": "__medallas", "navidad.html": "__navidad"}
     for pagina, estado in estados.items():
         h = pagina[:-5]
         ctx, pg, errores = abrir(browser, base_url, {"role": "usuario", "descargas": {h: 1}}, pagina)

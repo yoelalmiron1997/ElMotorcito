@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 WEB = os.path.join(ROOT, "web")
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "colores_pieza.json"), encoding="utf-8") as fh:
     FOTO = json.load(fh)
-HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo"]
+HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "navidad", "logo"]
 
 
 class _Selects(HTMLParser):
@@ -71,8 +71,8 @@ def test_los_colores_de_la_pieza_y_del_visor_son_los_de_siempre(archivo):
 
 
 @pytest.mark.spec("IDV-009")
-def test_la_foto_tiene_los_117_colores_para_elegir():
-    """La foto no quedó vacía ni cortada: las 117 opciones que había en 71074dc."""
+def test_la_foto_tiene_los_129_colores_para_elegir():
+    """La foto no quedó vacía ni cortada: las 117 opciones que había en 71074dc más las 12 de las bolitas de Navidad (siempre sobre la foto original, que no las tenía)."""
     total = sum(len(s["opciones"]) for p in FOTO["opciones"].values() for s in p.values())
-    assert total == 117
+    assert total == 129
     assert {h + ".js" for h in HERRAMIENTAS if h not in ("macetas", "mate")} <= set(FOTO["codigo"])

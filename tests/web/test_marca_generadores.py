@@ -10,7 +10,7 @@ import pytest
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo"]
+HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "navidad", "logo"]
 PAGINAS = [h + ".html" for h in HERRAMIENTAS] + ["admin.html", "calidad/", "licencia.html"]
 UI, MONO = "Plus Jakarta Sans", "JetBrains Mono"
 # lo que no hace falta: en las herramientas ningún script (motor, three.js, visor); en admin, el motor

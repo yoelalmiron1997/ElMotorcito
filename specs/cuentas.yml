@@ -212,12 +212,12 @@ specs:
   - id: CUE-016
     titulo: Cada generador abre el feedback con su herramienta preseleccionada
     descripcion: >
-      Desde la página de cada generador (banda, llaveros y medallas incluidos) el botón
+      Desde la página de cada generador (banda, llaveros, medallas y bolitas de Navidad incluidos) el botón
       "Feedback" abre el formulario con esa herramienta elegida, y lo que se publica queda
       etiquetado con ella.
     criterio: >
-      Desde banda.html, llaveros.html y medallas.html el desplegable de herramienta viene con
-      banda, llaveros y medallas; al publicar una idea aparece arriba de la lista con el nombre
+      Desde banda.html, llaveros.html, medallas.html y navidad.html el desplegable de herramienta viene con
+      banda, llaveros, medallas y navidad; al publicar una idea aparece arriba de la lista con el nombre
       visible de esa herramienta; sin errores en la consola.
     prioridad: alta
     nivel: web
