@@ -1,6 +1,6 @@
 # Encargo: la marca El Motorcito en todas las páginas
 
-Fecha: 2026-12-13 · Pedido por: dueño del producto · Estado: en diseño
+Fecha: 2026-12-13 · Pedido por: dueño del producto · Estado: en curso
 Issue de origen: #44 (depende de #43, ya integrado en `Mantra-Development`)
 
 ## Cómo está hoy (medido sobre `71074dc`)
@@ -26,6 +26,10 @@ Issue de origen: #44 (depende de #43, ya integrado en `Mantra-Development`)
 - D4: **Marca de agua "Eden3D"** de las piezas: no entra acá. Es la issue #72, después de este encargo.
 - D5: **Logo imprimible en 3D:** no entra acá. Es la issue #71.
 - D6: **Dominio y repositorio:** quedan como están. Se evalúa en la issue #73.
+- D7: **Esquinas** (P1 del diseño): las cortadas en diagonal pasan a las redondeadas de la marca, en un PR al final.
+- D8: **Imágenes de perfil** (P2): mismos dibujos, en azul. Quien ya eligió una la ve en azul.
+- D9: **Archivos `Eden3D-…` de macetas** (P3): el nombre cambia en la issue #72, con la marca de agua.
+- D10: **Pantallas nuevas** de `../Proposals/`: no entran acá. Van después, en la issue #75.
 
 ## Supuestos de la Coordinadora (se le informan al dueño)
 - S1: el canal de YouTube `@TecnoBearARG` se trata igual que Instagram: el enlace no cambia. El texto
@@ -63,7 +67,8 @@ Cada criterio termina en una spec y al menos un test. CA8 y CA10 además los mir
 ## Fuera de alcance
 - Marca de agua (#72), logo imprimible (#71), dominio y repositorio (#73).
 - Nombres internos `eden_*`, `EDEN3D_*`, `__EDEN_AUTH_MOCK` y cabeceras de copyright.
-- Rediseñar pantallas o cambiar su estructura: acá cambian color, tipografía, logo y nombre.
+- Rediseñar pantallas o cambiar su estructura (#75): acá cambian color, tipografía, logo, nombre y la
+  forma de las esquinas (D7).
 - La configuración de Supabase y de Google (nombre en los mails y en el ingreso): no está en el repo.
   El diseño deja la lista exacta de textos para que los cambie quien tiene acceso.
 
