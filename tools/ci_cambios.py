@@ -22,7 +22,7 @@ import sys
 NO_DOC = ("specs/", ".github/", "engine/", "web/")
 # D7: .md que leen los tests o el armado de la web (rutas exactas desde la raíz); un test de
 # tests/motor/test_ci_cambios.py controla que no falte ninguno
-MD_DEL_PRODUCTO = ("DESIGN.md",)
+MD_DEL_PRODUCTO = ()
 DOC = ("docs/", "Proposals/")
 
 
