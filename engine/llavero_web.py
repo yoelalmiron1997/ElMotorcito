@@ -21,7 +21,7 @@ import cotizador
 import llavero_core as lc
 
 VERSION = "1.0.0"
-LICENSE_NOTE = ("© TecnoBear — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
+LICENSE_NOTE = ("© El Motorcito — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
                 "Prohibida la venta o redistribución del archivo.")
 
 
@@ -162,7 +162,7 @@ def _xml(s):
 def _stl(V, F, nombre):
     import struct
     out = io.BytesIO()
-    out.write(("TecnoBear " + nombre)[:80].ljust(80).encode("ascii", "replace"))
+    out.write(("El Motorcito " + nombre)[:80].ljust(80).encode("ascii", "replace"))
     out.write(struct.pack("<I", len(F)))
     for a, b, c in F:
         A, B, C = V[a], V[b], V[c]
@@ -233,8 +233,8 @@ def export_3mf(opts):
             nombre = lista[k][0] + (" %d" % (copia + 1) if lista[k][1] > 1 else "")
             objetos.append((nombre, r["llaveros"][k]["piezas"], x, y))
         meta = {"Title": sku + (" · placa %d de %d" % (n + 1, len(pl)) if len(pl) > 1 else ""),
-                "Designer": "TecnoBear", "Copyright": "© TecnoBear — Yoel Almirón.", "LicenseTerms": LICENSE_NOTE,
-                "Application": "TecnoBear Llaveros %s" % VERSION, "CreationDate": time.strftime("%Y-%m-%d")}
+                "Designer": "El Motorcito", "Copyright": "© El Motorcito — Yoel Almirón.", "LicenseTerms": LICENSE_NOTE,
+                "Application": "El Motorcito Llaveros %s" % VERSION, "CreationDate": time.strftime("%Y-%m-%d")}
         nombre = sku + ("_placa-%d-de-%d" % (n + 1, len(pl)) if len(pl) > 1 else "") + ".3mf"
         archivos.append((nombre, _3mf(objetos, meta, r["cama"])))
     if len(archivos) == 1:

@@ -1,6 +1,6 @@
 {
  "minimo": 2.0,
- "nota": "corrida 49057686285 (PR 6, test/web-por-herramienta, verde)",
+ "nota": "corrida 49057686285 (PR 6, test/web-por-herramienta, verde); más 11 casos de test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas, medidos aparte (diseño 044, PR 5)",
  "suites": {
   "motor": {
    "resto": 0.405,
@@ -135,6 +135,17 @@
     "tests/web/test_web.py::test_celular_simple[chromium]": 20.86,
     "tests/web/test_web.py::test_descarga_3mf[chromium]": 18.47,
     "tests/web/test_web.py::test_descarga_stl[chromium]": 17.34,
+    "tests/web/test_web.py::test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas[chromium-banda.html]": 4.53,
+    "tests/web/test_web.py::test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas[chromium-chapita.html]": 4.31,
+    "tests/web/test_web.py::test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas[chromium-index.html]": 2.04,
+    "tests/web/test_web.py::test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas[chromium-llaveros.html]": 4.37,
+    "tests/web/test_web.py::test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas[chromium-logo.html]": 3.94,
+    "tests/web/test_web.py::test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas[chromium-macetas.html]": 5.29,
+    "tests/web/test_web.py::test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas[chromium-mate.html]": 6.31,
+    "tests/web/test_web.py::test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas[chromium-medallas.html]": 4.33,
+    "tests/web/test_web.py::test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas[chromium-sopa.html]": 5.11,
+    "tests/web/test_web.py::test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas[chromium-topper.html]": 4.28,
+    "tests/web/test_web.py::test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas[chromium-trofeo.html]": 4.53,
     "tests/web/test_web.py::test_el_visor_dibuja_la_maceta[chromium]": 18.08,
     "tests/web/test_web.py::test_escenarios[chromium]": 76.09,
     "tests/web/test_web.py::test_feedback_de_la_comunidad[chromium]": 12.34,

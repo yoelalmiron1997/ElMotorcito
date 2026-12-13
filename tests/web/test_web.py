@@ -70,7 +70,7 @@ def test_descarga_3mf(app):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         model = z.read("3D/3dmodel.model").decode("utf-8")
     assert model.count("<object ") == 2
-    assert 'name="Copyright"' in model and "Eden3D" in model
+    assert 'name="Copyright"' in model and '<metadata name="Designer">El Motorcito</metadata>' in model
 
 
 @pytest.mark.spec("WEB-008")
@@ -80,7 +80,7 @@ def test_descarga_stl(app):
         app.locator(T % "btn-stl").click()
     assert dl.value.suggested_filename == "Eden3D-ROMBO-S-AUTORRIEGO-HOJAS_MACETA.stl"
     head = open(dl.value.path(), "rb").read(80)
-    assert b"Eden3D" in head
+    assert head.startswith(b"El Motorcito")
 
 
 @pytest.mark.spec("WEB-005")
@@ -1106,12 +1106,22 @@ def test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas(browser, base_url
         ctx.close()
 
 
+def solo_el_documento(route):
+    """Deja pasar el HTML y corta todo lo demás (scripts, estilos, fuentes, imágenes, el motor y el visor).
+    Los casos de abajo miran el <head> y el script de tema, que viven en el documento: no necesitan que arranque nada."""
+    if route.request.resource_type == "document":
+        route.continue_()
+    else:
+        route.abort()
+
+
 @pytest.mark.spec("IDV-006", "WEB-013")
 @pytest.mark.parametrize("pagina", PAGINAS_MARCA)
 @pytest.mark.parametrize("equipo,guardado", [("light", "dark"), ("dark", "light"), ("light", None), ("dark", None)])
 def test_theme_color_sale_del_tema_vigente_desde_la_carga(browser, base_url, pagina, equipo, guardado):
     """Con el tema guardado distinto al del equipo, la barra del navegador toma el guardado; sin guardado, el del equipo."""
     ctx = browser.new_context(viewport={"width": 390, "height": 844}, color_scheme=equipo)
+    ctx.route("**/*", solo_el_documento)
     ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'visitante'};")
     if guardado:
         ctx.add_init_script("try { localStorage.setItem('tb-tema', '%s') } catch (e) {}" % guardado)

@@ -22,7 +22,7 @@ import mate_fuentes
 import cotizador
 
 VERSION = bc.VERSION
-LICENSE_NOTE = ("© TecnoBear — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
+LICENSE_NOTE = ("© El Motorcito — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
                 "Prohibida la venta o redistribución del archivo.")
 SEPARACION = 6.0        # mm entre piezas en la cama
 CAMA = 256.0
@@ -229,8 +229,8 @@ def export_3mf(opts):
     o = _normal(opts)
     r = bc.construir(o)
     sku = _sku(r["opciones"])
-    meta = {"Title": sku, "Designer": "TecnoBear", "Copyright": "© TecnoBear — Yoel Almirón.",
-            "LicenseTerms": LICENSE_NOTE, "Application": "TecnoBear Banda de recibida %s" % VERSION,
+    meta = {"Title": sku, "Designer": "El Motorcito", "Copyright": "© El Motorcito — Yoel Almirón.",
+            "LicenseTerms": LICENSE_NOTE, "Application": "El Motorcito Banda de recibida %s" % VERSION,
             "Description": "Collar '%s' de %.0f cm: %d discos, %d corazones, %d pelotitas"
                            % (r["reporte"]["texto"], r["reporte"]["largo_cm"], r["reporte"]["total_discos"],
                               r["reporte"]["corazones"], r["reporte"]["pelotitas"]),
@@ -281,7 +281,7 @@ def export_3mf(opts):
 def _stl_bytes(V, F, nombre):
     import struct
     out = io.BytesIO()
-    head = ("TecnoBear Banda (c) Yoel Almiron - uso personal - %s" % nombre).encode("ascii", "ignore")[:80]
+    head = ("El Motorcito Banda (c) Yoel Almiron - uso personal - %s" % nombre).encode("ascii", "ignore")[:80]
     out.write(head.ljust(80, b" "))
     out.write(struct.pack("<I", len(F)))
     for a, b, c in F:
