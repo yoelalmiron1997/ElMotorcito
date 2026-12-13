@@ -34,6 +34,9 @@ DEV = "Mantra-Development"
     # D5: un .md de engine/ o web/ es parte del producto
     (PR, DEV, ["engine/fuentes/LICENCIAS.md"], True),
     (PR, DEV, ["web/ayuda.md"], True),
+    (PR, DEV, ["DESIGN.md"], True),                            # D7: lo leen los tests de identidad
+    (PR, DEV, ["docs/DESIGN.md"], False),                      # solo la ruta exacta de la raíz
+    (PR, DEV, ["docs/guía-ñandú.md"], False),                  # tildes en docs/
     # un solo archivo de código entre docs corre todo
     (PR, DEV, ["docs/a.md", "tools/spec_matrix.py"], True),
     (PR, DEV, ["docs/a.md", "tests/motor/test_x.py"], True),
@@ -59,6 +62,8 @@ def test_es_doc_con_rutas_raras():
     assert not ci_cambios.es_doc("documentos/a.py")
     assert not ci_cambios.es_doc("web/ayuda.md")
     assert not ci_cambios.es_doc("specs/README.md")
+    assert ci_cambios.es_doc("docs/guía.md")
+    assert ci_cambios.es_doc("README.md") and not ci_cambios.es_doc("DESIGN.md")
 
 
 def _git(cwd, *args):
@@ -122,6 +127,84 @@ def test_sin_commit_previo_corre_todo(tmp_path):
     """Si git no puede dar la lista (no hay HEAD^1), ante la duda corre todo."""
     r = _repo(tmp_path / "s", {"docs/a.md": "x\n"})
     assert _correr(r, PR, DEV) == "baterias=true"
+
+
+@pytest.mark.spec("QA-005")
+def test_ruta_con_tildes_en_docs_es_solo_docs(tmp_path):
+    """Sin `-z` git escribe "docs/gu\\303\\255a-\\303\\261and\\303\\272.md" entre comillas y la clasificaría
+    como código: el script tiene que ver la ruta tal cual."""
+    r = _repo(tmp_path / "t", {"docs/a.md": "x\n"}, {"docs/guía-ñandú.md": "y\n"})
+    assert _correr(r, PR, DEV) == "baterias=false"
+
+
+@pytest.mark.spec("QA-005")
+def test_si_el_filtro_revienta_corren_las_baterias():
+    """Los jobs de baterías corren salvo un «false» explícito; control-docs solo con ese «false»."""
+    with open(os.path.join(REPO, ".github", "workflows", "calidad.yml"), encoding="utf-8") as fh:
+        ifs = [ln for ln in fh.read().splitlines() if "needs.cambios.outputs.baterias" in ln]
+    assert [("!= 'false'" in ln) for ln in ifs].count(True) == 3, ifs      # motor, web, calidad
+    assert [("== 'false'" in ln) for ln in ifs].count(True) == 1, ifs      # control-docs
+    assert not any("== 'true'" in ln for ln in ifs), ifs
+
+
+# ---- D7: los .md que leen los tests o el armado de la web no pueden ser «solo docs»
+
+import ast  # noqa: E402
+import re  # noqa: E402
+
+_MD = re.compile(r"^[\w./-]+\.md$")
+_SIN_RECORRER = {"node_modules", ".git", "_site", "reports", "__pycache__", ".claude"}
+
+
+def _md_del_repo():
+    out = []
+    for raiz, dirs, files in os.walk(REPO):
+        dirs[:] = [d for d in dirs if d not in _SIN_RECORRER]
+        out += [os.path.relpath(os.path.join(raiz, f), REPO).replace("\\", "/")
+                for f in files if f.endswith(".md")]
+    return out
+
+
+def _md_que_leen_los_tests():
+    """Literales de texto que son un .md (nombre o ruta) en tests/**/*.py y tools/build_site.py.
+    Con ast: los comentarios no cuentan. Este archivo se saltea: sus .md son casos de prueba."""
+    yo = os.path.abspath(__file__)
+    fuentes = [os.path.join(REPO, "tools", "build_site.py")]
+    for raiz, dirs, files in os.walk(os.path.join(REPO, "tests")):
+        dirs[:] = [d for d in dirs if d not in _SIN_RECORRER]
+        fuentes += [os.path.join(raiz, f) for f in files if f.endswith(".py")]
+    literales = {}
+    for f in fuentes:
+        if os.path.abspath(f) == yo:
+            continue
+        with open(f, encoding="utf-8") as fh:
+            arbol = ast.parse(fh.read(), f)
+        for n in ast.walk(arbol):
+            if isinstance(n, ast.Constant) and isinstance(n.value, str) and _MD.match(n.value):
+                literales.setdefault(n.value.removeprefix("./"), set()).add(
+                    os.path.relpath(f, REPO).replace("\\", "/"))
+    existentes = _md_del_repo()
+    leidos = {}
+    for lit, quienes in literales.items():
+        for md in existentes:
+            if (md == lit) if "/" in lit else (md.rsplit("/", 1)[-1] == lit):
+                leidos.setdefault(md, set()).update(quienes)
+    return leidos
+
+
+@pytest.mark.spec("QA-005")
+def test_design_md_no_es_solo_docs():
+    assert ci_cambios.es_doc("DESIGN.md") is False
+    assert "DESIGN.md" in ci_cambios.MD_DEL_PRODUCTO
+
+
+@pytest.mark.spec("QA-005")
+def test_todo_md_que_leen_los_tests_corre_la_bateria():
+    leidos = _md_que_leen_los_tests()
+    assert "DESIGN.md" in leidos, "el control no ve ni DESIGN.md: el recorrido con ast no funciona"
+    malos = ["%s (lo leen %s): sumarlo a MD_DEL_PRODUCTO en tools/ci_cambios.py"
+             % (md, ", ".join(sorted(q))) for md, q in sorted(leidos.items()) if ci_cambios.es_doc(md)]
+    assert not malos, "\n".join(malos)
 
 
 # ---------------------------------------------------------------- QA-006

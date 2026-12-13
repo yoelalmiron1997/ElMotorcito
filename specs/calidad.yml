@@ -56,7 +56,8 @@ specs:
     criterio: >
       tools/ci_cambios.py decide baterias=false solo para un pull_request con base distinta
       de main cuyos archivos cambiados son todos de documentación (docs/, Proposals/ o *.md),
-      salvo specs/, .github/, y los .md dentro de engine/ o web/, que corren todo. Un push,
+      salvo specs/, .github/, los .md dentro de engine/ o web/ y los de MD_DEL_PRODUCTO
+      (DESIGN.md y cualquier .md que lean los tests), que corren todo. Un push,
       un workflow_dispatch, un PR con base main, una lista vacía o un fallo de git
       dan baterias=true; un renombre cuenta origen y destino.
     prioridad: alta

@@ -7,10 +7,10 @@ Ante la duda, true. Reglas en orden:
 
 1. Evento distinto de pull_request (push, workflow_dispatch, ...): true (D2).
 2. pull_request con base main: true (D2).
-3. Archivos = git diff --name-only --no-renames HEAD^1 HEAD (el commit de merge que arma
+3. Archivos = git diff --name-only --no-renames -z HEAD^1 HEAD (el commit de merge que arma
    GitHub; sin renombres, así cuenta origen y destino). Si falla o queda vacío: true.
 4. Es «doc» lo que empieza con docs/ o Proposals/, o termina en .md; salvo si empieza con
-   specs/ o .github/ (D1), o con engine/ o web/ (D5).
+   specs/ o .github/ (D1), o con engine/ o web/ (D5), o si es de MD_DEL_PRODUCTO (D7).
 5. false solo si todos son «doc».
 
 Uso: python tools/ci_cambios.py   (lee GITHUB_EVENT_NAME, GITHUB_BASE_REF, GITHUB_OUTPUT)
@@ -20,6 +20,9 @@ import subprocess
 import sys
 
 NO_DOC = ("specs/", ".github/", "engine/", "web/")
+# D7: .md que leen los tests o el armado de la web (rutas exactas desde la raíz); un test de
+# tests/motor/test_ci_cambios.py controla que no falte ninguno
+MD_DEL_PRODUCTO = ("DESIGN.md",)
 DOC = ("docs/", "Proposals/")
 
 
@@ -27,7 +30,7 @@ def es_doc(ruta):
     r = ruta.strip().replace("\\", "/")
     if r.startswith("./"):
         r = r[2:]
-    if not r or r.startswith(NO_DOC):
+    if not r or r.startswith(NO_DOC) or r in MD_DEL_PRODUCTO:
         return False
     return r.startswith(DOC) or r.endswith(".md")
 
@@ -46,11 +49,11 @@ def decidir(evento, base, archivos):
 def archivos_cambiados():
     try:
         out = subprocess.check_output(
-            ["git", "diff", "--name-only", "--no-renames", "HEAD^1", "HEAD"],
+            ["git", "diff", "--name-only", "--no-renames", "-z", "HEAD^1", "HEAD"],
             stderr=subprocess.DEVNULL).decode("utf-8")
     except Exception:
         return None
-    return [ln for ln in out.splitlines() if ln.strip()]
+    return [r for r in out.split("\0") if r.strip()]     # -z: rutas tal cual, sin comillas
 
 
 def main():

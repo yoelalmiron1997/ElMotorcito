@@ -85,7 +85,7 @@ jobs:
   motor:
     name: Motor (shard ${{ matrix.shard }}/2)
     needs: cambios
-    if: ${{ !cancelled() && needs.cambios.outputs.baterias == 'true' }}
+    if: ${{ !cancelled() && needs.cambios.outputs.baterias != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -138,7 +138,7 @@ jobs:
   web:
     name: Web (shard ${{ matrix.shard }}/6)
     needs: cambios
-    if: ${{ !cancelled() && needs.cambios.outputs.baterias == 'true' }}
+    if: ${{ !cancelled() && needs.cambios.outputs.baterias != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -206,7 +206,7 @@ jobs:
     needs: [cambios, motor, web]
     # corre aunque se caiga un shard (el gate lo marca); no si se canceló la corrida entera
     # ni en un PR de solo docs (ahí corre control-docs)
-    if: ${{ !cancelled() && needs.cambios.outputs.baterias == 'true' }}
+    if: ${{ !cancelled() && needs.cambios.outputs.baterias != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
