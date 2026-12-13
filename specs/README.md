@@ -76,3 +76,4 @@ Un test puede cubrir varias specs y una spec puede tener varios tests.
 | CUE | Cuentas, roles y administración | `cuentas.yml` |
 | MAT | Mate con hueco | `mate.yml` |
 | SOP | Sopa de letras 3D | `sopa.yml` |
+| IDV | Identidad visual (paleta, tokens, tipografías, logo) | `identidad.yml` |

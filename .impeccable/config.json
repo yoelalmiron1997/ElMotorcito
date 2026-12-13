@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-12-12T18:21:25.853Z",
+        "reason": "Brand briefing (Proposals/BRAND_BRIEFING.md, sección 4) fija Plus Jakarta Sans como tipografía de UI de El Motorcito; recogida en DESIGN.md y en el diseño 043"
+      }
+    ]
+  }
+}

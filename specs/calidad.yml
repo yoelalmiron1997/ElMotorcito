@@ -20,3 +20,15 @@ specs:
     prioridad: media
     nivel: web
     estado: activa
+  - id: QA-003
+    titulo: El gate falla si falta un reporte, un shard o un resultado
+    descripcion: Con la batería repartida en shards, nada que falte puede dar verde.
+    criterio: >
+      tools/spec_matrix.py --strict falla ante un reporte pedido que no existe, un shard
+      faltante o repetido, shards que no coleccionaron lo mismo (o cuya suma no da la
+      colección), un test elegido sin resultado y un error de colección. Acepta reportes
+      sin bloque reparto, suma los shards de una suite en una sola entrada y da verde con
+      todos los shards completos.
+    prioridad: alta
+    nivel: motor
+    estado: activa
