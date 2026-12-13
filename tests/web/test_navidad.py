@@ -123,6 +123,13 @@ def test_bolitas_en_la_web(browser, base_url):
     with pg.expect_download(timeout=READY_MS) as dl:
         pg.locator(T % "btn-stl").click()
     assert dl.value.suggested_filename.endswith((".stl", ".zip"))
+    # un cambio que llega mientras se arma la descarga no se pierde
+    b = pg.evaluate(W + ".builds")
+    with pg.expect_download(timeout=READY_MS):
+        pg.locator(T % "btn-3mf").click()
+        pg.locator(T % "sel-motivo").select_option("rayas")
+    esperar(pg, b)
+    assert pg.evaluate(W + ".summary.motivo") == "rayas"
     assert not errores, errores
     ctx.close()
 
@@ -143,7 +150,7 @@ def test_la_letra_que_no_entra_se_avisa(browser, base_url):
     pg.locator(T % "inp-nombres").fill("Ana")
     esperar(pg, b)
     assert pg.evaluate(W + ".summary.valid") and pg.locator(T % "btn-3mf").is_enabled()
-    assert not [e for e in errores if "pageerror" in e], errores
+    assert not errores, errores
     ctx.close()
 
 
@@ -178,4 +185,37 @@ def test_dos_temas_dos_anchos_y_vista_grande(browser, base_url):
     pg.keyboard.press("Escape")
     pg.wait_for_function("!document.querySelector('.stage').classList.contains('grande')")
     assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("NAV-007")
+def test_el_cotizador_muestra_el_nombre_como_texto(browser, base_url):
+    """Un nombre con HTML se ve tal cual en la cotización y no se ejecuta."""
+    ctx, pg, errores = abrir(browser, base_url)
+    pg.evaluate("window._x = undefined")
+    slider(pg, "diametro", "100")
+    b = pg.evaluate(W + ".builds")
+    malo = "<img src=x onerror=_x=1>"
+    assert len(malo) <= 24
+    pg.locator(T % "inp-nombres").fill(malo)
+    esperar(pg, b)
+    assert pg.evaluate(W + ".summary.valid"), pg.evaluate(W + ".summary.errors")
+    assert "renglónes" not in pg.locator(T % "f-letra").inner_text()
+    pg.locator(T % "btn-cotizar").click()
+    pg.wait_for_selector(T % "cot-gramos", timeout=READY_MS)
+    res = pg.locator(T % "cot-resultado")
+    assert malo in res.inner_text()
+    assert res.locator("img, b#_x").count() == 0
+    pg.wait_for_timeout(500)
+    assert pg.evaluate("window._x") is None
+    ctx.close()
+
+
+@pytest.mark.spec("NAV-007")
+def test_ayudas_de_impresion(browser, base_url):
+    """Pegamento, borde y capa fina: lo que hace falta para que la bolita salga bien."""
+    ctx, pg, errores = abrir(browser, base_url)
+    ayuda = pg.locator(T % "ayuda-impresion").inner_text()
+    assert "gota de pegamento" in ayuda and "borde (brim)" in ayuda and "0,12" in ayuda
+    assert pg.locator(T % "ayuda-impresion").is_visible()
     ctx.close()

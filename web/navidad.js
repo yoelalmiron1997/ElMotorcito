@@ -176,9 +176,9 @@ function showReport(s) {
     ["Tanda", `${s.total} bolita${s.total === 1 ? "" : "s"} · ${s.distintos} modelo${s.distintos === 1 ? "" : "s"} · ${s.mitades} mitades`, "f-tanda"],
     ["Placas", `${s.placas.length} de ${Math.round(s.cama_mm)} mm`, "f-placas"],
     ["Esta", `«${esc(a.nombre)}» · Ø ${Math.round(s.diametro_mm)} mm · ${num(a.medidas_mm[0])} × ${num(a.medidas_mm[1])} mm con la argolla y ${num(a.medidas_mm[2])} mm de fondo`, "f-medidas"],
-    ["Letra", a.letra_mm ? `${num(a.letra_mm)} mm de mayúscula · ${a.renglones} renglón${a.renglones === 1 ? "" : "es"}` : "sin texto", "f-letra"],
+    ["Letra", a.letra_mm ? `${num(a.letra_mm)} mm de mayúscula · ${a.renglones} ${a.renglones === 1 ? "renglón" : "renglones"}` : "sin texto", "f-letra"],
     ...colores(s),
-        ["Triángulos", `${Number(s.triangulos).toLocaleString("es-AR")}`, "f-triangulos", "minor"],
+    ["Triángulos", `${Number(s.triangulos).toLocaleString("es-AR")}`, "f-triangulos", "minor"],
     ["Cálculo", `${s.seconds} s`, "f-tiempo", "minor"],
   ] : [];
   $("facts").innerHTML = facts.map(([k, v, t, c]) => `<div class="${c || ""}"><dt>${k}</dt><dd data-testid="${t}">${v}</dd></div>`).join("");
