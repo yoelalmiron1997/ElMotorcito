@@ -16,6 +16,25 @@ export const PDF_MARCA = {
 };
 const { tinta: TINTA, gris: GRIS, azul: AZUL, linea: LINEA, claro: CLARO, acento: ACENTO } = PDF_MARCA;
 
+// Pie de página, igual en los dos PDF: el SKU y el copyright no se cortan ni se pisan con el número de página.
+// Va en un renglón si entra ("El Motorcito · SKU · © …"; si no, sin la repetición: el renglón empieza por el
+// SKU) y, si tampoco entra, en dos o más renglones hacia arriba. Quien arma la página resta `alto` al margen
+// de abajo. `sku` y `copia` ya vienen limpios para Helvetica.
+const PIE_Y = 290, PIE_RENGLON = 3.4, PIE_NUMERO_MAX = "000";
+export function armarPie(doc, sku, copia, M, W) {
+  doc.setFont("helvetica", "normal"); doc.setFontSize(8);
+  const ancho = W - 2 * M - doc.getTextWidth(PIE_NUMERO_MAX) - 4;
+  const uno = [`El Motorcito · ${sku} · ${copia}`, `${sku} · ${copia}`].find((t) => doc.getTextWidth(t) <= ancho);
+  const renglones = uno ? [uno] : [...doc.splitTextToSize(sku, ancho), ...doc.splitTextToSize(copia, ancho)];
+  return { renglones, alto: (renglones.length - 1) * PIE_RENGLON };
+}
+export function dibujarPie(doc, pie, page, M, W, color) {
+  doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...color);
+  const n = pie.renglones.length;
+  pie.renglones.forEach((t, i) => doc.text(t, M, PIE_Y - (n - 1 - i) * PIE_RENGLON));
+  doc.text(String(page), W - M, PIE_Y, { align: "right" });
+}
+
 let jspdfLoading = null;
 export function loadJsPDF() {
   if (window.jspdf) return Promise.resolve(window.jspdf.jsPDF);
@@ -41,21 +60,18 @@ export async function makeGuide({ summary, plantas, compat, cobertura, selfWater
   let y = 0;
   let page = 1;
 
-  const footer = () => {
-    doc.setFontSize(8);
-    doc.setTextColor(...GRIS);
-    doc.text(clean(`El Motorcito · ${summary.sku} · © 2026 El Motorcito — Yoel Almirón. Uso personal, no comercial.`), M, 290);
-    doc.text(String(page), W - M, 290, { align: "right" });
-  };
+  const pie = armarPie(doc, clean(summary.sku), "© 2026 El Motorcito — Yoel Almirón. Uso personal, no comercial.", M, W);
+  const LIMITE = 280 - pie.alto;
+  const footer = () => dibujarPie(doc, pie, page, M, W, GRIS);
   const newPage = () => {
     // el pie cambia la letra: se guarda y se restaura la que estaba en uso
     const f = doc.getFont(), size = doc.getFontSize(), color = doc.getTextColor();
     footer(); doc.addPage(); page++; y = 18;
     doc.setFont(f.fontName, f.fontStyle); doc.setFontSize(size); doc.setTextColor(color);
   };
-  const need = (h) => { if (y + h > 280) newPage(); };
+  const need = (h) => { if (y + h > LIMITE) newPage(); };
   const h2 = (t) => {
-    need(14);
+    need(24);   // el título nunca queda solo al pie: entra con su primer renglón
     y += 4;
     doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(...AZUL);
     doc.text(clean(t), M, y);
