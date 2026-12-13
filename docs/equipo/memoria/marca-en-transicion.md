@@ -17,7 +17,9 @@ La marca está en transición: TecnoBear / Eden3D Studio → **El Motorcito**.
   navegador (renombrarla borra los precios que guardó cada persona) y las cabeceras de copyright; dominio y repo, en #73.
 - Esquinas y avatares (PR 8 del 044, decisiones D7 y D8): los radios salen de `--radius-sm/-md/-lg/-full` de `tokens.css`
   (nada de `clip-path` ni radios sueltos) y oso, mate, gato y engranaje van en azul con los mismos identificadores.
-  La portada usa `--color-primary`, `--color-on-primary` y `--color-primary-text` directo: no hay alias `--tb-lima*`.
+  La portada usa `--color-primary`, `--color-on-primary` y `--color-primary-text` directo: no hay alias `--tb-lima*` ni clase
+  `.tb-btn-lima` (ahora `.tb-btn-primario`). Una pieza nueva con fondo o borde lleva su radio de `--radius-*`: la guarda
+  `test_esquinas.py` falla si queda una con las cuatro esquinas rectas.
 
 **Cómo aplicarlo:** no agregar un HEX ni "TecnoBear" de pasada: las guardas lo frenan. Si hace falta un color
 que no es de la pieza, se pide un token al Arquitecto.

@@ -64,7 +64,7 @@ RECORTES = r"""(raiz) => {
     const rad = parseFloat(cs.borderTopLeftRadius) || 0;
     if (rad <= 0) continue;
     // sin relleno ni borde no hay esquina que se vea (un botón de enlace): el texto no se puede recortar
-    if (/rgba\(.*, 0\)|transparent/.test(cs.backgroundColor) && parseFloat(cs.borderTopWidth) === 0 && cs.backgroundImage === 'none') continue;
+    if (/^rgba\(.*,\s*0\)$|^transparent$/.test(cs.backgroundColor) && parseFloat(cs.borderTopWidth) === 0 && cs.backgroundImage === 'none') continue;
     const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       if (!n.textContent.trim() || n.parentElement.closest('[hidden], .tb-sr, option')) continue;
@@ -89,7 +89,7 @@ RECTAS = r"""() => {
     const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
     if (r.width < 8 || r.height < 8 || !e.getClientRects().length || cs.visibility === 'hidden' || cs.display === 'none') continue;
     if (['TopLeft', 'TopRight', 'BottomLeft', 'BottomRight'].some((c) => parseFloat(cs['border' + c + 'Radius']) > 0)) continue;
-    const visible = (c) => !/, 0\)$|transparent/.test(c);
+    const visible = (c) => !/^rgba\(.*,\s*0\)$|^transparent$/.test(c);
     const caja = ['Top', 'Right', 'Bottom', 'Left'].every((s) => parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none' && visible(cs['border' + s + 'Color']));
     if (!(caja || visible(cs.backgroundColor) || cs.backgroundImage !== 'none')) continue;
     if (r.width >= innerWidth - 2 && r.left <= 1) continue;
@@ -258,8 +258,8 @@ def test_el_menu_de_la_cuenta_y_el_editor_de_logos_tienen_esquinas_de_la_marca(b
     sus etiquetas y el desplegable de ayuda): radios calculados, nada recortado y ninguna pieza recta, en los dos temas."""
     ctx, page, errores = abrir(browser, base_url, "logo.html", "pro")
     sin_esquinas_rectas(page, "logo.html")
-    r = page.evaluate(RADIOS, [".lg-drop", ".lg-tag", ".lg-ia"])
-    for sel, px in {".lg-drop": 8, ".lg-tag": 4, ".lg-ia": 8}.items():
+    r = page.evaluate(RADIOS, [".lg-drop", ".lg-tag", ".lg-ia", ".lg-caras canvas"])
+    for sel, px in {".lg-drop": 8, ".lg-tag": 4, ".lg-ia": 8, ".lg-caras canvas": 8}.items():
         assert r[sel] and r[sel]["radio"] == "%dpx" % px and r[sel]["abajo"] == "%dpx" % px, (sel, r[sel], px)
     for ancho in (1360, 390):
         page.set_viewport_size({"width": ancho, "height": 900 if ancho > 600 else 844})
