@@ -299,7 +299,8 @@ export function mountAccount(host) {
           </div>
           <button type="button" role="menuitem" data-testid="btn-perfil">Mi perfil</button>
           <button type="button" role="menuitem" data-testid="menu-feedback">Feedback</button>
-          ${a.perms.admin ? `<a role="menuitem" href="${RAIZ}admin.html" data-testid="link-admin">Administración</a>` : ""}
+          ${a.perms.admin ? `<a role="menuitem" href="${RAIZ}admin.html" data-testid="link-admin">Administración</a>
+          <a role="menuitem" href="${RAIZ}calidad/" data-testid="menu-calidad">Calidad</a>` : ""}
           <button type="button" role="menuitem" data-testid="btn-salir">Salir</button>
         </div>
       </div>`;

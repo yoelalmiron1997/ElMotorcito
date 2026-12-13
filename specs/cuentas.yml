@@ -55,7 +55,8 @@ specs:
       los ve el administrador, no el resto.
     criterio: >
       Para visitante y usuario no aparecen los links de Calidad/Specs y /calidad/ dice
-      "Sólo administradores"; el admin ve los links y el tablero. Sin cuentas
+      "Sólo administradores"; el admin ve los links y el tablero, y en el celular
+      llega a Calidad desde el menú de la cuenta. Sin cuentas
       configuradas los links no se muestran y el tablero queda como antes.
     prioridad: alta
     nivel: web
@@ -65,7 +66,7 @@ specs:
     descripcion: >
       Con la sesión iniciada, el encabezado muestra un botón redondo con la foto o las
       iniciales; abre un menú con el nombre, el email, el rol, "Mi perfil", la
-      administración (sólo admin) y "Salir". El perfil guarda nombre, apellido, fecha de
+      administración y la calidad (sólo admin) y "Salir". El perfil guarda nombre, apellido, fecha de
       nacimiento y una foto (achicada a 96 × 96) en los metadatos de la cuenta.
     criterio: >
       Sin perfil el botón muestra las iniciales; al guardar nombre, apellido, fecha y foto

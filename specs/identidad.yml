@@ -104,35 +104,45 @@ specs:
     titulo: Los generadores, admin, calidad y licencia usan los colores y las tipografías de la marca
     descripcion: >
       Las 10 herramientas, administración, el tablero de calidad y la licencia usan los tokens de la marca y sus
-      tipografías, sin los colores ni las fuentes de TecnoBear. Lo implementa el PR 3 del diseño 044.
+      tipografías, sin los colores ni las fuentes de TecnoBear.
     criterio: >
-      A definir al implementarla (diseño 044, PR 3): por página y tema, fondo, texto, botón primario, foco y
-      familia calculados coinciden con DESIGN.md.
+      En cada página y en los dos temas, el fondo, el texto, el botón principal, el anillo de foco y la familia
+      que calcula el navegador son los de DESIGN.md: Plus Jakarta Sans en la interfaz y JetBrains Mono en los
+      datos (valores de los controles, reporte, cantidades, indicadores, IDs y código), la grilla de la sopa y el
+      texto de la licencia. La grilla mantiene el ancho de sus celdas y no desborda la página a 390 px. Con el mouse encima y apretados, los botones principales usan
+      primary-hover y primary-pressed, y ningún texto de botones, etiquetas, avisos y campos, tampoco el
+      deshabilitado, baja de 4,5. web/style.css y calidad.css tienen un solo bloque de alias que apunta a los
+      tokens, sin variables sin definir ni con los nombres viejos (--lima, --green, --danger…). A 390 px ninguna
+      tiene scroll horizontal y "El Motorcito" entra en un renglón del encabezado.
     prioridad: alta
     nivel: web
-    estado: pendiente
+    estado: activa
   - id: IDV-008
     titulo: La portada usa la marca y no muestra el lema viejo
     descripcion: >
       La portada usa los tokens y las tipografías de la marca en los dos temas y no muestra el lema viejo.
       Lo implementa el PR 4 del diseño 044.
     criterio: >
-      A definir al implementarla (diseño 044, PR 4): colores y familia por tema; sin lema en el texto ni en el
-      anillo; el hero no se solapa a 1360 ni a 390 px.
+      En la portada, por tema, fondo, texto, botón principal, acento y foco calculados coinciden con DESIGN.md, y
+      la interfaz, los títulos y las cifras usan Plus Jakarta Sans y JetBrains Mono, sin mayúsculas forzadas. No
+      aparece el lema viejo ni en el texto ni en el anillo (que dice solo El Motorcito). A 1360 px la placa del
+      logo queda centrada junto al texto, sin hueco debajo; a 390 px va sobre el texto sin pisarlo y sin scroll
+      horizontal. Todo texto llega a 4,5:1 en reposo, con el mouse encima, apretado, en el menú del celular, en
+      el pop-up de herramienta y en el ingreso. Con movimiento reducido el logo no flota. En los diálogos, el botón principal deshabilitado se ve distinto del habilitado y también llega a 4,5:1.
     prioridad: alta
     nivel: web
-    estado: pendiente
+    estado: activa
   - id: IDV-009
     titulo: Los colores que se eligen para la pieza no dependen de la marca
     descripcion: >
       Pasar la interfaz al azul no cambia los colores que el usuario elige para su pieza ni lo que se exporta.
-      Lo implementa el PR 3 del diseño 044.
     criterio: >
-      A definir al implementarla (diseño 044, PR 3): las opciones y los colores por defecto de cada herramienta
-      son los de la foto tomada de 71074dc.
+      En las 10 herramientas, las 117 opciones de color (valor, nombre y orden) y la que viene elegida son las de la
+      foto tomada de 71074dc (tests/motor/colores_pieza.json), y también los colores escritos en el código de la
+      pieza y del visor.
     prioridad: alta
     nivel: web
-    estado: pendiente
+    estado: activa
   - id: IDV-010
     titulo: Los PDF usan el nombre y los colores de la marca
     descripcion: >
