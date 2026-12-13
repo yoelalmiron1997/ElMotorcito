@@ -166,7 +166,7 @@ def test_theme_color_es_el_canvas_de_cada_tema(pagina):
 
 
 @pytest.mark.spec("IDV-006", "WEB-013")
-def test_el_script_del_tema_es_el_mismo_en_las_14_y_va_antes_de_pintar():
+def test_el_script_del_tema_es_el_mismo_en_las_15_y_va_antes_de_pintar():
     for pagina in PAGINAS:
         html = _fuente(pagina).replace("\r\n", "\n")
         head = html[: html.index("</head>")]

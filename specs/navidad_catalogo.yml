@@ -13,7 +13,7 @@ specs:
       descargas, se corre el esquema nuevo dos veces: las filas siguen y navidad entra en las cuatro.
     prioridad: alta
     nivel: motor
-    estado: pendiente
+    estado: activa
   - id: NAV-010
     titulo: La página de las bolitas tiene el cupo, las colecciones, el feedback y los makes de los demás generadores
     descripcion: >
@@ -26,7 +26,7 @@ specs:
       comunidad dicen «las bolitas de Navidad»; sin errores en la consola.
     prioridad: alta
     nivel: web
-    estado: pendiente
+    estado: activa
   - id: NAV-011
     titulo: La portada tiene la tarjeta de las bolitas, con su miniatura y su pop-up
     descripcion: >
@@ -39,4 +39,4 @@ specs:
       abre navidad.html.
     prioridad: alta
     nivel: web
-    estado: pendiente
+    estado: activa
