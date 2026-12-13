@@ -128,7 +128,7 @@ function ponerEstilos() {
   .cot-res{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
   .cot-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
   .cot-total b{font-size:26px;color:var(--ink)}
-  .cot-costo{font-size:24px;font-weight:700;color:var(--green)}
+  .cot-costo{font-size:24px;font-weight:700;color:var(--color-primary-text)}
   .cot-sub{color:var(--muted);font-size:13px;margin-top:2px}
   .cot-tabla{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
   .cot-tabla td{padding:4px 0;border-top:1px solid var(--line)}.cot-tabla td:last-child{text-align:right;white-space:nowrap}
