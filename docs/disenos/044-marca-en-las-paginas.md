@@ -24,7 +24,9 @@ grabada: va con #72), el prefijo `Eden3D-` de los archivos de macetas (pregunta 
 
 **Criterios.** CA1 a CA10 del encargo, sin cambios. La parte 5 dice qué test cubre cada uno.
 
-### Preguntas para el dueño (ninguna frena; entre paréntesis, qué se hace si no contesta)
+### Preguntas para el dueño: contestadas el 2026-12-13, las tres con la opción 1
+
+P1 y P2 van en el PR 8; P3 va en #72. Queda el texto original de cada pregunta.
 
 - **P1. Esquinas cortadas en diagonal y bordes casi rectos.** `DESIGN.md` los prohíbe (son de TecnoBear),
   pero el encargo no cambia formas. (Quedan como están.)
@@ -349,7 +351,7 @@ Specs que cambian de criterio: `WEB-012`, `WEB-013` (sin elegir nada, el tema de
 | 5 | **Archivos descargados y servidor** (3.5). 9 `engine/*_web.py`, `eden_core.py`, `logo-motor.js`, `server/api.py`, y sus specs y tests. | LIC-002 y las de 3 motores | **CA9** `tests/motor/test_autoria_archivos.py`, un caso por motor: `Designer` y `Copyright` dicen El Motorcito y nada dice TecnoBear; fuera del SKU, tampoco Eden3D; STL de `84 + 50 n` bytes con la cabecera nueva. | Evidencia en el PR: por motor, sha256 de los bytes desde el 80 del STL y de cada `<mesh>` del 3MF, en `71074dc` y en el SHA del PR: iguales. El Analista lo repite | sonnet |
 | 6 | **PDF** (3.4). `guia.js`, `guia-impresion.js`. | IDV-010 | **CA1/CA3** `tests/motor/test_pdf_marca.py`: arma los dos PDF con `server/pdf.mjs`, dicen El Motorcito y `PDF_MARCA` = `DESIGN.md`. | Abrir un PDF de cada tipo | sonnet |
 | 7 | **Guardas, limpieza y cierre.** Borra los logos y fuentes viejos que ya nadie use (`logo-tecnobear*`, `assets/tecnobear.svg`, `assets/icon.svg`, Inter, Barlow y sus licencias). README, `PRODUCT.md`, "Estado" de `DESIGN.md`, memoria `marca-en-transicion`. | IDV-011/012/013 | **CA2** `tests/motor/test_guardas_marca.py`: HEX, y `rgb()` que no sea negro o blanco con alfa, en CSS, HTML y JS de `web/` contra `EXCEPCIONES`; falla también si una excepción sobra. **CA3** ídem con `tecnobear` sin distinguir mayúsculas: solo redes, la clave del cotizador y líneas de copyright. **CA5** `tests/web/test_contraste_paginas.py`: las 14 páginas, dos temas, 1360 y 390 px, y diálogos; incluye placeholders. | Recorrido de las 14 páginas; mostrar cada guarda en rojo | sonnet |
-| 8 | *Solo si P1 = 1.* Radios 4/8/12 y sin `clip-path`, en `style.css` y `home.css`. | IDV-007 | Ningún `clip-path: polygon` ni radio de 2 px en `web/` | Capturas | sonnet |
+| 8 | Radios 4/8/12 y sin `clip-path`, en `style.css` y `home.css` (P1). Los cuatro dibujos en lima de `avatares.js`, en azul, sin cambiar sus identificadores guardados, y fuera de `EXCEPCIONES` (P2). | IDV-007 | Ningún `clip-path: polygon` ni radio de 2 px en `web/` | Capturas | sonnet |
 
 CA10: capturas de antes y después en los dos temas, en la descripción de los PR 1, 2, 3, 4, 6 y 8 y del PR final.
 
