@@ -1,6 +1,6 @@
 # Encargo: CI más rápido sin perder cobertura
 
-Fecha: 2026-12-12 · Pedido por: dueño del producto · Estado: en diseño
+Fecha: 2026-12-12 · Pedido por: dueño del producto · Estado: en curso
 Idea de origen: [`docs/ideas/2026-12-12-ci-mas-rapido.md`](../ideas/2026-12-12-ci-mas-rapido.md)
 
 ## Cómo está hoy (medido)
@@ -15,8 +15,8 @@ El plugin de trazabilidad (`conftest.py`) escribe un solo JSON por proceso; el g
 - D2: Red: batería completa en el PR en borrador `Mantra-Development` → `main` y en `main`. Sin nocturna.
 - D3: Se pueden mover chequeos de web a motor si cada spec sigue cubierta y la web conserva al menos un recorrido por herramienta.
 - D4: El e2e inestable se arregla en este encargo.
-- D6: PER-005 (`test_la_maceta_por_defecto_arma_rapido`) se estabiliza en este encargo, sin cambiar el límite de producto.
 - D5: Un `.md` dentro de `engine/` o `web/` no es «solo docs»: corre la batería completa.
+- D6: PER-005 (`test_la_maceta_por_defecto_arma_rapido`) se estabiliza en este encargo, sin cambiar el límite de producto.
 
 ## Propuesta por etapas
 1. Paralelizar sin cambiar tests: jobs separados para motor y web, shards de e2e, xdist en el

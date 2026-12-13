@@ -1,6 +1,6 @@
 # Idea: CI más rápido sin perder cobertura
 
-Fecha: 2026-12-12 · Origen: pedido de la sesión principal (Coordinadora) · Estado: esperando decisiones del dueño
+Fecha: 2026-12-12 · Origen: pedido de la sesión principal (Coordinadora) · Estado: decidida (D1–D6), pasó a encargo
 
 ## 1. Cómo está hoy (medido)
 
@@ -74,10 +74,22 @@ Se mantiene: el deploy a Pages sale solo de `main`; a `main` no entra nada sin e
 - a) **Sí, se arregla acá: con shards en paralelo, un test inestable frena más seguido (recomendada).**
 - b) No, va a un encargo aparte.
 
+**P5 (propuesta por el Arquitecto al diseñar; la respondió el dueño).** Hay `.md` que son parte del
+producto (`engine/fuentes/LICENCIAS.md`, que leen los tests; los `.md` de `web/`, que se publican).
+¿Cuentan como «solo docs»?
+- a) **No: un `.md` dentro de `engine/` o `web/` corre la batería completa (recomendada).**
+- b) Sí: todo `.md` es docs, como D1 al pie de la letra.
+
+**P6 (surgió durante la implementación; la respondió el dueño).** El test de rendimiento PER-005
+falla por lentitud del runner sin cambios en el motor y frena los PR del encargo. ¿Qué hacemos?
+- a) **Estabilizarlo en este encargo, con el mismo límite de producto (recomendada).**
+- b) Re-correr cuando falle.
+- c) Encargo aparte.
+
 ## Decisiones
 
 Relevadas el 2026-12-12 (el dueño eligió entre las opciones; no son citas textuales).
-En los cuatro casos eligió la recomendada.
+En los seis casos eligió la recomendada.
 
 - **D1 (P1):** «Solo docs» = cambios solo en `docs/`, `Proposals/` y archivos `.md` de cualquier
   carpeta, salvo `specs/` y `.github/`.
@@ -86,7 +98,7 @@ En los cuatro casos eligió la recomendada.
 - **D3 (P3):** Se pueden mover chequeos de la web al motor si cada spec sigue cubierta y la web
   conserva al menos un recorrido por herramienta.
 - **D4 (P4):** El test inestable `test_coleccion_guardar_abrir_y_borrar` se arregla en este encargo.
-- **D5 (P5, la hizo el Arquitecto):** Un `.md` dentro de `engine/` o `web/` es parte del producto: corre la batería completa.
-- **D6 (P6, surgió durante el encargo):** El test de rendimiento `test_rendimiento_motor.py::test_la_maceta_por_defecto_arma_rapido` (PER-005) falló por ruido del runner en 3 corridas sin cambios en el motor (49009345487, 49014753646, 49022963293). Se estabiliza en este encargo, con el mismo límite de producto.
+- **D5 (P5, propuesta por el Arquitecto, decidida por el dueño):** Un `.md` dentro de `engine/` o `web/` es parte del producto: corre la batería completa.
+- **D6 (P6, decidida por el dueño):** El test de rendimiento `test_rendimiento_motor.py::test_la_maceta_por_defecto_arma_rapido` (PER-005) falló por ruido del runner en 3 corridas sin cambios en el motor (49009345487, 49014753646, 49022963293). Se estabiliza en este encargo, con el mismo límite de producto.
 
 Pasa a encargo: [`docs/encargos/ci-mas-rapido.md`](../encargos/ci-mas-rapido.md).
