@@ -45,7 +45,8 @@ specs:
     criterio: >
       El campo optimizado es igual al de medir contra todos los trazos, el contorno espejado
       es el normal con x invertida, la pasada binaria es igual a la de Felzenszwalb, y la
-      maceta por defecto se arma en menos de 1,5 s en CPython (antes ~2 s).
+      maceta por defecto se arma en menos de 1,5 s en CPython (antes ~2 s), medido en tiempo
+      normalizado a la máquina de referencia de CI.
     prioridad: media
     nivel: rendimiento
     estado: activa
