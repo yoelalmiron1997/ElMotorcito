@@ -3,10 +3,12 @@
 Tope: 60 líneas. Lo cerrado se borra (queda en git y en el diseño).
 
 ## Vigente
-- Sin diseños en curso. Próximo: #44, marca nueva en las páginas.
+- **#44, marca en las páginas:** diseño entregado en `docs/disenos/044-marca-en-las-paginas.md`. Siete PR (más
+  uno opcional) sobre la rama `integracion/44-marca`, que corta la Coordinadora; un solo PR final a
+  `Mantra-Development`. Olas: 1 y 2 · 3 y 4 · 5 y 6 · 7.
+- Espera al dueño, sin frenar: P1 (esquinas cortadas), P2 (imágenes de perfil en lima), P3 (nombre
+  `Eden3D-` de los archivos de macetas).
 
-## Para #44 (sale del diseño 043)
-- Tokens `--color-<clave de DESIGN.md>` en `web/tokens.css`; tema por `html[data-theme]`. Guía de
-  convivencia con los cinco bloques de `web/style.css`: parte 3 del diseño 043.
-- Primera visita: tema del dispositivo (D6 del encargo 043). Íconos de pestaña: `favicon.ico` y
-  `elmotorcito-favicon.svg`.
+## Para las dudas de los obreros
+- Mapa de colores y excepciones: 3.1 y 3.4 del diseño. Si falta un color, se agrega ahí antes de programarlo.
+- #39 y #40 esperan a que #44 entre: tocan los mismos archivos.

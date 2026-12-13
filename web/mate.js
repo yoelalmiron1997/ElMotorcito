@@ -20,7 +20,7 @@ const mm = (v, d = 1) => (v === undefined || v === null ? "—" : `${(+v).toFixe
 // estado visible para los tests e2e (window.__mate)
 const state = { ready: false, busy: false, info: null, summary: null, parts: [], builds: 0, errors: [],
   stl: null, auth: null, scene: "estudio", light: "estudio", marca: null, cuna: false,
-  deco: { tipo: "", texto: "TecnoBear", svg: null, angulo: -90, z: null, alto: 18, rot: 0, prof: 1.2,
+  deco: { tipo: "", texto: "El Motorcito", svg: null, angulo: -90, z: null, alto: 18, rot: 0, prof: 1.2,
     fuente: null, grosor: 0, medallon: false, diam: 36, holgura: 0.2 },
   gizmo: { mode: "translate", drags: 0 } };
 window.__mate = state;

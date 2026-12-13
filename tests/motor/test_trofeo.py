@@ -188,7 +188,7 @@ def test_descargas():
     model = z.read("3D/3dmodel.model").decode("utf-8")
     assert len(re.findall(r"<item ", model)) == 2
     assert model.count("<component ") == 4
-    assert "TecnoBear" in model and "LicenseTerms" in model
+    assert '<metadata name="Designer">El Motorcito</metadata>' in model and "LicenseTerms" in model
     with pytest.raises(ValueError):
         tw.export_stl({}, "DETALLE")                              # en un color no hay detalle aparte
 

@@ -1866,7 +1866,7 @@ def _normal(A, B, C):
 def write_stl(path, V, F, name="EDEN3D"):
     """STL binario en milímetros."""
     with open(path, "wb") as fh:
-        header = ("%s | Eden3D motor %s | mm" % (name, ENGINE_VERSION)).encode("ascii", "replace")
+        header = ("%s | motor %s | mm" % (name, ENGINE_VERSION)).encode("ascii", "replace")
         fh.write(header[:80].ljust(80, b" "))
         fh.write(struct.pack("<I", len(F)))
         for a, b, c in F:
@@ -1882,8 +1882,8 @@ def write_3mf(path, V, F, name="EDEN3D"):
              '<model unit="millimeter" xml:lang="es-AR" '
              'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
              '<metadata name="Title">%s</metadata>'
-             '<metadata name="Designer">Eden3D</metadata>'
-             '<metadata name="Copyright">© Eden3D</metadata>'
+             '<metadata name="Designer">El Motorcito</metadata>'
+             '<metadata name="Copyright">© El Motorcito</metadata>'
              '<resources><object id="1" type="model" name="%s"><mesh>'
              '<vertices>%s</vertices><triangles>%s</triangles>'
              '</mesh></object></resources>'

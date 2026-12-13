@@ -2,11 +2,10 @@
 // PDF Premium con las consideraciones de impresión de cada motor (mate, sopa, topper):
 // el render de la pieza, sus datos y cómo imprimirla, para tenerla a mano o mandarla al
 // cliente. (Las macetas tienen su propia guía: guia.js.)
-import { loadJsPDF } from "./guia.js";
+import { loadJsPDF, PDF_MARCA, armarPie, dibujarPie } from "./guia.js";
 
-const LIMA = [61, 95, 0];
-const GRIS = [70, 82, 79];
-const TINTA = [13, 19, 20];
+// Los colores son los de guia.js (PDF_MARCA = tema claro de DESIGN.md)
+const { tinta: TINTA, gris: GRIS, azul: AZUL, linea: LINEA, claro: CLARO, acento: ACENTO } = PDF_MARCA;
 const clean = (t) => String(t ?? "").replace(/[≈]/g, "aprox.").replace(/[→]/g, "->").replace(/[“”]/g, '"')
   .replace(/[‘’]/g, "'").replace(/[×]/g, "x").replace(/[^\x00-\xFF–—…•€]/g, "");
 const n = (v, d = 1) => (+v).toFixed(d).replace(".", ",");
@@ -160,31 +159,30 @@ export async function pdfConsideraciones(motor, summary, { foto, numero } = {}) 
   const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
   const W = 210, M = 16, CW = W - 2 * M;
   let y = 0, page = 1;
-  const pie = () => {
-    doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...GRIS);
-    doc.text(clean(`TecnoBear · ${summary.sku} · © 2026 TecnoBear — Yoel Almirón. Uso personal y para tus clientes.`), M, 290);
-    doc.text(String(page), W - M, 290, { align: "right" });
-  };
-  const necesita = (h) => { if (y + h > 280) { pie(); doc.addPage(); page++; y = 18; } };
+  const datosPie = armarPie(doc, clean(summary.sku), "© 2026 El Motorcito — Yoel Almirón. Uso personal y para tus clientes.", M, W);
+  const LIMITE = 280 - datosPie.alto;
+  const pie = () => dibujarPie(doc, datosPie, page, M, W, GRIS);
+  const necesita = (h) => { if (y + h > LIMITE) { pie(); doc.addPage(); page++; y = 18; } };
   // encabezado
-  doc.setFillColor(9, 14, 15); doc.rect(0, 0, W, 30, "F");
-  doc.setFillColor(197, 240, 91); doc.rect(0, 30, W, 1.2, "F");
-  doc.setFont("helvetica", "bold"); doc.setFontSize(19); doc.setTextColor(246, 248, 246);
+  doc.setFillColor(...TINTA); doc.rect(0, 0, W, 30, "F");
+  doc.setFillColor(...ACENTO); doc.rect(0, 30, W, 1.2, "F");
+  doc.setFont("helvetica", "bold"); doc.setFontSize(19); doc.setTextColor(...CLARO);
   doc.text(clean(C.titulo.toUpperCase()), M, 15);
-  doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(197, 240, 91);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(...ACENTO);
   doc.text(clean(`Consideraciones de impresión · ${summary.sku}`), M, 22.5);
   y = 40;
   if (foto) {
     const iw = CW, ih = CW * 0.62;
     doc.addImage(foto, "JPEG", M, y, iw, ih);
-    doc.setDrawColor(52, 67, 70); doc.rect(M, y, iw, ih);
+    doc.setDrawColor(...LINEA); doc.rect(M, y, iw, ih);
     y += ih + 8;
   }
-  const h2 = (t) => {
-    necesita(14);
-    doc.setFont("helvetica", "bold"); doc.setFontSize(12.5); doc.setTextColor(...LIMA);
+  // `debajo`: alto del primer renglón que sigue al título, para que nunca queden separados
+  const h2 = (t, debajo = 6) => {
+    necesita(14 + debajo);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(12.5); doc.setTextColor(...AZUL);
     doc.text(clean(t.toUpperCase()), M, y);
-    doc.setDrawColor(181, 193, 190); doc.line(M, y + 1.8, W - M, y + 1.8);
+    doc.setDrawColor(...LINEA); doc.line(M, y + 1.8, W - M, y + 1.8);
     y += 8;
   };
   h2("La pieza");
@@ -199,11 +197,12 @@ export async function pdfConsideraciones(motor, summary, { foto, numero } = {}) 
   }
   y += 3;
   for (const [titulo, items] of C.secciones) {
-    h2(titulo);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+    h2(titulo, doc.splitTextToSize(clean(items[0]), CW - 7).length * 4.6 + 2);
     for (const t of items) {
       const lineas = doc.splitTextToSize(clean(t), CW - 7);
       necesita(lineas.length * 4.6 + 2);
-      doc.setFillColor(...LIMA); doc.rect(M + 0.5, y - 2.6, 2.2, 2.2, "F");
+      doc.setFillColor(...AZUL); doc.rect(M + 0.5, y - 2.6, 2.2, 2.2, "F");
       doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(...TINTA);
       lineas.forEach((ln) => { doc.text(ln, M + 7, y); y += 4.6; });
       y += 1.6;

@@ -319,7 +319,8 @@ function pintarCaras(G) {
     const cv = $("cv" + i), cx = cv.getContext("2d");
     cx.clearRect(0, 0, cv.width, cv.height);
     if (!G || i >= G.grids.length) {
-      cx.fillStyle = "rgba(128,128,128,.8)";
+      // el cartel es interfaz: toma el texto del tema (llega a AA sobre el fondo del lienzo); no es color de la pieza
+      cx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--color-text").trim();
       cx.font = "600 20px system-ui, sans-serif";
       cx.textAlign = "center";
       cx.fillText(!G ? "Esperando el logo" : "Sin dorso: del color del núcleo", cv.width / 2, cv.height / 2);
@@ -452,6 +453,8 @@ sections();
 sceneButtons();
 ui();
 pintarCaras(null);
+// el cartel de las caras se pinta con el color del tema: al cambiarlo se vuelve a dibujar
+document.addEventListener("tema", () => pintarCaras(state.vista || null));
 for (const k of Object.keys(SL)) $("o-" + k).textContent = sliderText(k);
 mountAccount($("account"));
 onAuth((a) => { state.auth = a; });

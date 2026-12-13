@@ -79,3 +79,154 @@ specs:
     prioridad: media
     nivel: web
     estado: activa
+  - id: IDV-006
+    titulo: "Cada página se presenta como El Motorcito: título, descripción, og:*, íconos, logo, pie y tema"
+    descripcion: >
+      Las 14 páginas (la portada, las 10 herramientas, administración, el tablero de calidad y la licencia)
+      dicen El Motorcito donde se las nombra: pestaña, vista previa al compartir, pie y logo. El logo es el
+      isotipo claro u oscuro según el tema, y la primera visita toma el tema del dispositivo.
+    criterio: >
+      En cada página el título es "<Herramienta> · El Motorcito" (la portada, "Herramientas de El Motorcito"), la
+      descripción y el copyright no nombran a TecnoBear ni a Eden3D, hay favicon.ico y el favicon SVG de la marca
+      (archivos que existen), una precarga de Plus Jakarta Sans, tokens.css antes de style.css y dos theme-color
+      con el canvas claro y el oscuro de DESIGN.md. Las 10 herramientas y la portada traen og:site_name, og:type,
+      og:locale es_AR, og:title y og:description iguales al título y la descripción, y og:image con la dirección
+      absoluta del isotipo de 512 px. El script del tema es idéntico en las 14, va antes de pintar y deja siempre
+      data-theme en light o dark. El logo es un elemento marca-iso con el isotipo claro (y el oscuro con el tema
+      oscuro), no una imagen de TecnoBear. La portada no tiene el lema "Despertá tu tecnología" y el anillo dice
+      EL MOTORCITO. En el navegador, sin tema guardado se ve el del dispositivo, el guardado manda y el botón de
+      tema actualiza el theme-color; en 390 px las otras 13 no tienen scroll horizontal (administración,
+      que ya desborda, lo arregla el PR 3 con IDV-007).
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: IDV-007
+    titulo: Los generadores, admin, calidad y licencia usan los colores, las tipografías y las esquinas de la marca
+    descripcion: >
+      Las 10 herramientas, administración, el tablero de calidad y la licencia usan los tokens de la marca y sus
+      tipografías, sin los colores ni las fuentes de TecnoBear. Todas las páginas (también la portada) usan las
+      esquinas redondeadas de DESIGN.md, no las cortadas en diagonal del sistema anterior (PR 8 del diseño 044).
+    criterio: >
+      En cada página y en los dos temas, el fondo, el texto, el botón principal, el anillo de foco y la familia
+      que calcula el navegador son los de DESIGN.md: Plus Jakarta Sans en la interfaz y JetBrains Mono en los
+      datos (valores de los controles, reporte, cantidades, indicadores, IDs y código), la grilla de la sopa y el
+      texto de la licencia. La grilla mantiene el ancho de sus celdas y no desborda la página a 390 px. Con el mouse encima y apretados, los botones principales usan
+      primary-hover y primary-pressed, y ningún texto de botones, etiquetas, avisos y campos, tampoco el
+      deshabilitado, baja de 4,5. web/style.css y calidad.css tienen un solo bloque de alias que apunta a los
+      tokens, sin variables sin definir ni con los nombres viejos (--lima, --green, --danger…). A 390 px ninguna
+      tiene scroll horizontal y "El Motorcito" entra en un renglón del encabezado. Esquinas: web/tokens.css define
+      --radius-sm, -md, -lg y -full con los rounded de DESIGN.md (4, 8, 12 y 9999 px) y todo border-radius de los
+      CSS y del JS de web/ sale de ahí (o es 0 o 50%); no hay clip-path ni radios de 2 px. Los botones y campos
+      tienen 8 px, las tarjetas, los paneles, los diálogos y la placa del hero 12 px, las etiquetas 4 px y los
+      filtros de la portada son píldoras. El anillo de foco se ve entero, en los dos temas, en "Explorar
+      herramientas", "Quiero Premium" y el botón principal de una herramienta (se mide sobre lo pintado), y ningún
+      texto queda recortado por una esquina.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: IDV-008
+    titulo: La portada usa la marca y no muestra el lema viejo
+    descripcion: >
+      La portada usa los tokens y las tipografías de la marca en los dos temas y no muestra el lema viejo.
+      Lo implementa el PR 4 del diseño 044.
+    criterio: >
+      En la portada, por tema, fondo, texto, botón principal, acento y foco calculados coinciden con DESIGN.md, y
+      la interfaz, los títulos y las cifras usan Plus Jakarta Sans y JetBrains Mono, sin mayúsculas forzadas. No
+      aparece el lema viejo ni en el texto ni en el anillo (que dice solo El Motorcito). A 1360 px la placa del
+      logo queda centrada junto al texto, sin hueco debajo; a 390 px va sobre el texto sin pisarlo y sin scroll
+      horizontal. Todo texto llega a 4,5:1 en reposo, con el mouse encima, apretado, en el menú del celular, en
+      el pop-up de herramienta y en el ingreso. Los CSS de web/ no definen ni usan alias con el nombre de la marca vieja (--tb-lima, --tb-lima-ink, --tb-acento, --lima, --green, --logo, --accent…): la portada usa --color-primary, --color-on-primary y --color-primary-text directo. Con movimiento reducido el logo no flota. En los diálogos, el botón principal deshabilitado se ve distinto del habilitado y también llega a 4,5:1.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: IDV-009
+    titulo: Los colores que se eligen para la pieza no dependen de la marca
+    descripcion: >
+      Pasar la interfaz al azul no cambia los colores que el usuario elige para su pieza ni lo que se exporta.
+    criterio: >
+      En las 10 herramientas, las 117 opciones de color (valor, nombre y orden) y la que viene elegida son las de la
+      foto tomada de 71074dc (tests/motor/colores_pieza.json), y también los colores escritos en el código de la
+      pieza y del visor.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: IDV-010
+    titulo: Los PDF usan el nombre y los colores de la marca
+    descripcion: >
+      La guía de uso de las macetas y las consideraciones de impresión de las demás herramientas (los dos PDF
+      que arma web/guia.js y web/guia-impresion.js, en el navegador y en server/pdf.mjs) dicen El Motorcito y
+      usan los colores del tema claro de la marca, que se leen bien sobre papel blanco. La marca de agua y los
+      colores de la pieza no cambian.
+    criterio: >
+      PDF_MARCA (web/guia.js) vale, uso por uso, lo de DESIGN.md: tinta = text, gris = text-muted, azul =
+      primary-text, linea = border, claro = panel y acento = primary-pressed; tinta, gris y azul pasan AA (4,5)
+      sobre claro y el acento sobre tinta. Ningún color del PDF queda como número suelto en el código. Armados
+      con server/pdf.mjs, los dos PDF traen el encabezado "El Motorcito · Guía de uso" (la guía) y el pie
+      "El Motorcito · <SKU> · © 2026 El Motorcito — Yoel Almirón.", ni TecnoBear ni Eden3D fuera del SKU, el
+      SKU y los textos con tildes y eñes bien escritos. Cada color está donde va: sobre la banda, texto claro o
+      celeste; sobre el papel, tinta, gris o azul; rellenos de tinta solo en la banda y de celeste solo en su
+      franja; todo trazo (marco de la foto incluido) es de línea; y están los seis. Cada página trae un pie con el
+      SKU y el copyright enteros, en letra normal, que entra antes del número de página con cualquier SKU (si no
+      entra en un renglón, sin la repetición de El Motorcito o en dos renglones) y no pisa el contenido; y un
+      título nunca queda solo al pie de una página. En CI, sin Node el test falla en vez de saltearse.
+    prioridad: media
+    nivel: web
+    estado: activa
+  - id: IDV-011
+    titulo: No hay colores de interfaz fuera de tokens.css
+    descripcion: >
+      Una guarda en la batería falla si aparece un color de interfaz fuera de tokens.css; los de la pieza 3D, el
+      visor, el botón de Google y las imágenes de perfil van en una lista de excepciones, cada una con su motivo.
+    criterio: >
+      En el CSS, el HTML y el JS de web/ (y en la plantilla de licencia.html de tools/build_site.py), todo HEX y toda
+      función rgb(), rgba(), hsl() o hsla() que no sea negro o blanco (con o sin alfa) está en la tabla EXCEPCIONES de
+      tests/motor/test_guardas_marca.py, con el archivo, los colores y el motivo. En el HTML solo valen los
+      theme-color (el canvas de cada tema de DESIGN.md) y los colores de las opciones de la pieza. La lista es exacta:
+      falla si un color sobra, si el archivo ya no existe o si una excepción no tiene motivo. Solo tokens.css
+      declara los --color-* y --font-*.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: IDV-012
+    titulo: El nombre TecnoBear solo queda en los enlaces a las redes
+    descripcion: >
+      Una guarda en la batería falla si "TecnoBear" aparece fuera de los enlaces a Instagram y YouTube, la clave
+      del cotizador guardada en el navegador y las líneas de copyright. Los logos y las tipografías de la marca
+      vieja ya no están en el repo.
+    criterio: >
+      Buscando sin distinguir mayúsculas en todos los archivos de texto de web/ (y en la plantilla de licencia.html),
+      "TecnoBear" aparece solo en youtube.com/@TecnoBearARG, instagram.com/tecnobearr/, el nombre de usuario que
+      muestra herramientas.js, la clave "tecnobear.cotizador" de cotizador.js y la línea "© 2026 TecnoBear — Yoel
+      Almirón" de los fuentes; ni en un texto, ni en un atributo, ni en el nombre de un archivo. Cada excepción se
+      usa al menos una vez. No existen web/assets/tecnobear.svg, web/assets/icon.svg ni los logo-tecnobear*.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: IDV-013
+    titulo: Los textos cumplen AA en los dos temas y ninguna página desborda a 390 px
+    descripcion: >
+      Se mide el contraste real de botones, enlaces, textos suaves, avisos y diálogos de las 14 páginas en claro y
+      oscuro, y que ninguna desborde a 390 px.
+    criterio: >
+      En las 14 páginas, abiertas una vez cada una, y en los dos temas y a 1360 y 390 px: todo texto visible (también
+      el texto de ejemplo de los campos, el anillo del logo, el menú de la cuenta con su etiqueta de rol y los
+      diálogos de feedback, perfil e ingreso) tiene un contraste de 4,5 o más, salvo lo deshabilitado; el anillo de
+      foco, 3 o más; y no hay scroll horizontal. En macetas, llaveros y mate se espera el primer resultado del motor.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: IDV-014
+    titulo: Las imágenes de perfil de la marca van en azul y las que ya elegiste se ven en azul
+    descripcion: >
+      Los cuatro dibujos que estaban en lima (oso, mate, gato y engranaje) pasan a azules de DESIGN.md. Los
+      identificadores guardados no cambian: quien ya eligió uno lo ve en azul (decisión D8 del encargo 044).
+    criterio: >
+      Las 16 imágenes de web/avatares.js conservan sus identificadores (av:oso, av:mate, av:gato, av:engranaje y las
+      demás). Oso, mate, gato y engranaje usan solo colores de DESIGN.md de la familia azul (el matiz del fondo y el
+      de la figura entre 190 y 215 grados, o blanco), ya no queda el lima, la figura se separa del fondo con un
+      contraste de 3 o más, el fondo se separa del lienzo y del panel de los dos temas con 1,3 o más, y cada una
+      de las cuatro se distingue de las otras 15 (60 o más de distancia de color en el fondo o en la figura). Dibujadas a 32 px, en el navegador, la figura se ve: entre 8 y 60 por ciento de los
+      píxeles se separan del fondo, y los cuatro fondos que pinta el navegador son los de la paleta.
+    prioridad: media
+    nivel: web
+    estado: activa

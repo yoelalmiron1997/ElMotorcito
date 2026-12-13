@@ -9,9 +9,11 @@ la impresora. Todo corre en el navegador: no hay que instalar nada.
 🌐 **Web:** https://yoelalmiron1997.github.io/ElMotorcito/
 
 > Antes se llamaba *TecnoBear / Eden3D Studio*. El repositorio pasó de `eden3d` a
-> `ElMotorcito`, y la web, de `/eden3d/` a `/ElMotorcito/`. Algunos nombres internos (archivos `eden_*`,
-> la variable `EDEN3D_SITE`, la marca de agua "Eden3D") todavía conservan el nombre anterior;
-> el cambio de marca en la web se sigue en las issues #43 y #44.
+> `ElMotorcito`, y la web, de `/eden3d/` a `/ElMotorcito/`. Las páginas, los archivos que se descargan y los
+> PDF ya dicen El Motorcito. Conservan el nombre anterior, a propósito: los nombres internos (archivos `eden_*`,
+> la variable `EDEN3D_SITE`), la marca de agua "Eden3D" y el nombre de los archivos de macetas (issue #72), los
+> enlaces a las redes (`@tecnobearr` en Instagram y `@TecnoBearARG` en YouTube, hasta que haya cuentas nuevas) y
+> el dominio y el repositorio (issue #73).
 
 ## Generadores
 
@@ -320,6 +322,14 @@ se consumen desde CSS con [web/tokens.css](web/tokens.css) (`--color-*`, `--font
 (`/marca/`, página interna sin enlace en el menú) muestra la paleta, las tipografías, el logo y ejemplos en tema
 claro y oscuro a la vez: [web/marca/index.html](web/marca/index.html). Las variantes del logo están en
 `web/assets/marca/elmotorcito-*` y salen de `tools/marca_exportar.py`.
+
+Dos guardas de la batería cuidan que la marca no se ensucie (`tests/motor/test_guardas_marca.py`): ningún color de
+interfaz fuera de `web/tokens.css` (lo único que se permite está en la tabla `EXCEPCIONES`, con su motivo: la pieza
+3D, el visor, el botón de Google y las paletas de las imágenes de perfil) y el nombre TecnoBear solo en los enlaces a las redes, la
+clave del cotizador y el copyright. `tests/web/test_contraste_paginas.py` mide el contraste (AA) de las 14 páginas
+en los dos temas y que ninguna desborde a 390 px. Las esquinas son las de `DESIGN.md` (4, 8 y 12 px y la píldora, desde
+`--radius-*` de `web/tokens.css`, sin recortes en diagonal) y `tests/web/test_esquinas.py` mira lo pintado: el anillo de
+foco entero en los botones principales y ningún texto metido en una esquina.
 
 ## Calidad: specs → tests → tablero
 

@@ -153,8 +153,8 @@ def export_3mf(opts):
     for n, placa in enumerate(pl):
         objetos = [(_nombre_copia(lista, k, copia), r["medallas"][k]["piezas"], x, y) for k, copia, x, y in placa]
         meta = {"Title": sku + (" · placa %d de %d" % (n + 1, len(pl)) if len(pl) > 1 else ""),
-                "Designer": "TecnoBear", "Copyright": "© TecnoBear — Yoel Almirón.", "LicenseTerms": LICENSE_NOTE,
-                "Application": "TecnoBear Medallas %s" % VERSION, "CreationDate": time.strftime("%Y-%m-%d")}
+                "Designer": "El Motorcito", "Copyright": "© El Motorcito — Yoel Almirón.", "LicenseTerms": LICENSE_NOTE,
+                "Application": "El Motorcito Medallas %s" % VERSION, "CreationDate": time.strftime("%Y-%m-%d")}
         nombre = sku + ("_placa-%d-de-%d" % (n + 1, len(pl)) if len(pl) > 1 else "") + ".3mf"
         archivos.append((nombre, _3mf(objetos, meta, r["cama"])))
     if len(archivos) == 1:

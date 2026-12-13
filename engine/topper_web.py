@@ -27,7 +27,7 @@ import topper_core as tc
 import cotizador
 
 TOPPER_VERSION = "1.1.0"
-LICENSE_NOTE = ("© Eden3D — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
+LICENSE_NOTE = ("© El Motorcito — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
                 "Prohibida la venta, redistribución o modificación para vender.")
 
 
@@ -140,7 +140,7 @@ def export_stl(opts, pieza="TOPPER"):
             name = "%s_%s.stl" % (sku, nombre)
             path = os.path.join(os.environ.get("TMPDIR", "/tmp"), name)
             from eden_core import write_stl
-            write_stl(path, V, F, name="Eden3D Topper (c) Yoel Almiron - uso personal")
+            write_stl(path, V, F, name="El Motorcito Topper (c) Yoel Almiron - uso personal")
             with open(path, "rb") as fh:
                 data = fh.read()
             os.remove(path)
@@ -176,9 +176,9 @@ def export_3mf(opts):
     if _numero_activo(o):
         objetos.append((_sku_numero(o), tc.construir_numero(o)))
         sku = "%s-%s" % (sku, tc.opciones_numero(o)["numero"])
-    meta = {"Title": sku, "Designer": "Eden3D",
-            "Copyright": "© Eden3D — Yoel Almirón. Todos los derechos reservados.",
-            "LicenseTerms": LICENSE_NOTE, "Application": "Eden3D Topper %s" % TOPPER_VERSION,
+    meta = {"Title": sku, "Designer": "El Motorcito",
+            "Copyright": "© El Motorcito — Yoel Almirón. Todos los derechos reservados.",
+            "LicenseTerms": LICENSE_NOTE, "Application": "El Motorcito Topper %s" % TOPPER_VERSION,
             "CreationDate": time.strftime("%Y-%m-%d")}
     res, items = [], []
     oid = 0

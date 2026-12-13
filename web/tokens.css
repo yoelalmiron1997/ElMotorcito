@@ -1,5 +1,5 @@
 /* Tokens de la marca El Motorcito (DESIGN.md es la autoridad).
-   Este archivo define las fuentes y, solo acá, los custom properties --font-* y --color-*.
+   Este archivo define las fuentes y, solo acá, los custom properties --font-*, --color-* y --radius-*.
    Fuentes: Fontsource 5.3.1 (@fontsource-variable/plus-jakarta-sans y
    @fontsource-variable/jetbrains-mono), subconjunto latin, licencia SIL OFL 1.1
    (ver web/fonts/LICENSE-*.txt). Las rutas son relativas a este archivo. */
@@ -26,6 +26,11 @@
   color-scheme: light;
   --font-ui: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* radios de DESIGN.md (rounded): los usan style.css y home.css; no hay otros en web/ */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
   --color-canvas: #F7F9FB;
   --color-panel: #FFFFFF;
   --color-input: #ECEEF0;

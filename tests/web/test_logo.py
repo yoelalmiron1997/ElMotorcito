@@ -65,6 +65,9 @@ def test_llavero_desde_el_ejemplo(browser, base_url):
         pg.locator(T % "btn-3mf").click()
     assert dl.value.suggested_filename == "llavero_logo_60mm_plano.3mf"
     nombres, ext, zs = partes_3mf(open(dl.value.path(), "rb").read())
+    modelo = zipfile.ZipFile(dl.value.path()).read("3D/3dmodel.model").decode()
+    assert '<metadata name="Title">Llavero El Motorcito</metadata>' in modelo, "el 3MF del logo lleva el nombre de la marca"
+    assert "TecnoBear" not in modelo and "Eden3D" not in modelo
     assert nombres[0] == "nucleo" and ext[0] == "2"
     assert {n.split("_")[0] for n in nombres[1:]} == {"dorso", "frente"}
     assert max(z[1] for z in zs) == pytest.approx(3.0, abs=1e-3)
@@ -78,6 +81,40 @@ def test_llavero_desde_el_ejemplo(browser, base_url):
     assert "aro negro" in pg.locator(T % "prompt-frente").input_value()
     assert "dorso" in pg.locator(T % "prompt-dorso").input_value()
     assert not errores, errores
+    ctx.close()
+
+
+# contraste del cartel que se dibuja en el lienzo ("Esperando el logo"): el texto del lienzo contra su fondo
+CARTEL = """(id) => {
+  const cv = document.getElementById(id), cx = cv.getContext('2d', { willReadFrequently: true });
+  const rgba = (c) => { const t = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    t.fillStyle = '#000'; t.fillStyle = c; t.fillRect(0, 0, 1, 1); const d = t.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; };
+  const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+    return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+  const d = cx.getImageData(0, 0, cv.width, cv.height).data;
+  let o = 0, mejor = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > mejor) { mejor = d[i]; o = i - 3; }
+  if (!mejor) return { k: 0, sin_texto: true };
+  const fondo = rgba(getComputedStyle(cv).backgroundColor), a = mejor / 255;
+  const letra = [0, 1, 2].map((i) => d[o + i] * a + fondo[i] * (1 - a));
+  const x = lum(letra), y = lum(fondo);
+  return { k: (Math.max(x, y) + .05) / (Math.min(x, y) + .05), alfa: mejor };
+}"""
+
+
+@pytest.mark.spec("IDV-013")
+def test_el_cartel_de_las_caras_se_lee_en_los_dos_temas(browser, base_url):
+    """"Esperando el logo" (y "Sin dorso") se dibuja con el texto del tema, no con un gris fijo que daba 2,1:1 en
+    claro y 2,7:1 en oscuro; y al cambiar de tema se vuelve a dibujar."""
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, color_scheme="light")
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s;" % json.dumps({"role": "sin-cuentas"}))
+    pg = ctx.new_page()
+    pg.goto(base_url + "logo.html")
+    pg.wait_for_function(W + " && " + W + ".ready", timeout=READY_MS)
+    for tema in ("light", "dark"):
+        pg.evaluate("(t) => { document.documentElement.dataset.theme = t; document.dispatchEvent(new CustomEvent('tema', { detail: t })); }", tema)
+        r = pg.evaluate(CARTEL, "cv0")
+        assert not r.get("sin_texto") and r["alfa"] == 255, (tema, r)
+        assert r["k"] >= 4.5, (tema, r)
     ctx.close()
 
 

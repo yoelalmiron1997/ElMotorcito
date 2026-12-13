@@ -3,17 +3,18 @@
 Tope: 60 líneas. Lo cerrado se borra (queda en git y en el PR).
 
 ## Vigente
-- **#43 marca**: integrado; cierre de documentos en curso.
-- **CI más rápido** (`docs/encargos/ci-mas-rapido.md`): lo coordina su propia sesión; yo integro sus PR.
+- **Promoción a `main`**: PR #70, abierto por el team-leader, que lo revisa y mergea. Antes hay que correr
+  `supabase/esquema.sql`. Mientras esté abierto, cada merge a `Mantra-Development` reinicia su CI:
+  no integrar salvo arreglos de esa promoción.
+- **#44, marca en las páginas** (`docs/encargos/044-…`, `docs/disenos/044-…`): PR contra `integracion/44-marca`; entra completo.
+- **CI más rápido** (`docs/encargos/ci-mas-rapido.md`): lo coordina su propia sesión; falta el #63.
 
-## Cola, en el orden que pidió el dueño
-1. Promoción a `main`: PR en borrador para el team-leader.
-2. #44, marca nueva en las páginas.
-3. #35, feedback con Banda, Llaveros y Medallas.
-4. #39, inglés y español.
+## Cola
+1. #75, pantallas nuevas App-first (`../Proposals/FRONTEND_HANDOFF.md`): el dueño las pidió después de #44.
+2. #39, inglés y español (después de #75: no traducir textos que cambian).
+3. #72, marca de agua de las piezas (después de #44).
 
-Sin fecha: refactor App-first (`Proposals/FRONTEND_HANDOFF.md`).
+Sin fecha: #71 (logo imprimible) y #73 (dominio y repositorio).
 
 ## Quién espera a quién
-- Dueño ← Coordinadora, para #44: ¿siguen las redes de TecnoBear?, ¿sigue el lema "Despertá tu
-  tecnología"?, ¿cambia la marca de agua "Eden3D"?, texto del widget de plan, miniaturas con lima.
+- Promoción #70 ← team-leader.

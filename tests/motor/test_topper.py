@@ -155,7 +155,7 @@ def test_descargas():
     with zipfile.ZipFile(io.BytesIO(d)) as z:
         m = z.read("3D/3dmodel.model").decode("utf-8")
     assert m.count("<component ") == 2 and m.count("<item ") == 1
-    assert "uso personal" in m and "Eden3D" in m
+    assert "uso personal" in m and '<metadata name="Designer">El Motorcito</metadata>' in m
     with pytest.raises(ValueError):
         tw.export_stl({}, "LETRAS")                 # un color: no hay letras aparte
 

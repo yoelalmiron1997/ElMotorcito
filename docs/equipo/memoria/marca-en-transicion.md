@@ -5,14 +5,21 @@ tipo: referencia
 
 La marca está en transición: TecnoBear / Eden3D Studio → **El Motorcito**.
 
-- La web publicada todavía usa el sistema visual TecnoBear (verde lima, `web/style.css`, `web/home.css`).
-- `DESIGN.md` y `PRODUCT.md` describen el sistema **objetivo** El Motorcito (decisión D4), tomado de
-  `../Proposals/BRAND_BRIEFING.md` y `FRONTEND_HANDOFF.md` (fuera del repo, junto a él).
-- La marca nueva ya está en el repo, pero ninguna página la usa salvo la lámina `web/marca/`: tokens en
-  `web/tokens.css`, logo en `web/assets/marca/elmotorcito-*` (se regenera con `tools/marca_exportar.py`).
-- Las miniaturas de `web/assets/herramientas/miniaturas/` pueden traer el lima de TecnoBear pintado en
-  la imagen (visto en `macetas_600.webp`): cambiar los tokens no lo saca.
-- Nombres internos `eden_*`, `EDEN3D_SITE` y la marca de agua "Eden3D" siguen vivos a propósito.
+- Las 14 páginas ya usan El Motorcito (encargo 044, rama `integracion/44-marca`): colores de `web/tokens.css`,
+  Plus Jakarta Sans y JetBrains Mono, logo `web/assets/marca/elmotorcito-*` (se regenera con `tools/marca_exportar.py`).
+  `DESIGN.md` es la autoridad (decisión D4).
+- Los logos y las tipografías de TecnoBear ya no están en el repo (se borraron en el PR 7 del 044).
+- Guardas en `tests/motor/test_guardas_marca.py`: HEX y rgb() solo en `tokens.css` y en la tabla `EXCEPCIONES`
+  (pieza 3D, visor, botón de Google, paletas de las imágenes de perfil), y "TecnoBear" solo en las redes, la clave del cotizador y
+  el copyright. Un color nuevo de interfaz es un token, no una excepción.
+- Siguen vivos a propósito: `eden_*`, `EDEN3D_SITE`, la marca de agua "Eden3D" y el prefijo `Eden3D-` de los
+  archivos de macetas (#72), los enlaces a `@tecnobearr` y `@TecnoBearARG`, la clave `tecnobear.cotizador` del
+  navegador (renombrarla borra los precios que guardó cada persona) y las cabeceras de copyright; dominio y repo, en #73.
+- Esquinas y avatares (PR 8 del 044, decisiones D7 y D8): los radios salen de `--radius-sm/-md/-lg/-full` de `tokens.css`
+  (nada de `clip-path` ni radios sueltos) y oso, mate, gato y engranaje van en azul con los mismos identificadores.
+  La portada usa `--color-primary`, `--color-on-primary` y `--color-primary-text` directo: no hay alias `--tb-lima*` ni clase
+  `.tb-btn-lima` (ahora `.tb-btn-primario`). Una pieza nueva con fondo o borde lleva su radio de `--radius-*`: la guarda
+  `test_esquinas.py` falla si queda una con las cuatro esquinas rectas.
 
-**Cómo aplicarlo:** pantallas nuevas siguen `DESIGN.md`; no "arreglar" la marca vieja de pasada en
-un PR que no es de marca. El cambio de marca en la web se sigue en la issue #44.
+**Cómo aplicarlo:** no agregar un HEX ni "TecnoBear" de pasada: las guardas lo frenan. Si hace falta un color
+que no es de la pieza, se pide un token al Arquitecto.
