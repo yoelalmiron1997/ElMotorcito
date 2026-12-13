@@ -313,6 +313,13 @@ navegador** con [Pyodide](https://pyodide.org) en un Web Worker: no hay servidor
 se sube nada. El mismo módulo (`engine/eden_web.py`) se testea con CPython en
 `tests/motor`, así que lo que valida la suite es lo que ve el cliente.
 
+## Marca
+
+La identidad visual de El Motorcito (paleta, tipografías, reglas) está en [DESIGN.md](DESIGN.md); sus valores
+se consumen desde CSS con [web/tokens.css](web/tokens.css) (`--color-*`, `--font-*`). La **lámina de marca**
+(`/marca/`, página interna sin enlace en el menú) muestra la paleta, las tipografías y ejemplos en tema claro
+y oscuro a la vez: [web/marca/index.html](web/marca/index.html).
+
 ## Calidad: specs → tests → tablero
 
 1. Cada requisito vive en `specs/*.yml` con un ID (`AUT-001`, `WEB-004`, …) y un
