@@ -93,6 +93,15 @@ export const HERRAMIENTAS = [
     etiqueta: { icono: "destello", texto: "Nuevo" }, rubros: [{ icono: "lapiz", texto: "Personalización" }, { icono: "cubo", texto: "Por cantidad" }],
   },
   {
+    id: "navidad", ruta: "navidad.html", modal: "navidad-modal", categoria: "personalizacion",
+    nombre: "Bolitas de Navidad", corto: "Bolitas de Navidad",
+    descripcion: "Bolitas con nombre y motivo, en dos mitades que encastran y se imprimen sin soportes, por cantidad.",
+    imagen: "assets/herramientas/miniaturas/navidad_600.webp", imagen2x: "assets/herramientas/miniaturas/navidad.webp",
+    alt: "Vista 3D de tres bolitas de Navidad colgadas de una rama de pino: verde con el nombre Lucas, roja con Sofía y blanca con Emma",
+    testImagen: "tool-imagen-navidad", foco: "50% 50%",
+    etiqueta: { icono: "destello", texto: "Nuevo" }, rubros: [{ icono: "lapiz", texto: "Personalización" }, { icono: "cubo", texto: "Por cantidad" }],
+  },
+  {
     id: "logo", ruta: "logo.html", modal: "logo-modal", categoria: "personalizacion",
     nombre: "Llavero desde tu logo", corto: "Llavero desde tu logo",
     descripcion: "Subí el logo redondo de tu marca y el de atrás: sale el llavero de dos caras, plano o en relieve, para la A1 mini.",

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
 """Cada página se presenta como El Motorcito (IDV-006, diseño 044 parte 3.3): título, descripción,
-og:*, íconos, logo, pie, theme-color y el script del tema, en las 14 páginas (las 12 de web/, el
+og:*, íconos, logo, pie, theme-color y el script del tema, en las 15 páginas (las 13 de web/, el
 tablero de calidad y licencia.html, que arma tools/build_site.py). Sin el lema viejo en la portada."""
 import os
 import re
@@ -16,14 +16,14 @@ WEB = os.path.join(ROOT, "web")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import build_site  # noqa: E402
 
-HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo"]
+HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "navidad", "logo"]
 PAGINAS = [p + ".html" for p in HERRAMIENTAS] + ["index.html", "admin.html", "calidad/index.html", "licencia.html"]
 CON_OG = [p + ".html" for p in HERRAMIENTAS] + ["index.html"]
 TITULOS = {"index.html": "Herramientas de El Motorcito", "admin.html": "Administración · El Motorcito",
            "calidad/index.html": "Calidad · El Motorcito", "licencia.html": "Licencia · El Motorcito"}
 COPYRIGHT = "© El Motorcito — Yoel Almirón. Todos los derechos reservados."
 OG_IMAGEN = "https://yoelalmiron1997.github.io/ElMotorcito/assets/marca/elmotorcito-isotipo-claro-512.png"
-# idéntico en las 14 páginas: lo guardado y, si no hay nada, el tema del dispositivo (siempre light o dark)
+# idéntico en las 15 páginas: lo guardado y, si no hay nada, el tema del dispositivo (siempre light o dark)
 SCRIPT_TEMA = ('var t;try{t=localStorage.getItem("tb-tema")}catch(e){}t=t==="light"||t==="dark"?t:'
                'matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;'
                "for(var m=document.querySelectorAll('meta[name=theme-color]'),i=0;i<m.length;i++)"
@@ -166,7 +166,7 @@ def test_theme_color_es_el_canvas_de_cada_tema(pagina):
 
 
 @pytest.mark.spec("IDV-006", "WEB-013")
-def test_el_script_del_tema_es_el_mismo_en_las_14_y_va_antes_de_pintar():
+def test_el_script_del_tema_es_el_mismo_en_las_15_y_va_antes_de_pintar():
     for pagina in PAGINAS:
         html = _fuente(pagina).replace("\r\n", "\n")
         head = html[: html.index("</head>")]
