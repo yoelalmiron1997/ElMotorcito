@@ -1,0 +1,296 @@
+# Diseño: marca El Motorcito, logo y paleta
+
+Encargo: `docs/encargos/043-marca-logo-y-paleta.md` (issue #43) · Autor: Arquitecto · Fecha: 2026-12-12
+
+## 1. Requerimiento
+
+**Problema.** La web publicada habla TecnoBear (lima `#c5f05b`, Barlow Condensed, cinco bloques de
+tokens que se pisan en `web/style.css`). `DESIGN.md` ya describe el objetivo El Motorcito, pero le
+faltan piezas para que #44 lo pueda aplicar sin inventar: tokens consumibles desde CSS, una paleta
+que cumpla contraste en todos los estados, las fuentes en el repo y el logo en formatos de uso.
+
+**Decisiones del dueño que este diseño respeta.** D1 (este encargo va primero), D2 (el archivo del
+logo lo trae el dueño; el equipo arma variantes y formatos), D3 (#44 es solo colores, nombre y logo
+sobre la estructura actual), D4 (texto azul marino `#082A4D` sobre `#0095F6`, no blanco).
+
+**Supuestos.**
+- Este encargo **no toca ninguna página existente** (CA6). Todo lo nuevo vive en archivos nuevos
+  y solo lo usa la lámina; #44 es quien lo enchufa a las páginas.
+- La lámina es una página interna del sitio, sin enlace desde el menú y con `noindex`.
+- `DESIGN.md` es la autoridad: si un valor cambia, cambia ahí y en `web/tokens.css` en el mismo PR.
+
+**Fuera de alcance.** Aplicar la marca a páginas y renombrar TecnoBear (#44); estructura App-first
+(issue futura, D3); íconos Material Symbols (pesan ~3 MB como fuente; se decide con el App Shell);
+idioma (#39); feedback (#35); enlazar favicon/íconos en las páginas (#44).
+
+**Criterios** (del encargo, sin cambios): CA1 contraste de cada par y tabla; CA2 tokens = `DESIGN.md`;
+CA3 primario en reposo/hover/pressed/foco; CA4 lámina en claro y oscuro sin errores; CA5 logo en
+SVG sin `<text>`, PNG 512/192/32, `favicon.ico`, isotipo legible a 16 px; CA6 sin cambios en páginas.
+
+## 2. Dominio y contratos
+
+**Contratos que no se rompen.**
+- `data-testid` existentes: ninguno se toca. En particular `btn-tema` y su `data-tema` (test en
+  `tests/web/test_web.py:624-649`) siguen igual: este encargo no toca `web/theme.js`.
+- Mecanismo de tema actual: `html[data-theme="light"|"dark"]`, puesto antes del primer pintado por el
+  script en línea de las 13 páginas (`web/*.html:5`, `web/calidad/index.html:5`) y por
+  `licencia.html` (generado en `tools/build_site.py`), con la clave `tb-tema` en `localStorage`.
+- Gate de specs (`tools/spec_matrix.py --strict`): toda spec activa con test, todo test con marker.
+  El prefijo `MAR` ya es de la marca de agua (`specs/marca.yml`); esta área usa **`IDV`** (identidad
+  visual), archivo nuevo `specs/identidad.yml`.
+- Nombres heredados (`eden_*`, `EDEN3D_SITE`, marca de agua "Eden3D") quedan como están.
+
+**Contratos nuevos que crea este encargo** (los consume #44):
+
+1. **Nombres de token.** Cada clave de `colors:` del frontmatter de `DESIGN.md` es un custom
+   property `--color-<clave>`. Las claves con sufijo `-dark` no generan nombre propio: son el valor
+   de `--color-<clave sin -dark>` bajo el tema oscuro. Ejemplo: `primary: "#0095F6"` y
+   `primary-dark: "#00A8FF"` → `--color-primary` vale `#0095F6` en claro y `#00A8FF` en oscuro.
+   Las claves sin pareja `-dark` valen lo mismo en los dos temas. Tipografías: `--font-ui` y
+   `--font-mono`, con el mismo `fontFamily` que `typography` en `DESIGN.md`.
+   Se reemplazan los nombres del handoff (`--bg-canvas`, `--brand-primary`…) que hoy cita la
+   "Regla del Doble Tema": `DESIGN.md` pasa a usar `--color-*` y deja una tabla de equivalencias
+   para quien lea los mockups.
+2. **Selectores de tema** en `web/tokens.css`: `:root, [data-theme="light"]` para claro y
+   `[data-theme="dark"]` para oscuro (sin `:root`, a propósito: así una sección puede forzar un
+   tema y la lámina muestra los dos a la vez). Sin bloque `@media (prefers-color-scheme)`: el tema
+   por defecto lo decide el script previo al pintado, no el CSS (ver parte 3).
+3. **Solo `web/tokens.css` define `--color-*` y `--font-*`.** Ningún otro CSS de `web/` los define
+   (test). Es la guarda contra el sexto bloque que se pisa.
+4. **Tabla de contraste** en `DESIGN.md` (sección nueva "Contraste"): una fila por par, con la
+   relación calculada. Un test la recalcula desde el frontmatter y falla si un valor no coincide,
+   no llega al mínimo o falta un par obligatorio.
+
+**Paleta definitiva** (cambios contra el `DESIGN.md` actual en negrita).
+
+| Clave | Claro | Oscuro (`-dark`) | Uso |
+|---|---|---|---|
+| canvas | `#F7F9FB` | `#041527` | fondo de la app |
+| panel | `#FFFFFF` | `#08223D` | rail, barra, tarjetas, modales |
+| input | `#ECEEF0` | `#0F3154` | inputs, pills inactivas, visor |
+| hover | `#E6E8EA` | **`#113659`** (era `#133B63`) | hover de filas y controles |
+| border | `#BFC7D4` | `#1E3A5F` | bordes decorativos de 1px |
+| text | `#082A4D` | `#F1F5F9` | texto principal |
+| text-muted | `#3F4752` | `#94A3B8` | labels, subtítulos |
+| primary | `#0095F6` | `#00A8FF` | relleno de CTA y pill activa |
+| primary-hover | `#00A8FF` | `#38BDF8` | relleno en hover |
+| primary-pressed | **`#38BDF8`** (era `#0061A3`) | **`#0088D1`** (era `#0077CC`) | relleno al apretar |
+| on-primary | `#082A4D` | `#041527` | texto sobre relleno azul (D4) |
+| **primary-text** (nueva) | `#0061A3` | `#00A8FF` | azul usado como texto: enlaces, ítem activo, IDs de spec |
+| **focus** (nueva) | `#0061A3` | `#00A8FF` | anillo de foco |
+| success / warning / error | `#10B981` / `#F59E0B` / `#EF4444` | iguales | relleno de badge y punto de estado |
+| **info** (nueva) | `#818CF8` | igual | relleno de badge informativo |
+| **on-status** (nueva) | `#041527` | igual | texto sobre un relleno de estado |
+| **success-text** (nueva) | `#065F46` | `#34D399` | texto o ícono de éxito sobre superficies |
+| **warning-text** (nueva) | `#92400E` | `#FBBF24` | ídem advertencia |
+| **error-text** (nueva) | `#B91C1C` | `#FCA5A5` | ídem error |
+| **info-text** (nueva) | `#4F46E5` | `#A5B4FC` | ídem info |
+
+En `components:` del frontmatter, `nav-item-active.textColor` pasa de `{colors.primary-pressed}` a
+`{colors.primary-text}`. En la prosa, "Foco: anillo de 2px en `--brand-primary`" pasa a `--color-focus`.
+
+**Pares obligatorios de la tabla de contraste** (por tema; 39 filas por tema, 78 en total).
+Superficies = `canvas`, `panel`, `input`, `hover`.
+- `texto` (mín. 4,5): `text`, `text-muted`, `primary-text`, `success-text`, `warning-text`,
+  `error-text`, `info-text` sobre cada superficie; `on-primary` sobre `primary`, `primary-hover`,
+  `primary-pressed` (CA3: el foco no cambia el relleno, así que reposo = foco); `on-status` sobre
+  `success`, `warning`, `error`, `info`.
+- `no-texto` (mín. 3, WCAG 1.4.11): `focus` sobre cada superficie.
+
+Relaciones (fórmula WCAG 2.x, dos decimales; calculadas con node sobre estos HEX, no medidas en pantalla):
+
+| Tema | Primer plano | Fondo | Tipo | Relación |
+|---|---|---|---|---|
+| claro | text | canvas / panel / input / hover | texto | 13,74 / 14,50 / 12,46 / 11,80 |
+| claro | text-muted | canvas / panel / input / hover | texto | 8,91 / 9,40 / 8,08 / 7,65 |
+| claro | primary-text | canvas / panel / input / hover | texto | 6,14 / 6,48 / 5,57 / 5,28 |
+| claro | success-text | canvas / panel / input / hover | texto | 7,28 / 7,68 / 6,61 / 6,26 |
+| claro | warning-text | canvas / panel / input / hover | texto | 6,72 / 7,09 / 6,10 / 5,77 |
+| claro | error-text | canvas / panel / input / hover | texto | 6,13 / 6,47 / 5,56 / 5,27 |
+| claro | info-text | canvas / panel / input / hover | texto | 5,96 / 6,29 / 5,41 / 5,12 |
+| claro | on-primary | primary / primary-hover / primary-pressed | texto | 4,58 / 5,55 / 6,77 |
+| claro | on-status | success / warning / error / info | texto | 7,25 / 8,56 / 4,89 / 6,17 |
+| claro | focus | canvas / panel / input / hover | no-texto | 6,14 / 6,48 / 5,57 / 5,28 |
+| oscuro | text | canvas / panel / input / hover | texto | 16,79 / 14,67 / 12,07 / 11,30 |
+| oscuro | text-muted | canvas / panel / input / hover | texto | 7,17 / 6,27 / 5,16 / 4,83 |
+| oscuro | primary-text | canvas / panel / input / hover | texto | 7,05 / 6,16 / 5,07 / 4,74 |
+| oscuro | success-text | canvas / panel / input / hover | texto | 9,57 / 8,36 / 6,88 / 6,44 |
+| oscuro | warning-text | canvas / panel / input / hover | texto | 11,02 / 9,63 / 7,92 / 7,42 |
+| oscuro | error-text | canvas / panel / input / hover | texto | 9,69 / 8,47 / 6,97 / 6,52 |
+| oscuro | info-text | canvas / panel / input / hover | texto | 9,23 / 8,06 / 6,63 / 6,21 |
+| oscuro | on-primary | primary / primary-hover / primary-pressed | texto | 7,05 / 8,59 / 4,77 |
+| oscuro | on-status | success / warning / error / info | texto | 7,25 / 8,56 / 4,89 / 6,17 |
+| oscuro | focus | canvas / panel / input / hover | no-texto | 7,05 / 6,16 / 5,07 / 4,74 |
+
+En `DESIGN.md` la tabla va **una fila por par** (columnas `Tema | Primer plano | Fondo | Tipo |
+Relación`), no agrupada como acá, para que el test la lea sin ambigüedad. Coma decimal.
+
+Pares que quedan **fuera** de CA1, con el porqué escrito en `DESIGN.md`: `border` (decorativo; los
+controles se identifican por relleno y rótulo), los rellenos de estado y `primary` como gráfico
+(siempre van con texto o ícono, Regla del Estado), y los controles deshabilitados (exentos en WCAG).
+
+## 3. Diseño técnico
+
+**Dónde viven los tokens: `web/tokens.css`, archivo aparte.** Solo `@font-face`, `--font-*` y
+`--color-*`; ningún selector de elemento. `web/style.css` no se toca en este encargo. Convivencia
+en #44 (guía, no se implementa acá): cada página enlaza `tokens.css` **antes** de `style.css`, y los
+cinco bloques de `style.css` (líneas 2, 19, 27, 371, 385) se reducen a un único bloque de alias
+(`--bg: var(--color-canvas)`, `--ink: var(--color-text)`, `--lima: var(--color-primary)`…) hasta que
+cada regla use los nombres nuevos. Como `--color-*` es un espacio de nombres que hoy nadie usa en
+`web/` (medido: cero apariciones), enlazar `tokens.css` en una página no cambia nada por sí solo.
+
+**Mecanismo del tema: se confirma `html[data-theme]`; `html.dark` queda solo como notación de los
+mockups.** Motivos: lo usan 14 scripts previos al pintado, `theme.js`, `home.css`, `style.css`,
+`calidad.css` y un test e2e; no usamos Tailwind (y está prohibido su CDN), que es lo único que
+pedía la clase. `DESIGN.md` se corrige en PR 1 (sección Estado y toggle). Tema por defecto: hoy
+es oscuro sin preferencia guardada; el briefing pone el claro como principal. En el CSS nuevo, sin
+atributo manda el claro; qué tema ve quien entra por primera vez se decide en #44 escribiendo el
+atributo en el script previo (ver pregunta 2), así el CSS tiene un solo bloque oscuro.
+
+**Color de "info": índigo** (`#818CF8` relleno, `#4F46E5` / `#A5B4FC` como texto). No es azul de
+marca (Regla del Azul Único: un "info" azul se confundiría con un enlace o un botón) y no choca con
+verde, ámbar y rojo.
+
+**Pressed del primario (CA3).** Con texto `#082A4D` (D4), ningún azul más oscuro que `#0095F6`
+llega a 4,5 (el propio `#0095F6` da 4,58: está en el piso). Por eso en claro el pressed **se aclara**:
+`#38BDF8` (6,77), un HEX que ya está en la paleta; junto con el `scale(0.98)` que ya pide
+`DESIGN.md`, se lee como "tecla que se ilumina". En oscuro el pressed se oscurece a `#0088D1` (4,77
+con `#041527`; el `#0077CC` del briefing daba 3,95). El `#0061A3` no se pierde: pasa a
+`primary-text` y `focus`, que es el uso que ya le daba `DESIGN.md` como texto.
+
+**Otros ajustes medidos.** `hover-dark` `#133B63` → `#113659`: con el original, `text-muted` daba
+4,47 y `primary-text` 4,39 en filas con hover. Los semánticos del briefing no sirven como texto en
+claro (`#10B981` 2,54 y `#F59E0B` 2,15 sobre blanco), de ahí las variantes `-text`; sobre relleno
+de estado el texto es `on-status` `#041527` (con `#082A4D` el rojo daba 3,85).
+
+**Fuentes.** Plus Jakarta Sans y JetBrains Mono, variables (eje `wght`), subconjunto latin (cubre
+á é í ó ú ñ ü ¿ ¡), woff2 en `web/fonts/` junto con su licencia (SIL OFL 1.1), con el mismo patrón
+que Inter: `plus-jakarta-sans-latin-wght-normal.woff2`, `jetbrains-mono-latin-wght-normal.woff2`,
+`LICENSE-PlusJakartaSans.txt`, `LICENSE-JetBrainsMono.txt`. Origen: los paquetes de Fontsource
+(`@fontsource-variable/plus-jakarta-sans` y `@fontsource-variable/jetbrains-mono`), bajados una vez
+con `npm pack` en una carpeta temporal; **no** se agregan a `package.json`. En el PR se anotan
+versión y sha256 de cada archivo, y en `tokens.css` un comentario con la versión. `font-display:
+swap`. Presupuesto: ≤ 80 KB por archivo y ≤ 150 KB entre los dos (test). Las páginas solo los bajan
+cuando usan la familia: en este encargo, únicamente la lámina. Sin `preload` hasta #44. Inter y
+Barlow se quedan hasta que #44 deje de usarlos.
+
+**Por qué Plus Jakarta Sans + JetBrains Mono** (y no seguir con Inter): las pide el briefing y
+`DESIGN.md`; Jakarta es geométrica y con más carácter que Inter a igual legibilidad en 12–14 px, y
+la mono con cifras tabulares es la Regla del Dato Técnico. Ambas OFL, alojables sin CDN.
+
+**Lámina de marca: `web/marca/index.html` + `web/marca/lamina.css`**, publicada en `_site/marca/`
+(como `web/calidad/`: `build_site.py` copia `web/` entero, no hay que tocarlo). Sin JS propio, sin
+`theme.js` (no escribe `tb-tema`), `<meta name="robots" content="noindex">`, sin enlace en el menú.
+Enlaza `../tokens.css` y `lamina.css`; `lamina.css` solo usa `var(--color-*)`/`var(--font-*)`.
+Muestra los dos temas a la vez: dos columnas (una sobre otra bajo 900 px), cada una un contenedor
+con `data-theme="light"` o `data-theme="dark"`. En cada tema:
+- Paleta: una muestra por token, con nombre y HEX escrito (el HEX escrito es texto fijo copiado de
+  `DESIGN.md`; el test lo compara con el color calculado).
+- Tipografías: muestras de headline-lg … body-sm en Jakarta y label-lg … label-sm en Mono con
+  cifras tabulares (`0123456789 mm`).
+- Ejemplos: botón primario en reposo, hover, pressed y foco (estados fijos por clase, para verlos sin
+  interactuar) y uno secundario; tarjeta de generador (miniatura local
+  `../assets/herramientas/miniaturas/macetas_600.webp`, título, una línea, tags en mono, "Abrir");
+  barra superior de 56 px (lugar del isotipo, "El Motorcito", buscador con `⌘K`, CTA).
+- Logo: mientras no llegue (D2), un recuadro rayado `data-testid="marca-logo-pendiente"`. En PR 5 se
+  reemplaza por las variantes y una fila de isotipos a 16, 32, 36 y 192 px.
+
+`data-testid` nuevos (contrato nuevo, solo de la lámina): `marca-tema-claro`, `marca-tema-oscuro`,
+`marca-muestra` (con `data-token="<clave>"`), `marca-tipografias`, `marca-ejemplo-boton`,
+`marca-ejemplo-tarjeta`, `marca-ejemplo-barra`, `marca-logo-pendiente` → `marca-logo` en PR 5.
+
+**Logo (PR 5, depende de D2).** Entrada: el archivo del dueño. Salida en `web/assets/marca/`:
+`elmotorcito-principal-{claro,oscuro}.svg`, `elmotorcito-horizontal-{claro,oscuro}.svg`,
+`elmotorcito-isotipo.svg`, `elmotorcito-isotipo-{tinta,blanco}.svg` (un color: `#082A4D` y
+`#FFFFFF`), `elmotorcito-isotipo-{512,192,32}.png`, `favicon.ico` (16, 32 y 48). Los SVG sin
+`<text>`, `<tspan>`, `<image>` ni `href` externos. Rasterizado con `tools/marca_exportar.py`, que usa
+lo que ya está en `requirements-dev.txt`: Playwright/Chromium para pasar SVG a PNG con fondo
+transparente y Pillow para el `.ico`. No corre en el CI; las salidas se commitean. Si a 16 px el
+isotipo completo se empasta, se agrega `elmotorcito-isotipo-16.svg` simplificado (mismas formas, sin
+detalle fino) solo para los cuadros de 16 y 32 del `.ico`, y se le muestra al dueño en la lámina
+antes de integrar. Los `elmotorcito-*` viejos de TecnoBear no se borran (los usan las páginas
+hasta #44).
+
+## 4. Riesgos y alternativas
+
+- **Pressed más claro que el reposo (en claro).** No es lo habitual. Alternativas descartadas: texto
+  blanco solo al apretar (rompe D4 y cambia el texto en medio del clic); no cambiar el color y solo
+  achicar (con `prefers-reduced-motion` el botón no daría ninguna señal); oscurecer y fallar
+  contraste (lo que pasa hoy). El dueño lo ve en la lámina; si no le gusta, se cambia un HEX y la
+  tabla, y el test dice si el reemplazo cumple.
+- **Desvíos del briefing** (`hover-dark`, `primary-pressed`, `-text`, `info`, `focus`): todos
+  salen de medir el contraste. Quedan anotados en `DESIGN.md` con el valor anterior y el porqué.
+- **Renombrar los tokens del handoff a `--color-*`.** Alternativa: usar `--bg-canvas`,
+  `--brand-primary`… como dice hoy la prosa de `DESIGN.md`. Se descarta porque no tienen una regla
+  de nombre que el test pueda verificar contra el frontmatter (`text` sería `--text-primary`,
+  `primary` sería `--brand-primary`…) y porque el encargo (CA2) ya habla de `--color-…`. Se deja una
+  tabla de equivalencias para leer los mockups.
+- **Tabla de contraste en `DESIGN.md` y no en un JSON.** Se lee junto al sistema y es la "tabla" que
+  pide CA1; el test impide que se desactualice. Costo: unas 80 líneas más en `DESIGN.md`.
+- **Selector `[data-theme="dark"]` sin `:root`.** Permite temas por sección (la lámina). Riesgo: que
+  alguien ponga `data-theme` en otro elemento sin querer; hoy no hay ningún otro uso (medido). El
+  botón de tema usa `data-tema`, no choca.
+- **Fuentes nuevas (assets, no dependencias).** Se bajan una vez de Fontsource; no entran en
+  `package.json` ni en el CI. Alternativas: Google Fonts por CDN (prohibido: sin CDN), fuentes
+  estáticas por peso (más archivos y más peso que la variable). Riesgo de peso: acotado por test.
+- **Logo.** Si el dueño solo consigue un PNG (export de Stitch), no hay SVG fiel sin redibujar, y
+  `DESIGN.md` pide no redibujar el isotipo (pregunta 1). El nombre en curvas necesita los contornos
+  de Jakarta: si lo arma el equipo, se usa fontTools una sola vez fuera del repo (no entra en
+  `requirements-dev.txt`) y se commitea solo el SVG resultante. Se decide con la respuesta a la pregunta 1.
+- **"Se distingue a 16 px" no se puede probar del todo con un test.** El test chequea lo medible
+  (cuadro de 16 px presente, cobertura de píxeles opacos entre 15 % y 85 %, al menos dos colores
+  distintos); la legibilidad la aprueba el dueño mirando la fila de 16 px en la lámina.
+- **CA6.** La evidencia es la batería web existente en verde sin tocar ningún archivo de test
+  existente, más que el diff de cada PR solo agregue archivos en `web/tokens.css`, `web/fonts/`,
+  `web/marca/` y `web/assets/marca/` (lo revisa el Analista).
+
+## 5. Fases y pruebas
+
+Specs nuevas en `specs/identidad.yml` (área "Identidad visual", prefijo `IDV`; se suma la fila a la
+tabla de áreas de `specs/README.md`). Nacen `pendiente` en PR 1 y cada PR activa las suyas.
+
+| ID | Título | Nivel | Activa en |
+|---|---|---|---|
+| IDV-001 | Los tokens de `web/tokens.css` son los de `DESIGN.md` y nadie más los define | web | PR 3 |
+| IDV-002 | Cada par de la paleta cumple WCAG AA en los dos temas y está en la tabla | web | PR 1 |
+| IDV-003 | Las tipografías de marca están en el repo, con licencia y dentro del presupuesto | rendimiento | PR 2 |
+| IDV-004 | La lámina de marca muestra paleta, tipografías y ejemplos en claro y oscuro | web | PR 4 |
+| IDV-005 | El logo existe en todas sus variantes y formatos | web | PR 5 |
+
+Tests estáticos (sin navegador) en `tests/motor/test_identidad.py`, como el precedente
+`tests/motor/test_historial_paginas.py`; el e2e en `tests/web/test_identidad.py`. El cálculo WCAG
+vive en el test (una función de 6 líneas), no en `tools/`.
+
+| PR | Qué entra | Specs (ID) | Test automático por criterio | Prueba a mano | Modelo |
+|---|---|---|---|---|---|
+| 1 | `DESIGN.md`: paleta definitiva (parte 2), claves nuevas en el frontmatter, `nav-item-active` a `primary-text`, sección "Contraste" con la tabla de 78 filas y los pares excluidos, Regla del Doble Tema con `--color-*` + tabla de equivalencias con el handoff, `data-theme` en vez de `html.dark` (Estado y toggle), Regla del Contraste actualizada. `specs/identidad.yml` (IDV-001…005, pendientes salvo IDV-002), fila en `specs/README.md`. | IDV-002 activa | **CA1/CA3** `test_contraste_de_la_tabla`: lee frontmatter (PyYAML) y tabla; para cada fila recalcula la relación, exige ≥ 4,5 (texto) o ≥ 3 (no-texto) y \|anotada − calculada\| < 0,01; exige que estén todos los pares obligatorios de la parte 2 en los dos temas (incluidos `on-primary` sobre `primary`, `primary-hover` y `primary-pressed`); valida la fórmula con dos valores conocidos (negro/blanco = 21; `#0095F6`/blanco = 3,17). | Romper a propósito: poner `primary-pressed: "#0061A3"` y mostrar el rojo. | opus (cambio de contrato) |
+| 2 | Fuentes: dos woff2 + dos licencias en `web/fonts/`; crea `web/tokens.css` con los `@font-face` y `--font-ui` / `--font-mono` (valores de `typography` en `DESIGN.md`). Versión y sha256 en la descripción del PR. | IDV-003 activa | `test_fuentes_de_marca`: existen los dos woff2 con firma `wOF2`, cada uno ≤ 80 KB y suma ≤ 150 KB, existe su `LICENSE-*.txt` con "SIL OPEN FONT LICENSE", cada `@font-face` de `tokens.css` apunta a un archivo existente con `font-display: swap`, y ningún `url(` de `tokens.css` es absoluto (sin CDN). | — | sonnet |
+| 3 | `web/tokens.css`: bloques `:root, [data-theme="light"]` y `[data-theme="dark"]` con todos los `--color-*` de la parte 2 y `color-scheme`. | IDV-001 activa | **CA2** `test_tokens_igual_a_design`: por cada clave del frontmatter, `--color-<clave>` en el bloque claro con su valor; por cada `<clave>-dark`, `--color-<clave>` en el bloque oscuro; sin `--color-*` de más ni de menos (HEX sin distinguir mayúsculas); `--font-*` = `fontFamily` de `DESIGN.md`. `test_solo_tokens_define_colores`: ningún otro `.css` ni `<style>` de `web/` declara `--color-` o `--font-`. | Romper: cambiar un HEX en `tokens.css`. | sonnet |
+| 4 | Lámina: `web/marca/index.html` + `web/marca/lamina.css` según la parte 3, con lugar marcado para el logo. Línea en el README (sección de marca: dónde están `DESIGN.md`, `tokens.css` y la lámina). | IDV-004 activa | **CA4** `test_lamina_de_marca` (Playwright sobre `_site`, `open_app(..., path="marca/")`): sin errores de consola; existen `marca-tema-claro` y `marca-tema-oscuro`, y en cada uno una `marca-muestra` por token cuyo color calculado (`getComputedStyle`) es igual al HEX escrito y al valor de `DESIGN.md` para ese tema; `marca-tipografias` con `document.fonts.check` verdadero para Jakarta y Mono después de `document.fonts.ready`; los tres `marca-ejemplo-*` visibles en cada tema; el texto del botón primario en pressed tiene color `on-primary`; todas las peticiones son del mismo origen; a 390 px de ancho, sin scroll horizontal. **CA6**: la batería `tests/web` completa en verde, sin tocar archivos de test existentes. | Abrir `_site/marca/` y mirar los dos temas; captura en el PR para el dueño. | sonnet |
+| 5 | **Depende de D2.** Variantes del logo y formatos en `web/assets/marca/` (parte 3), `tools/marca_exportar.py`, la lámina cambia el lugar marcado por las variantes y la fila de tamaños (16/32/36/192), `DESIGN.md` deja de decir que el logo no está. | IDV-005 activa | **CA5** `test_logo_variantes`: existen todos los archivos; ningún SVG tiene `<text>`, `<tspan>`, `<image>` ni `href` a otro origen; PNG de 512×512, 192×192 y 32×32 con canal alfa (Pillow); `favicon.ico` con cuadros de 16, 32 y 48; el cuadro de 16 tiene entre 15 % y 85 % de píxeles opacos y al menos dos colores distintos. `test_lamina_de_marca` se actualiza: `marca-logo` visible en los dos temas, imágenes cargadas (`naturalWidth > 0`). | El dueño aprueba la fila de 16 px en la lámina antes de integrar. | opus |
+
+**Orden de integración.** PR 1 y PR 2 en paralelo (no comparten archivos) → PR 3 (necesita las
+claves de PR 1 y el archivo que crea PR 2) → PR 4 → PR 5 cuando llegue el archivo del logo.
+Los PR 1 a 4 se pueden hacer ya y alcanzan para desbloquear la parte de colores y tipografía de #44;
+el logo de #44 espera a PR 5.
+
+Tamaño estimado: PR 1 ~300 líneas (casi todo `DESIGN.md` y la tabla), PR 2 ~80 + binarios,
+PR 3 ~150, PR 4 ~350, PR 5 ~250 + binarios.
+
+## 6. Impacto en el usuario
+
+- **Para quien usa la web: nada cambia en este encargo** (CA6). No va entrada en Novedades: lo
+  visible llega con #44, y ahí sí se anuncia.
+- README: una línea en PR 4 sobre dónde vive la marca (`DESIGN.md`, `web/tokens.css`, `/marca/`).
+- Aviso al dueño: al integrarse PR 4, la Coordinadora le pasa el enlace a la lámina para que la mire
+  en claro y oscuro (en especial el botón al apretarlo, el índigo de "info" y los ajustes de la parte 2).
+  Al llegar el logo, aprueba la fila de 16 px antes de que se integre PR 5.
+
+**Preguntas para el dueño** (no bloquean PR 1 a 4):
+1. *Formato del logo (bloquea PR 5).* ¿Qué archivo vas a conseguir? (a) del diseñador, el isotipo y
+   el logo con el nombre, los dos en SVG (recomendado: fiel y sin redibujar); (b) solo el isotipo en
+   SVG, y el equipo arma el nombre "El Motorcito" con la tipografía de la marca; (c) solo un PNG
+   grande (1024 px o más), y el equipo redibuja todo en SVG, con tu aprobación final.
+2. *Tema al entrar por primera vez (lo aplica #44).* (a) el que tenga elegido el dispositivo de la
+   persona, claro u oscuro (recomendado); (b) siempre claro, como dice el briefing; (c) siempre
+   oscuro, como hoy.

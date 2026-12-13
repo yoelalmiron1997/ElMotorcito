@@ -37,6 +37,9 @@ jobs:
           node-version: "22"
           cache: npm
 
+      - name: Memoria del equipo (topes de estado e índice)
+        run: python tools/equipo_check.py
+
       - name: Dependencias
         run: |
           npm ci

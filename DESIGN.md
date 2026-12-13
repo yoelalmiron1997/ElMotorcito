@@ -1,339 +1,462 @@
 ---
-name: TecnoBear
-description: Free in-browser generators for 3D printing, set on a dark industrial workbench faceplate.
+name: El Motorcito
+description: Plataforma App-first de generadores 3D paramétricos para impresión 3D, en azul, con tema claro y oscuro.
 colors:
-  lima: "#c5f05b"
-  lima-hover: "#d6f784"
-  lima-ink: "#0b1204"
-  logo-yellow: "#e9eb9f"
-  floor: "#090e0f"
-  plate: "#101719"
-  plate-sunken: "#0c1213"
-  rule: "#344346"
-  rule-faint: "#1d2729"
-  text: "#f6f8f6"
-  text-muted: "#a3b1ae"
-  grid-line: "rgba(197, 240, 91, 0.045)"
-  error: "#ff9b85"
-  floor-light: "#eef1ec"
-  plate-light: "#ffffff"
-  plate-sunken-light: "#f5f7f3"
-  rule-light: "#b5c1be"
-  rule-faint-light: "#d7dfdc"
-  text-light: "#0d1314"
-  text-muted-light: "#46524f"
-  acento-light: "#3d5f00"
-  grid-line-light: "rgba(13, 19, 20, 0.05)"
-  error-light: "#8a2614"
+  canvas: "#F7F9FB"
+  panel: "#FFFFFF"
+  input: "#ECEEF0"
+  hover: "#E6E8EA"
+  border: "#BFC7D4"
+  text: "#082A4D"
+  text-muted: "#3F4752"
+  primary: "#0095F6"
+  primary-hover: "#00A8FF"
+  primary-pressed: "#38BDF8"
+  on-primary: "#082A4D"
+  primary-text: "#0061A3"
+  focus: "#0061A3"
+  canvas-dark: "#041527"
+  panel-dark: "#08223D"
+  input-dark: "#0F3154"
+  hover-dark: "#113659"
+  border-dark: "#1E3A5F"
+  text-dark: "#F1F5F9"
+  text-muted-dark: "#94A3B8"
+  primary-dark: "#00A8FF"
+  primary-hover-dark: "#38BDF8"
+  primary-pressed-dark: "#0088D1"
+  on-primary-dark: "#041527"
+  primary-text-dark: "#00A8FF"
+  focus-dark: "#00A8FF"
+  success: "#10B981"
+  warning: "#F59E0B"
+  error: "#EF4444"
+  info: "#818CF8"
+  on-status: "#041527"
+  success-text: "#065F46"
+  warning-text: "#92400E"
+  error-text: "#B91C1C"
+  info-text: "#4F46E5"
+  success-text-dark: "#34D399"
+  warning-text-dark: "#FBBF24"
+  error-text-dark: "#FCA5A5"
+  info-text-dark: "#A5B4FC"
 typography:
-  display:
-    fontFamily: "Barlow Condensed, Inter, sans-serif"
-    fontSize: "clamp(3.4rem, 7.4vw, 6rem)"
+  headline-lg:
+    fontFamily: "Plus Jakarta Sans, system-ui, sans-serif"
+    fontSize: "32px"
     fontWeight: 700
-    lineHeight: 0.88
-    letterSpacing: "-0.005em"
-  headline:
-    fontFamily: "Barlow Condensed, Inter, sans-serif"
-    fontSize: "clamp(2.4rem, 4.6vw, 3.75rem)"
-    fontWeight: 700
-    lineHeight: 0.92
-    letterSpacing: "0.01em"
-  title:
-    fontFamily: "Barlow Condensed, Inter, sans-serif"
-    fontSize: "1.75rem"
-    fontWeight: 700
-    lineHeight: 0.95
-    letterSpacing: "0.01em"
-  title-sm:
-    fontFamily: "Barlow Condensed, Inter, sans-serif"
+    lineHeight: "40px"
+    letterSpacing: "-0.02em"
+  headline-md:
+    fontFamily: "Plus Jakarta Sans, system-ui, sans-serif"
+    fontSize: "24px"
+    fontWeight: 600
+    lineHeight: "32px"
+    letterSpacing: "-0.01em"
+  headline-sm:
+    fontFamily: "Plus Jakarta Sans, system-ui, sans-serif"
     fontSize: "20px"
     fontWeight: 600
-    lineHeight: 1.1
-    letterSpacing: "0.02em"
-  wordmark:
-    fontFamily: "Barlow Condensed, sans-serif"
-    fontSize: "24px"
-    fontWeight: 700
-    lineHeight: 1
-    letterSpacing: "0.02em"
-  engraving:
-    fontFamily: "Barlow Condensed, sans-serif"
-    fontSize: "15px"
-    fontWeight: 600
-    lineHeight: 1
-    letterSpacing: "0.3em"
-  body:
-    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif"
+    lineHeight: "28px"
+  body-lg:
+    fontFamily: "Plus Jakarta Sans, system-ui, sans-serif"
     fontSize: "16px"
     fontWeight: 400
-    lineHeight: 1.55
-    fontFeature: "\"cv11\", \"ss01\""
-  body-sm:
-    fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "14.5px"
+    lineHeight: "24px"
+  body-md:
+    fontFamily: "Plus Jakarta Sans, system-ui, sans-serif"
+    fontSize: "14px"
     fontWeight: 400
-    lineHeight: 1.55
-  label:
-    fontFamily: "Inter, sans-serif"
-    fontSize: "13px"
-    fontWeight: 600
-    lineHeight: 1
-    letterSpacing: "0.1em"
-  caption:
-    fontFamily: "Inter, sans-serif"
+    lineHeight: "20px"
+  body-sm:
+    fontFamily: "Plus Jakarta Sans, system-ui, sans-serif"
     fontSize: "12px"
-    fontWeight: 600
-    lineHeight: 1.3
-    letterSpacing: "0.1em"
+    fontWeight: 400
+    lineHeight: "16px"
+  label-lg:
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
+    fontSize: "14px"
+    fontWeight: 500
+    lineHeight: "20px"
+    fontFeature: "\"tnum\""
+  label-md:
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
+    fontSize: "12px"
+    fontWeight: 500
+    lineHeight: "16px"
+    fontFeature: "\"tnum\""
+  label-sm:
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
+    fontSize: "11px"
+    fontWeight: 500
+    lineHeight: "14px"
+    fontFeature: "\"tnum\""
 rounded:
-  none: "0px"
-  control: "2px"
-  isotipo: "50%"
+  sm: "4px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
 spacing:
-  xs: "8px"
-  sm: "12px"
+  xs: "4px"
+  sm: "8px"
   md: "16px"
-  lg: "20px"
-  xl: "28px"
-  2xl: "40px"
-  grid-cell: "48px"
-  gutter: "clamp(16px, 4vw, 48px)"
-  section: "clamp(64px, 7vw, 96px)"
-  container: "1360px"
-  nav-height: "64px"
-  bevel: "16px"
-  bevel-button: "12px"
-  bevel-card: "18px"
-  bevel-plate: "28px"
+  lg: "24px"
+  xl: "32px"
+  gutter: "16px"
+  margin: "24px"
+  rail-width: "240px"
+  topbar-height: "56px"
+  right-rail: "300px"
 components:
   button-primary:
-    backgroundColor: "{colors.lima}"
-    textColor: "{colors.lima-ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.control}"
-    padding: "0 22px"
-    height: "50px"
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.md}"
+    padding: "0 14px"
+    height: "36px"
   button-primary-hover:
-    backgroundColor: "{colors.lima-hover}"
-    textColor: "{colors.lima-ink}"
+    backgroundColor: "{colors.primary-hover}"
+  button-primary-pressed:
+    backgroundColor: "{colors.primary-pressed}"
   button-secondary:
-    backgroundColor: "transparent"
+    backgroundColor: "{colors.panel}"
     textColor: "{colors.text}"
-    typography: "{typography.label}"
-    rounded: "{rounded.control}"
-    padding: "0 22px"
-    height: "50px"
-  button-secondary-hover:
-    textColor: "{colors.lima}"
-  filter-chip:
-    backgroundColor: "transparent"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.md}"
+    padding: "0 12px"
+    height: "36px"
+  filter-pill:
+    backgroundColor: "{colors.input}"
     textColor: "{colors.text-muted}"
-    typography: "{typography.label}"
-    rounded: "{rounded.control}"
-    padding: "0 16px"
-    height: "44px"
-  filter-chip-active:
-    backgroundColor: "{colors.lima}"
-    textColor: "{colors.lima-ink}"
+    typography: "{typography.label-md}"
+    rounded: "{rounded.full}"
+    padding: "0 12px"
+    height: "32px"
+  filter-pill-active:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
   search-input:
-    backgroundColor: "{colors.plate}"
+    backgroundColor: "{colors.input}"
     textColor: "{colors.text}"
-    typography: "{typography.body}"
-    rounded: "{rounded.control}"
-    padding: "0 14px 0 44px"
-    height: "48px"
-  nav-bar:
-    backgroundColor: "{colors.floor}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.md}"
+    padding: "0 12px 0 36px"
+    height: "36px"
+  nav-rail:
+    backgroundColor: "{colors.panel}"
     textColor: "{colors.text-muted}"
-    height: "{spacing.nav-height}"
-  nav-link:
+    width: "{spacing.rail-width}"
+  nav-item-active:
+    backgroundColor: "{colors.input}"
+    textColor: "{colors.primary-text}"
+    rounded: "{rounded.md}"
+  top-bar:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.text}"
+    height: "{spacing.topbar-height}"
+  generator-card:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.lg}"
+    padding: "16px"
+  tag:
+    backgroundColor: "{colors.input}"
     textColor: "{colors.text-muted}"
-    padding: "10px 12px"
-  nav-link-active:
-    textColor: "{colors.text}"
-  tool-card:
-    backgroundColor: "{colors.plate}"
-    textColor: "{colors.text}"
-    rounded: "14px"
-    padding: "16px 22px 18px"
-  hero-plate:
-    backgroundColor: "{colors.plate}"
-    rounded: "{rounded.none}"
-    width: "560px"
+    typography: "{typography.label-sm}"
+    rounded: "{rounded.sm}"
+    padding: "2px 6px"
   modal:
-    backgroundColor: "{colors.plate}"
+    backgroundColor: "{colors.panel}"
     textColor: "{colors.text}"
-    rounded: "{rounded.control}"
+    rounded: "{rounded.lg}"
 ---
 
-# Design System: TecnoBear
+# Design System: El Motorcito
+
+## Estado
+
+El sitio publicado todavía usa el sistema anterior (TecnoBear: verde lima sobre fondo oscuro industrial, Barlow Condensed e Inter), que vive en `web/style.css` y `web/home.css`. Este documento describe el sistema objetivo de El Motorcito (azul, App-first, claro y oscuro). Hasta que se haga el refactor App-first, el sitio no lo cumple; para trabajo nuevo, la autoridad es este documento y no esos CSS.
+
+**Mecanismo del tema (decidido, encargo 043):** atributo `data-theme="light" | "dark"` en `<html>`, como ya hace la web (`web/theme.js`, el script previo al pintado de cada página, `web/home.css`, `web/style.css`, `web/calidad/calidad.css`). `html.dark` (clase en `<html>`, Tailwind `darkMode: "class"`) queda solo como notación de los mockups del handoff (`Proposals/FRONTEND_HANDOFF.md`): no usamos Tailwind. En los tokens, `:root, [data-theme="light"]` es el claro y `[data-theme="dark"]` el oscuro (sin `:root`, para que una sección pueda forzar un tema); sin atributo manda el claro. Qué tema ve quien entra por primera vez lo decide el script previo al pintado: el del dispositivo (`prefers-color-scheme`) y después lo que elija con el selector (decisión D6, se aplica en #44).
 
 ## Overview
 
-**Creative North Star: "The Workbench Faceplate"**
+**Creative North Star: "El Estudio en el Navegador"**
 
-TecnoBear's interface is the faceplate of a digital-fabrication bench. The page is a dark machined floor ruled with a near-invisible 1px technical grid; content sits on flat plates bounded by 1px rules, each plate with a single 45° bevel cut into one corner. The tools read as machine cards, the hero object is a graduated turntable dial with the original TecnoBear isotipo floating gently at its center (it never spins), and the brand motto is engraved around the ring. Nothing floats, glows or rounds into a pill; structure comes from rules, tonal plates and condensed stamped capitals.
+El Motorcito es una app, no una landing: una caja de herramientas de fabricación digital que se abre y se usa. La interfaz es un shell persistente (rail lateral, barra superior, contenido) pensado para entrar directo al catálogo, a las colecciones, a los Makes de la comunidad y al tablero de calidad. El protagonista siempre es el modelo 3D (el visor interactivo, la pieza lista para imprimir); la UI lo acompaña sin competir con él.
 
-The system is dark by default and supports a light variant (`html[data-theme="light"]`) because the site-wide theme toggle must keep working; both variants share every rule below and differ only in the neutral and accent-stroke tokens. Density is calm: one 1360px container, generous section breaks, and grids of four that collapse to two and then one.
+La identidad viene del isotipo: una "M" isométrica (estructura, precisión, soporte) con un cubo flotante (la pieza generada). De ahí sale el azul: el azul marino profundo de las paredes de la M como tinta y fondo oscuro, el azul vibrante de la cara iluminada del cubo como color de acción y el cian eléctrico de la cara superior como acento.
 
-Scope: the whole site. The home page carries the full composition (`web/index.html`, `web/home.css`, `web/home.js`, catalog data in `web/herramientas.js`); the tool pages (macetas, mate, sopa, topper, chapita, trofeo, admin, calidad) get the same tokens, header, controls and plates from the industrial layer at the end of the shared `web/style.css`. The older green-on-cream rules earlier in that file are overridden and are not an authority for new work.
+Dos temas con las mismas reglas: **claro** (principal, lienzo blanco con planos de luz) y **oscuro** (estudio nocturno para sesiones largas, donde las piezas iluminadas destacan). Cambian sólo los valores de los tokens, nunca la estructura.
+
+Pilares: precisión sin fricción (controles claros, textos cortos, secciones plegables, mobile-first y a la vez escritorio tipo estudio 3D); el modelo 3D como protagonista; confianza técnica ("listo para imprimir"); comunidad y evolución (cuentas, colecciones, Makes, feedback, tablero de calidad transparente).
 
 **Key Characteristics:**
-- Dark machined floor (dark default) with a 48px technical grid of 1px lime-tinted lines at 4.5% opacity (32px cells under 640px).
-- Flat plates, 1px rules, one 45° bevel per plate with the diagonal rule drawn on the cut.
-- Lime as the single action/active color and the color of instrument markings; the logo's pale yellow reserved for the brand.
-- Barlow Condensed uppercase for every heading; Inter for everything else.
-- Square corners: 2px on controls, 0 on plates; no pills.
-- One quiet moving signature: the hero isotipo floats a few millimetres up and down; it never rotates, and the navbar and footer logos are still.
+- App Shell persistente: rail de 240px, barra superior de 56px y, en el celular, barra inferior fija.
+- Azul como único color de marca; semánticos (verde, ámbar, rojo, índigo) sólo para estado.
+- Separación por contraste tonal entre superficies y bordes de 1px; elevación mínima.
+- Plus Jakarta Sans para la interfaz y JetBrains Mono con cifras tabulares para todo dato técnico.
+- Radios medidos (4 / 8 / 12px, pills de 9999px sólo en filtros): piezas con chaflán suave, no cápsulas por todos lados.
 
 ## Colors
 
-A near-black teal-graphite neutral ramp carrying one acid lime accent and one brand-reserved pale yellow.
+Una rampa neutra azulada con un solo azul de acción. La paleta es la del briefing y del handoff, ajustada donde no cumplía contraste (encargo 043, ver "Desvíos del briefing"). La autoridad es el frontmatter de este documento: si un valor cambia, cambia acá, en la tabla de "Contraste" y en `web/tokens.css` en el mismo PR.
 
-### Primary
-- **Lathe Lime** (lima): the filled call to action, the pressed filter chip, the active nav underline, the focus outline, text selection, and the instrument markings (dial major ticks, crosshair, plate corner brackets, benefit icons, the accent word "en 3D" in the hero title). Its fill stays the same in both themes.
-- **Lime Hot** (lima-hover): hover fill of lime buttons only.
-- **Lime Ink** (lima-ink): text and icons on any lime fill.
-- **Deep Lime Stroke** (acento-light): in the light theme, lime used as text or stroke (hover text, outlines, ticks, icons) switches to this dark olive so it reads on pale plates.
+### Tema claro (principal)
+- **Canvas** (`#F7F9FB`): fondo de la app.
+- **Panel** (`#FFFFFF`): rail, barra superior, tarjetas, modales.
+- **Input** (`#ECEEF0`): inputs, pills inactivas, fondo del visor, bloques secundarios.
+- **Hover** (`#E6E8EA`): hover de filas, ítems y controles.
+- **Borde** (`#BFC7D4`): bordes y divisores de 1px.
+- **Texto** (`#082A4D`): azul marino de marca, títulos y texto principal.
+- **Texto secundario** (`#3F4752`): labels, subtítulos, placeholders.
+- **Primario** (`#0095F6`): relleno de CTA y de pill activa. **Hover** `#00A8FF`. **Pressed** `#38BDF8`. Texto sobre el relleno: **on-primary** `#082A4D`.
+- **Azul de texto** (`primary-text`, `#0061A3`): azul usado como texto (enlaces, ítem activo del rail, IDs de spec).
+- **Foco** (`focus`, `#0061A3`): anillo de foco.
 
-### Secondary
-- **Isotipo Yellow** (logo-yellow): the logo's own pale yellow. Used for the engraved motto ("Despertá tu tecnología") under the hero plate and in the footer, and for the Pro role badge. In the light theme the motto falls back to body text color.
+### Tema oscuro
+- **Canvas** `#041527`, **Panel** `#08223D`, **Input / hover de controles** `#0F3154`, **Hover** `#113659`, **Borde** `#1E3A5F`.
+- **Texto** `#F1F5F9`, **Texto secundario** `#94A3B8`.
+- **Primario** `#00A8FF`, **Hover** `#38BDF8`, **Pressed** `#0088D1`, **on-primary** `#041527`.
+- **Azul de texto** `#00A8FF`, **Foco** `#00A8FF`.
 
-### Neutral
-- **Machined Floor** (floor / floor-light): page background beneath the grid; also the translucent nav bar (94% mix with transparency).
-- **Plate** (plate / plate-light): every raised plate: tool cards, hero plate, search field, modals, the ring that seats the isotipo.
-- **Sunken Plate** (plate-sunken / plate-sunken-light): photo wells inside cards, the footer band, modal inputs.
-- **Rule** (rule / rule-light): primary 1px borders of plates, buttons, chips and inputs; section top rules; dial rings.
-- **Faint Rule** (rule-faint / rule-faint-light): internal dividers: card borders at rest, index row separators, benefit cell dividers, nav bottom edge.
-- **Bright Text** (text / text-light): headings and primary text.
-- **Graphite Text** (text-muted / text-muted-light): lead paragraph, descriptions, category labels, inactive nav and chips, placeholders (all AA on their plates).
-- **Grid Line** (grid-line / grid-line-light): only for the background technical grid.
-- **Warning Coral** (error / error-light): login and form error messages.
+### Semánticos (ambos temas)
+Los rellenos son iguales en los dos temas; el texto sobre un relleno de estado es **on-status** `#041527`. Para texto o ícono de estado sobre una superficie (canvas, panel, input, hover) se usan las variantes `-text`, que sí cambian con el tema.
+- **Éxito** `#10B981`: listo para imprimir, test OK, specs en verde. Texto: `#065F46` claro, `#34D399` oscuro.
+- **Advertencia** `#F59E0B`: pared fina, revisar holgura, cuota por agotarse. Texto: `#92400E` claro, `#FBBF24` oscuro.
+- **Error** `#EF4444`: malla abierta, límite alcanzado, fallo. Texto: `#B91C1C` claro, `#FCA5A5` oscuro.
+- **Info** `#818CF8` (índigo): avisos informativos. Texto: `#4F46E5` claro, `#A5B4FC` oscuro. Es índigo y no azul por la Regla del Azul Único: un "info" azul se confundiría con un enlace o un botón.
+
+### Desvíos del briefing
+Todos salen de calcular el contraste (ver "Contraste"):
+- **primary-pressed** claro: `#0061A3` → `#38BDF8`. Con texto `#082A4D` (decisión del dueño: azul marino sobre el azul, no blanco), ningún azul más oscuro que `#0095F6` llega a 4,5 (`#0061A3` daba 2,24). El pressed se aclara: junto con el `scale(0.98)` se lee como una tecla que se ilumina. El `#0061A3` pasa a `primary-text` y `focus`.
+- **primary-pressed** oscuro: `#0077CC` → `#0088D1` (con `#041527`, `#0077CC` daba 3,95).
+- **hover** oscuro: `#133B63` → `#113659` (con el original, el texto secundario daba 4,47 y el azul de texto 4,39 en filas con hover).
+- **Nuevos**: `primary-text`, `focus`, `info`, `on-status` y las variantes `-text`. Los semánticos del briefing no sirven como texto en claro (`#10B981` da 2,54 y `#F59E0B` 2,15 sobre blanco); sobre relleno de estado el texto es `#041527` (con `#082A4D` el rojo daba 3,85).
 
 ### Named Rules
-**The Two-Lime Rule.** Lime has two jobs and two tokens: `lima` is a fill (always #c5f05b, always with `lima-ink` on it); the accent used as text or stroke follows the theme (`lima` in dark, `acento-light` in light). Never put lime text on a light plate.
+**Regla del Azul Único.** El azul primario es acción y estado activo: CTA, ítem activo del rail, pill activa, foco, enlaces de acción. No se usa para decorar grandes superficies ni como fondo de secciones.
 
-**The Instrument-Marking Rule.** Lime appears only on actions, active/pressed/focused states, and small instrument markings. It never fills a section, a card or a large surface.
+**Regla del Estado.** Verde, ámbar, rojo e índigo sólo comunican estado (con ícono o texto además del color, nunca sólo color). No se usan como acento de marca.
 
-**The Brand-Yellow Rule.** Isotipo Yellow belongs to the brand (motto, Pro badge, the logo itself). It never signals UI state.
+**Regla del Doble Tema.** Todo componente se escribe con tokens, nunca con hex sueltos. Cada clave de `colors:` del frontmatter es una custom property `--color-<clave>` (`--color-canvas`, `--color-primary`, `--color-on-primary`…). Las claves con sufijo `-dark` no generan nombre propio: son el valor de `--color-<clave sin -dark>` bajo el tema oscuro (`primary: "#0095F6"` y `primary-dark: "#00A8FF"` → `--color-primary` vale `#0095F6` en claro y `#00A8FF` en oscuro); las claves sin pareja `-dark` valen lo mismo en los dos temas. Las tipografías son `--font-ui` y `--font-mono`, con el `fontFamily` de `typography`. Se definen **solo** en `web/tokens.css`, con `:root, [data-theme="light"]` para el claro y `[data-theme="dark"]` para el oscuro; ningún otro CSS los redefine.
+
+Equivalencias con los nombres del handoff y de los mockups (para leerlos; en el código se usan los de la derecha):
+
+| Handoff / mockups | Token |
+|---|---|
+| `--bg-canvas` | `--color-canvas` |
+| `--bg-panel` | `--color-panel` |
+| `--bg-input` | `--color-input` |
+| `--bg-hover` | `--color-hover` |
+| `--border-subtle` | `--color-border` |
+| `--text-primary` | `--color-text` |
+| `--text-secondary` | `--color-text-muted` |
+| `--brand-primary` | `--color-primary` (relleno); como texto, `--color-primary-text`; como anillo, `--color-focus` |
+| `--brand-hover` | `--color-primary-hover` |
+| `--brand-pressed` | `--color-primary-pressed` (relleno); como texto, `--color-primary-text` |
+| `--on-primary` | `--color-on-primary` |
+| `--status-ok` | `--color-success` (relleno); como texto, `--color-success-text` |
+
+## Contraste
+
+Relaciones de contraste WCAG 2.x de cada par que usa la paleta, en los dos temas, calculadas con la fórmula de luminancia relativa sobre los HEX del frontmatter (no medidas en pantalla) y redondeadas a dos decimales. Mínimos: **4,5** para `texto` (ningún texto de la UI llega a "texto grande") y **3** para `no-texto` (anillo de foco, WCAG 1.4.11). El test de IDV-002 (`tests/motor/test_identidad.py`) recalcula cada fila desde el frontmatter y falla si un valor no coincide, no llega al mínimo o falta un par obligatorio: si se cambia un HEX, se actualiza esta tabla en el mismo PR.
+
+Superficies: `canvas`, `panel`, `input` y `hover`. El botón primario usa el mismo relleno en reposo y con foco (el foco agrega el anillo, no cambia el relleno), así que `on-primary` sobre `primary` cubre los dos estados.
+
+| Tema | Primer plano | Fondo | Tipo | Relación |
+|---|---|---|---|---|
+| claro | text | canvas | texto | 13,74 |
+| claro | text | panel | texto | 14,50 |
+| claro | text | input | texto | 12,46 |
+| claro | text | hover | texto | 11,80 |
+| claro | text-muted | canvas | texto | 8,91 |
+| claro | text-muted | panel | texto | 9,40 |
+| claro | text-muted | input | texto | 8,08 |
+| claro | text-muted | hover | texto | 7,65 |
+| claro | primary-text | canvas | texto | 6,14 |
+| claro | primary-text | panel | texto | 6,48 |
+| claro | primary-text | input | texto | 5,57 |
+| claro | primary-text | hover | texto | 5,28 |
+| claro | success-text | canvas | texto | 7,28 |
+| claro | success-text | panel | texto | 7,68 |
+| claro | success-text | input | texto | 6,61 |
+| claro | success-text | hover | texto | 6,26 |
+| claro | warning-text | canvas | texto | 6,72 |
+| claro | warning-text | panel | texto | 7,09 |
+| claro | warning-text | input | texto | 6,10 |
+| claro | warning-text | hover | texto | 5,77 |
+| claro | error-text | canvas | texto | 6,13 |
+| claro | error-text | panel | texto | 6,47 |
+| claro | error-text | input | texto | 5,56 |
+| claro | error-text | hover | texto | 5,27 |
+| claro | info-text | canvas | texto | 5,96 |
+| claro | info-text | panel | texto | 6,29 |
+| claro | info-text | input | texto | 5,41 |
+| claro | info-text | hover | texto | 5,12 |
+| claro | on-primary | primary | texto | 4,58 |
+| claro | on-primary | primary-hover | texto | 5,55 |
+| claro | on-primary | primary-pressed | texto | 6,77 |
+| claro | on-status | success | texto | 7,25 |
+| claro | on-status | warning | texto | 8,56 |
+| claro | on-status | error | texto | 4,89 |
+| claro | on-status | info | texto | 6,17 |
+| claro | focus | canvas | no-texto | 6,14 |
+| claro | focus | panel | no-texto | 6,48 |
+| claro | focus | input | no-texto | 5,57 |
+| claro | focus | hover | no-texto | 5,28 |
+| oscuro | text | canvas | texto | 16,79 |
+| oscuro | text | panel | texto | 14,67 |
+| oscuro | text | input | texto | 12,07 |
+| oscuro | text | hover | texto | 11,30 |
+| oscuro | text-muted | canvas | texto | 7,17 |
+| oscuro | text-muted | panel | texto | 6,27 |
+| oscuro | text-muted | input | texto | 5,16 |
+| oscuro | text-muted | hover | texto | 4,83 |
+| oscuro | primary-text | canvas | texto | 7,05 |
+| oscuro | primary-text | panel | texto | 6,16 |
+| oscuro | primary-text | input | texto | 5,07 |
+| oscuro | primary-text | hover | texto | 4,74 |
+| oscuro | success-text | canvas | texto | 9,57 |
+| oscuro | success-text | panel | texto | 8,36 |
+| oscuro | success-text | input | texto | 6,88 |
+| oscuro | success-text | hover | texto | 6,44 |
+| oscuro | warning-text | canvas | texto | 11,02 |
+| oscuro | warning-text | panel | texto | 9,63 |
+| oscuro | warning-text | input | texto | 7,92 |
+| oscuro | warning-text | hover | texto | 7,42 |
+| oscuro | error-text | canvas | texto | 9,69 |
+| oscuro | error-text | panel | texto | 8,47 |
+| oscuro | error-text | input | texto | 6,97 |
+| oscuro | error-text | hover | texto | 6,52 |
+| oscuro | info-text | canvas | texto | 9,23 |
+| oscuro | info-text | panel | texto | 8,06 |
+| oscuro | info-text | input | texto | 6,63 |
+| oscuro | info-text | hover | texto | 6,21 |
+| oscuro | on-primary | primary | texto | 7,05 |
+| oscuro | on-primary | primary-hover | texto | 8,59 |
+| oscuro | on-primary | primary-pressed | texto | 4,77 |
+| oscuro | on-status | success | texto | 7,25 |
+| oscuro | on-status | warning | texto | 8,56 |
+| oscuro | on-status | error | texto | 4,89 |
+| oscuro | on-status | info | texto | 6,17 |
+| oscuro | focus | canvas | no-texto | 7,05 |
+| oscuro | focus | panel | no-texto | 6,16 |
+| oscuro | focus | input | no-texto | 5,07 |
+| oscuro | focus | hover | no-texto | 4,74 |
+
+Pares que quedan fuera de la tabla, a propósito:
+- **`border`**: es decorativo. Los controles se identifican por su relleno y su rótulo, no por el borde de 1px.
+- **Rellenos de estado y `primary` como gráfico**: siempre van con texto o ícono además del color (Regla del Estado), y ese texto sí está en la tabla (`on-status`, `on-primary`, variantes `-text`).
+- **Controles deshabilitados**: exentos de contraste en WCAG.
 
 ## Typography
 
-**Display Font:** Barlow Condensed 600/700 (self-hosted, fallback Inter, sans-serif)
-**Body Font:** Inter variable (self-hosted, fallback system-ui, -apple-system, Segoe UI, sans-serif), with `cv11` and `ss01` enabled
-**Label Font:** Inter 600, tracked uppercase
+**Fuente de interfaz:** Plus Jakarta Sans (400, 500, 600, 700, 800).
+**Fuente técnica:** JetBrains Mono (400, 500, 600, 700) con `font-variant-numeric: tabular-nums`.
+**Iconos:** Material Symbols Outlined (`opsz` 20, `wght` 400, `FILL` 0; `FILL` 1 en el ítem activo del rail).
 
-**Character:** Condensed capitals stamped like plate lettering over a neutral, precise grotesque. The contrast in width and case does the hierarchy work, so weights stay few.
+**Carácter:** una geométrica limpia y legible en paneles y en el celular, más una monoespaciada para todo lo que se mide.
 
 ### Hierarchy
-- **Display** (Barlow Condensed 700, clamp(3.4rem, 7.4vw, 6rem), line-height 0.88, uppercase, max 11ch): the hero title only; one accent word may take the lime stroke color. Under 640px it scales to clamp(3rem, 15.5vw, 4.4rem).
-- **Headline** (Barlow Condensed 700, clamp(2.4rem, 4.6vw, 3.75rem), 0.92, uppercase): section titles ("Herramientas disponibles", "Hechas para imprimir").
-- **Title** (Barlow Condensed 700, 1.75rem, 0.95, uppercase): benefit titles at 1.6rem; modal titles at 2rem.
-- **Title Small** (Barlow Condensed 600, 20px, 1.1, uppercase): rows of the hero tool index.
-- **Wordmark** (Barlow Condensed 700, 24px; 21px under 640px): the "TecnoBear" text beside the isotipo. Set as text, never rotated.
-- **Engraving** (Barlow Condensed 600, 15px, letter-spacing 0.28–0.32em, uppercase): the motto on and under the dial and in the footer.
-- **Body** (Inter 400, 16px, 1.55): running text; the hero lead runs at clamp(1rem, 1.25vw, 1.125rem), max 54ch.
-- **Body Small** (Inter 400, 14.5px): card descriptions, benefit copy (max 34ch), footer links.
-- **Label** (Inter 600, 13px, 0.06–0.1em, uppercase): buttons, filter chips, account buttons.
-- **Caption** (Inter 600, 11–12px, 0.1–0.14em, uppercase): category lines, the "Ver detalles" photo tag, the modal tool tag, results counter text (14px, 0.08em).
+- **Headline LG** (Jakarta 700, 32/40, -0.02em; en celular 24/32): título de página ("Catálogo de Generadores").
+- **Headline MD** (600, 24/32, -0.01em): títulos de sección.
+- **Headline SM** (600, 20/28): títulos de tarjeta destacada, paneles.
+- **Body LG** (400, 16/24): texto corrido.
+- **Body MD** (400, 14/20): descripciones de tarjeta, botones, ítems del rail.
+- **Body SM** (400, 12/16): notas, subtítulos de lista, input del buscador.
+- **Label LG / MD / SM** (JetBrains Mono 500, 14 / 12 / 11): medidas (mm, capas), IDs de spec, contadores, tags (`3MF`, `AMS`, `Sin soportes`, `STL`), atajos (`⌘K`), versión.
 
 ### Named Rules
-**The Stamped Title Rule.** Every h1–h3 is Barlow Condensed uppercase with balanced wrapping; nothing else uses Barlow Condensed except the wordmark, index rows, the results count numeral and the engraving.
+**Regla del Dato Técnico.** Todo número que el maker compara o copia (mm, capas, cantidades, cuotas, IDs, versiones) va en JetBrains Mono con cifras tabulares. El texto de interfaz nunca va en mono.
 
-**The Engraving Rule.** Wide tracking (0.28em and up) is reserved for the brand motto. Labels track at 0.06–0.14em, never wider.
+**Regla de la Voz Corta.** Textos cortos, sin tecnicismos de más; los datos exactos aparecen cuando el maker los necesita. Español rioplatense ("Elegís", "personalizás", "bajás").
 
 ## Layout
 
-One centered container of 1360px with a fluid gutter of clamp(16px, 4vw, 48px). The background grid is 48px (32px under 640px), and spacing steps sit on an 8px-derived rhythm (8, 12, 16, 20, 28, 40). Sections are separated by clamp(64px, 7vw, 96px) of top padding; the footer opens with clamp(72px, 10vw, 128px).
+**App Shell** compartido por todas las vistas:
+- **Rail izquierdo** (240px, sticky, visible desde `md`): cabecera de marca (isotipo de 32–36px, "El Motorcito" y badge mono de versión), cuatro rutas (Explorar, Mis Colecciones, Makes de la comunidad, Tablero de Calidad), bloque opcional de Recientes (los últimos 3 diseños) y, anclado abajo, el widget de plan y la fila de perfil (avatar, usuario e impresora configurada).
+- **Barra superior** (56px, sticky): a la izquierda, menú hamburguesa en celular y buscador global con atajo `⌘K`; a la derecha, selector de impresora activa, botón Feedback, toggle Claro/Oscuro y el CTA primario de la vista ("Nuevo diseño", "Subir mi Make").
+- **Barra inferior móvil** (bajo `md`): fija, con las cuatro rutas.
+- **Contenido**: columna principal con padding de 24px (16px en celular). Vistas con panel derecho (Colecciones, Makes) usan un rail de 300px desde `xl`.
 
-The nav is sticky at 64px (60px under 640px). The hero is a two-column grid (1.08fr / 0.92fr, gap clamp(32px, 5vw, 80px)): title, lead, the two CTAs and a ruled index of the tools on the left; the square hero plate (max 560px) with the motto rule beneath it on the right. The catalog uses three equal columns of tool cards (22px gap; two under 1180px, one under 640px): each card is a rounded 14px plate with a landscape 12:5 product photo (rendered from the tool's own 3D viewer with a depth-of-field background), a lime pill label top-left and a cube mark top-right, an Inter 700 title, the description, two icon tags and a lime square arrow that opens the tool. This catalog card is the one deliberate exception to the bevel/no-pill language, chosen by the owner. Benefits use four equal columns (benefits as a single ruled strip with 1px dividers between cells).
+**Grillas.** Catálogo de generadores en 4 columnas desde `xl`, 2–3 intermedias, 1 en celular; feed de Makes en 1 / 2 / 3 columnas; KPI en una fila de 3 o 4 tarjetas. Espaciado en pasos de 4 y 8px (4, 8, 16, 24, 32), gutter de 16px.
 
-Responsive: at 1180px cards and benefits go to two columns, filters become a 4-up grid, the search bar stacks; at 1080px the nav collapses to a hamburger panel and the hero stacks with the plate first (max 420px) and the motto rule hidden; at 640px everything is one column, the plate drops to 220px and CTAs go full width; at 380px the wordmark hides and only the isotipo remains. No horizontal scroll at 390px.
+**Responsive.** Mobile-first. Sin scroll horizontal en 390px; las tablas (colecciones, trazabilidad) pasan a filas apiladas o a un contenedor con scroll propio. Objetivos táctiles de al menos 44px en celular.
+
+**Vistas.** Explorar (catálogo con tabs por categoría, orden y tira de últimos Makes), Mis Colecciones (KPI, tabla de diseños guardados, actividad y feedback), Makes de la comunidad + Feedback (filtros, feed, ideas con voto) y Tablero de Calidad (KPI, matriz de trazabilidad, historial de versiones). El estudio de cada generador (visor 3D más panel de parámetros) reutiliza el mismo shell y tokens.
 
 ## Elevation & Depth
 
-Depth is ruled, not raised. Plates sit flat on the floor and are distinguished by tone (plate vs floor vs sunken plate) and by 1px rules; hover states change border and stroke color, not height. Shadows exist in only three places: the hero plate's ambient drop, open modals, and the mobile menu panel.
+La profundidad es tonal: `canvas` detrás, `panel` encima, `input` hundido, separados por bordes de 1px (`--color-border`) en ambos temas. Las tarjetas y controles no ganan sombra ni se levantan al hover: responden con cambio de fondo (`--color-hover`) o de borde.
 
-### Shadow Vocabulary
-- **Plate drop** (`box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .7)`; light: `0 18px 40px -22px rgba(13, 19, 20, .35)`): the hero plate only.
-- **Isotipo seat** (`box-shadow: 0 0 0 10px <plate>, 0 0 0 11px <rule>`): a plate-colored collar with a 1px rule that seats the floating isotipo in the dial (6px/7px under 640px).
-- **Modal drop** (`box-shadow: 0 24px 48px -16px rgba(0, 0, 0, .7)`): dialogs, over a flat rgba(5, 8, 9, .78) backdrop with no blur.
-- **Menu drop** (`box-shadow: 0 24px 40px -20px rgba(0, 0, 0, .7)`): the collapsed-nav panel.
+Sombras sólo en capas flotantes: modales, menús desplegables, toasts y el panel del menú móvil, suaves y cortas. Sin glows, sin halos de neón. Un blur de fondo no se usa.
 
 ### Named Rules
-**The Ruled-Not-Raised Rule.** Cards and controls never gain a shadow or lift on hover; they answer with a brighter rule, a lime bevel line, or a lime stroke. A 1px press (`translateY(1px)`) on buttons is the only movement.
+**Regla de Plano y Borde.** Si algo se distingue del fondo, se distingue por tono y borde de 1px; si hace falta una sombra, es porque flota sobre el contenido.
 
 ## Shapes
 
-Corners are square: 2px on interactive controls (buttons, chips, inputs, nav pills, modals), 0 on plates. Each plate carries one 45° bevel made with `clip-path`, and a 1px rule is drawn along the diagonal so the cut reads as machined: tool cards cut top-right (18px), the hero plate cuts top-right and bottom-left (28px; 16px under 640px), the lime CTA cuts bottom-right (12px). The hero plate also carries two 22px lime corner brackets (top-left, bottom-right). The only circle in the system is the isotipo and the dial around it; the empty-results state uses a 1px dashed rule.
+Geometría semi-redondeada, como una pieza impresa con chaflán suave:
+- **4px** (`sm`): tags, badges, checkboxes.
+- **8px** (`md`): botones, inputs, ítems del rail, miniaturas de lista.
+- **12px** (`lg`): tarjetas, paneles, modales, contenedores del visor.
+- **9999px** (`full`): pills de filtro, avatares, indicadores de estado (puntos).
 
-### Named Rules
-**The One Bevel Rule.** One cut corner per object (the hero plate's diagonal pair is the single exception), always 45°, always with its diagonal rule. No pills, no rounded cards, no radius above 2px except the isotipo.
+El isotipo se usa a 32–36px con radio 8px en el rail; sin recortes en diagonal ni biseles.
 
 ## Components
 
-### Buttons
-Tactile and blunt, like labelled switches on a panel.
-- **Shape:** 2px corners, 50px tall (48px in cards), 22px side padding, Label type uppercase, icon 18px with a 3px slide on hover.
-- **Primary (lime):** lime fill, lime-ink text, bottom-right 12px bevel; hover goes to Lime Hot. One per view region ("Explorar herramientas").
-- **Secondary (outline):** transparent with a 1px Rule border and bright text; hover turns border and text to the accent stroke. Used for "Ver tutoriales", "Abrir herramienta" (full width, label left, arrow right) and "Ver todas".
-- **Focus:** 2px lime outline, 3px offset, on every focusable element.
+### Botones
+- **Primario:** fondo `--color-primary`, texto `--color-on-primary` en todos los estados (ver la Regla del Contraste), 8px de radio, 36px de alto en la barra superior (44px en celular), hover `--color-primary-hover`, pressed `--color-primary-pressed`. Uno por región de vista ("Nuevo diseño", "Abrir", "Descargar .3MF").
+- **Secundario:** fondo `--color-panel`, borde de 1px, texto `--color-text`; hover `--color-hover`.
+- **Foco:** anillo de 2px en `--color-focus` con 2px de separación, visible en todo elemento enfocable.
 
-### Chips (category filters)
-- **Style:** 44px tall, 1px Rule border, transparent, Graphite Text, Label type with an 18px line icon.
-- **State:** hover brightens text and border to muted; pressed (`aria-pressed="true"`) is a solid lime fill with lime-ink text. Exactly one is pressed.
+### Pills y tabs de filtro
+Pills de 32px, 9999px de radio, `--color-input` en reposo y `--color-primary` con texto `--color-on-primary` cuando están activas (`aria-pressed` o `aria-selected`). Una sola activa por grupo (Todos, Hogar y Jardín, Eventos, Mascotas, Lotes y Negocio; en Makes: Más votados, Bambu Lab, Multicolor AMS, PLA Matte, PETG).
 
-### Cards / Containers (tool cards)
-- **Corner Style:** square with an 18px top-right bevel; the bevel's diagonal rule turns lime on hover and focus-within.
-- **Background:** Plate; photo well in Sunken Plate, square (16:11 between 640 and 1180px), separated by a faint rule.
-- **Shadow Strategy:** none (see Ruled-Not-Raised).
-- **Border:** 1px Faint Rule at rest, Rule on hover.
-- **Internal Padding:** 18px 20px 20px; order is title, description, category line (ruled on top), then the full-width outline button.
-- **Photo behavior:** the photo is a button opening the tool's modal; image scales 1.04 on card hover; a dark "Ver detalles" tag slides in bottom-left (always visible on touch).
+### Tarjeta de generador
+Panel de 12px de radio y borde de 1px. Miniatura isométrica o render real del propio generador (4:3), título, descripción de una línea, tags técnicos en mono y botón "Abrir". Los diez generadores reales: Macetas, Mate con hueco, Sopa de letras 3D, Topper para tortas, Chapitas, Trofeos, Banda de recibida, Llaveros con nombre, Medallas y Llavero desde tu logo. Los renders de cada herramienta viven en `web/assets/herramientas/`; no se usan imágenes de los mockups.
 
-### Inputs / Fields
-- **Style:** 48px, Plate background, 1px Rule border, 2px corners, 20px magnifier icon inset 14px, lime caret.
-- **Focus:** border and a 1px ring in the accent stroke color (no glow).
+### Rail y navegación
+Ítem de 8px de radio, ícono Material Symbols más texto; el activo lleva fondo `--color-input`, texto en `--color-primary-text`, `font-weight` 600, borde sutil y el símbolo con `FILL` 1. En celular, la barra inferior repite las cuatro rutas con ícono y rótulo corto.
 
-### Navigation
-- **Style:** sticky 64px bar, floor color at 94% opacity, faint bottom rule. Isotipo (40px; 34px under 640px) plus wordmark at left; Inter 500 14px links in Graphite Text, bright on hover; the current link gets a 2px lime underline. YouTube link is a ruled 2px-corner button; theme and account controls follow the same outline language (account sign-in has a lime border that fills on hover).
-- **Mobile (≤1080px):** 44px ruled hamburger toggles a full-width panel below the bar with 52px rows separated by faint rules and the active marker shortened to a 24px lime stub.
+### Widget de plan
+Anclado al pie del rail. Plan gratis: barra de progreso de la cuota diaria (5 descargas por día por herramienta), enlace a Premium. Plan Premium: badge "Premium · sin límite de descargas". Sin precios (no existen). El texto exacto se define con el dueño del producto.
 
-### Hero Plate and Dial (signature)
-A square Plate with the two-corner bevel, lime corner brackets and the plate drop. Inside, an SVG graduated dial: outer and inner 1px Rule rings, minor ticks in Rule, major ticks every 30° in the accent stroke, a dotted inner ring, a lime crosshair at the four cardinal points, and the motto engraved along a circular path in Graphite Text. The original isotipo (52% of the plate) floats in the center in its plate-colored seat. Beneath the plate, at desktop widths, the motto repeats in Isotipo Yellow after a 1px rule.
+### Buscador, selector de impresora y toggle de tema
+Buscador de 36px con ícono, `--color-input`, atajo `⌘K` en mono. Selector de impresora con punto de estado y valor en mono. El toggle Claro/Oscuro es un botón con `aria-pressed` y nombre accesible; cambia el atributo `data-theme` de `<html>` y guarda la elección (ver Estado).
 
-### Tool Index (signature)
-A ruled ordered list under the hero CTAs: each row is a link with the short tool name (Title Small), its category (Caption, muted) and an arrow icon; rows are separated by faint rules under a top Rule. Hover indents the row 10px and turns it and its arrow to the accent stroke.
+### KPI y tablas
+Tarjetas KPI de 12px de radio con el valor en JetBrains Mono. Tablas de Colecciones y de Trazabilidad: encabezado en `label-sm`, filas separadas por bordes de 1px, hover `--color-hover`, IDs de spec (`AUT-001`, `WEB-004`) en mono y en el azul de texto (`--color-primary-text`), badge `PASS` con relleno `--color-success` y texto `--color-on-status` (el texto, además del color).
 
-### Benefit Strip
-Four cells inside one ruled band (top and bottom Rule, faint dividers between cells), each with a 30px lime line icon, a Title and Body Small copy. No card chrome.
+### Feed de Makes y Feedback
+Tarjeta con foto de la pieza impresa, badge de impresora y filamento en mono, usuario del maker, enlace "Abrir base" al generador de origen y contador de votos. Las fotos se suben sin datos EXIF/GPS (se borran antes de subir) y con límite diario; la nota técnica se muestra en mono. Ideas de Feedback con botón de voto y pill de estado.
+
+### Toast y modal
+Toast abajo a la derecha, con `role="status"`; modal en panel de 12px con sombra corta y fondo plano sin blur. Ambos cierran con teclado.
 
 ### Motion
-The logo never rotates. Only the hero isotipo moves: it floats between +5px and -7px on the Y axis over 3.6s, eased in and out (`cubic-bezier(.45, 0, .55, 1)`), alternating forever. The navbar and footer logos are still. Cards and benefit cells below the fold enter once with an 18px rise over 0.7–0.9s on `cubic-bezier(.16, 1, .3, 1)`, staggered 70ms in groups of four; content is visible without JavaScript. `prefers-reduced-motion` stops the float, the entrance and all transitions.
+Transiciones cortas (120–200 ms) de color y fondo; el único desplazamiento es un `scale(0.98)` al presionar un botón primario. Las animaciones del visor 3D (despiece, giro, agua) son parte del producto. `prefers-reduced-motion` apaga transiciones y animaciones de interfaz, y el visor no arranca animaciones automáticas.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** build every new surface on the dark floor with the 48px grid, flat Plate containers and 1px Rule borders, and wire the light variant through the same tokens under `html[data-theme="light"]`.
-- **Do** cut exactly one 45° bevel per plate with `clip-path` and draw its 1px diagonal rule.
-- **Do** keep lime to actions, active/pressed/focus states and small instrument markings; use `lima-ink` on lime fills and the theme's accent stroke for lime text.
-- **Do** set every heading in Barlow Condensed uppercase and everything else in Inter, both self-hosted.
-- **Do** use the vector logo `web/assets/marca/logo-tecnobear.svg` (a trace of the original `logo-tecnobear-original.png`, 99.4% pixel match) untouched; only the hero isotipo moves, with a gentle float.
-- **Do** use 1.6px square-capped, miter-joined line icons from the inline sprite, 16–20px (30px in the benefit strip).
-- **Do** keep text AA on its plate in both themes and show the 2px lime focus outline on every control.
+- **Do** construir toda pantalla nueva sobre el App Shell (rail de 240px, barra de 56px, barra inferior móvil) y sobre los tokens de ambos temas.
+- **Do** usar azul sólo para acción y estado activo, y los semánticos sólo para estado, siempre con texto o ícono además del color.
+- **Do** componer los datos técnicos (mm, capas, IDs, cuotas) en JetBrains Mono con cifras tabulares.
+- **Do** separar superficies por tono y bordes de 1px; sombras sólo en capas flotantes.
+- **Do** mantener contraste WCAG AA en ambos temas, foco visible en cada control, `prefers-reduced-motion` respetado y cero scroll horizontal en 390px. **Regla del Contraste** (relaciones calculadas con la fórmula WCAG, no medidas en pantalla): el blanco sobre `#0095F6` da ~3,2:1 y sobre `#00A8FF` ~2,6:1, así que **no se usa texto blanco sobre el azul de marca** en ningún tamaño de la UI (para WCAG, "texto grande" empieza en 18,66px en negrita o 24px; ningún botón ni pill llega). Sobre un relleno azul el texto es `--color-on-primary` en reposo, hover, pressed y foco: `#082A4D` en claro (4,58:1 sobre `#0095F6`, el piso: por eso el pressed se aclara a `#38BDF8`) y `#041527` en oscuro (7,05:1 sobre `#00A8FF`). El azul usado como texto (enlaces, ítem activo, IDs de spec) es `--color-primary-text` (`#0061A3` en claro, 6,48:1 sobre blanco; `#00A8FF` en oscuro), nunca `#0095F6` en claro (3,17:1). El texto o ícono de estado sobre una superficie usa las variantes `-text`, y sobre un relleno de estado, `--color-on-status`. Los mockups usan blanco sobre azul: no se copia (decisión del dueño, D4 del encargo 043). Todas las relaciones están en la tabla de "Contraste".
+- **Do** conservar HTML, CSS y JS sin framework y con módulos ES, y los `data-testid` existentes, que son contrato con los tests.
+- **Do** usar el isotipo "M" isométrica con cubo flotante, sin redibujar ni recolorear, cuando el archivo del logo esté en el repo (hoy sólo existe `web/assets/marca/logo-tecnobear.svg`, de la marca anterior).
 
 ### Don't:
-- **Don't** use pills, rounded cards or any radius above 2px; the only circles are the isotipo and its dial.
-- **Don't** lift cards with shadows or translate them on hover; answer hover with a brighter rule or lime stroke.
-- **Don't** add outer glows, neon halos or backdrop blur.
-- **Don't** fill large areas with lime, or use Isotipo Yellow for UI state.
-- **Don't** redraw, recolor, rotate or spin the logo, or replace it with an emoji or icon.
-- **Don't** treat the older green-on-cream rules at the top of `web/style.css` as a reference for new work; the industrial layer at its end is the authority.
-
-## Additions
-
-**Theme selector.** Every page header carries a two-option segmented control (`.tema-sel`, from `web/theme.js`): Oscuro (the brand default, also when nothing was chosen) and Claro. 1px Rule frame, 3px inset; the pressed option is a Bright Text fill with Floor text. Under 640px the labels collapse to icons (still named for assistive tech).
-
-**Plans (Gratis / Premium).** Two equal plates under the benefits strip, each with the 22px bevel. Gratis lists what the free plan includes and, in muted text with a cross, that pieces carry the watermark; its outline action creates a free account (or goes to the tools when accounts are off). Premium has the accent-stroke border and bevel rule, a faint 6% lime wash at the top, an Isotipo Yellow "Comunidad" tag, and the lime primary action "Quiero Premium", which goes to the real Instagram account. No prices are shown because none exist.
-
-**Tool pages.** Same header as the home (original logo, wordmark, tool name after a 1px rule, Inicio / Herramientas, theme selector, account). Configuration panels are Plates with a 16px bevel, legends are Barlow Condensed uppercase, controls are 2px-cornered on Sunken Plate, the primary action is the lime clipped button, pressed segments/chips/tabs are lime with Lime Ink, and the 3D stage sits on a dark radial floor.
+- **Don't** reutilizar la estética TecnoBear: lima, biseles de 45°, cuadrícula técnica, Barlow Condensed en mayúsculas, radios de 2px.
+- **Don't** diseñar la home como landing promocional: la entrada es el catálogo dentro del shell.
+- **Don't** usar píldoras en tarjetas o botones; la pill de 9999px es para filtros, avatares y puntos de estado.
+- **Don't** agregar glows, neón, backdrop blur ni sombras en tarjetas en reposo.
+- **Don't** escribir hex sueltos ni mezclar variantes de tokens de los mockups (`#0f1c23`, `Public Sans`, `#191C1E` como texto principal): se unifica todo bajo los tokens de este documento.
+- **Don't** copiar del mockup datos de ejemplo (usuarios, cifras de specs, imágenes de Stitch): los datos salen de Supabase y de los reportes de calidad reales.
+- **Don't** depender del CDN de Tailwind en producción; los mockups lo usan sólo como prototipo.

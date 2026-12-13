@@ -2,15 +2,16 @@
 # © 2026 TecnoBear — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
 """Optimizaciones del motor que no pueden cambiar el resultado (PER-005) y arranque de
 los generadores (PER-004, la parte que se ve en los archivos)."""
+import gc
 import math
 import os
 import random
 import re
-import time
 
 import pytest
 
 import eden_font
+import medir
 import topper_core
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -71,18 +72,102 @@ def test_pasada_binaria_igual_a_felzenszwalb():
             assert topper_core._edt1_bin(es, n, INF) == topper_core._edt1([0.0 if e else INF for e in es], n)
 
 
+# --- tiempo normalizado (PER-005): ver tests/motor/medir.py ---------------------------------
+
+# Calibración: carga fija de Python puro que NO toca engine/ (si el motor se pone lento, esto no
+# se mueve y el rojo no se tapa). Distancia de una grilla de puntos a una lista fija de segmentos.
+_SEGS_CAL = [(math.cos(k * 0.37) * 9.0, math.sin(k * 0.53) * 4.0,
+              math.cos(k * 0.37 + 1.1) * 9.0, math.sin(k * 0.53 + 0.7) * 4.0) for k in range(48)]
+
+
+def _dist_cal(px, py, s):
+    ax, ay, bx, by = s
+    vx, vy = bx - ax, by - ay
+    L2 = vx * vx + vy * vy
+    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((px - ax) * vx + (py - ay) * vy) / L2))
+    dx, dy = px - ax - t * vx, py - ay - t * vy
+    return math.sqrt(dx * dx + dy * dy)
+
+
+def _calibracion(nx=150, ny=90):
+    segs = _SEGS_CAL
+    return [[min(_dist_cal(-10.0 + i * 0.22, -5.0 + j * 0.2, s) for s in segs) for j in range(ny)]
+            for i in range(nx)]
+
+
+# Lo que tarda _calibracion en la máquina de referencia de CI (s): define esa máquina.
+# Origen (PR 7 del diseño ci-mas-rapido, corrida 49034173264): 5 runners ubuntu-24.04 con
+# CPython 3.12 (el de calidad.yml), 20 mediciones de 5 muestras por runner con el motor actual
+# y 20 con el engine/ de 7a8db5b^.
+# Cociente armado/calibración: actual p95 2,899 (máx. 2,997), viejo p5 4,773 (mín. 4,721);
+# entre runners la mediana del cociente varía 5,6 % (el crudo, el doble). Con 0,39 el actual
+# queda en p95 1,13 s (≤ 1,3) y el viejo en p5 1,86 s (≥ 1,6). Se cambia solo con medición nueva
+# (también si el CI cambia de versión de Python: el cociente puede moverse).
+CAL_REF = 0.39
+
+
+def _vaciar_caches():
+    # acceso directo: si una caché se renombra, el test se rompe en vez de medir con ella caliente
+    eden_font._CACHE.clear()
+    eden_font._LOOPS.clear()
+    eden_font._PLACE.clear()
+
+
 @pytest.mark.spec("PER-005")
-def test_la_maceta_por_defecto_arma_rapido():
+def test_la_maceta_por_defecto_arma_rapido(record_testsuite_property):
     import eden_web
-    mejor = 1e9
-    for _ in range(3):                  # el mejor de 3: otra cosa corriendo a la vez no lo hace fallar
-        eden_font._CACHE.clear()
-        eden_font._LOOPS.clear()
-        eden_font._PLACE.clear()
-        t = time.perf_counter()
-        eden_web.build({})
-        mejor = min(mejor, time.perf_counter() - t)
-    assert mejor < 1.5
+    m = medir.medir(lambda: eden_web.build({}), _calibracion, CAL_REF, veces=5, preparar=_vaciar_caches)
+    # al junit, para ver la deriva entre runners (record_property no se escribe con xunit2,
+    # el formato por defecto de pytest; las propiedades de la suite sí)
+    for clave in ("crudo", "calibracion", "normalizado"):
+        record_testsuite_property("PER-005_" + clave, "%.4f" % m[clave])
+    assert m["normalizado"] < 1.5, "normalizado %.3f s (crudo %.3f s, calibración %.3f s, referencia %.3f s)" % (
+        m["normalizado"], m["crudo"], m["calibracion"], CAL_REF)
+
+
+@pytest.mark.spec("PER-005")
+def test_normalizado_escala_con_la_maquina():
+    # misma tarea en la máquina de referencia y en una 1,7 veces más lenta: mismo normalizado
+    ref = medir.normalizar([1.3, 1.1, 1.2], [0.31, 0.30, 0.33], cal_ref=0.30)
+    lenta = medir.normalizar([2.21, 1.87, 2.04], [0.527, 0.51, 0.56], cal_ref=0.30)
+    assert ref[:2] == (1.1, 0.30) and ref[2] == pytest.approx(1.1)
+    assert lenta[:2] == (1.87, 0.51) and lenta[2] == pytest.approx(1.1)
+    # el motor al doble en la misma máquina da el doble
+    assert medir.normalizar([2.2], [0.30], cal_ref=0.30)[2] == pytest.approx(2.2)
+
+
+@pytest.mark.spec("PER-005")
+@pytest.mark.parametrize("cal", [0.099, 0.91, 5.0])
+def test_maquina_fuera_de_rango_falla(cal):
+    with pytest.raises(medir.MaquinaFueraDeRango, match="máquina fuera de rango"):
+        medir.normalizar([1.0], [cal], cal_ref=0.30)
+
+
+@pytest.mark.spec("PER-005")
+@pytest.mark.parametrize("cal", [0.101, 0.89])
+def test_maquina_en_el_borde_del_rango_se_acepta(cal):
+    assert medir.normalizar([1.0], [cal], cal_ref=0.30)[2] == pytest.approx(0.30 / cal)
+
+
+@pytest.mark.spec("PER-005")
+def test_medir_intercala_y_prepara_fuera_del_tiempo():
+    orden, ahora = [], [0.0]
+    duracion = {"cal": 0.5, "prep": 7.0, "tarea": 1.0}
+
+    def paso(nombre):
+        def f():
+            orden.append(nombre)
+            ahora[0] += duracion[nombre]
+            if nombre != "prep":
+                assert not gc.isenabled(), "el gc se apaga durante cada muestra"
+        return f
+
+    m = medir.medir(paso("tarea"), paso("cal"), cal_ref=0.25, veces=3, preparar=paso("prep"),
+                    reloj=lambda: ahora[0])
+    assert orden == ["cal", "prep", "tarea"] * 3
+    assert m["tareas"] == [1.0] * 3 and m["calibraciones"] == [0.5] * 3   # la preparación no cuenta
+    assert m["normalizado"] == pytest.approx(0.5)
+    assert gc.isenabled()
 
 
 @pytest.mark.spec("PER-004")
