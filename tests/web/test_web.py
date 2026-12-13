@@ -645,9 +645,12 @@ def test_modo_claro_y_oscuro(browser, base_url):
     assert set(meta()) == {canvas(page)} and canvas(page).upper() == "#041527"
     page.reload()
     assert page.evaluate("document.documentElement.dataset.theme") == "dark", "se recuerda, aunque el dispositivo sea claro"
+    assert set(meta()) == {"#041527"}, "la barra sale del tema guardado desde la carga, no del dispositivo"
     page.locator(T % "btn-tema").click()
     assert page.evaluate("document.documentElement.dataset.theme") == "light" and fondo(page) == colores["light"]
     assert set(meta()) == {canvas(page)} and canvas(page).upper() == "#F7F9FB"
+    page.reload()
+    assert set(meta()) == {"#F7F9FB"}, "tras recargar con el tema claro guardado"
     # en una herramienta, el mismo botón, el mismo tema y los mismos colores
     page.goto(base_url + "sopa.html")
     assert page.locator(T % "btn-tema").get_attribute("data-tema") == "light"
@@ -1101,3 +1104,21 @@ def test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas(browser, base_url
         if pagina != "admin.html":              # admin ya desborda a 390 px: lo arregla el PR 3 del 044 (IDV-007)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (pagina, esquema)
         ctx.close()
+
+
+@pytest.mark.spec("IDV-006", "WEB-013")
+@pytest.mark.parametrize("pagina", PAGINAS_MARCA)
+@pytest.mark.parametrize("equipo,guardado", [("light", "dark"), ("dark", "light"), ("light", None), ("dark", None)])
+def test_theme_color_sale_del_tema_vigente_desde_la_carga(browser, base_url, pagina, equipo, guardado):
+    """Con el tema guardado distinto al del equipo, la barra del navegador toma el guardado; sin guardado, el del equipo."""
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, color_scheme=equipo)
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'visitante'};")
+    if guardado:
+        ctx.add_init_script("try { localStorage.setItem('tb-tema', '%s') } catch (e) {}" % guardado)
+    page = ctx.new_page()
+    page.goto(base_url + pagina)
+    tema = guardado or equipo
+    assert page.evaluate("document.documentElement.dataset.theme") == tema
+    esperado = "#041527" if tema == "dark" else "#F7F9FB"
+    assert page.evaluate("[...document.querySelectorAll('meta[name=theme-color]')].map(m => m.content)") == [esperado, esperado], (pagina, equipo, guardado)
+    ctx.close()

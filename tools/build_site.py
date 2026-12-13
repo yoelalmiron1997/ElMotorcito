@@ -41,12 +41,12 @@ Estos archivos se distribuyen sin modificaciones. No forman parte de la Obra de 
 def licencia_html(texto):
     """licencia.html: el texto de LICENSE con el encabezado y la cabecera de las demás páginas."""
     return """<!doctype html><html lang="es"><head><meta charset="utf-8">
-<script>var t;try{t=localStorage.getItem("tb-tema")}catch(e){}document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#041527">
+<script>var t;try{t=localStorage.getItem("tb-tema")}catch(e){}t=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;for(var m=document.querySelectorAll('meta[name=theme-color]'),i=0;i<m.length;i++)m[i].content=t==="dark"?"#041527":"#F7F9FB"</script>
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Licencia · El Motorcito</title>
 <meta name="description" content="Licencia de uso de El Motorcito: qué podés hacer con la plataforma y con las piezas que armás.">
 <meta name="copyright" content="© El Motorcito — Yoel Almirón. Todos los derechos reservados.">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#041527">
 <link rel="icon" href="assets/marca/favicon.ico" sizes="32x32">
 <link rel="icon" href="assets/marca/elmotorcito-favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>

@@ -24,8 +24,10 @@ TITULOS = {"index.html": "Herramientas de El Motorcito", "admin.html": "Administ
 COPYRIGHT = "© El Motorcito — Yoel Almirón. Todos los derechos reservados."
 OG_IMAGEN = "https://yoelalmiron1997.github.io/ElMotorcito/assets/marca/elmotorcito-isotipo-claro-512.png"
 # idéntico en las 14 páginas: lo guardado y, si no hay nada, el tema del dispositivo (siempre light o dark)
-SCRIPT_TEMA = ('var t;try{t=localStorage.getItem("tb-tema")}catch(e){}document.documentElement.dataset.theme='
-               't==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"')
+SCRIPT_TEMA = ('var t;try{t=localStorage.getItem("tb-tema")}catch(e){}t=t==="light"||t==="dark"?t:'
+               'matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;'
+               "for(var m=document.querySelectorAll('meta[name=theme-color]'),i=0;i<m.length;i++)"
+               'm[i].content=t==="dark"?"#041527":"#F7F9FB"')
 
 
 class _Pagina(HTMLParser):
@@ -118,6 +120,8 @@ def test_titulo_descripcion_y_pie_dicen_el_motorcito(pagina):
     texto = "".join(p.texto)
     assert "TecnoBear" not in texto, "el nombre viejo en un texto de la página"
     assert "El Motorcito" in texto
+    for a in re.findall(r'aria-label="([^"]*)"', _fuente(pagina)):      # el nombre accesible del logo y del enlace
+        assert "TecnoBear" not in a and "Eden3D" not in a, a
     pies = re.findall(r"©[^\n]{0,80}", texto)       # el pie, donde la página lo tiene
     assert pies or pagina in ("admin.html", "licencia.html"), "sin pie"
     assert all("El Motorcito" in x for x in pies), pies
@@ -166,10 +170,12 @@ def test_el_script_del_tema_es_el_mismo_en_las_14_y_va_antes_de_pintar():
     for pagina in PAGINAS:
         html = _fuente(pagina).replace("\r\n", "\n")
         head = html[: html.index("</head>")]
-        scripts = re.findall(r"<script>([^<]*)</script>", head)
+        scripts = re.findall(r"<script>(.*?)</script>", head, re.S)
         assert scripts and scripts[0] == SCRIPT_TEMA, pagina
-        # charset -> script del tema -> viewport -> (title, metas, íconos) -> hojas de estilo
-        orden = [head.index(x) for x in ('charset="utf-8"', "tb-tema", 'name="viewport"', 'rel="stylesheet"')]
+        # charset -> metas theme-color (el script las pisa, por eso van antes) -> script del tema -> viewport
+        # -> (title, metas, íconos) -> hojas de estilo
+        orden = [head.index(x) for x in ('charset="utf-8"', 'name="theme-color"', "tb-tema", 'name="viewport"', 'rel="stylesheet"')]
+        assert head.count('name="theme-color"') == 2, pagina
         assert orden == sorted(orden), pagina
 
 
