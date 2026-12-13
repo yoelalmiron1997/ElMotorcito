@@ -15,7 +15,7 @@ specs:
       familias de typography; ningún otro .css ni <style> de web/ declara --color- o --font-.
     prioridad: alta
     nivel: web
-    estado: pendiente
+    estado: activa
   - id: IDV-002
     titulo: Cada par de la paleta cumple WCAG AA en los dos temas y está en la tabla
     descripcion: >
