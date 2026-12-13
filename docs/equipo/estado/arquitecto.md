@@ -3,12 +3,12 @@
 Tope: 60 líneas. Lo cerrado se borra (queda en git y en el diseño).
 
 ## Vigente
-- **#44, marca en las páginas:** diseño entregado en `docs/disenos/044-marca-en-las-paginas.md`. Siete PR (más
-  uno opcional) sobre la rama `integracion/44-marca`, que corta la Coordinadora; un solo PR final a
-  `Mantra-Development`. Olas: 1 y 2 · 3 y 4 · 5 y 6 · 7.
-- Espera al dueño, sin frenar: P1 (esquinas cortadas), P2 (imágenes de perfil en lima), P3 (nombre
-  `Eden3D-` de los archivos de macetas).
+- **#40, bolitas de Navidad (etapa 1):** diseño entregado en `docs/disenos/040-bolitas-de-navidad.md`. Tres PR sobre
+  `integracion/40-navidad`, sin archivos en común: 1 motor (opus), 2 página (sonnet), 3 catálogo, base y documentación
+  (sonnet). Se programan a la vez y se integran 1 → 2 → 3.
+- Espera al dueño, sin frenar: P1 (quién imprime una bolita de prueba antes de publicar).
 
 ## Para las dudas de los obreros
-- Mapa de colores y excepciones: 3.1 y 3.4 del diseño. Si falta un color, se agrega ahí antes de programarlo.
-- #39 y #40 esperan a que #44 entre: tocan los mismos archivos.
+- Geometría y números: 2.1 del diseño; contrato del motor: 2.3. Si cambia un número, se cambia ahí primero.
+- El encastre se calculó y se midió en la malla; nadie lo imprimió. No se escribe «probado».
+- Marca en las páginas: mapa de colores en 3.1 y 3.4 de `docs/disenos/044-marca-en-las-paginas.md`.
