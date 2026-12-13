@@ -62,6 +62,7 @@ en `.claude/skills/` si ya son varias).
 
 - **«Verificado» quiere decir medido.** Lo que otra sesión reporta se cita como reportado.
 - **El SHA aprobado es la llave.** Si entra otro commit, el PASA no vale.
+- **Conflictos: se mergea la base en la rama**, sin rebase ni force-push. El SHA nuevo necesita CI y veredicto nuevos.
 - **Mostrá el rojo.** Al entregar, se rompe a propósito cada guarda y se muestra qué test se pone en rojo.
 - **La batería corre sobre el merge**, con instalación limpia.
 - **Preguntas cerradas, la recomendación primero.** Máximo 4 opciones.
