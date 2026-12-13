@@ -64,10 +64,10 @@ Repositorio: `yoelalmiron1997/ElMotorcito`.
   tecnicismos de más, con datos exactos (mm, capas, holgura) cuando hacen falta. Pendiente: el
   lema anterior "Despertá tu tecnología" era de TecnoBear; a confirmar con el dueño si se
   mantiene.
-- Logo: isotipo de una "M" isométrica con un cubo flotante. Pendiente: todavía no hay un
-  archivo de ese logo en el repo (sólo existe `web/assets/marca/logo-tecnobear.svg`, de la
-  marca anterior); hay que agregarlo y definir su ruta. Cuando exista, no se redibuja ni se
-  recolorea ni se cambia por un emoji o ícono.
+- Logo: isotipo de una "M" isométrica con un cubo flotante. Las variantes
+  están en `web/assets/marca/elmotorcito-*` (claro, oscuro y un color). No se redibuja ni se
+  cambia por un emoji o ícono, y sólo se usa con los colores de la tabla "Logo" de `DESIGN.md`,
+  en la versión que corresponde al fondo.
 - Identidad visual: azul (primario `#0095F6` en claro, `#00A8FF` en oscuro), claro y oscuro,
   App-first. El detalle está en `DESIGN.md`; el sitio publicado todavía muestra el sistema
   anterior hasta el refactor.

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
-"""Lámina de marca de El Motorcito (IDV-004): /marca/ muestra paleta, tipografías y ejemplos en
-claro y oscuro, con los colores de DESIGN.md."""
+"""Lámina de marca de El Motorcito (IDV-004): /marca/ muestra logo, paleta, tipografías y ejemplos
+en claro y oscuro, con los colores de DESIGN.md."""
 import os
 import re
 from urllib.parse import urlparse
@@ -43,7 +43,12 @@ def test_lamina_de_marca(browser, base_url):
     try:
         assert page.console_errors == [], page.console_errors
         assert page.locator('meta[name="robots"][content="noindex"]').count() == 1
-        assert page.locator('[data-testid="marca-logo-pendiente"]').is_visible()
+        assert page.locator('[data-testid="marca-logo-pendiente"]').count() == 0
+
+        # Ícono de pestaña: los dos archivos de la marca, y los dos se sirven.
+        iconos = page.evaluate("""() => Promise.all([...document.querySelectorAll('link[rel="icon"]')].map(
+            async l => [l.getAttribute('href'), (await fetch(l.href)).status]))""")
+        assert iconos == [["../assets/marca/favicon.ico", 200], ["../assets/marca/elmotorcito-favicon.svg", 200]], iconos
 
         for tema, testid in (("light", "marca-tema-claro"), ("dark", "marca-tema-oscuro")):
             cont = page.locator('[data-testid="%s"]' % testid)
@@ -65,9 +70,39 @@ def test_lamina_de_marca(browser, base_url):
                 assert f["color"] == _rgb(valor), "%s %s: calculado %s, DESIGN.md %s" % (
                     testid, f["token"], f["color"], valor)
 
+            # Logo: las variantes de este fondo (y ninguna del otro) y el isotipo en sus cuatro tamaños.
+            logo = cont.locator('[data-testid="marca-logo"]')
+            assert logo.count() == 1 and logo.is_visible(), testid
+            fondo, un_color = ("claro", "tinta") if tema == "light" else ("oscuro", "blanco")
+            imagenes = logo.locator("img").evaluate_all("""els => els.map(e => {
+                const r = e.getBoundingClientRect();
+                return {archivo: e.getAttribute('src').split('/').pop(), tamano: e.dataset.tamano || null,
+                        ancho: r.width, alto: r.height}})""")
+            variantes = ["principal-" + fondo, "horizontal-" + fondo, "logotipo-" + fondo, "isotipo-" + fondo,
+                         "isotipo-" + un_color]
+            assert [i["archivo"] for i in imagenes if not i["tamano"]] == ["elmotorcito-%s.svg" % v for v in variantes]
+            assert all(i["ancho"] >= 90 and i["alto"] >= 40 for i in imagenes if not i["tamano"]), imagenes
+            assert [(i["archivo"], i["ancho"], i["alto"]) for i in imagenes if i["tamano"]] == [
+                ("elmotorcito-isotipo-%s.svg" % fondo, n, n) for n in (16, 32, 36, 192)], imagenes
+
+            # Todas las imágenes cargan de verdad. Las lazy se piden recién al acercarse: se lleva cada una a la
+            # vista y se espera, así el resultado no depende del navegador.
+            rotas = cont.locator("img").evaluate_all("""async els => {
+                const rotas = []
+                for (const e of els) {
+                    e.scrollIntoView()
+                    for (let i = 0; i < 100 && !e.complete; i++) await new Promise(r => setTimeout(r, 50))
+                    if (!e.complete || !(e.naturalWidth > 0)) rotas.push(e.getAttribute('src'))
+                }
+                return rotas
+            }""")
+            assert not rotas, "imágenes que no cargan en %s: %s" % (testid, rotas)
+
             # Todas las muestras se ven (no hay una paleta oculta con los colores bien puestos).
             ocultas = muestras.evaluate_all("""els => els.filter(e => {
                 const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+                for (let p = e.querySelector('.chip'); p; p = p.parentElement)
+                    if (getComputedStyle(p).opacity !== '1') return true;
                 return r.width < 20 || r.height < 20 || s.visibility !== 'visible' || s.display === 'none'
             }).map(e => e.dataset.token)""")
             assert not ocultas, "muestras que no se ven en %s: %s" % (testid, ocultas)
@@ -78,7 +113,8 @@ def test_lamina_de_marca(browser, base_url):
             ejemplos = tipos.evaluate_all("""els => els.flatMap(b => [...b.querySelectorAll('.t')].map(e => {
                 const s = getComputedStyle(e), r = e.getBoundingClientRect();
                 return {estilo: [...e.classList].find(c => c.startsWith('t-')).slice(2),
-                        texto: e.textContent.trim().length, visible: r.width > 0 && r.height > 0,
+                        texto: e.textContent.trim().length - (e.querySelector('.et')?.textContent.trim().length || 0),
+                        visible: r.width > 0 && r.height > 0,
                         familia: s.fontFamily, tam: s.fontSize, tnum: s.fontFeatureSettings}
             }))""")
             assert {e["estilo"] for e in ejemplos} == set(tipografia), [e["estilo"] for e in ejemplos]
@@ -126,5 +162,7 @@ def test_lamina_de_marca(browser, base_url):
         page.wait_for_timeout(200)
         ancho = page.evaluate("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
         assert ancho["sw"] <= ancho["cw"], ancho
+        # Nada de lo que se pidió en el camino (imágenes lazy, íconos) dejó errores.
+        assert page.console_errors == [], page.console_errors
     finally:
         page.context.close()
