@@ -86,10 +86,15 @@ falla por lentitud del runner sin cambios en el motor y frena los PR del encargo
 - b) Re-correr cuando falle.
 - c) Encargo aparte.
 
+**P7 (surgió en la revisión del PR 5; la respondió el dueño).** `DESIGN.md` (raíz) cuenta como «solo docs»
+por D1, pero lo leen 9 tests de identidad de marca (IDV-001 a IDV-005). ¿Qué hacemos?
+- a) **Corre todo: `DESIGN.md`, y cualquier `.md` que lean los tests o el armado de la web, es producto (recomendada).**
+- b) Aceptar el riesgo; aparece en el próximo PR de código o en la promoción a `main`.
+
 ## Decisiones
 
 Relevadas el 2026-12-12 (el dueño eligió entre las opciones; no son citas textuales).
-En los seis casos eligió la recomendada.
+En los siete casos eligió la recomendada.
 
 - **D1 (P1):** «Solo docs» = cambios solo en `docs/`, `Proposals/` y archivos `.md` de cualquier
   carpeta, salvo `specs/` y `.github/`.
@@ -100,5 +105,6 @@ En los seis casos eligió la recomendada.
 - **D4 (P4):** El test inestable `test_coleccion_guardar_abrir_y_borrar` se arregla en este encargo.
 - **D5 (P5, propuesta por el Arquitecto, decidida por el dueño):** Un `.md` dentro de `engine/` o `web/` es parte del producto: corre la batería completa.
 - **D6 (P6, decidida por el dueño):** El test de rendimiento `test_rendimiento_motor.py::test_la_maceta_por_defecto_arma_rapido` (PER-005) falló por ruido del runner en 3 corridas sin cambios en el motor (49009345487, 49014753646, 49022963293). Se estabiliza en este encargo, con el mismo límite de producto.
+- **D7 (P7, decidida por el dueño el 2026-12-13):** `DESIGN.md`, y cualquier `.md` que lean los tests o el armado de la web, no es «solo docs»: corre la batería completa. Precisa D1 y amplía D5.
 
 Pasa a encargo: [`docs/encargos/ci-mas-rapido.md`](../encargos/ci-mas-rapido.md).
