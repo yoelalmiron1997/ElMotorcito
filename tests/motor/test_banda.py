@@ -151,7 +151,7 @@ def test_3mf_con_todas_las_cuentas():
     rep = bc.construir({"texto": "ANA", "largo": 70})["reporte"]
     assert model.count("<item ") == rep["cuentas"]
     assert model.count("<components>") == 2                   # A y N: disco + letras
-    assert "TecnoBear" in model and "LicenseTerms" in model
+    assert '<metadata name="Designer">El Motorcito</metadata>' in model and "LicenseTerms" in model
 
 
 @pytest.mark.spec("BAN-003")

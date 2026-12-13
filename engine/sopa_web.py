@@ -21,7 +21,7 @@ import zipfile
 import sopa_core as sc
 import cotizador
 
-LICENSE_NOTE = ("© Eden3D — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
+LICENSE_NOTE = ("© El Motorcito — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
                 "Prohibida la venta, redistribución o modificación para vender.")
 SEPARACION = 12.0
 
@@ -155,8 +155,8 @@ def export_3mf(opts):
     res = _resultado(opts)
     rep = res["report"]
     objs = _layout(res)
-    meta = {"Title": rep["sku"], "Designer": "Eden3D",
-            "Copyright": "© Eden3D — Yoel Almirón. Todos los derechos reservados.",
+    meta = {"Title": rep["sku"], "Designer": "El Motorcito",
+            "Copyright": "© El Motorcito — Yoel Almirón. Todos los derechos reservados.",
             "LicenseTerms": LICENSE_NOTE,
             "Description": "Sopa de letras %dx%d, %d piezas · motor sopa %s · cambio de color a %.1f mm"
                            % (rep["filas"], rep["cols"], rep["piezas"], sc.SOPA_VERSION,
@@ -209,7 +209,7 @@ def export_stl(opts):
         F.extend((a + o, b + o, c + o) for a, b, c in Fs)
     name = res["report"]["sku"] + ".stl"
     path = os.path.join(os.environ.get("TMPDIR", "/tmp"), name)
-    write_stl(path, V, F, name="Eden3D Sopa (c) Yoel Almiron - uso personal")
+    write_stl(path, V, F, name="El Motorcito Sopa (c) Yoel Almiron - uso personal")
     with open(path, "rb") as fh:
         data = fh.read()
     try:
