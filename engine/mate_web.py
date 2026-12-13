@@ -34,7 +34,7 @@ import mate_fuentes
 from eden_core import write_3mf_multi, write_stl
 import cotizador
 
-LICENSE_NOTE = ("© Eden3D — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
+LICENSE_NOTE = ("© El Motorcito — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
                 "Prohibida la venta, redistribución o modificación para vender.")
 
 
@@ -258,7 +258,7 @@ def export_stl(opts, pieza="MATE"):
         V, F = res["V"], res["F"]
         name = _nombre(rep, "stl")
     path = os.path.join(os.environ.get("TMPDIR", "/tmp"), name)
-    write_stl(path, V, F, name="Eden3D Mate (c) Yoel Almiron - uso personal")
+    write_stl(path, V, F, name="El Motorcito Mate (c) Yoel Almiron - uso personal")
     with open(path, "rb") as fh:
         data = fh.read()
     try:
@@ -291,8 +291,8 @@ def export_3mf(opts):
     rep = res["report"]
     if not rep["valid"]:
         raise ValueError("; ".join(rep["errors"]) or "modelo inválido")
-    meta = {"Title": rep["sku"], "Designer": "Eden3D",
-            "Copyright": "© Eden3D — Yoel Almirón. Todos los derechos reservados.",
+    meta = {"Title": rep["sku"], "Designer": "El Motorcito",
+            "Copyright": "© El Motorcito — Yoel Almirón. Todos los derechos reservados.",
             "LicenseTerms": LICENSE_NOTE,
             "Description": "Mate %s con hueco para %s · motor mate %s"
                            % (rep["nombre"], " + ".join(rep["insertos"]), mc.MATE_VERSION),

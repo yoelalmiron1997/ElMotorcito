@@ -31,7 +31,7 @@ CAT_PATH = os.path.join(HERE, "colecciones", "catalogo_eden3d.json")
 WEB_MODES = ("screw_dish_sw", "screw_dish", "saucer", "pot")
 OVERRIDE_KEYS = ("tex_count", "tex_pitch", "tex_amp", "tex_duty", "tex_wob", "ondas",
                  "amp_ondas")
-LICENSE_NOTE = ("© Eden3D — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
+LICENSE_NOTE = ("© El Motorcito — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
                 "Prohibida la venta, redistribución o modificación para vender.")
 
 _CAT = {}
@@ -309,8 +309,8 @@ def export_3mf(opts):
         raise ValueError("; ".join(res["report"].get("errors", [])) or "modelo inválido")
     if o.get("patitas"):
         eden_patitas.agregar(res, o["patitas"])
-    meta = {"Title": p["model_id"], "Designer": "Eden3D",
-            "Copyright": "© Eden3D — Yoel Almirón. Todos los derechos reservados.",
+    meta = {"Title": p["model_id"], "Designer": "El Motorcito",
+            "Copyright": "© El Motorcito — Yoel Almirón. Todos los derechos reservados.",
             "LicenseTerms": LICENSE_NOTE,
             "Description": "%s · motor %s" % (p.get("design_name", ""), core.ENGINE_VERSION),
             "CreationDate": time.strftime("%Y-%m-%d")}
@@ -340,7 +340,7 @@ def export_stl(opts, part="MACETA"):
         if nm == part:
             name = "%s_%s.stl" % (p["model_id"], nm)
             path = os.path.join(os.environ.get("TMPDIR", "/tmp"), name)
-            core.write_stl(path, V, F, name="Eden3D (c) Yoel Almiron - uso personal")
+            core.write_stl(path, V, F, name="El Motorcito (c) Yoel Almiron - uso personal")
             with open(path, "rb") as fh:
                 data = fh.read()
             try:

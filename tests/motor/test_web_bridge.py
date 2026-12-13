@@ -69,14 +69,14 @@ def test_3mf_con_autoria():
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         model = z.read("3D/3dmodel.model").decode("utf-8")
     assert model.count("<object ") == 2
-    assert 'name="Copyright"' in model and "Eden3D" in model and "uso personal" in model
+    assert 'name="Copyright"' in model and '<metadata name="Designer">El Motorcito</metadata>' in model and "uso personal" in model
 
 
 @pytest.mark.spec("WEB-008", "LIC-002")
 def test_stl_con_autoria():
     name, data = eden_web.export_stl(OPTS, "MACETA")
     assert name == "Eden3D-ROMBO-S-AUTORRIEGO-HOJAS_MACETA.stl"
-    assert b"Eden3D" in data[:80]
+    assert data[:80].startswith(b"El Motorcito")
     n = int.from_bytes(data[80:84], "little")
     assert len(data) == 84 + 50 * n and n > 1000
 

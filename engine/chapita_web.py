@@ -20,7 +20,7 @@ import topper_core as tc
 import cotizador
 
 VERSION = "1.0.0"
-LICENSE_NOTE = ("© TecnoBear — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
+LICENSE_NOTE = ("© El Motorcito — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
                 "Prohibida la venta o redistribución del archivo.")
 
 
@@ -84,7 +84,7 @@ def export_stl(opts, pieza="CHAPITA"):
             name = "%s_%s.stl" % (_sku(o), nombre)
             from eden_core import write_stl
             path = _tmp(name)
-            write_stl(path, V, F, name="TecnoBear Chapita (c) Yoel Almiron - uso personal")
+            write_stl(path, V, F, name="El Motorcito Chapita (c) Yoel Almiron - uso personal")
             with open(path, "rb") as fh:
                 data = fh.read()
             os.remove(path)
@@ -112,8 +112,8 @@ def export_3mf(opts):
     r = cc.construir(o)
     r["opciones"] = cc.opciones(o)
     sku = _sku(o)
-    meta = {"Title": sku, "Designer": "TecnoBear", "Copyright": "© TecnoBear — Yoel Almirón.",
-            "LicenseTerms": LICENSE_NOTE, "Application": "TecnoBear Chapitas %s" % VERSION,
+    meta = {"Title": sku, "Designer": "El Motorcito", "Copyright": "© El Motorcito — Yoel Almirón.",
+            "LicenseTerms": LICENSE_NOTE, "Application": "El Motorcito Chapitas %s" % VERSION,
             "CreationDate": time.strftime("%Y-%m-%d")}
     allv = [v for _, V, _ in r["piezas"] for v in V]
     cx = (min(v[0] for v in allv) + max(v[0] for v in allv)) / 2.0

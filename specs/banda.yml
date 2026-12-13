@@ -41,7 +41,7 @@ specs:
       disco es un objeto con sus partes disco y letras) y un ZIP con un STL por pieza y un LEEME.
     criterio: >
       El 3MF se llama Banda-<TEXTO>-<largo>cm.3mf, tiene tantos ítems como cuentas y los
-      metadatos de licencia de TecnoBear; el ZIP trae Disco_<letra>.stl y Disco_<letra>_letras.stl
+      metadatos de licencia de El Motorcito; el ZIP trae Disco_<letra>.stl y Disco_<letra>_letras.stl
       por cada letra distinta, Corazon.stl, Pelotita.stl (binarios) y un LEEME.txt con las cantidades.
     prioridad: media
     nivel: motor
