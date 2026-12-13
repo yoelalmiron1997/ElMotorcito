@@ -1108,7 +1108,9 @@ def test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas(browser, base_url
 
 def solo_el_documento(route):
     """Deja pasar el HTML y corta todo lo demás (scripts, estilos, fuentes, imágenes, el motor y el visor).
-    Los casos de abajo miran el <head> y el script de tema, que viven en el documento: no necesitan que arranque nada."""
+    Los casos de abajo miran el <head> y el script de tema, que viven en el documento: no necesitan que arranque nada.
+    Lo que hacen los scripts externos (theme.js: el botón de tema, setTheme y el theme-color que actualiza) no se ve
+    acá porque están cortados: lo cubre test_modo_claro_y_oscuro."""
     if route.request.resource_type == "document":
         route.continue_()
     else:

@@ -8,6 +8,8 @@ import os
 import pytest
 import yaml
 
+from web_helpers import CONTRASTE
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 UI, MONO = "Plus Jakarta Sans", "JetBrains Mono"
 
@@ -26,39 +28,14 @@ def rgb(hexa):
     return "rgb(%d, %d, %d)" % tuple(int(hexa[i:i + 2], 16) for i in (1, 3, 5))
 
 
-# Contraste de todo texto visible dentro de `raiz`: el color del texto contra el fondo que se ve
-# (se compone con los fondos de los ancestros; los degradés suaves se leen por lo que tienen debajo).
-CONTRASTE = """(raiz) => {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 1;
-  const cx = cv.getContext('2d', { willReadFrequently: true });
-  const rgba = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1);
-    const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
-  const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
-    return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
-  const fondo = (el) => { const capas = [];
-    for (let e = el; e; e = e.parentElement) { const a = rgba(getComputedStyle(e).backgroundColor); if (a[3] > 0) capas.push(a);
-      if (a[3] === 1) break; }
-    let base = [255, 255, 255]; for (const a of capas.reverse()) base = base.map((v, i) => a[i] * a[3] + v * (1 - a[3]));
-    return base; };
-  const r = raiz instanceof Element ? raiz : document.querySelector(raiz);
-  const els = [r, ...r.querySelectorAll('*')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
-    && e.getClientRects().length && !e.closest('.tb-sr, svg, [hidden]') && getComputedStyle(e).visibility !== 'hidden');
-  let min = 99, peor = '';
-  for (const e of els) { const cs = getComputedStyle(e); const f = fondo(e); const t = rgba(cs.color).map((v, i) => i < 3 ? v * rgba(cs.color)[3] + f[i] * (1 - rgba(cs.color)[3]) : v);
-    const a = lum(t), b = lum(f); const k = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
-    if (k < min) { min = k; peor = e.className + ' | ' + e.textContent.trim().slice(0, 30); } }
-  return { min, peor, n: els.length };
-}"""
-
-
-def abrir(browser, base_url, ancho, reducido=False):
+def abrir(browser, base_url, ancho, reducido=False, rol="visitante"):
     ctx = browser.new_context(viewport={"width": ancho, "height": 900 if ancho > 600 else 844}, color_scheme="light",
                               reduced_motion="reduce" if reducido else "no-preference")
-    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'visitante'};")
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: '%s', email: '%s@ejemplo.test'};" % (rol, rol))
     page = ctx.new_page()
     page.route("**/*.webp", lambda r: r.abort())
     page.goto(base_url + "index.html")
-    page.wait_for_selector("[data-testid=btn-ingresar]")
+    page.wait_for_selector("[data-testid=btn-ingresar]" if rol == "visitante" else "[data-testid=btn-cuenta]")
     page.wait_for_selector("[data-testid=tool-macetas]")
     # sin transiciones ni apariciones: se lee el color final y no uno intermedio
     page.evaluate("""() => { document.head.insertAdjacentHTML('beforeend',
@@ -96,7 +73,8 @@ def test_colores_y_tipografias_de_la_marca(browser, base_url):
         assert estilo(page, ".tb-plan", "backgroundColor") == rgb(c["panel"]), tema
         foco = page.evaluate("() => { const s = getComputedStyle(document.activeElement); return [s.outlineStyle, s.outlineWidth, s.outlineColor] }")
         assert foco == ["solid", "2px", rgb(c["focus"])], (tema, foco)
-    for sel in ("body", ".tb-hero h1", ".tb-sec-cab h2", ".tb-card h3", ".tb-btn", ".tb-marca-txt", ".tb-plan h3", ".tb-pie-col h2"):
+    for sel in ("body", ".tb-hero h1", ".tb-sec-cab h2", ".tb-card h3", ".tb-btn", ".tb-marca-txt", ".tb-plan h3", ".tb-pie-col h2",
+                "#tb-q", ".tb-filtro", ".tb-pie-nota", ".tb-plan-tag"):          # el buscador y los filtros no heredan la fuente solos
         assert UI in estilo(page, sel, "fontFamily"), sel
         assert estilo(page, sel, "textTransform") == "none", sel
     assert "Barlow" not in page.evaluate("[...document.fonts].map(f => f.family).join()")
@@ -141,6 +119,12 @@ def test_contraste_aa_en_la_portada_a_1360(browser, base_url, tema):
         assert r["min"] >= 4.5, (tema, nombre, r)
 
     medir("pagina", "body")
+    medir("buscador", ".tb-buscar")                                  # el texto de ejemplo del campo (placeholder)
+    medir("anillo", ".tb-dial")                                      # el nombre en el anillo del logo (SVG)
+    page.locator("#tb-q").fill("zzzz")                               # sin resultados: "No hay herramientas con esa búsqueda"
+    page.wait_for_selector("[data-testid=sin-resultados]", state="visible")
+    medir("sin-resultados", "[data-testid=sin-resultados]")
+    page.locator("#tb-q").fill("")
     # mouse encima y apretado
     for nombre, sel in (("cta", "[data-testid=cta-explorar]"), ("tutoriales", "[data-testid=cta-tutoriales]"),
                         ("indice", "[data-testid=indice-macetas]"), ("filtro", "[data-testid=filtro-impresion]"),
@@ -205,4 +189,34 @@ def test_celular_390_sin_desborde_ni_solapes_y_con_movimiento_reducido(browser, 
     ctx.close()
     ctx, page = abrir(browser, base_url, 1360)
     assert estilo(page, "[data-testid=logo-hero]", "animationName") != "none", "sin preferencia, el logo flota"
+    ctx.close()
+
+
+@pytest.mark.spec("IDV-008")
+@pytest.mark.parametrize("rol", ["usuario", "pro", "admin"])
+def test_menu_de_cuenta_y_etiquetas_de_rol_se_leen_y_calidad_va_centrada(browser, base_url, rol):
+    """Con sesión: la etiqueta del rol y el menú de la cuenta llegan a 4,5:1 en los dos temas; y en el menú del
+    celular el enlace "Calidad" (solo admin) queda centrado en su renglón, como los demás."""
+    ctx, page = abrir(browser, base_url, 1360, rol=rol)
+    page.locator("[data-testid=btn-cuenta]").click()
+    page.wait_for_selector("[data-testid=menu-cuenta]", state="visible")
+    for tema in ("light", "dark"):
+        poner_tema(page, tema)
+        r = page.evaluate(CONTRASTE, "[data-testid=menu-cuenta]")
+        assert r["n"] >= 4 and r["min"] >= 4.5, (tema, rol, r)
+        assert page.locator("[data-testid=rol]").count() == 1
+        r = page.evaluate(CONTRASTE, "[data-testid=rol]")
+        assert r["n"] == 1 and r["min"] >= 4.5, (tema, rol, "etiqueta del rol", r)
+    page.keyboard.press("Escape")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.locator("[data-testid=btn-menu]").click()
+    enlace = page.locator("[data-testid=link-calidad]")
+    assert enlace.is_visible() == (rol == "admin"), rol
+    if rol == "admin":
+        m = enlace.evaluate("""(a) => { const r = document.createRange(); r.selectNodeContents(a);
+            const t = r.getBoundingClientRect(), b = a.getBoundingClientRect();
+            return { arriba: t.top - b.top, abajo: b.bottom - t.bottom, alto: b.height, display: getComputedStyle(a).display }; }""")
+        assert m["alto"] >= 50, m
+        # el renglón lleva 1 px de filete abajo: centrado es hasta 4 px de diferencia; pegado arriba son 0 contra ~30
+        assert m["arriba"] >= 8 and abs(m["arriba"] - m["abajo"]) <= 4, ("Calidad pegado arriba del renglón", m)
     ctx.close()
