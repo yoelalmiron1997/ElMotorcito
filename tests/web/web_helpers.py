@@ -77,9 +77,11 @@ def wait_sopa(page, before):
 # Contraste de todo texto visible dentro de `raiz` (un selector o un elemento): el color del texto contra el fondo
 # que se ve (se compone con los fondos de los ancestros y su opacidad; los degradés suaves se leen por lo que
 # tienen debajo). Mide también el texto de ejemplo de los campos vacíos (placeholder) y el de los dibujos SVG
-# (fill). Deja afuera lo deshabilitado (como WCAG), las <option> (las dibuja el sistema), lo que no se ve y
-# lo que solo lee un lector de pantalla (.tb-sr). Devuelve {min, peor, n, bajos}.
-CONTRASTE = """(raiz) => {
+# (fill). Deja afuera las <option> (las dibuja el sistema), lo que no se ve y lo que solo lee un lector de pantalla
+# (.tb-sr). Lo deshabilitado se mide, salvo que se pida otra cosa: el argumento puede ser [raiz, True] para dejarlo
+# afuera, como WCAG (lo hace test_contraste_paginas). Devuelve {min, peor, n, bajos}.
+CONTRASTE = """(arg) => {
+  const raiz = Array.isArray(arg) ? arg[0] : arg, sinDeshabilitados = Array.isArray(arg) && arg[1];
   const cv = document.createElement('canvas'); cv.width = cv.height = 1;
   const cx = cv.getContext('2d', { willReadFrequently: true });
   const rgba = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1);
@@ -95,7 +97,7 @@ CONTRASTE = """(raiz) => {
   const r = raiz instanceof Element ? raiz : document.querySelector(raiz);
   const pone = (e) => e.matches('input, textarea') && e.placeholder && !e.value;
   const els = [r, ...r.querySelectorAll('*')].filter((e) => ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || pone(e))
-    && e.getClientRects().length && !e.closest('.tb-sr, [hidden], option, optgroup, script, style, canvas, :disabled')
+    && e.getClientRects().length && !e.closest('.tb-sr, [hidden], option, optgroup, script, style, canvas' + (sinDeshabilitados ? ', :disabled' : ''))
     && getComputedStyle(e).visibility !== 'hidden');
   let min = 99, peor = ''; const bajos = [];
   for (const e of els) {

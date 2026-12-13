@@ -72,7 +72,7 @@ def tema(page, t):
 
 
 def medir(page, donde, raiz):
-    r = page.evaluate(CONTRASTE, raiz)
+    r = page.evaluate(CONTRASTE, [raiz, True])                            # sin lo deshabilitado
     assert r["n"] > 0, (donde, "no hay texto que medir en " + str(raiz))
     assert r["min"] >= MINIMO_TEXTO, (donde, r["bajos"])
     return r["min"]
@@ -148,7 +148,7 @@ def test_el_ingreso_y_el_aviso_de_error_se_leen_en_los_dos_temas(browser, base_u
     page.evaluate("document.querySelector('[data-testid=login-msg]').textContent = 'No pudimos ingresar'")
     for t in ("light", "dark"):
         tema(page, t)
-        r = page.evaluate(CONTRASTE, "dialog[open] .modal-box")
+        r = page.evaluate(CONTRASTE, ["dialog[open] .modal-box", True])
         assert r["n"] >= 8 and r["min"] >= MINIMO_TEXTO, (t, r)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (t, "scroll horizontal")
     ctx.close()
