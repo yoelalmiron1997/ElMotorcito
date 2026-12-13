@@ -16,7 +16,7 @@ specs:
       una impresión") y las capas con cambio de color se ven; sin errores en la consola.
     prioridad: alta
     nivel: web
-    estado: pendiente
+    estado: activa
   - id: NAV-008
     titulo: La página de las bolitas se lee y entra en el celular
     descripcion: >
@@ -28,4 +28,4 @@ specs:
       vista la agranda y Escape la devuelve.
     prioridad: media
     nivel: web
-    estado: pendiente
+    estado: activa
