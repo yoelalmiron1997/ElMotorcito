@@ -146,8 +146,12 @@ specs:
       sobre claro y el acento sobre tinta. Ningún color del PDF queda como número suelto en el código. Armados
       con server/pdf.mjs, los dos PDF traen el encabezado "El Motorcito · Guía de uso" (la guía) y el pie
       "El Motorcito · <SKU> · © 2026 El Motorcito — Yoel Almirón.", ni TecnoBear ni Eden3D fuera del SKU, el
-      SKU y los textos con tildes y eñes bien escritos, y todos sus colores de relleno, trazo y letra son de
-      PDF_MARCA (más el negro inicial de jsPDF) y están los seis.
+      SKU y los textos con tildes y eñes bien escritos. Cada color está donde va: sobre la banda, texto claro o
+      celeste; sobre el papel, tinta, gris o azul; rellenos de tinta solo en la banda y de celeste solo en su
+      franja; todo trazo (marco de la foto incluido) es de línea; y están los seis. Cada página trae un pie con el
+      SKU y el copyright enteros, en letra normal, que entra antes del número de página con cualquier SKU (si no
+      entra en un renglón, sin la repetición de El Motorcito o en dos renglones) y no pisa el contenido; y un
+      título nunca queda solo al pie de una página. En CI, sin Node el test falla en vez de saltearse.
     prioridad: media
     nivel: web
     estado: activa

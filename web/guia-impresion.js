@@ -2,7 +2,7 @@
 // PDF Premium con las consideraciones de impresión de cada motor (mate, sopa, topper):
 // el render de la pieza, sus datos y cómo imprimirla, para tenerla a mano o mandarla al
 // cliente. (Las macetas tienen su propia guía: guia.js.)
-import { loadJsPDF, PDF_MARCA } from "./guia.js";
+import { loadJsPDF, PDF_MARCA, armarPie, dibujarPie } from "./guia.js";
 
 // Los colores son los de guia.js (PDF_MARCA = tema claro de DESIGN.md)
 const { tinta: TINTA, gris: GRIS, azul: AZUL, linea: LINEA, claro: CLARO, acento: ACENTO } = PDF_MARCA;
@@ -159,12 +159,10 @@ export async function pdfConsideraciones(motor, summary, { foto, numero } = {}) 
   const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
   const W = 210, M = 16, CW = W - 2 * M;
   let y = 0, page = 1;
-  const pie = () => {
-    doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...GRIS);
-    doc.text(clean(`El Motorcito · ${summary.sku} · © 2026 El Motorcito — Yoel Almirón. Uso personal y para tus clientes.`), M, 290);
-    doc.text(String(page), W - M, 290, { align: "right" });
-  };
-  const necesita = (h) => { if (y + h > 280) { pie(); doc.addPage(); page++; y = 18; } };
+  const datosPie = armarPie(doc, clean(summary.sku), "© 2026 El Motorcito — Yoel Almirón. Uso personal y para tus clientes.", M, W);
+  const LIMITE = 280 - datosPie.alto;
+  const pie = () => dibujarPie(doc, datosPie, page, M, W, GRIS);
+  const necesita = (h) => { if (y + h > LIMITE) { pie(); doc.addPage(); page++; y = 18; } };
   // encabezado
   doc.setFillColor(...TINTA); doc.rect(0, 0, W, 30, "F");
   doc.setFillColor(...ACENTO); doc.rect(0, 30, W, 1.2, "F");
@@ -179,8 +177,9 @@ export async function pdfConsideraciones(motor, summary, { foto, numero } = {}) 
     doc.setDrawColor(...LINEA); doc.rect(M, y, iw, ih);
     y += ih + 8;
   }
-  const h2 = (t) => {
-    necesita(14);
+  // `debajo`: alto del primer renglón que sigue al título, para que nunca queden separados
+  const h2 = (t, debajo = 6) => {
+    necesita(14 + debajo);
     doc.setFont("helvetica", "bold"); doc.setFontSize(12.5); doc.setTextColor(...AZUL);
     doc.text(clean(t.toUpperCase()), M, y);
     doc.setDrawColor(...LINEA); doc.line(M, y + 1.8, W - M, y + 1.8);
@@ -198,7 +197,8 @@ export async function pdfConsideraciones(motor, summary, { foto, numero } = {}) 
   }
   y += 3;
   for (const [titulo, items] of C.secciones) {
-    h2(titulo);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+    h2(titulo, doc.splitTextToSize(clean(items[0]), CW - 7).length * 4.6 + 2);
     for (const t of items) {
       const lineas = doc.splitTextToSize(clean(t), CW - 7);
       necesita(lineas.length * 4.6 + 2);
