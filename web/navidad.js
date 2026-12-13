@@ -111,7 +111,7 @@ function pintarVer(s) {
   const sel = $("ver");
   const antes = sel.value;
   sel.innerHTML = (s.nombres || []).map((n, k) =>
-    `<option value="${k}">${esc(n.nombre)}${n.cantidad > 1 ? ` (×${n.cantidad})` : ""}</option>`).join("");
+    `<option value="${k}">${esc(n.nombre === "-" ? "Lisa (sin texto)" : n.nombre)}${n.cantidad > 1 ? ` (×${n.cantidad})` : ""}</option>`).join("");
   sel.value = String(Math.min(+antes || 0, Math.max(0, (s.nombres || []).length - 1)));
   if (s.ver !== undefined) sel.value = String(s.ver);
   sel.disabled = !(s.nombres || []).length;
@@ -154,10 +154,8 @@ function cambiarCantidad(k, delta) {
   // se parte de lo que ya se tocó (varios clics antes de que el motor termine suman todos)
   const lista = state.cantidades || (state.cantidades = state.summary.nombres.map((n) => ({ ...n })));
   lista[k].cantidad = Math.max(1, Math.min(99, lista[k].cantidad + delta));
-  // un guion es una bolita sin texto y el motor la llama "Lisa": se vuelve a escribir como guion
-  const antes = $("nombres").value.split("\n").map((r) => r.trim()).filter(Boolean);
-  const sinTexto = (i) => antes.length === lista.length && /^-(\s|$)/.test(antes[i]) && lista[i].nombre === "Lisa";
-  $("nombres").value = lista.map((n, i) => { const t = sinTexto(i) ? "-" : n.nombre; return n.cantidad > 1 ? `${t} x${n.cantidad}` : t; }).join("\n");
+  // una bolita sin texto va como "-" en la lista (el motor la llama «Lisa» en el resto)
+  $("nombres").value = lista.map((n) => n.cantidad > 1 ? `${n.nombre} x${n.cantidad}` : n.nombre).join("\n");
   // se ve al instante; el motor recalcula un momento después (varios toques seguidos, un solo cálculo)
   const out = document.querySelector(`[data-testid=cant-${k}]`);
   if (out) out.textContent = lista[k].cantidad;
@@ -329,6 +327,7 @@ async function download(kind) {
     setStatus("Error: " + e.message, "err");
   } finally {
     setBusy(false);
+    if (pendingBuild) { pendingBuild = false; build(); }       // un cambio que llegó durante la descarga
   }
 }
 

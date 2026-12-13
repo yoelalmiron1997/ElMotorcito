@@ -87,11 +87,22 @@ def test_bolitas_en_la_web(browser, base_url):
     pg.locator(T % "menos-0").click()
     esperar(pg, b)
     assert pg.locator(T % "inp-nombres").input_value() == "Lucas x2\nSofía\n-"
-    # deshacer restaura lo último que cambió (la holgura de recién ya no: el último paso fue la cantidad)
+    # una bolita sin texto («Lisa») sigue sin texto al tocar − y +: en la lista queda el guion
+    assert "Lisa" in pg.locator(T % "por-diseno").inner_text()
+    b = pg.evaluate(W + ".builds")
+    pg.locator(T % "mas-2").click()
+    esperar(pg, b)
+    assert pg.locator(T % "inp-nombres").input_value() == "Lucas x2\nSofía\n- x2"
+    assert pg.evaluate(W + ".summary.nombres[2].nombre") == "-" and pg.evaluate(W + ".summary.total") == 5
+    b = pg.evaluate(W + ".builds")
+    pg.locator(T % "menos-2").click()
+    esperar(pg, b)
+    assert pg.locator(T % "inp-nombres").input_value() == "Lucas x2\nSofía\n-"
+    # deshacer restaura el paso anterior (el de la Lisa con +)
     b = pg.evaluate(W + ".builds")
     pg.locator(T % "btn-deshacer").click()
     esperar(pg, b)
-    assert pg.locator(T % "inp-nombres").input_value() == "Lucas x3\nSofía\n-"
+    assert pg.locator(T % "inp-nombres").input_value() == "Lucas x2\nSofía\n- x2"
     # tanda chica: las dos vistas y los archivos
     b = pg.evaluate(W + ".builds")
     pg.locator(T % "inp-nombres").fill("Lucas x2\nSofía")
@@ -108,7 +119,7 @@ def test_bolitas_en_la_web(browser, base_url):
     esperar(pg, b)
     with pg.expect_download(timeout=READY_MS) as dl:
         pg.locator(T % "btn-3mf").click()
-    assert dl.value.suggested_filename.endswith(".3mf")
+    assert dl.value.suggested_filename.endswith((".3mf", ".zip"))   # varias placas: un zip con un 3MF por placa
     with pg.expect_download(timeout=READY_MS) as dl:
         pg.locator(T % "btn-stl").click()
     assert dl.value.suggested_filename.endswith((".stl", ".zip"))
