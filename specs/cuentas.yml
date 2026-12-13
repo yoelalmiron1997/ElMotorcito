@@ -194,3 +194,30 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+  - id: CUE-015
+    titulo: La lista de herramientas del feedback coincide con las publicadas y con la base
+    descripcion: >
+      El desplegable de herramienta del feedback (web/feedback.js) ofrece "General" más cada
+      generador de web/herramientas.js, y la base (los dos check de public.feedback en
+      supabase/esquema.sql) acepta exactamente esa lista. Si un generador falta en alguno de los
+      tres lados, un usuario no puede elegirlo o la base le rechaza el feedback.
+    criterio: >
+      La lista de web/feedback.js, la de los dos check de supabase/esquema.sql y la de
+      web/herramientas.js más "general" son el mismo conjunto; si se publica un generador nuevo
+      sin sumarlo al feedback y a la base, el test falla.
+    prioridad: alta
+    nivel: motor
+    estado: activa
+  - id: CUE-016
+    titulo: Cada generador abre el feedback con su herramienta preseleccionada
+    descripcion: >
+      Desde la página de cada generador (banda, llaveros y medallas incluidos) el botón
+      "Feedback" abre el formulario con esa herramienta elegida, y lo que se publica queda
+      etiquetado con ella.
+    criterio: >
+      Desde banda.html, llaveros.html y medallas.html el desplegable de herramienta viene con
+      banda, llaveros y medallas; al publicar una idea aparece arriba de la lista con el nombre
+      visible de esa herramienta; sin errores en la consola.
+    prioridad: alta
+    nivel: web
+    estado: activa

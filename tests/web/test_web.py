@@ -1019,3 +1019,27 @@ def test_feedback_de_la_comunidad(browser, base_url):
     assert page.locator(T % "fb-resolver").inner_text() == "Reabrir"
     assert not page.console_errors, page.console_errors
     page.context.close()
+
+
+@pytest.mark.spec("CUE-016")
+@pytest.mark.parametrize("pagina,herramienta,etiqueta", [
+    ("banda.html", "banda", "Banda de recibida"),
+    ("llaveros.html", "llaveros", "Llaveros con nombre"),
+    ("medallas.html", "medallas", "Medallas"),
+])
+def test_feedback_viene_con_la_herramienta_del_generador(browser, base_url, pagina, herramienta, etiqueta):
+    page = _con_cuenta(browser, base_url, "usuario", path=pagina)
+    page.locator(T % "btn-cuenta").click()
+    page.locator(T % "btn-perfil").click()
+    page.locator(T % "perfil-nombre").fill("Yoel")
+    page.locator(T % "perfil-guardar").click()
+    page.locator(T % "btn-feedback").click()
+    assert page.locator(T % "feedback").is_visible()
+    assert page.locator(T % "fb-herramienta").input_value() == herramienta       # preseleccionada
+    page.locator(T % "fb-tipo-idea").click()
+    page.locator(T % "fb-texto").fill("Me gustaría poder cambiar la tipografía.")
+    page.locator(T % "fb-enviar").click()
+    page.wait_for_function("document.querySelectorAll('[data-testid=fb-item]').length === 1")
+    assert etiqueta in page.locator(T % "fb-item").nth(0).inner_text()
+    assert not page.console_errors, page.console_errors
+    page.context.close()
