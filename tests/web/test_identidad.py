@@ -32,6 +32,8 @@ def _rgb(hexa):
 @pytest.mark.spec("IDV-004")
 def test_lamina_de_marca(browser, base_url):
     esperado = _colores_design()
+    with open(DESIGN, encoding="utf-8") as f:
+        tipografia = yaml.safe_load(f.read().replace("\r\n", "\n").split("---\n", 2)[1])["typography"]
     pedidos = []
     page = open_app(browser, base_url, viewport=(1280, 900), path="marca/")
     page.on("request", lambda r: pedidos.append(r.url))
@@ -63,12 +65,46 @@ def test_lamina_de_marca(browser, base_url):
                 assert f["color"] == _rgb(valor), "%s %s: calculado %s, DESIGN.md %s" % (
                     testid, f["token"], f["color"], valor)
 
+            # Todas las muestras se ven (no hay una paleta oculta con los colores bien puestos).
+            ocultas = muestras.evaluate_all("""els => els.filter(e => {
+                const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+                return r.width < 20 || r.height < 20 || s.visibility !== 'visible' || s.display === 'none'
+            }).map(e => e.dataset.token)""")
+            assert not ocultas, "muestras que no se ven en %s: %s" % (testid, ocultas)
+
             tipos = cont.locator('[data-testid="marca-tipografias"]')
             assert tipos.is_visible()
+            # Un ejemplo por estilo de typography, con su familia, su tamaño y cifras tabulares en Mono.
+            ejemplos = tipos.evaluate_all("""els => els.flatMap(b => [...b.querySelectorAll('.t')].map(e => {
+                const s = getComputedStyle(e), r = e.getBoundingClientRect();
+                return {estilo: [...e.classList].find(c => c.startsWith('t-')).slice(2),
+                        texto: e.textContent.trim().length, visible: r.width > 0 && r.height > 0,
+                        familia: s.fontFamily, tam: s.fontSize, tnum: s.fontFeatureSettings}
+            }))""")
+            assert {e["estilo"] for e in ejemplos} == set(tipografia), [e["estilo"] for e in ejemplos]
+            for e in ejemplos:
+                datos = tipografia[e["estilo"]]
+                assert e["texto"] > 0 and e["visible"], "ejemplo vacío u oculto: " + e["estilo"]
+                primera = e["familia"].split(",")[0].strip().strip('"\'')
+                assert primera == datos["fontFamily"].split(",")[0].strip(), (e["estilo"], e["familia"])
+                assert e["tam"] == datos["fontSize"], (e["estilo"], e["tam"])
+                if e["estilo"].startswith("label-"):
+                    assert "tnum" in e["tnum"], (e["estilo"], e["tnum"])
             for ejemplo in ("marca-ejemplo-boton", "marca-ejemplo-tarjeta", "marca-ejemplo-barra"):
                 assert cont.locator('[data-testid="%s"]' % ejemplo).is_visible(), (testid, ejemplo)
 
             # El botón primario fijado en pressed lleva el texto on-primary del tema.
+            def estilo(estado, prop):
+                return cont.locator('[data-testid="marca-ejemplo-boton"] button[data-estado="%s"]' % estado).evaluate(
+                    "e => getComputedStyle(e)." + prop)
+            colores = esperado[tema]
+            assert estilo("reposo", "backgroundColor") == _rgb(colores["primary"])
+            assert estilo("hover", "backgroundColor") == _rgb(colores["primary-hover"])
+            assert estilo("hover", "backgroundColor") != estilo("reposo", "backgroundColor")
+            assert estilo("foco", "outlineStyle") == "solid"
+            assert estilo("foco", "outlineWidth") == "2px"
+            assert estilo("foco", "outlineColor") == _rgb(colores["focus"])
+            assert estilo("reposo", "outlineStyle") in ("none", "hidden")
             boton = cont.locator('[data-testid="marca-ejemplo-boton"] button[data-estado="pressed"]')
             assert boton.count() == 1
             assert boton.evaluate("e => getComputedStyle(e).color") == _rgb(esperado[tema]["on-primary"])
