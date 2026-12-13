@@ -57,6 +57,8 @@ def abrir(browser, base_url, pagina):
     if pagina in CON_MOTOR:
         n = CON_MOTOR[pagina]
         page.wait_for_function("() => window.%s && window.%s.builds >= 1 && !window.%s.busy" % (n, n, n), timeout=READY_MS)
+        # la pantalla de carga se desvanece y sale del DOM un rato después del primer resultado: mientras tanto su título mide contraste 1
+        page.wait_for_selector("[data-testid=carga]", state="detached", timeout=READY_MS)
     elif pagina == "index.html":
         page.wait_for_selector("[data-testid=tool-macetas]")
     if pagina != "licencia.html":

@@ -29,6 +29,7 @@ def abrir(browser, base_url, ancho=1280, alto=900, **kw):
     pg.on("pageerror", lambda e: errores.append(str(e)))
     pg.goto(base_url + "navidad.html")
     pg.wait_for_function(W + " && " + W + ".builds >= 1 && !" + W + ".busy && window.__historial.pasos >= 1", timeout=READY_MS)
+    pg.wait_for_selector("[data-testid=carga]", state="detached", timeout=READY_MS)      # la pantalla de carga ya salió del DOM
     return ctx, pg, errores
 
 
