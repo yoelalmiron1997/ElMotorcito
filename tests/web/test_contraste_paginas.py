@@ -36,7 +36,8 @@ FOCO = r"""() => {
   let f = [255, 255, 255]; for (const a of capas.reverse()) f = f.map((v, i) => a[i] * a[3] + v * (1 - a[3]));
   const sombra = (s.boxShadow.match(/^(rgba?\([^)]*\)|color\([^)]*\))/) || [])[1];
   const caja = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0 ? s.outlineColor : sombra || 'rgba(0, 0, 0, 0)';
-  const c = rgba(caja), a = lum(c), b = lum(f);
+  // un anillo transparente no se ve: se mezcla con el fondo (alfa 0 = el fondo, 1:1) en vez de leerlo como negro
+  const c0 = rgba(caja), c = c0.slice(0, 3).map((v, i) => v * c0[3] + f[i] * (1 - c0[3])), a = lum(c), b = lum(f);
   return { k: (Math.max(a, b) + .05) / (Math.min(a, b) + .05), que: e.tagName + ' ' + String(e.className).slice(0, 30) };
 }"""
 

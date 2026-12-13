@@ -325,9 +325,11 @@ claro y oscuro a la vez: [web/marca/index.html](web/marca/index.html). Las varia
 
 Dos guardas de la batería cuidan que la marca no se ensucie (`tests/motor/test_guardas_marca.py`): ningún color de
 interfaz fuera de `web/tokens.css` (lo único que se permite está en la tabla `EXCEPCIONES`, con su motivo: la pieza
-3D, el visor, el botón de Google y las imágenes de perfil) y el nombre TecnoBear solo en los enlaces a las redes, la
+3D, el visor, el botón de Google y las paletas de las imágenes de perfil) y el nombre TecnoBear solo en los enlaces a las redes, la
 clave del cotizador y el copyright. `tests/web/test_contraste_paginas.py` mide el contraste (AA) de las 14 páginas
-en los dos temas y que ninguna desborde a 390 px.
+en los dos temas y que ninguna desborde a 390 px. Las esquinas son las de `DESIGN.md` (4, 8 y 12 px y la píldora, desde
+`--radius-*` de `web/tokens.css`, sin recortes en diagonal) y `tests/web/test_esquinas.py` mira lo pintado: el anillo de
+foco entero en los botones principales y ningún texto metido en una esquina.
 
 ## Calidad: specs → tests → tablero
 
