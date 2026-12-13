@@ -8,12 +8,15 @@ specs:
       pasan el verde lima de la marca vieja al azul de El Motorcito en el cartel, la esquina y,
       en macetas, el ícono de capas. El producto no cambia. La herramienta
       tools/miniaturas_recolorear.py parte siempre de los originales en git y deja las regiones
-      y la huella de cada original en tools/marca/miniaturas.json.
+      y la huella (del original recomprimido, sin recolorear) en tools/marca/miniaturas.json.
     criterio: >
       Dentro de las regiones del JSON no queda ningún píxel a menos de 22 niveles de #C5F05B en
-      cada canal (y los originales sí lo tenían); fuera de ellas, la media de cada celda de una
-      grilla de 16x9 difiere 2 niveles o menos de la huella del original; cada archivo conserva
-      el tamaño del original y el peso total no pasa de +20 %.
+      cada canal (y los originales sí tenían más de 50). Fuera de ellas, la media de cada celda de
+      una grilla de 16x9, calculada solo con los píxeles a más de 8 px de las regiones (sobre
+      1200 px; proporcional en las _600), difiere 1,5 niveles o menos de la huella del original
+      recomprimido con los mismos ajustes y sin recolorear; las celdas con menos de 15 % de
+      píxeles afuera no se comparan y se comparan al menos 120 de 144. Cada archivo conserva el
+      tamaño del original y el peso total no pasa de +20 %.
     prioridad: media
     nivel: web
     estado: activa

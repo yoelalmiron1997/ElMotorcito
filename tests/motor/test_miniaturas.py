@@ -14,11 +14,11 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CARPETA = os.path.join(ROOT, "web", "assets", "herramientas", "miniaturas")
 CERCA = 22          # niveles por canal
-# Niveles de diferencia de la media de cada celda. Solo recomprimir ya mueve la media hasta 2 niveles
-# en las de 1200 y hasta 4 en las _600 (el paso RGB-YUV de WebP, medido con Pillow en las 20 sin
-# recolorear nada): el diseño decia 2 para todas; un recoloreo que se escapa mueve la celda decenas.
-TOLERANCIA = {"": 2.5, "_600": 4.5}
-MARGEN = 40         # px sobre 1200 que se dejan de lado alrededor de las regiones
+# Niveles de diferencia de la media de cada celda contra la huella (del original recomprimido, sin
+# recolorear). Con eso el ruido de WebP queda fuera: las 20 buenas dan menos de 1 y un escape o un
+# cambio de brillo de 3 niveles ya lo ve.
+TOLERANCIA = 1.5
+MINIMO_COMPARADAS = 120   # de 144 celdas; las que tienen casi todo en una region no se comparan
 TOPE_PESO = 1.20
 
 _spec = importlib.util.spec_from_file_location(
@@ -68,20 +68,18 @@ def test_fuera_de_las_regiones_es_el_mismo_producto(nombre):
     h, w, _ = rgb.shape
     info = CFG["huellas"][nombre]
     assert [w, h] == info["tam"]
-    zona = np.logical_or.reduce(herramienta.zonas(_region(nombre), w, h, margen=MARGEN))
-    cols, filas = CFG["grilla"]
-    huella = np.array(info["huella"])
+    # Misma cuenta que la huella: solo los pixeles a mas de 8 px de las regiones de cada celda.
+    fuera = herramienta.fuera_de_regiones(_region(nombre), w, h)
+    obtenida = herramienta.huella(rgb, CFG["grilla"], fuera)
     comparadas = 0
-    for j in range(filas):
-        for i in range(cols):
-            sl = (slice(j * h // filas, (j + 1) * h // filas), slice(i * w // cols, (i + 1) * w // cols))
-            if zona[sl].any():
-                continue
-            comparadas += 1
-            media = rgb[sl].reshape(-1, 3).mean(axis=0)
-            dif = np.abs(media - huella[j * cols + i]).max()
-            assert dif <= TOLERANCIA["_600" if nombre.endswith("_600") else ""], "celda %d,%d de %s: difiere %.1f niveles" % (i, j, nombre, dif)
-    assert comparadas >= cols * filas // 2
+    for k, (media, esperada) in enumerate(zip(obtenida, info["huella"])):
+        assert (media is None) == (esperada is None), "celda %d de %s: no se compara en una y si en otra" % (k, nombre)
+        if esperada is None:
+            continue    # casi toda la celda es region: se saltea a proposito
+        comparadas += 1
+        dif = np.abs(np.array(media) - np.array(esperada)).max()
+        assert dif <= TOLERANCIA, "celda %d de %s: difiere %.2f niveles" % (k, nombre, dif)
+    assert comparadas >= MINIMO_COMPARADAS, "%s: solo %d celdas comparadas" % (nombre, comparadas)
 
 
 @pytest.mark.spec("MIN-001")

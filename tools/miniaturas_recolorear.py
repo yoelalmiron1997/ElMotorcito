@@ -11,7 +11,7 @@ herramientas (web/assets/herramientas/miniaturas/*.webp), sin tocar los producto
     del archivo que hay en disco: se puede repetir sin acumular recolores;
   * recolorea solo dentro de las regiones del JSON (cartel, esquina y, en macetas, el icono de
     capas), con coordenadas sobre 1200x675 (las _600 usan la mitad);
-  * guarda en el JSON la huella de cada original (media de cada celda de una grilla de 16x9) que
+  * guarda en el JSON la huella de cada original (media de cada celda de una grilla de 16x9, solo con los pixeles a mas de 8 px de las regiones, sobre el original recomprimido sin recolorear) que
     usa tests/motor/test_miniaturas.py para comprobar que fuera de las regiones no cambio nada.
 
 Usa Pillow y numpy (requirements-dev.txt). No corre en el CI: se corre a mano si cambia una foto
@@ -159,6 +159,7 @@ def recolorear(rgb, reg):
         tt = y / LUZ_ESQUINA
         col = np.where(tt[..., None] <= 1, AZUL_ESQUINA * tt[..., None],
                        AZUL_ESQUINA + (255 - AZUL_ESQUINA) * np.minimum(1, (tt[..., None] - 1) * 0.8))
+        # Los numeros de abajo (0,55, 32/40, 0,3/0,5, el radio 3) se ajustaron a ojo, mirando las 20.
         # cuanto lima hay: por el exceso de verde sobre el rojo y, en la madera, por el tono amarillado
         lima = np.maximum(np.clip((G - 0.80 * R) / (240 - 0.80 * 197), 0, 1),
                           0.55 * np.clip((tono - 32) / 40, 0, 1) * ss(0.3, 0.5, sat))
@@ -185,15 +186,29 @@ def a_imagen(m):
     return Image.fromarray(np.clip(np.rint(m), 0, 255).astype(np.uint8), "RGB")
 
 
-def huella(rgb, celdas):
-    """Media de cada celda de una grilla (columnas, filas), canal por canal, a 0,1."""
+MARGEN_HUELLA = 8       # px (sobre 1200) que se dejan de lado alrededor de las regiones
+MINIMO_FUERA = 0.15     # una celda con menos de esta fraccion de pixeles afuera no se compara
+
+
+def fuera_de_regiones(reg, w, h):
+    """Pixeles a mas de MARGEN_HUELLA de cualquier region."""
+    return ~np.logical_or.reduce(zonas(reg, w, h, MARGEN_HUELLA))
+
+
+def huella(rgb, celdas, fuera):
+    """Media de cada celda de una grilla (columnas, filas), canal por canal, a 0,1, solo con los
+    pixeles de fuera. Una celda con menos de MINIMO_FUERA afuera da None: no se compara."""
     cols, filas = celdas
     h, w, _ = rgb.shape
     out = []
     for j in range(filas):
         for i in range(cols):
-            c = rgb[j * h // filas:(j + 1) * h // filas, i * w // cols:(i + 1) * w // cols]
-            out.append([round(float(v), 1) for v in c.reshape(-1, 3).mean(axis=0)])
+            sl = (slice(j * h // filas, (j + 1) * h // filas), slice(i * w // cols, (i + 1) * w // cols))
+            m = fuera[sl]
+            if m.mean() < MINIMO_FUERA:
+                out.append(None)
+            else:
+                out.append([round(float(v), 1) for v in rgb[sl][m].mean(axis=0)])
     return out
 
 
@@ -213,8 +228,11 @@ def procesar(cfg, nombre, reg, carpeta=None, escribir=True):
     rgb = decodificar(datos)
     out, _ = recolorear(rgb, reg)
     nuevo = codificar(a_imagen(out))
+    # La huella sale del original recomprimido con los mismos ajustes, sin recolorear: asi el ruido
+    # propio de WebP (el paso RGB-YUV) no cuenta como cambio.
+    recomprimido = decodificar(codificar(a_imagen(rgb)))
     info = {"bytes": len(datos), "tam": [rgb.shape[1], rgb.shape[0]],
-            "huella": huella(rgb, cfg["grilla"]),
+            "huella": huella(recomprimido, cfg["grilla"], fuera_de_regiones(reg, rgb.shape[1], rgb.shape[0])),
             "lima": int((cerca_de_lima(rgb) & np.logical_or.reduce(zonas(reg, rgb.shape[1], rgb.shape[0]))).sum())}
     if escribir:
         with open(os.path.join(RAIZ, CARPETA, nombre + ".webp"), "wb") as f:
