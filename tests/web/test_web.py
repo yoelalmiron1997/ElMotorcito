@@ -752,8 +752,20 @@ def test_herramientas_con_el_encabezado_nuevo(browser, base_url):
         ctx.close()
 
 
+# una entrada por herramienta: cada recorrido de abajo corre un caso por herramienta (y reparte en shards)
+ESTADOS = {"macetas.html": "__eden", "mate.html": "__mate", "sopa.html": "__sopa", "topper.html": "__topper",
+           "chapita.html": "__chapita", "trofeo.html": "__trofeo", "banda.html": "__banda", "llaveros.html": "__llaveros",
+           "medallas.html": "__medallas"}
+ESTADOS_PREMIUM = {k: v for k, v in ESTADOS.items() if k not in ("llaveros.html", "medallas.html")}
+VISORES = {"macetas.html": "__edenViewer", "mate.html": "__mateViewer", "sopa.html": "__sopaViewer",
+           "topper.html": "__topperViewer", "chapita.html": "__chapitaViewer",
+           "trofeo.html": "__trofeoViewer", "banda.html": "__bandaViewer",
+           "llaveros.html": "__llaverosViewer", "medallas.html": "__medallasViewer"}
+
+
 @pytest.mark.spec("WEB-015")
-def test_pantalla_de_carga_de_cada_motor(browser, base_url):
+@pytest.mark.parametrize("path,st", list(ESTADOS.items()), ids=list(ESTADOS))
+def test_pantalla_de_carga_de_cada_motor(browser, base_url, path, st):
     # la pantalla puede durar muy poco: se anota cómo era en el momento en que aparece
     espia = """
       window.__carga = null;
@@ -767,65 +779,59 @@ def test_pantalla_de_carga_de_cada_motor(browser, base_url):
         obs.disconnect();
       }).observe(document, { childList: true, subtree: true });
     """
-    estados = {"macetas.html": "__eden", "mate.html": "__mate", "sopa.html": "__sopa", "topper.html": "__topper",
-               "chapita.html": "__chapita", "trofeo.html": "__trofeo", "banda.html": "__banda", "llaveros.html": "__llaveros",
-               "medallas.html": "__medallas"}
-    for path, st in estados.items():
-        ctx = browser.new_context(viewport={"width": 1280, "height": 800})
-        ctx.add_init_script(espia)
-        page = ctx.new_page()
-        errores = []
-        page.on("pageerror", lambda e: errores.append(str(e)))
-        page.goto(base_url + path)
-        page.wait_for_function("window.__carga", timeout=60_000)   # con la máquina cargada tarda
-        c = page.evaluate("window.__carga")
-        assert c["pieza"] == 1 and c["cabezal"] == 1 and c["barra"] == 1, (path, c)
-        assert c["punteros"] == "none", (path, c)          # no bloquea clics
-        assert c["titulo"] <= 1, (path, c)                 # sólo la impresora y la barra (texto para lectores)
-        page.wait_for_function("window.%s && window.%s.builds >= 1" % (st, st), timeout=READY_MS)
-        # se va sola: se desvanece (carga-lista) y se saca del visor
-        page.wait_for_function("!document.querySelector('[data-testid=carga]:not(.carga-lista)')", timeout=10_000)
-        assert not errores, (path, errores)
-        ctx.close()
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    ctx.add_init_script(espia)
+    page = ctx.new_page()
+    errores = []
+    page.on("pageerror", lambda e: errores.append(str(e)))
+    page.goto(base_url + path)
+    page.wait_for_function("window.__carga", timeout=60_000)   # con la máquina cargada tarda
+    c = page.evaluate("window.__carga")
+    assert c["pieza"] == 1 and c["cabezal"] == 1 and c["barra"] == 1, (path, c)
+    assert c["punteros"] == "none", (path, c)          # no bloquea clics
+    assert c["titulo"] <= 1, (path, c)                 # sólo la impresora y la barra (texto para lectores)
+    page.wait_for_function("window.%s && window.%s.builds >= 1" % (st, st), timeout=READY_MS)
+    # se va sola: se desvanece (carga-lista) y se saca del visor
+    page.wait_for_function("!document.querySelector('[data-testid=carga]:not(.carga-lista)')", timeout=10_000)
+    assert not errores, (path, errores)
+    ctx.close()
 
 
 @pytest.mark.spec("WEB-016")
-def test_render_y_pdf_solo_premium(browser, base_url):
-    estados = {"macetas.html": "__eden", "mate.html": "__mate", "sopa.html": "__sopa", "topper.html": "__topper",
-               "chapita.html": "__chapita", "trofeo.html": "__trofeo", "banda.html": "__banda"}
-    for path, st in estados.items():
-        # cuenta gratis: candado "Pro" y aviso, sin descargas
-        page = open_app(browser, base_url, role="usuario", path=path)
-        page.wait_for_function("window.%s && window.%s.builds >= 1 && !window.%s.busy" % (st, st, st), timeout=READY_MS)
-        bajadas = []
-        page.on("download", lambda d: bajadas.append(d))
-        for btn in ("btn-foto", "btn-pdf"):
-            b = page.locator(T % btn)
-            assert b.locator(".badge-pro").is_visible(), (path, btn)
-            b.click()
-            dlg = page.locator(T % "premium")
-            assert dlg.is_visible(), (path, btn)
-            assert page.locator(T % "premium-quiero").get_attribute("href") == "https://www.instagram.com/tecnobearr/"
-            dlg.locator("[data-close]").click()
-        page.wait_for_timeout(500)
-        assert not bajadas, path
-        page.context.close()
-        # cuenta Pro: foto y PDF
-        page = open_app(browser, base_url, role="pro", path=path)
-        page.wait_for_function("window.%s && window.%s.builds >= 1 && !window.%s.busy" % (st, st, st), timeout=READY_MS)
-        assert not page.locator(T % "btn-foto" + " .badge-pro").is_visible()
+@pytest.mark.parametrize("path,st", list(ESTADOS_PREMIUM.items()), ids=list(ESTADOS_PREMIUM))
+def test_render_y_pdf_solo_premium(browser, base_url, path, st):
+    # cuenta gratis: candado "Pro" y aviso, sin descargas
+    page = open_app(browser, base_url, role="usuario", path=path)
+    page.wait_for_function("window.%s && window.%s.builds >= 1 && !window.%s.busy" % (st, st, st), timeout=READY_MS)
+    bajadas = []
+    page.on("download", lambda d: bajadas.append(d))
+    for btn in ("btn-foto", "btn-pdf"):
+        b = page.locator(T % btn)
+        assert b.locator(".badge-pro").is_visible(), (path, btn)
+        b.click()
+        dlg = page.locator(T % "premium")
+        assert dlg.is_visible(), (path, btn)
+        assert page.locator(T % "premium-quiero").get_attribute("href") == "https://www.instagram.com/tecnobearr/"
+        dlg.locator("[data-close]").click()
+    page.wait_for_timeout(500)
+    assert not bajadas, path
+    page.context.close()
+    # cuenta Pro: foto y PDF
+    page = open_app(browser, base_url, role="pro", path=path)
+    page.wait_for_function("window.%s && window.%s.builds >= 1 && !window.%s.busy" % (st, st, st), timeout=READY_MS)
+    assert not page.locator(T % "btn-foto" + " .badge-pro").is_visible()
+    with page.expect_download(timeout=READY_MS) as dl:
+        page.locator(T % "btn-foto").click()
+    assert dl.value.suggested_filename.endswith(".png")
+    if path != "macetas.html":                     # la guía de las macetas tiene su test (WEB-009)
         with page.expect_download(timeout=READY_MS) as dl:
-            page.locator(T % "btn-foto").click()
-        assert dl.value.suggested_filename.endswith(".png")
-        if path != "macetas.html":                     # la guía de las macetas tiene su test (WEB-009)
-            with page.expect_download(timeout=READY_MS) as dl:
-                page.locator(T % "btn-pdf").click()
-            sku = page.evaluate("window.%s.summary.sku" % st)
-            assert dl.value.suggested_filename == sku + "_consideraciones.pdf"
-            data = open(dl.value.path(), "rb").read()
-            assert data[:5] == b"%PDF-" and b"/Subtype /Image" in data
-        assert not page.console_errors, (path, page.console_errors)
-        page.context.close()
+            page.locator(T % "btn-pdf").click()
+        sku = page.evaluate("window.%s.summary.sku" % st)
+        assert dl.value.suggested_filename == sku + "_consideraciones.pdf"
+        data = open(dl.value.path(), "rb").read()
+        assert data[:5] == b"%PDF-" and b"/Subtype /Image" in data
+    assert not page.console_errors, (path, page.console_errors)
+    page.context.close()
 
 
 @pytest.mark.spec("CUE-006")
@@ -863,38 +869,31 @@ def test_perfil_con_foto(browser, base_url, tmp_path):
 
 
 @pytest.mark.spec("WEB-017")
-def test_vista_desde_todos_los_angulos(browser, base_url):
-    estados = {"macetas.html": "__eden", "mate.html": "__mate", "sopa.html": "__sopa", "topper.html": "__topper",
-               "chapita.html": "__chapita", "trofeo.html": "__trofeo", "banda.html": "__banda", "llaveros.html": "__llaveros",
-               "medallas.html": "__medallas"}
-    visor = {"macetas.html": "__edenViewer", "mate.html": "__mateViewer", "sopa.html": "__sopaViewer",
-             "topper.html": "__topperViewer", "chapita.html": "__chapitaViewer",
-             "trofeo.html": "__trofeoViewer", "banda.html": "__bandaViewer",
-             "llaveros.html": "__llaverosViewer", "medallas.html": "__medallasViewer"}
-    for path, st in estados.items():
-        page = open_app(browser, base_url, role="sin-cuentas", path=path)
-        page.wait_for_function("window.%s && window.%s.builds >= 1 && !window.%s.busy" % (st, st, st), timeout=READY_MS)
-        V = "window." + visor[path]
-        assert page.evaluate("!!%s" % V), path
-        # cubo de orientación (6 caras) + ⌂ (vista inicial) + 360°
-        assert page.locator(T % "vistas" + " button").count() == 8, path
-        assert page.locator(T % "cubo-vista" + " .cara").count() == 6, path
-        assert page.evaluate("%s.controls.maxPolarAngle" % V) >= 3.14, path
-        page.locator(T % "vista-abajo").dispatch_event("click")         # (las caras de atrás no se tocan)
-        page.wait_for_function("!%s.vuelo" % V, timeout=10_000)
-        page.wait_for_timeout(200)
-        assert page.evaluate("%s.camera.position.y < 0 && %s.stats.desdeAbajo" % (V, V)), path
-        assert not page.evaluate("%s.ground.visible || (%s.sceneGroup && %s.sceneGroup.visible)" % (V, V, V)), path
-        page.locator(T % "vista-arriba").dispatch_event("click")
-        page.wait_for_function("!%s.vuelo" % V, timeout=10_000)
-        page.wait_for_timeout(200)
-        assert page.evaluate("!%s.stats.desdeAbajo && %s.camera.position.y > %s.controls.target.y" % (V, V, V)), path
-        page.locator(T % "vista-girar").click()
-        assert page.evaluate("%s.controls.autoRotate" % V) and page.locator(T % "vista-girar").get_attribute("aria-pressed") == "true"
-        page.locator(T % "vista-girar").click()
-        assert not page.evaluate("%s.controls.autoRotate" % V)
-        assert not page.console_errors, (path, page.console_errors)
-        page.context.close()
+@pytest.mark.parametrize("path,st,visor", [(p, ESTADOS[p], VISORES[p]) for p in ESTADOS], ids=list(ESTADOS))
+def test_vista_desde_todos_los_angulos(browser, base_url, path, st, visor):
+    page = open_app(browser, base_url, role="sin-cuentas", path=path)
+    page.wait_for_function("window.%s && window.%s.builds >= 1 && !window.%s.busy" % (st, st, st), timeout=READY_MS)
+    V = "window." + visor
+    assert page.evaluate("!!%s" % V), path
+    # cubo de orientación (6 caras) + ⌂ (vista inicial) + 360°
+    assert page.locator(T % "vistas" + " button").count() == 8, path
+    assert page.locator(T % "cubo-vista" + " .cara").count() == 6, path
+    assert page.evaluate("%s.controls.maxPolarAngle" % V) >= 3.14, path
+    page.locator(T % "vista-abajo").dispatch_event("click")         # (las caras de atrás no se tocan)
+    page.wait_for_function("!%s.vuelo" % V, timeout=10_000)
+    page.wait_for_timeout(200)
+    assert page.evaluate("%s.camera.position.y < 0 && %s.stats.desdeAbajo" % (V, V)), path
+    assert not page.evaluate("%s.ground.visible || (%s.sceneGroup && %s.sceneGroup.visible)" % (V, V, V)), path
+    page.locator(T % "vista-arriba").dispatch_event("click")
+    page.wait_for_function("!%s.vuelo" % V, timeout=10_000)
+    page.wait_for_timeout(200)
+    assert page.evaluate("!%s.stats.desdeAbajo && %s.camera.position.y > %s.controls.target.y" % (V, V, V)), path
+    page.locator(T % "vista-girar").click()
+    assert page.evaluate("%s.controls.autoRotate" % V) and page.locator(T % "vista-girar").get_attribute("aria-pressed") == "true"
+    page.locator(T % "vista-girar").click()
+    assert not page.evaluate("%s.controls.autoRotate" % V)
+    assert not page.console_errors, (path, page.console_errors)
+    page.context.close()
 
 
 def _con_cuenta(browser, base_url, role, path="", seed=None):
