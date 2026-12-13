@@ -2,18 +2,24 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <script>try{var t=localStorage.getItem("tb-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#041527">
+  <script>var t;try{t=localStorage.getItem("tb-tema")}catch(e){}t=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;for(var m=document.querySelectorAll('meta[name=theme-color]'),i=0;i<m.length;i++)m[i].content=t==="dark"?"#041527":"#F7F9FB"</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Administración · TecnoBear</title>
+  <title>Administración · El Motorcito</title>
   <meta name="robots" content="noindex">
-  <link rel="icon" href="assets/marca/logo-tecnobear.svg" type="image/svg+xml">
+  <meta name="description" content="Administración de El Motorcito: usuarios, planes y cobertura de la marca en cada pieza.">
+  <meta name="copyright" content="© El Motorcito — Yoel Almirón. Todos los derechos reservados.">
+  <link rel="icon" href="assets/marca/favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/marca/elmotorcito-favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="admin">
   <header class="top">
-    <a class="brand" href="./" aria-label="Herramientas de TecnoBear">
-      <img class="brand-logo" src="assets/marca/logo-tecnobear.svg" alt="" width="36" height="36"><span class="brand-tb">TecnoBear</span><span class="brand-sub">Administración</span><span class="role role-admin">Admin</span>
+    <a class="brand" href="./" aria-label="Herramientas de El Motorcito">
+      <span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub">Administración</span><span class="role role-admin">Admin</span>
     </a>
     <nav class="nav">
       <a href="macetas.html">Generador</a>
@@ -52,7 +58,7 @@
         <p class="muted small">Arma cada diseño con el texto elegido y revisa que las piezas queden cerradas
           (sin agujeros en la malla) y dónde entra la marca. Corre en tu navegador.</p>
         <div class="cov-form">
-          <label>Texto de la marca <input type="text" id="cov-text" maxlength="20" value="TecnoBear" data-testid="cov-texto"></label>
+          <label>Texto de la marca <input type="text" id="cov-text" maxlength="20" value="El Motorcito" data-testid="cov-texto"></label>
           <fieldset class="cov-sizes"><legend>Tamaños</legend><div id="cov-sizes"></div></fieldset>
           <label>Diseños <select id="cov-designs" data-testid="cov-disenos"><option value="">Todos</option></select></label>
           <div class="cov-actions">

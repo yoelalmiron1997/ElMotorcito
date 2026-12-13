@@ -92,7 +92,7 @@ specs:
     estado: activa
   - id: MAT-010
     titulo: La herramienta aparece en el inicio
-    descripcion: El inicio de TecnoBear muestra la tarjeta "Mate con hueco".
+    descripcion: El inicio de El Motorcito muestra la tarjeta "Mate con hueco".
     criterio: >
       La tarjeta tool-mate tiene su imagen y al tocarla abre el pop-up con el link a
       mate.html.

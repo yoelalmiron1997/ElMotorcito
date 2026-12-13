@@ -108,7 +108,7 @@ specs:
   - id: WEB-012
     titulo: Home "Herramientas para crear en 3D"
     descripcion: >
-      La portada presenta las herramientas de TecnoBear para la comunidad de YouTube;
+      La portada presenta las herramientas de El Motorcito para la comunidad de YouTube;
       la tarjeta del generador de macetas abre su pop-up.
     criterio: >
       La portada dice "Herramientas para crear en 3D" y tiene la tarjeta del generador de
@@ -122,32 +122,34 @@ specs:
     titulo: Modo claro y oscuro
     descripcion: >
       Un botón simple en el encabezado de todas las páginas (inicio y herramientas), con
-      la luna en oscuro (el de la marca, por defecto) y el sol en claro; cada toque
-      alterna y se recuerda para la próxima visita.
+      la luna en oscuro y el sol en claro; cada toque alterna y se recuerda para la próxima
+      visita. Quien nunca lo tocó ve el tema de su dispositivo.
     criterio: >
-      Sin elegir nada la página está en oscuro; el botón alterna claro y oscuro y cambia
-      los colores de la página (inicio y herramientas); al recargar se mantiene el elegido.
+      Sin elegir nada la página toma el tema del dispositivo (claro u oscuro); el botón alterna
+      claro y oscuro y cambia los colores de la página (inicio y herramientas); al recargar se
+      mantiene el elegido, aunque el dispositivo esté en el otro tema.
     prioridad: media
     nivel: web
     estado: activa
   - id: WEB-014
     titulo: Inicio industrial con catálogo, buscador y filtros
     descripcion: >
-      Inicio rediseñado (estilo industrial, oscuro, acentos lima): navbar fijo con el logo
-      original quieto, hero con el logo flotando suave (no gira) y las cuatro herramientas,
+      Inicio rediseñado (estilo industrial, en claro y oscuro): navbar fijo con el logo
+      de la marca quieto, hero con el logo flotando suave (no gira) y las cuatro herramientas,
       catálogo con buscador y filtros por categoría, beneficios, planes Gratis y Premium
       y footer con YouTube e Instagram; las páginas de las herramientas usan el mismo
       encabezado y estilo; responsive sin scroll horizontal.
     criterio: >
       Las cuatro tarjetas llevan a sus rutas reales (macetas, mate, sopa, topper); el
       buscador (sin tildes) y los filtros funcionan juntos y el contador y el mensaje de
-      "sin resultados" se actualizan; el logo es assets/marca/logo-tecnobear.svg (el original calcado a vector),
+      "sin resultados" se actualizan; el logo es el isotipo de El Motorcito (claro u oscuro según el tema, un elemento
+      marca-iso con background-image),
       ninguno gira, el del navbar está quieto y el del hero flota (nada con movimiento
       reducido); el plan Premium (actualizaciones más directas, sin marca de agua, render y
       PDF con consideraciones, que el gratis no tiene; colecciones, próximamente) lleva a
       Instagram y "Crear cuenta gratis" abre el registro; en 390 px el menú hamburguesa
       abre y cierra y no hay scroll horizontal en 390, 768 y 1440 px (tampoco en las
-      herramientas, que muestran el logo original); el login y el tema siguen andando; sin
+      herramientas, que muestran el logo de la marca); el login y el tema siguen andando; sin
       errores en la consola.
     prioridad: alta
     nivel: web

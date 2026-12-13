@@ -2,13 +2,23 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <script>try{var t=localStorage.getItem("tb-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#041527">
+  <script>var t;try{t=localStorage.getItem("tb-tema")}catch(e){}t=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;for(var m=document.querySelectorAll('meta[name=theme-color]'),i=0;i<m.length;i++)m[i].content=t==="dark"?"#041527":"#F7F9FB"</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chapitas para collares · TecnoBear</title>
+  <title>Chapitas para collares · El Motorcito</title>
   <meta name="description" content="Armá la chapita del collar de tu perro o gato con su nombre, en hueso, gato, corazón y más, y bajala para imprimir en 3D.">
-  <meta name="copyright" content="© TecnoBear — Yoel Almirón. Todos los derechos reservados.">
-  <meta name="theme-color" content="#090E0F">
-  <link rel="icon" href="assets/marca/logo-tecnobear.svg" type="image/svg+xml">
+  <meta name="copyright" content="© El Motorcito — Yoel Almirón. Todos los derechos reservados.">
+  <meta property="og:site_name" content="El Motorcito">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:title" content="Chapitas para collares · El Motorcito">
+  <meta property="og:description" content="Armá la chapita del collar de tu perro o gato con su nombre, en hueso, gato, corazón y más, y bajala para imprimir en 3D.">
+  <meta property="og:image" content="https://yoelalmiron1997.github.io/ElMotorcito/assets/marca/elmotorcito-isotipo-claro-512.png">
+  <link rel="icon" href="assets/marca/favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/marca/elmotorcito-favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="style.css">
   <script>
     // el motor (Python en WebAssembly) empieza a bajar ya, sin esperar a three.js y al resto
@@ -27,8 +37,8 @@
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="./" aria-label="Herramientas de TecnoBear, inicio" data-testid="link-home">
-      <img class="brand-logo" src="assets/marca/logo-tecnobear.svg" alt="" width="36" height="36"><span class="brand-tb">TecnoBear</span><span class="brand-sub">Chapitas para collares</span>
+    <a class="brand" href="./" aria-label="Herramientas de El Motorcito, inicio" data-testid="link-home">
+      <span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub">Chapitas para collares</span>
     </a>
     <nav class="nav">
       <a href="./" class="hide-sm">Inicio</a>
@@ -148,7 +158,7 @@
   </main>
 
   <footer class="foot">
-    <p data-testid="licencia">© 2026 TecnoBear — Yoel Almirón. Todos los derechos reservados.
+    <p data-testid="licencia">© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados.
       Descargas solo para <strong>uso personal</strong>: no se pueden vender ni compartir. <a href="licencia.html">Licencia</a>.</p>
     <p class="muted">Tipografías libres (OFL / Apache) de sus autores · motor de chapitas <span id="engine-v">—</span> · todo corre en tu navegador · <span id="build-id"></span></p>
   </footer>

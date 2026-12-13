@@ -618,27 +618,52 @@ def test_panel_admin(browser, base_url):
 
 
 
-@pytest.mark.spec("WEB-013")
+@pytest.mark.spec("WEB-013", "IDV-006")
 def test_modo_claro_y_oscuro(browser, base_url):
-    page = open_app(browser, base_url, path="")
+    """Sin elegir nada, el tema del dispositivo; el botón alterna, se recuerda y manda sobre el dispositivo."""
+    fondo = lambda page: page.evaluate("getComputedStyle(document.body).backgroundColor")
+    canvas = lambda page: page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--color-canvas').trim()")
+    colores = {}
+    meta = lambda: page.evaluate("[...document.querySelectorAll('meta[name=theme-color]')].map(m => m.content)")
+    for esquema in ("light", "dark"):                    # primera visita: nada guardado
+        page = open_app(browser, base_url, path="", color_scheme=esquema)
+        btn = page.locator(T % "btn-tema")
+        btn.wait_for(state="visible", timeout=10_000)                              # sin pop-up al entrar
+        assert page.evaluate("document.documentElement.dataset.theme") == esquema
+        assert btn.get_attribute("data-tema") == esquema
+        colores[esquema] = fondo(page)
+        page.context.close()
+    assert colores["light"] != colores["dark"]
+    page = open_app(browser, base_url, path="", color_scheme="light")
     btn = page.locator(T % "btn-tema")
-    btn.wait_for(state="visible", timeout=10_000)                                  # sin pop-up al entrar
-    assert btn.is_visible() and btn.get_attribute("data-tema") == "dark"          # oscuro por defecto
-    fondo = lambda: page.evaluate("getComputedStyle(document.body).backgroundColor")
-    oscuro = fondo()
+    btn.wait_for(state="visible", timeout=10_000)
+    assert page.evaluate("localStorage.getItem('tb-tema')") is None, "mirar la página no guarda el tema"
     btn.click()                                                                   # un solo botón: alterna
-    assert page.evaluate("document.documentElement.dataset.theme") == "light"
-    assert btn.get_attribute("data-tema") == "light" and fondo() != oscuro
+    assert page.evaluate("document.documentElement.dataset.theme") == "dark"
+    assert btn.get_attribute("data-tema") == "dark" and fondo(page) == colores["dark"]
+    # la barra del navegador toma el fondo del tema elegido, en las dos metas
+    assert set(meta()) == {canvas(page)} and canvas(page).upper() == "#041527"
     page.reload()
-    assert page.evaluate("document.documentElement.dataset.theme") == "light", "se recuerda"
+    assert page.evaluate("document.documentElement.dataset.theme") == "dark", "se recuerda, aunque el dispositivo sea claro"
+    assert set(meta()) == {"#041527"}, "la barra sale del tema guardado desde la carga, no del dispositivo"
     page.locator(T % "btn-tema").click()
-    assert page.evaluate("document.documentElement.dataset.theme") == "dark" and fondo() == oscuro
-    # en una herramienta, el mismo botón y los mismos colores
+    assert page.evaluate("document.documentElement.dataset.theme") == "light" and fondo(page) == colores["light"]
+    assert set(meta()) == {canvas(page)} and canvas(page).upper() == "#F7F9FB"
+    page.reload()
+    assert set(meta()) == {"#F7F9FB"}, "tras recargar con el tema claro guardado"
+    # en una herramienta, el mismo botón, el mismo tema y los mismos colores
     page.goto(base_url + "sopa.html")
-    assert page.locator(T % "btn-tema").get_attribute("data-tema") == "dark"
-    assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(9, 14, 15)"
+    assert page.locator(T % "btn-tema").get_attribute("data-tema") == "light"
+    assert fondo(page) == colores["light"]
     page.locator(T % "btn-tema").click()
-    assert page.evaluate("getComputedStyle(document.body).backgroundColor") != "rgb(9, 14, 15)"
+    assert fondo(page) == colores["dark"]
+    page.context.close()
+    # un tema guardado de antes manda sobre el del dispositivo
+    page = open_app(browser, base_url, path="", color_scheme="dark")
+    page.evaluate("localStorage.setItem('tb-tema', 'light')")
+    page.reload()
+    assert page.evaluate("document.documentElement.dataset.theme") == "light"
+    assert page.locator(T % "btn-tema").get_attribute("data-tema") == "light" and fondo(page) == colores["light"]
     page.context.close()
 
 
@@ -656,6 +681,15 @@ def test_calidad_solo_admin(browser, base_url):
     page = open_app(browser, base_url, path="")                 # sin cuentas configuradas
     assert not page.locator(T % "link-calidad").is_visible()
     page.context.close()
+
+
+def logo_de(page, selector):
+    """Nombre del archivo del isotipo que muestra el elemento (su background-image calculado)."""
+    return page.locator(selector).evaluate("e => getComputedStyle(e).backgroundImage.replace(/^url\\(\"?|\"?\\)$/g, '').split('/').pop()")
+
+
+def isotipo_del_tema(page):
+    return "elmotorcito-isotipo-%s.svg" % ("oscuro" if page.evaluate("document.documentElement.dataset.theme") == "dark" else "claro")
 
 
 def open_css():
@@ -684,9 +718,10 @@ def test_inicio_catalogo_buscador_y_filtros(browser, base_url):
     page.locator("#tb-limpiar").click()
     assert visibles() == 10 and not page.locator(T % "sin-resultados").is_visible()
     # logo original: no gira; el del navbar quieto y el del hero flota
-    anim = lambda t: page.evaluate("(e) => getComputedStyle(e).animationName", page.locator(T % t).element_handle())
+    anim = lambda t: page.locator(T % t).evaluate("e => getComputedStyle(e).animationName")
     for t in ("logo-nav", "logo-hero"):
-        assert page.locator(T % t).get_attribute("src") == "assets/marca/logo-tecnobear.svg"
+        assert page.locator(T % t).evaluate("e => e.tagName") == "SPAN"
+        assert logo_de(page, T % t) == isotipo_del_tema(page)
     assert anim("logo-nav") == "none" and anim("logo-hero") == "tb-flota"
     assert "rotate(360" not in open_css()
     # planes: Premium por Instagram, "Crear cuenta gratis" abre el registro
@@ -744,8 +779,7 @@ def test_herramientas_con_el_encabezado_nuevo(browser, base_url):
         ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'visitante'};")
         page = ctx.new_page()
         page.goto(base_url + path)
-        logo = page.locator(T % "link-home" + " img")
-        assert logo.get_attribute("src") == "assets/marca/logo-tecnobear.svg", path
+        assert logo_de(page, T % "link-home" + " .marca-iso") == isotipo_del_tema(page), path
         assert page.locator(T % "btn-tema").is_visible() and page.locator(T % "btn-ingresar").is_visible()
         page.wait_for_timeout(300)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), path
@@ -1043,3 +1077,48 @@ def test_feedback_viene_con_la_herramienta_del_generador(browser, base_url, pagi
     assert etiqueta in page.locator(T % "fb-item").nth(0).inner_text()
     assert not page.console_errors, page.console_errors
     page.context.close()
+
+
+PAGINAS_MARCA = ["index.html", "macetas.html", "mate.html", "sopa.html", "topper.html", "chapita.html", "trofeo.html",
+                 "banda.html", "llaveros.html", "medallas.html", "logo.html", "admin.html", "calidad/", "licencia.html"]
+
+
+@pytest.mark.spec("IDV-006", "WEB-014")
+@pytest.mark.parametrize("pagina", PAGINAS_MARCA)
+def test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas(browser, base_url, pagina):
+    """CA1 (logo): cada página muestra el isotipo claro u oscuro según el tema del dispositivo, el nombre en
+    texto al lado y sin scroll horizontal a 390 px. Con el otro tema, el otro archivo."""
+    for esquema, archivo in (("light", "claro"), ("dark", "oscuro")):
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, color_scheme=esquema)
+        ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'visitante'};")
+        page = ctx.new_page()
+        page.goto(base_url + pagina)
+        assert page.evaluate("document.documentElement.dataset.theme") == esquema
+        logo = ".brand-logo.marca-iso" if pagina != "index.html" else "[data-testid=logo-nav]"
+        assert logo_de(page, logo) == "elmotorcito-isotipo-%s.svg" % archivo, (pagina, esquema)
+        assert page.locator(logo).evaluate("e => e.getBoundingClientRect().width") > 20
+        assert page.locator(logo).evaluate("e => getComputedStyle(e).borderRadius") in ("0px", "")
+        nombre = ".tb-marca-txt" if pagina == "index.html" else ".brand-tb"
+        assert page.locator(nombre).first.inner_text() == "El Motorcito"
+        page.wait_for_timeout(300)
+        if pagina != "admin.html":              # admin ya desborda a 390 px: lo arregla el PR 3 del 044 (IDV-007)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (pagina, esquema)
+        ctx.close()
+
+
+@pytest.mark.spec("IDV-006", "WEB-013")
+@pytest.mark.parametrize("pagina", PAGINAS_MARCA)
+@pytest.mark.parametrize("equipo,guardado", [("light", "dark"), ("dark", "light"), ("light", None), ("dark", None)])
+def test_theme_color_sale_del_tema_vigente_desde_la_carga(browser, base_url, pagina, equipo, guardado):
+    """Con el tema guardado distinto al del equipo, la barra del navegador toma el guardado; sin guardado, el del equipo."""
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, color_scheme=equipo)
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'visitante'};")
+    if guardado:
+        ctx.add_init_script("try { localStorage.setItem('tb-tema', '%s') } catch (e) {}" % guardado)
+    page = ctx.new_page()
+    page.goto(base_url + pagina)
+    tema = guardado or equipo
+    assert page.evaluate("document.documentElement.dataset.theme") == tema
+    esperado = "#041527" if tema == "dark" else "#F7F9FB"
+    assert page.evaluate("[...document.querySelectorAll('meta[name=theme-color]')].map(m => m.content)") == [esperado, esperado], (pagina, equipo, guardado)
+    ctx.close()

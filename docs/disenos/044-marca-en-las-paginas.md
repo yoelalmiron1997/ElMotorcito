@@ -153,15 +153,15 @@ Además, en `style.css`:
 
 ### 3.3 Cabecera de cada página (12 páginas, `calidad/index.html` y la plantilla de `licencia.html`)
 
-- **Orden del `<head>`:** charset → script del tema → viewport → `title` y metas → íconos → preload de
+- **Orden del `<head>`:** charset → las dos metas `theme-color` → script del tema → viewport → `title` y metas → íconos → preload de
   Jakarta → `tokens.css` → `style.css` → (`home.css` o `calidad.css`).
 - **Script del tema**, idéntico en las 14 (lo verifica un test):
-  `<script>var t;try{t=localStorage.getItem("tb-tema")}catch(e){}document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"</script>`
+  `<script>var t;try{t=localStorage.getItem("tb-tema")}catch(e){}t=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;for(var m=document.querySelectorAll('meta[name=theme-color]'),i=0;i<m.length;i++)m[i].content=t==="dark"?"#041527":"#F7F9FB"</script>`
 - **Qué pasa con el tema ya elegido:** se respeta. Quien nunca tocó el botón pasa de oscuro fijo al tema
   de su dispositivo. `getTheme()` de `web/theme.js` lee `document.documentElement.dataset.theme`; solo
   `setTheme()` guarda. Si el dispositivo cambia con la página abierta, se ve al recargar.
 - **`theme-color`:** dos `<meta>` con `media="(prefers-color-scheme: light|dark)"` y el HEX de `canvas`.
-  `setTheme()` pone en las dos el `--color-canvas` calculado. El test los compara con `DESIGN.md`.
+  El script del tema pone en las dos, desde la carga, el `canvas` del tema resuelto (por eso las metas van antes del script, y también cubre `licencia.html`); `setTheme()` las actualiza al tocar el botón. El test los compara con `DESIGN.md`.
 - **Título:** `<Herramienta> · El Motorcito`; en la portada, `Herramientas de El Motorcito`. `copyright`,
   pie y `aria-label` dicen El Motorcito.
 - **`og:*`** (hoy no hay ninguno): `og:site_name`, `og:type`, `og:locale` (`es_AR`), `og:title` y
