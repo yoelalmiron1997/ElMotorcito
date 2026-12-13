@@ -15,6 +15,7 @@ paralelo, el CI es el cuello de botella del equipo, y un e2e inestable lo vuelve
 - D4: `test_coleccion_guardar_abrir_y_borrar` se arregla en este encargo.
 - D5 (P5 de la idea, propuesta por el Arquitecto al diseñar, decidida por el dueño): un `.md` dentro de `engine/` o `web/` es parte del producto y corre la batería completa.
 - D6 (P6 de la idea, surgió durante la implementación, decidida por el dueño): PER-005 (`test_la_maceta_por_defecto_arma_rapido`) se estabiliza en este encargo, sin cambiar el límite de producto de 1,5 s.
+- D7 (P7 de la idea, decidida por el dueño el 2026-12-13): `DESIGN.md`, y cualquier `.md` que lean los tests o el armado de la web, corre la batería completa (precisa D1, amplía D5).
 
 **Supuestos (medidos o reportados).**
 - Runners `ubuntu-24.04` estándar; repo público: minutos sin costo, tope de 20 jobs simultáneos por cuenta (documentado por GitHub, no medido).
@@ -65,7 +66,7 @@ cambios (15 s) ──┬── (baterias=false) ── control-docs (~1,5 min)
   sale del mismo SHA y del mismo `package-lock.json`, así que es el mismo sitio que se publica),
   corre su parte y sube `reports/` como artefacto `shard-<suite>-<k>` (`if: always()`, `overwrite: true`).
   Capturas de fallas aparte: `capturas-web-<k>`.
-- **`calidad`**: `needs: [cambios, motor, web]`, `if: ${{ !cancelled() && needs.cambios.outputs.baterias == 'true' }}`.
+- **`calidad`**: `needs: [cambios, motor, web]`, `if: ${{ !cancelled() && needs.cambios.outputs.baterias != 'false' }}` (los shards, igual; ver 3.5 por qué `!= 'false'`).
   Baja `shard-*` con `merge-multiple: true`, arma `_site`, corre el gate con la **lista explícita** de
   reportes esperados (`reports/motor-{1..2}.json reports/web-{1..6}.json`), sube `reportes-<run_number>`
   (el artefacto combinado de siempre) y, solo en `push` a `main`, el artefacto de Pages. Último paso
@@ -169,12 +170,40 @@ una dependencia. Tampoco se usan acciones de terceros (como `dorny/paths-filter`
 
 1. Evento `push`, `workflow_dispatch` o cualquier otro que no sea `pull_request` → `true` (D2).
 2. `pull_request` con base `main` → `true` (D2: el PR `Mantra-Development` → `main`).
-3. Lista de archivos = `git diff --name-only --no-renames HEAD^1 HEAD` sobre el commit de merge que
+3. Lista de archivos = `git diff --name-only --no-renames -z HEAD^1 HEAD` sobre el commit de merge que
    arma GitHub (checkout con `fetch-depth: 2`; `HEAD^1` es la punta de la base). Así un renombre
-   cuenta origen y destino. Si el comando falla o la lista está vacía → `true`.
+   cuenta origen y destino. Con `-z` (separado por NUL) las rutas salen tal cual, sin las comillas
+   y escapes octales que `core.quotePath` les pone a las rutas con tildes (que si no se clasificarían
+   como código). Si el comando falla o la lista está vacía → `true`.
 4. Es «doc» un archivo que empieza con `docs/` o `Proposals/`, o termina en `.md`; salvo si empieza
-   con `specs/` o `.github/` (D1), o con `engine/` o `web/` (D5).
+   con `specs/` o `.github/` (D1), o con `engine/` o `web/` (D5), o si es uno de los archivos de
+   `MD_DEL_PRODUCTO` (D7).
 5. `false` solo si todos son «doc».
+
+**D7: los `.md` que leen los tests o el armado.** `MD_DEL_PRODUCTO` es una constante explícita en
+`tools/ci_cambios.py`, con rutas exactas desde la raíz; hoy `("DESIGN.md",)` (lo leen
+`tests/motor/test_identidad.py` y `tests/web/test_identidad.py`). `engine/fuentes/*.md`, que copia
+`tools/build_site.py` y leen `test_topper.py` y `test_mate_medallon.py`, ya entra por D5.
+Para que la lista no se desactualice, un test (QA-005) la controla solo, sin `git`:
+- recorre `tests/**/*.py` y `tools/build_site.py` con `ast` y junta los **literales de texto** que
+  son una ruta o un nombre de `.md` (expresión `^[\w./-]+\.md$`); los comentarios no cuentan (la
+  mención a este diseño en `tests/motor/test_gate.py` es un comentario, no una lectura);
+- cada literal se resuelve contra los `.md` del repo (sin `node_modules/` ni `.git/`): con `/`, la
+  ruta exacta; sin `/`, todos los `.md` con ese nombre (ante la duda, de más);
+- cada archivo resuelto tiene que dar `es_doc() == False`; si no, el test falla diciendo qué archivo
+  sumar a `MD_DEL_PRODUCTO`.
+
+Así, quien agregue un test que lea un `.md` nuevo ve el rojo en su propio PR (que no es de solo docs,
+porque toca `tests/`). Además, un caso fijo: `es_doc("DESIGN.md") is False`.
+
+**Las `if:` usan `!= 'false'`**, no `== 'true'`: si `ci_cambios.py` revienta y no escribe la salida,
+las baterías corren (I4). `control-docs` sigue con `== 'false'` (corre solo con un «no» explícito).
+Si `cambios` falla, el paso `Resultado` de `calidad` ya lo pone en rojo.
+
+**`pull_request` sin `edited` (decisión).** Con `edited`, el CI correría cuando un PR cambia de base
+a `main`, pero también en cada edición del título o la descripción, y por `concurrency` cancelaría
+la corrida en curso. No hace falta: la promoción a `main` es siempre un PR **nuevo** (evento
+`opened`, corre todo), y el push a `main` corre todo igual (D2).
 
 Se elige un job que decide y no `paths-ignore`: `paths-ignore` saltearía el workflow entero (no
 habría `equipo_check` ni control de specs, CA2) y no distingue la base `main` (D2).
@@ -272,7 +301,7 @@ pueden usar después sin rediseñar. En este PR solo la usa PER-005 (D6 pide ese
 | Cola de jobs: 8 shards por corrida; con 3 PR a la vez son 24, más que el tope de 20. | Se aceptan unos minutos de cola; `concurrency` ya cancela corridas viejas del mismo PR. Si molesta, bajar web a 5 shards (≈ 8 min de tests). |
 | El arranque de cada shard (setup ≈ 50 s + primer Pyodide en Chromium) no se reparte. | Contado en la estimación (ver «Estimación de reloj» en la parte 4). |
 | `tests/duraciones.json` envejece. | Solo afecta el balance, no la corrección; la línea por shard del resumen avisa. |
-| Un PR de solo docs rompe algo que lee un `.md` (los tests leen `engine/fuentes/LICENCIAS.md`; `build_site.py` copia `web/` entero). | Resuelto por D5: los `.md` de `engine/` y `web/` corren todo. La red de D2 agarra cualquier otro caso en el PR a `main`. |
+| Un PR de solo docs rompe algo que lee un `.md` (los tests leen `DESIGN.md` y `engine/fuentes/LICENCIAS.md`; `build_site.py` copia `web/` y `engine/fuentes/*.md`). | D5 cubre `engine/` y `web/`; D7 cubre `DESIGN.md` y cualquier `.md` que lea un test o el armado, con `MD_DEL_PRODUCTO` y el test que la controla con `ast` (3.5). Lo que se escape (una ruta armada en tiempo de ejecución, sin literal) lo agarra la red de D2 en el PR a `main`. |
 | Re-correr solo los jobs fallidos mezcla artefactos de dos intentos. | Mismo SHA, así que son válidos; `overwrite: true` en cada subida. |
 | PER-005 normalizado tapa una lentitud real del motor. | La calibración no usa `engine/`; el rojo con el motor de antes y con un armado al doble se muestra en el PR 7; `CAL_REF` queda fijo en el test y solo se cambia con medición nueva en el PR que lo toque. |
 | `concurrency` + `!cancelled()`: una corrida cancelada no muestra gate. | Cancelado nunca es verde; el CI que vale es el del SHA final. |
@@ -308,11 +337,11 @@ Specs nuevas en `specs/calidad.yml` (nivel `motor`, prioridad alta). Cada una en
 
 | PR | Qué entra | Specs (ID) | Test automático por criterio | Mostrar el rojo (se rompe a propósito; qué queda en rojo) | Prueba a mano | Modelo |
 |---|---|---|---|---|---|---|
-| 1 `fix/coleccion-inestable` | Arreglo del test (3.7) con la causa explicada en el PR. Solo `tests/web/test_planes.py`. | PLN-002 (sin cambio) | CA10: el propio test en verde en la batería del PR (49031374252) y repetido 15 veces en verde (49031357997, commit temporal revertido). | Rojo aislado (ver la aceptación de abajo): rama sobre `ac35a85` **sin** la espera nueva y con el historial a 10 s → `TimeoutError` de 30 s, la misma falla de la corrida real (49044659866); con la espera, en verde (49031374252). | — | sonnet |
+| 1 `fix/coleccion-inestable` | Arreglo del test (3.7) con la causa explicada en el PR. Solo `tests/web/test_planes.py`. | PLN-002 (sin cambio) | CA10: el propio test en verde en la batería del PR (49031351345) y repetido 15 veces en verde (49031357997, commit temporal revertido). | Rojo aislado (ver la aceptación de abajo): rama sobre `ac35a85` **sin** la espera nueva y con el historial a 10 s → `TimeoutError` de 30 s, la misma falla de la corrida real (49044659866); con la espera, en verde (49031374252). | — | sonnet |
 | 2 `feature/ci-reparto` | `--shard`/`--duraciones` y bloque `reparto` en `conftest.py`; modo `--collect-only` **no** (va en el PR 5); `tools/duraciones.py`; `tests/duraciones.json` generado con la 48993621629; `tests/motor/test_reparto.py`. El workflow no cambia (todo corre `1/1`). | QA-004 | Con ítems de mentira: unión = todo, sin repetidos, mismo resultado dos veces, agrupación por fixture de módulo, test desconocido pesa `resto`, N mayor que las unidades. Uno real: `pytest --collect-only tests/web --shard k/6` para k=1..6 (subproceso) da la colección entera sin repetir. | Hacer que el último shard se saltee su última unidad: `test_reparto` en rojo (falta 1 nodeid). Quitar el agrupado: rojo el caso de fixture de módulo. | Correr local con `--shard 1/2` y `2/2`: los dos `reports/*.json` suman la colección. | **opus** |
 | 3 `feature/ci-gate-reportes` | Reglas nuevas del gate y `suites` agregado por suite (3.3), línea por shard en el resumen. `tools/spec_matrix.py`, `tests/motor/test_gate.py`. Se puede hacer en paralelo con el 2 (usa el formato de 3.2 con reportes armados a mano). | QA-003 (QA-001 sigue) | Un caso por tipo de la tabla de 3.3 (cada uno da `gate: false` con su tipo) + reporte viejo sin `reparto` sigue andando + dos shards completos dan verde + `suites` agrega `web` en una entrada. | Volver a la línea de hoy que solo anota `missing`: rojo el caso `reporte-faltante`. Sacar el control de suma: rojo `reparto-inconsistente`. | Ver en el resumen del CI del PR que el tablero quedó igual. | sonnet |
 | 4 `feature/ci-paralelo` | Workflow de 3.1 sin `cambios` ni `control-docs` (todo PR corre todo): jobs `motor` ×2, `web` ×6, `calidad`, `deploy`; permisos por job; `equipo_check` condicional en `calidad`. Solo `.github/workflows/calidad.yml`. Depende de 2 y 3. | — (QA-003/004 ya activas) | CA1, CA5, CA6, CA7, CA8 en corridas reales del propio PR (links en el PR): reloj < 20 min; totales 709 + 105 y nodeids iguales a la 48993621629; Pages saltado en el PR. | Commits temporales, uno por corrida, después revertidos: (a) el shard web 2 sale con `exit 1` antes de pytest → `web` y `calidad` en rojo con `reporte-faltante`; (b) `timeout-minutes: 1` en el shard web 3 → rojo (shard caído); (c) un `assert False` en un test del motor → rojo con la spec en `falla` (CA7); (d) una spec activa nueva sin tests → rojo `spec-sin-tests` (CA7). La corrida final, limpia, en verde. | Mirar en Actions que los 8 shards corren a la vez. CA8 en `main`: se verifica en la primera promoción (Pages publicado con el tablero de todos los shards). | **opus** |
-| 5 `feature/ci-solo-docs` | `tools/ci_cambios.py`, jobs `cambios` y `control-docs`, modo colección en el plugin y `--solo-coleccion` en el gate; `equipo_check` pasa a `cambios`; README sección «Calidad». Depende de 4. | QA-005, QA-006 | CA2–CA4: tabla de casos de `ci_cambios` (solo `docs/`; `README.md`; `specs/README.md` → todo; `.github/x.md` → todo; `engine/fuentes/LICENCIAS.md` → todo (D5); renombre docs → código; lista vacía; base `main`; `push`; `workflow_dispatch`). QA-006: colección con spec sin tests / test sin spec → rojo; `coleccionado` sin `--solo-coleccion` → rojo `test-sin-correr`. | Sacar la excepción de `specs/`: rojo el caso `specs/README.md`. Sacar la regla de base `main`: rojo el caso D2. En real: PR descartable (borrador, base = rama del PR 5) con solo un `.md` en `docs/` → < 5 min, baterías saltadas; otro con solo `specs/README.md` → batería completa; si `equipo_check.py` ya está, uno con un estado de 61 líneas → `cambios` en rojo. Se cierran sin mergear. | — | sonnet |
+| 5 `feature/ci-solo-docs` | `tools/ci_cambios.py`, jobs `cambios` y `control-docs`, modo colección en el plugin y `--solo-coleccion` en el gate; `equipo_check` pasa a `cambios`; README sección «Calidad». Depende de 4. | QA-005, QA-006 | CA2–CA4: tabla de casos de `ci_cambios` (solo `docs/`; `README.md`; `specs/README.md` → todo; `.github/x.md` → todo; `engine/fuentes/LICENCIAS.md` → todo (D5); `DESIGN.md` → todo (D7); ruta con tildes en `docs/` → doc; `ci_cambios.py` que revienta → baterías corren; renombre docs → código; lista vacía; base `main`; `push`; `workflow_dispatch`). QA-006: colección con spec sin tests / test sin spec → rojo; `coleccionado` sin `--solo-coleccion` → rojo `test-sin-correr`. | Sacar la excepción de `specs/`: rojo el caso `specs/README.md`. Sacar `DESIGN.md` de `MD_DEL_PRODUCTO`: rojo el caso fijo y el control por `ast`. Un test temporal que lea `PRODUCT.md`: rojo el control por `ast` (pide sumarlo). Sacar la regla de base `main`: rojo el caso D2. En real: PR descartable (borrador, base = rama del PR 5) con solo un `.md` en `docs/` → < 5 min, baterías saltadas; otro con solo `specs/README.md` → batería completa; si `equipo_check.py` ya está, uno con un estado de 61 líneas → `cambios` en rojo. Se cierran sin mergear. | — | sonnet |
 | 6 `test/web-por-herramienta` | `@pytest.mark.parametrize` por herramienta en `test_pantalla_de_carga_de_cada_motor` (9), `test_render_y_pdf_solo_premium` (7) y `test_vista_desde_todos_los_angulos` (9), mismos asserts; `tests/duraciones.json` regenerado con su propia corrida. Depende de 4. | WEB-015, WEB-016, WEB-017 (sin cambio) | CA5: el gate ve 709 + 127 y WEB-015/016/017 con todos sus casos verdes. CA9: un caso por herramienta en cada recorrido. | `assert False` temporal solo para `banda.html` en WEB-016: queda en rojo **solo** ese caso y los otros 6 verdes (hoy el loop cortaba en la primera falla). | — | sonnet |
 | 7 `fix/per-005-estable` | Medición normalizada de 3.8: `tests/motor/medir.py` (calibración + intercalado + guarda) y `test_la_maceta_por_defecto_arma_rapido` usándola; `CAL_REF` con su origen; criterio de PER-005 aclarado. Solo tests y `specs/rendimiento.yml`. | PER-005 (mismo ID y límite) | CA11: el test en verde en la batería completa sobre el SHA final del PR (junit con crudo y normalizado), más una corrida de repetición: el test nuevo 100 veces repartido en 5 runners, sin fallas, al lado del viejo con sus fallas contadas; y en verde en el resto del encargo; tests del helper con tiempos de mentira (escala bien, guarda «fuera de rango» en rojo). | Commits temporales, después revertidos: (a) `engine/` de `7a8db5b^` (motor sin la optimización) → PER-005 en rojo; (b) `eden_web.build` llamado dos veces por muestra (motor al doble) → rojo; (c) la versión vieja del test, repetida 20 veces en una corrida, al lado de la nueva repetida 20 veces: se informa cuántas fallan de cada una (la nueva, ninguna). Links a cada corrida. | — | **opus** |
 
@@ -320,7 +349,7 @@ Specs nuevas en `specs/calidad.yml` (nivel `motor`, prioridad alta). Cada una en
 
 **Aceptado en el PR 1 (#52), 2026-12-12.** La fila pedía mostrar el rojo con el `setInterval` del historial estirado a 2 s; medido, a 2 s el rojo no sale siempre, porque la falla es probabilística (depende de que dos armados caigan en el mismo tic). Se acepta en cambio el rojo aislado: una rama sobre `ac35a85` sin la espera nueva y con el historial a 10 s da el `TimeoutError` de 30 s de la falla real (49044659866); con la espera, verde (49031374252); y el test repetido 15 veces, verde (49031357997). Por qué: reproduce la misma falla por la causa explicada y muestra que la espera la evita; es lo que el criterio pedía probar.
 
-**Orden de integración (estado al 2026-12-12).** Ya integrados: 3 (#53) y 7 (#57). Sigue: 1 (#52) → 2 (#56, con `Mantra-Development` mergeada en su rama y CI nuevo sobre ese SHA) → 4 → 5 y 6. Convención: la base se mergea en la rama (sin rebase ni force-push).
+**Orden de integración (estado al 2026-12-13).** Ya integrados: 3 (#53), 7 (#57), 1 (#52), 2 (#56) y 4 (#59). Sigue: 5 (#63, con D7 y los cambios de 3.5) y 6. Convención: ante un conflicto se mergea la base en la rama, sin rebase ni force-push; el SHA nuevo necesita veredicto nuevo (`docs/equipo/README.md`, Reglas).
 1, 2 y 3 se pueden trabajar a la vez (corren con el CI de hoy, ≈ 55 min cada uno). Desde el 4, el
 CI de cada PR baja a ≈ 11 min. Todos los PR tocan algo fuera de D1, así que corren la batería
 completa (CA3). CA4 queda probado por los tests de `ci_cambios` y, en real, por la primera
@@ -332,8 +361,8 @@ promoción `Mantra-Development` → `main` después del PR 5.
 - **README** (PR 5, sección «Calidad: specs → tests → tablero»): el CI corre en paralelo (motor en 2
   partes, web en 6), un PR de solo docs corre solo el chequeo del equipo y el control de specs, y
   `main` y la promoción corren todo. En «Correr en local» se agrega `--shard K/N` como opcional.
-- **Memoria del equipo** (la Coordinadora, después del PR 5): actualizar `docs/equipo/memoria/ci-y-ramas.md`
-  (hoy dice que el CI corre completo en todo PR) con el filtro de docs y la red de D2.
+- **Memoria del equipo:** `docs/equipo/memoria/ci-y-ramas.md` ya cuenta el CI en paralelo y el filtro de docs
+  con D2, D5 y D7 (actualizada con D7, 2026-12-13; vale cuando entra el PR 5).
 - **Aviso al dueño:** CI de un PR de código ≈ 11 min (antes 54); PR de solo docs ≈ 2 min.
 
-**Preguntas al dueño:** ninguna abierta. La de los `.md` del producto quedó decidida como D5 (P5 de la idea) y la de PER-005 como D6 (P6).
+**Preguntas al dueño:** ninguna abierta. La de los `.md` del producto quedó decidida como D5 (P5 de la idea), la de PER-005 como D6 (P6) y la de `DESIGN.md` y los `.md` que leen los tests como D7 (P7).

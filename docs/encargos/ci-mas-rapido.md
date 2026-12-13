@@ -17,6 +17,7 @@ El plugin de trazabilidad (`conftest.py`) escribe un solo JSON por proceso; el g
 - D4: El e2e inestable se arregla en este encargo.
 - D5: Un `.md` dentro de `engine/` o `web/` no es «solo docs»: corre la batería completa.
 - D6: PER-005 (`test_la_maceta_por_defecto_arma_rapido`) se estabiliza en este encargo, sin cambiar el límite de producto.
+- D7: `DESIGN.md`, y cualquier `.md` que lean los tests o el armado de la web, corre la batería completa (precisa D1, amplía D5).
 
 ## Propuesta por etapas
 1. Paralelizar sin cambiar tests: jobs separados para motor y web, shards de e2e, xdist en el

@@ -10,4 +10,4 @@ Lo que ya dice el código o git no va acá. Lo viejo se mueve a `archivo/`.
 - [marca-en-transicion](marca-en-transicion.md) — web publicada en TecnoBear; tokens y logo nuevos listos, los aplica #44.
 
 ## Proceso
-- [ci-y-ramas](ci-y-ramas.md) — el CI corre en PR y en main; a Mantra-Development se entra solo por PR.
+- [ci-y-ramas](ci-y-ramas.md) — CI en paralelo; PR de solo docs con CI corto; main y PR a main corren todo.
