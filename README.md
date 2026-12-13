@@ -329,9 +329,11 @@ y oscuro a la vez: [web/marca/index.html](web/marca/index.html).
    arma la **matriz de trazabilidad** y aplica el **gate**: falla si una spec activa no tiene
    tests, si un test no está atado a una spec, si referencia un ID inexistente, si falta el
    resultado de alguna parte o si algo falla.
-   Un PR de **solo docs** (`docs/`, `Proposals/` y `*.md`, salvo `specs/`, `.github/` y los
-   `.md` de `engine/` y `web/`) saltea las baterías: corre el chequeo de la memoria del equipo
-   y el control de specs por colección, en unos 2 minutos. `main` y el PR hacia `main` corren todo.
+   Un PR de **solo docs** (`docs/`, `Proposals/` y `*.md`) saltea las baterías: corre el chequeo
+   de la memoria del equipo y el control de specs por colección, en unos 2 minutos. Corre la
+   batería completa, aunque sea un `.md`, lo que toca `specs/` o `.github/`, los `.md` de
+   `engine/` y `web/`, `DESIGN.md` y cualquier `.md` que lean los tests o el armado de la web
+   (la lista `MD_DEL_PRODUCTO` de `tools/ci_cambios.py`). `main` y el PR hacia `main` corren todo.
 4. En `main` se publica la web y el tablero de calidad (con historial por versión).
 
 ## Correr en local
