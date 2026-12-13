@@ -88,9 +88,13 @@ def test_colores_y_tipografias_de_la_marca(browser, base_url, pagina):
     assert estilo(page, "body", "fontFamily").startswith('"%s"' % UI)
     assert not [f for f in familias if re.search(r"Barlow|Inter|Segoe", f)], familias
     assert page.evaluate("(f) => document.fonts.load('600 14px \"' + f + '\"').then(r => r.length && r[0].status)", UI) == "loaded"
-    for dato in (".slider output", "[data-testid=k-tests]"):
-        if page.locator(dato).count():
-            assert estilo(page, dato, "fontFamily").startswith('"%s"' % MONO), dato
+    if pagina == "calidad/":                              # el sitio de prueba no trae resultados: un indicador y un ID de muestra
+        page.evaluate("""() => { document.getElementById('kpis').innerHTML =
+            '<div class="kpi"><div class="v">431/433</div></div><span class="id">WEB-001</span>'; }""")
+    datos = [".kpi .v", ".id"] if pagina == "calidad/" else [".slider output"] if page.locator(".slider output").count() else []
+    assert datos or pagina in ("admin.html", "licencia.html"), "las herramientas y calidad muestran datos"
+    for dato in datos:
+        assert estilo(page, dato, "fontFamily").startswith('"%s"' % MONO), dato
     # en el celular entra todo, y el nombre de la marca en un renglón
     page.set_viewport_size({"width": 390, "height": 844})
     page.evaluate("document.documentElement.classList.add('es-admin')")               # el encabezado más cargado
