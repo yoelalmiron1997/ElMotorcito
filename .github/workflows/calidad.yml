@@ -64,18 +64,22 @@ jobs:
 
       # la lista de tests va a un archivo: un caso de test_mate_deco.py trae 700 000 bytes en
       # su id y el log del runner no aguanta esa línea (la primera corrida se colgó ahí)
+      # motor y web por separado, como en las baterías: comparten nombres de archivo
+      # (test_mate.py, test_sopa.py...) y en una sola corrida pytest los confunde
       - name: Colección de tests (sin correrlos)
         run: |
           mkdir -p reports
-          python -m pytest tests/motor tests/web --collect-only -q \
-            --resultados reports/coleccion.json --suite coleccion > reports/coleccion.txt \
-            || { echo "::error::falló la colección"; tail -n 40 reports/coleccion.txt | cut -c1-300; exit 1; }
-          tail -n 3 reports/coleccion.txt | cut -c1-300
+          for s in motor web; do
+            python -m pytest tests/$s --collect-only -q \
+              --resultados reports/coleccion-$s.json --suite $s > reports/coleccion-$s.txt \
+              || { echo "::error::falló la colección de $s"; tail -n 40 reports/coleccion-$s.txt | cut -c1-300; exit 1; }
+            tail -n 1 reports/coleccion-$s.txt | cut -c1-300
+          done
 
       - name: Gate estático de specs
         run: >
           python tools/spec_matrix.py --strict --solo-coleccion
-          --resultados reports/coleccion.json
+          --resultados reports/coleccion-motor.json reports/coleccion-web.json
           --out reports/coleccion-matriz.json --resumen-md "$GITHUB_STEP_SUMMARY"
 
   motor:
