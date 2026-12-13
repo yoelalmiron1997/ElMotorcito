@@ -58,17 +58,24 @@ specs:
       son del mismo origen y a 390 px no hay scroll horizontal.
     prioridad: media
     nivel: web
-    estado: pendiente
+    estado: activa
   - id: IDV-005
     titulo: El logo existe en todas sus variantes y formatos
     descripcion: >
-      A partir del archivo del dueño, el logo de El Motorcito está en web/assets/marca/ en sus
-      variantes (principal, horizontal, isotipo, un color) y formatos de uso (SVG, PNG y
-      favicon), y el isotipo se distingue a 16 px.
+      A partir de los archivos del dueño (tools/marca/originales/), el logo de El Motorcito está
+      en web/assets/marca/ en sus variantes (principal, horizontal, logotipo, isotipo, un color),
+      con versión para fondo claro y para fondo oscuro, y en los formatos de uso (SVG, PNG y
+      favicon). Se recolorea con la tabla "Logo" de DESIGN.md, pero no se redibuja, y el isotipo
+      se distingue a 16 px.
     criterio: >
-      Existen todas las variantes; ningún SVG tiene <text>, <tspan>, <image> ni href a otro
-      origen; hay PNG de 512, 192 y 32 px con canal alfa y favicon.ico con cuadros de 16, 32 y
-      48; el cuadro de 16 tiene entre 15 % y 85 % de píxeles opacos y al menos dos colores.
+      Existen todas las variantes; ningún SVG tiene <text>, <tspan>, <image>, <metadata> ni href a
+      otro origen; hay PNG de 512, 192 y 32 px con canal alfa y favicon.ico con cuadros de 16, 32 y
+      48; el cuadro de 16 tiene entre 15 % y 85 % de píxeles opacos y al menos dos colores. En cada
+      SVG a color, toda forma lleva data-pieza y el color de su pieza en la tabla "Logo" de
+      DESIGN.md para ese fondo, sin ningún otro color; los de un color usan solo #082A4D o solo
+      #FFFFFF; el ícono de pestaña en SVG usa los de claro y, con el navegador en oscuro, los de
+      oscuro; las dos caras del cubo se separan al menos 2:1; y los trazos son los de los originales.
+      Ningún SVG, tampoco los originales, trae metadatos de Adobe (el repo es público).
     prioridad: media
     nivel: web
-    estado: pendiente
+    estado: activa
