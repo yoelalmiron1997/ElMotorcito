@@ -1,0 +1,60 @@
+{
+ "base": "71074dc",
+ "opciones": {
+  "macetas.html": {
+   "color": {"opciones":[["#ece9e2","Blanco"],["#c47052","Terracota"],["#84a078","Salvia"],["#e8aab2","Rosa"],["#80b0de","Celeste"],["#ecc45c","Amarillo"],["#2c2c2c","Negro"],["#d6c4a6","Arena"]],"defecto":"#ece9e2"}
+  },
+  "mate.html": {
+   "color": {"opciones":[["#ece9e2","Blanco"],["#2c2c2c","Negro"],["#1d2a4a","Azul noche"],["#7a1f24","Bordó"],["#c47052","Terracota"],["#d9a441","Dorado"],["#e2742f","Naranja"],["#84a078","Salvia"],["#d6c4a6","Arena"]],"defecto":"#ece9e2"}
+  },
+  "sopa.html": {
+   "color": {"opciones":[["#ece9e2","Blanco"],["#2c2c2c","Negro"],["#1d2a4a","Azul noche"],["#84a078","Salvia"],["#c47052","Terracota"],["#d6c4a6","Arena"]],"defecto":"#ece9e2"},
+   "color-letras": {"opciones":[["#2d4a2a","Verde"],["#2c2c2c","Negro"],["#f4f1ea","Blanco"],["#d9a441","Dorado"],["#c0392b","Rojo"],["#2f6fb3","Azul"]],"defecto":"#2d4a2a"}
+  },
+  "topper.html": {
+   "color": {"opciones":[["#c9b6ec","Lila"],["#f4f1ea","Blanco"],["#d9a441","Dorado"],["#f2a7c3","Rosa"],["#7fc4e8","Celeste"],["#2c2c2c","Negro"]],"defecto":"#c9b6ec"},
+   "color-letras": {"opciones":[["#f4f1ea","Blanco"],["#d9a441","Dorado"],["#2c2c2c","Negro"],["#c0392b","Rojo"],["#c9b6ec","Lila"]],"defecto":"#f4f1ea"}
+  },
+  "chapita.html": {
+   "color": {"opciones":[["#2a5bd7","Azul"],["#3fae5a","Verde"],["#e05a8a","Rosa"],["#7a4fd0","Violeta"],["#f08a24","Naranja"],["#f4f1ea","Blanco"],["#2c2c2c","Negro"]],"defecto":"#2a5bd7"},
+   "color-letras": {"opciones":[["#f4f1ea","Blanco"],["#ffd23f","Amarillo"],["#e04545","Rojo"],["#2c2c2c","Negro"],["#8fd0ff","Celeste"]],"defecto":"#f4f1ea"}
+  },
+  "trofeo.html": {
+   "color": {"opciones":[["#d4a537","Dorado"],["#c4c8cc","Plateado"],["#b8733d","Bronce"],["#e0352b","Rojo"],["#2a5bd7","Azul"],["#a5d63a","Verde lima"],["#f4f1ea","Blanco"],["#2c2c2c","Negro"]],"defecto":"#d4a537"},
+   "color-base": {"opciones":[["#1f1f1f","Negro"],["#b98a5a","Madera"],["#f4f1ea","Blanco"],["#6b7075","Gris"],["#d4a537","Dorado"]],"defecto":"#1f1f1f"},
+   "color-detalle": {"opciones":[["#d4a537","Dorado"],["#c4c8cc","Plateado"],["#f4f1ea","Blanco"],["#2c2c2c","Negro"],["#e0352b","Rojo"]],"defecto":"#d4a537"}
+  },
+  "banda.html": {
+   "c-disco": {"opciones":[["#f4f1ea","Blanco"],["#ffd6e7","Rosa"],["#cfe6ff","Celeste"],["#e8c76a","Dorado"],["#2c2c2c","Negro"]],"defecto":"#f4f1ea"},
+   "c-letras": {"opciones":[["#1d1d1f","Negro"],["#e0457b","Fucsia"],["#c79a2c","Dorado"],["#2a5bd7","Azul"],["#f4f1ea","Blanco"]],"defecto":"#1d1d1f"},
+   "c-corazon": {"opciones":[["#f7a8c4","Rosa"],["#e04545","Rojo"],["#e8c76a","Dorado"],["#8fd0ff","Celeste"],["#b48ce0","Lila"],["#f4f1ea","Blanco"]],"defecto":"#f7a8c4"},
+   "c-pelotita": {"opciones":[["#e0457b","Fucsia"],["#f7a8c4","Rosa"],["#e8c76a","Dorado"],["#2a5bd7","Azul"],["#3fae5a","Verde"],["#f4f1ea","Blanco"]],"defecto":"#e0457b"}
+  },
+  "llaveros.html": {
+   "color": {"opciones":[["#1f3fb0","Azul"],["#d8261f","Rojo"],["#2c2c2c","Negro"],["#f4f1ea","Blanco"],["#3fae5a","Verde"],["#e05a8a","Rosa"],["#7a4fd0","Violeta"]],"defecto":"#1f3fb0"},
+   "color-letras": {"opciones":[["#d8261f","Rojo"],["#1f3fb0","Azul"],["#f4f1ea","Blanco"],["#ffd23f","Amarillo"],["#2c2c2c","Negro"]],"defecto":"#d8261f"}
+  },
+  "medallas.html": {
+   "color": {"opciones":[["#d4a017","Dorado"],["#b9bdc4","Plateado"],["#b06d3b","Bronce"],["#2c2c2c","Negro"],["#f4f1ea","Blanco"],["#1f3fb0","Azul"],["#d8261f","Rojo"]],"defecto":"#d4a017"},
+   "color-letras": {"opciones":[["#d4a017","Dorado"],["#b9bdc4","Plateado"],["#b06d3b","Bronce"],["#2c2c2c","Negro"],["#f4f1ea","Blanco"],["#1f3fb0","Azul"]],"defecto":"#d4a017"}
+  }
+ },
+ "codigo": {
+  "banda.js": ["0xf4f1ea","0x1d1d1f","0xf7a8c4","0xe0457b","0xd9cfc0","0x2e3034"],
+  "banda-escena.js": ["0xb8bcc4","0xe8e1d4","0x5b3f2b","0xefe9df","0x9a9ea6"],
+  "chapita.js": ["0x2a5bd7","0xf4f1ea"],
+  "impresora3d.js": ["#2a2723","0xe9e9e6","0x3a3d42","0xb9bcc0","0x1b1c1f","0x8a7552","0x2d6a5f","0x14302b","0xf2f2f2"],
+  "llavero.js": ["0xd4d7dc"],
+  "llaveros.js": ["0x1f3fb0","0xd8261f"],
+  "logo.js": ["0x888888","#fff"],
+  "mate-cebado.js": ["0xf4f5f7","0xcfe6ee","0xf0c25a","0xff5a1f","0x2c2c2e","0xdff1f7","0x6c7a2c","0x7a8a35","0xc4b77a","0x4d5a1e","0xffffff"],
+  "medallas.js": ["0xd4a017","0xd4a017"],
+  "patitas.js": ["0x9a6a3e"],
+  "slicer.js": ["#2a2c30","0xc8963e","0xb9bec4","0x24262a","0x3a3d42","0xff8a3d","0x9aa1a8"],
+  "sopa.js": ["0x2d4a2a","0x2d4a2a","0xe8562a","#e8562a"],
+  "topper.js": ["0xc9b6ec","0xf4f1ea"],
+  "torta.js": ["0xff5d8f","0xffc93c","0x5ad1e8","0x8be36b","0xb388ff","0xff8a3d","0xffffff","#fbf6ee","#efe6d8","#ffffff","#ffffff","#fffdf8","#efe8dc","#ffffff","#ece4d6","#f3ece0","#2c1810","#4a2a18","#5d3720","#3a2014","#6e4428","#24130b","#1a0e08","#ffffff22","#00000033","#a8361c","#6e1c0e","#d8603c","#7a1f10","#b23a20","#e3ad62","#c98a3e","#f0c27e","#b6762e","#f6d49a","#1d1918","#2f2a28","#2a2524","#141110","#3a2316","#4b2e1c","#2a170d","#1e110a","#e2283c","#b0101f","#f6d36b","#8c0a16","0xf3f0ea","0xd9d4cc","0x8fd3f4","0xf6a5c0","0x2b2b2b","0xffb02e","0xfff6c8","#6b3f26","#5a321d","#6b3f26","#5a321d","0x3a1d10","0xf29bb8","0x5a321d","0xffffff","0x4a2a18","0xffffff","0xe0b44c","#3a2316","#e2c39a","#4a2c1c","#4a2b1b","#5c3823","#3a2014","#6a4129","#2d170c","0xd8a868","#1f1a19","#f2efe8","#3a3330","#0f0c0b","#d6d0c6","#f7f4ee","#1f1a19","#3a3330","#8a8580","0x241e1c","0x1c1412","0xffffff","0x1d1918","0xf8f6f0","0x1d1918","#e9c48b","#8a4a1c","#e9c48b","#fbf3e3","0xfbf3e3","0xffffff","#fffdf8","#f2ece2","0xfffdf8","0x3f9a3a","#fffdf8","#efe8de","0xfffdf8","0x8a0a14","0x5b3b1c","0x3a2014","0x3a2014","0x5c3a22","0x2a160c","0x6b4428"],
+  "trofeo.js": ["0xd4a537","0xd4a537","0x1f1f1f","0xd4a537"],
+  "viewer.js": ["0xfff4e6","0xfff6e8","0x8a7a66","0xfff0d0","0xdcecff","0x9a8a6a","#fffaf0","#f3ead6","#dfd0b2","0xffa860","0xffd2a8","0x5a4636","#ffd9b0","#e9b48a","#8e6550","0xffc98a","0x2a3248","0x14100c","#4a3c2c","#231d17","#0f0d0b","0xfff6e8","0x8a7a66","0xfff1dc","0xdfe8ff","0xffc27a","0xfff6ea","0xece9e2","0xdedad2","0xb9c2c9","0xece9e2","0xd8d2c6","0xc9a46a","0x3f9fd8","0xff7a1a","#fbf6ee","#e3d6c2","0xffffff","#c49a6c","#6b4a2b","0xe9e4da","0xf7f5f0","0xcfe4f5","0xbcd8f0","0x22262b","0x2e5a7a","0x1d4466","0xdedede","0xe46b4f","0x355c7d","0xc06c84","0xf8b195","0x6c5b7b","0x6e4a2e","0x6f8f3a","0x9aa645","0xc9a23c","0x8a6a2c","0x9b968c","0xffffff","#b88a58","#6e4c2a","#c8a374","#5c4026","0xffffff","0x9aa1a8","0xd2462f","0xf2c14e","0x2b7de9","0x38a169","0x2b2d31","0x1b1c1f","0xe0e0e0","0x8fbf7a","0x8fbf7a","0xf2c14e","#ece7de","#ddd5c8","#ece7de","#d8cfc1","#8fc6ee","#cfe6c0","#d9cdbb","#b9a88f","#d9cdbb","#b3a186"]
+ }
+}
