@@ -3,15 +3,17 @@
 Tope: 60 líneas. Lo cerrado se borra (queda en git y en el PR).
 
 ## Vigente
-- Encargo 0 (base del método, D2): PR `equipo/base-metodo` → `Mantra-Development`. Espera veredicto del Analista.
+- **#43 marca**: integrado; cierre de documentos en curso.
+- **CI más rápido** (`docs/encargos/ci-mas-rapido.md`): lo coordina su propia sesión; yo integro sus PR.
 
-## Cola de ideas
-- (vacía) Candidato natural: refactor App-first de la web según `Proposals/FRONTEND_HANDOFF.md`.
+## Cola, en el orden que pidió el dueño
+1. Promoción a `main`: PR en borrador para el team-leader.
+2. #44, marca nueva en las páginas.
+3. #35, feedback con Banda, Llaveros y Medallas.
+4. #39, inglés y español.
+
+Sin fecha: refactor App-first (`Proposals/FRONTEND_HANDOFF.md`).
 
 ## Quién espera a quién
-- Dueño ← Coordinadora: elegir el primer encargo de producto.
-- Dueño ← Coordinadora (marca, detectado al reescribir DESIGN/PRODUCT): ¿siguen las redes de
-  TecnoBear?, ¿sigue el lema "Despertá tu tecnología"?, ¿la marca de agua "Eden3D" cambia?,
-  logo nuevo (M + cubo) en vector, texto del widget de plan.
-- Arquitecto (cuando haya encargo de UI): `html.dark` vs `html[data-theme]`; contraste de
-  texto blanco sobre `#0095F6` (~3,2:1, calculado, no medido); Tailwind vs CSS propio.
+- Dueño ← Coordinadora, para #44: ¿siguen las redes de TecnoBear?, ¿sigue el lema "Despertá tu
+  tecnología"?, ¿cambia la marca de agua "Eden3D"?, texto del widget de plan, miniaturas con lima.

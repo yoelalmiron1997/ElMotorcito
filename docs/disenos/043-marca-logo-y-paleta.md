@@ -204,8 +204,8 @@ con `data-theme="light"` o `data-theme="dark"`. En cada tema:
 `marca-muestra` (con `data-token="<clave>"`), `marca-tipografias`, `marca-ejemplo-boton`,
 `marca-ejemplo-tarjeta`, `marca-ejemplo-barra`, `marca-logo-pendiente` → `marca-logo` en PR 5.
 
-**Logo (PR 5).** Entrada: los dos SVG del dueño (D7), que PR 5 copia sin cambios a
-`tools/marca/originales/` (fuera del sitio) para que la exportación se pueda repetir.
+**Logo (PR 5).** Entrada: los dos SVG del dueño (D7), que PR 5 guarda con el mismo dibujo
+y sin los metadatos de Adobe (D11) en `tools/marca/originales/`, fuera del sitio, para que la exportación se pueda repetir.
 
 *Regla: recolorear sí, redibujar no.* Solo cambian los rellenos. Los `d` y `points` quedan iguales a
 los originales; para componer variantes se permite mover y escalar el isotipo o el nombre enteros.
@@ -311,7 +311,7 @@ una decisión del dueño. Los `logo-tecnobear*` no se borran (los usan las pági
   familia de azules a la web; D7 la descarta.
 - **Paredes de la M en claro sobre fondo oscuro.** Es el cambio más visible contra el original.
   Alternativas: azul profundo (opción B: más parecida en la luz, pero 2,84:1 contra el fondo) o dejar el
-  marino (1,27:1, no se ve). Lo decide el dueño al elegir la opción.
+  marino (1,27:1, no se ve). El dueño eligió el claro (opción A, D8).
 - **Originales del dueño en el repo.** Son dos SVG (8 KB). Alternativa: leerlos de fuera del repo; se
   descarta porque nadie más podría repetir la exportación ni comprobar que el dibujo no cambió.
 - **"Se distingue a 16 px" no se puede probar del todo con un test.** El test chequea lo medible
@@ -361,9 +361,8 @@ PR 3 ~150, PR 4 ~350, PR 5 ~350 + binarios y SVG.
 - **Para quien usa la web: nada cambia en este encargo** (CA6). No va entrada en Novedades: lo
   visible llega con #44, y ahí sí se anuncia.
 - README: una línea en PR 4 sobre dónde vive la marca (`DESIGN.md`, `web/tokens.css`, `/marca/`).
-- Aviso al dueño: al integrarse PR 4, la Coordinadora le pasa el enlace a la lámina para que la mire
-  en claro y oscuro (en especial el botón al apretarlo, el índigo de "info" y los ajustes de la parte 2).
-  Antes de que se integre PR 5, aprueba en la lámina los colores del logo y la fila de 16 px.
+- Aprobado por el dueño mirando la lámina: la paleta, con el botón al apretarlo y el índigo de "info"
+  (D9), y el logo en todas sus versiones y tamaños (D10).
 
 **Preguntas para el dueño**
 1. *Formato del logo.* Cerrada por D5: isotipo y logo con el nombre, los dos en SVG (ya están, D7).
