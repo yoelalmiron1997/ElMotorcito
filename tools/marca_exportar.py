@@ -5,7 +5,8 @@
     python tools/marca_exportar.py
 
   * lee tools/marca/originales/{isotipo,logotipo}-elmotorcito.svg y la tabla de la sección
-    "Logo" de DESIGN.md (un color por pieza, sobre fondo claro y sobre fondo oscuro);
+    "Logo" de DESIGN.md (un color por pieza, sobre fondo claro y sobre fondo oscuro). Los originales
+    tienen el mismo dibujo que mandó el dueño, sin los metadatos de Adobe: el repo es público;
   * escribe los SVG: solo cambia los rellenos y, para componer, mueve y escala el isotipo o el
     nombre enteros. Nunca toca los trazos;
   * rasteriza los PNG y los cuadros de favicon.ico con Chromium (Playwright) y Pillow, que ya

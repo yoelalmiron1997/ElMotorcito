@@ -316,6 +316,15 @@ def test_logo_variantes():
         for prohibido in ("<text", "<tspan", "<image", "<metadata", "href", "url(", "@import"):
             assert prohibido not in texto.lower(), "%s tiene %s" % (nombre, prohibido)
 
+    # Tampoco los originales traen los metadatos de Adobe: el repo es público.
+    originales = sorted(n for n in os.listdir(ORIGINALES) if n.endswith(".svg"))
+    assert originales == ["isotipo-elmotorcito.svg", "logotipo-elmotorcito.svg"]
+    for ruta in [os.path.join(ORIGINALES, n) for n in originales] + [os.path.join(MARCA, n) for n in SVGS]:
+        with open(ruta, encoding="utf-8") as f:
+            texto = f.read().lower()
+        for resto in ("<metadata", "xmpmeta", "cai-manifests"):
+            assert resto not in texto, "%s tiene metadatos: %s" % (os.path.basename(ruta), resto)
+
     tabla_logo = _tabla_logo()
     for nombre, (fondo, lado) in PNGS.items():
         with Image.open(os.path.join(MARCA, nombre)) as im:

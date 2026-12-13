@@ -354,7 +354,7 @@ Pares que quedan fuera de la tabla, a propósito:
 
 ## Logo
 
-Los archivos del dueño están sin cambios en `tools/marca/originales/` y las variantes, en `web/assets/marca/`. Las genera `python tools/marca_exportar.py` leyendo la tabla de acá abajo: si cambia un color, se cambia en la tabla, se vuelve a exportar y se commitean las salidas en el mismo PR. Los tests de IDV-005 comparan los SVG con la tabla y con los originales.
+Los archivos del dueño están en `tools/marca/originales/`: mismo dibujo, sin los metadatos de Adobe (el repo es público y traían un identificador y un enlace al historial del archivo). Las variantes están en `web/assets/marca/`. Las genera `python tools/marca_exportar.py` leyendo la tabla de acá abajo: si cambia un color, se cambia en la tabla, se vuelve a exportar y se commitean las salidas en el mismo PR. Los tests de IDV-005 comparan los SVG con la tabla y con los originales.
 
 **Regla del Logo.** Recolorear, solo con los colores de esta tabla; redibujar, no. Los trazos son los del original: lo único permitido es mover y escalar el isotipo o el nombre enteros. Cada forma de los SVG lleva `data-pieza` con su clave. "Claro" y "oscuro" nombran el fondo sobre el que va la variante.
 

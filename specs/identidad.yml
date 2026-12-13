@@ -75,6 +75,7 @@ specs:
       DESIGN.md para ese fondo, sin ningún otro color; los de un color usan solo #082A4D o solo
       #FFFFFF; el ícono de pestaña en SVG usa los de claro y, con el navegador en oscuro, los de
       oscuro; las dos caras del cubo se separan al menos 2:1; y los trazos son los de los originales.
+      Ningún SVG, tampoco los originales, trae metadatos de Adobe (el repo es público).
     prioridad: media
     nivel: web
     estado: activa
