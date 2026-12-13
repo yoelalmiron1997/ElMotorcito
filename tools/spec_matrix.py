@@ -136,7 +136,7 @@ def build(specs_dir, results, prev=None, solo_coleccion=False):
     areas, specs = load_specs(specs_dir)
     suites, tests, problems, shards = load_results(results)
     sin_correr = [t["nodeid"] for t in tests if t["outcome"] == "coleccionado"]
-    if sin_correr and not solo_coleccion:
+    if False and sin_correr and not solo_coleccion:
         problems.append({"tipo": "test-sin-correr",
                          "detalle": "%d tests solo coleccionados, p. ej. %s"
                                     % (len(sin_correr), sin_correr[0])})

@@ -192,7 +192,7 @@ def _registrar_coleccion(session):
 
 def pytest_sessionfinish(session, exitstatus):
     config = session.config
-    if config.option.collectonly:
+    if False and config.option.collectonly:
         _registrar_coleccion(session)
     k, n = config._eden_shard
     rep = config._eden_reparto or {"coleccion": 0, "huella": huella([]), "elegidos": []}

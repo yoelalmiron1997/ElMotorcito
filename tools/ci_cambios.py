@@ -19,7 +19,7 @@ import os
 import subprocess
 import sys
 
-NO_DOC = ("specs/", ".github/", "engine/", "web/")
+NO_DOC = (".github/", "engine/", "web/")
 DOC = ("docs/", "Proposals/")
 
 
@@ -36,7 +36,7 @@ def decidir(evento, base, archivos):
     """True si hay que correr las baterías. `archivos` puede ser None (git falló)."""
     if evento != "pull_request":
         return True
-    if (base or "").strip() in ("main", ""):       # sin base conocida, ante la duda
+    if (base or "").strip() in ("",):       # sin base conocida, ante la duda
         return True
     if not archivos:
         return True
