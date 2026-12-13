@@ -61,19 +61,18 @@ Repositorio: `yoelalmiron1997/ElMotorcito`.
 ## Brand Commitments
 - Nombre: El Motorcito (antes TecnoBear / Eden3D Studio). Voz: español rioplatense, directa
   y práctica ("Elegís el modelo, lo personalizás, lo ves en 3D y bajás el archivo"); sin
-  tecnicismos de más, con datos exactos (mm, capas, holgura) cuando hacen falta. Pendiente: el
-  lema anterior "Despertá tu tecnología" era de TecnoBear; a confirmar con el dueño si se
-  mantiene.
+  tecnicismos de más, con datos exactos (mm, capas, holgura) cuando hacen falta. El lema anterior
+  "Despertá tu tecnología" era de TecnoBear: salió y no se reemplaza (decisión del dueño, encargo 044).
 - Logo: isotipo de una "M" isométrica con un cubo flotante. Las variantes
   están en `web/assets/marca/elmotorcito-*` (claro, oscuro y un color). No se redibuja ni se
   cambia por un emoji o ícono, y sólo se usa con los colores de la tabla "Logo" de `DESIGN.md`,
   en la versión que corresponde al fondo.
 - Identidad visual: azul (primario `#0095F6` en claro, `#00A8FF` en oscuro), claro y oscuro,
-  App-first. El detalle está en `DESIGN.md`; el sitio publicado todavía muestra el sistema
-  anterior hasta el refactor.
-- Redes: las de TecnoBear que figuraban en el repo son YouTube
-  https://www.youtube.com/@TecnoBearARG e Instagram https://www.instagram.com/tecnobearr/.
-  A confirmar con el dueño si siguen siendo las de la marca. No inventar otras.
+  App-first. El detalle está en `DESIGN.md`; todas las páginas lo usan. Quedan para un paso aparte las esquinas
+  cortadas en diagonal y los bordes de 2 px del sistema anterior.
+- Redes: siguen siendo las de TecnoBear, YouTube https://www.youtube.com/@TecnoBearARG e Instagram
+  https://www.instagram.com/tecnobearr/, hasta que haya cuentas nuevas (decisión del dueño, encargo 044). Los
+  enlaces no cambian. No inventar otras.
 
 ## Evidence on Hand
 Imágenes reales de cada herramienta renderizadas por los motores en
