@@ -108,7 +108,8 @@ specs:
     criterio: >
       En cada página y en los dos temas, el fondo, el texto, el botón principal, el anillo de foco y la familia
       que calcula el navegador son los de DESIGN.md: Plus Jakarta Sans en la interfaz y JetBrains Mono en los
-      valores de los controles y los indicadores. Con el mouse encima y apretados, los botones principales usan
+      datos (valores de los controles, reporte, cantidades, indicadores, IDs y código), la grilla de la sopa y el
+      texto de la licencia. La grilla mantiene el ancho de sus celdas y no desborda la página a 390 px. Con el mouse encima y apretados, los botones principales usan
       primary-hover y primary-pressed, y ningún texto de botones, etiquetas, avisos y campos, tampoco el
       deshabilitado, baja de 4,5. web/style.css y calidad.css tienen un solo bloque de alias que apunta a los
       tokens, sin variables sin definir ni con los nombres viejos (--lima, --green, --danger…). A 390 px ninguna

@@ -54,7 +54,7 @@ def licencia_html(texto):
 <link rel="stylesheet" href="style.css"></head><body><header class="top"><a class="brand" href="./">
 <span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub">Licencia</span></a></header>
 <main style="max-width:860px;width:100%%;min-width:0;box-sizing:border-box;margin:0 auto;padding:20px 16px"><pre data-testid="licencia-texto"
-style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Consolas,monospace">%s</pre></main></body></html>""" % html.escape(texto)
+style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 var(--font-mono)">%s</pre></main></body></html>""" % html.escape(texto)
 
 
 def build(out, node_modules):

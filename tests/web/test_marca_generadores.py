@@ -32,9 +32,9 @@ def rgb(hexa):
     return "rgb(%d, %d, %d)" % tuple(int(hexa[i:i + 2], 16) for i in (1, 3, 5))
 
 
-def abrir(browser, base_url, pagina, sin):
-    ctx = browser.new_context(viewport={"width": 1360, "height": 900}, color_scheme="light")
-    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'admin', email: 'admin@eden3d.test'};")
+def abrir(browser, base_url, pagina, sin, ancho=1360, rol="admin"):
+    ctx = browser.new_context(viewport={"width": ancho, "height": 900}, color_scheme="light")
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: '%s', email: '%s@eden3d.test'};" % (rol, rol))
     page = ctx.new_page()
     page.route(sin, lambda r: r.abort())
     page.goto(base_url + pagina)
@@ -91,8 +91,9 @@ def test_colores_y_tipografias_de_la_marca(browser, base_url, pagina):
     if pagina == "calidad/":                              # el sitio de prueba no trae resultados: un indicador y un ID de muestra
         page.evaluate("""() => { document.getElementById('kpis').innerHTML =
             '<div class="kpi"><div class="v">431/433</div></div><span class="id">WEB-001</span>'; }""")
-    datos = [".kpi .v", ".id"] if pagina == "calidad/" else [".slider output"] if page.locator(".slider output").count() else []
-    assert datos or pagina in ("admin.html", "licencia.html"), "las herramientas y calidad muestran datos"
+    datos = [".kpi .v", ".id"] if pagina == "calidad/" else ["main pre"] if pagina == "licencia.html" else \
+        [".slider output"] if herramienta else []
+    assert datos or pagina == "admin.html", "las herramientas y calidad muestran datos"
     for dato in datos:
         assert estilo(page, dato, "fontFamily").startswith('"%s"' % MONO), dato
     # en el celular entra todo, y el nombre de la marca en un renglón
@@ -123,6 +124,11 @@ MUESTRA = """
   <p class="cupo agotado">Usaste las 5</p><p class="col-error">No se guardó</p><p class="makes-error">No se subió</p><p class="makes-oculto">Oculta</p>
   <ul class="fb-lista"><li class="fb-item resuelto"><small class="muted">hace 2 días</small><span class="fb-tag tipo-error">No anda</span></li></ul>
   <table class="sopa-tabla sol"><tr><td class="w">A</td><td class="h">B</td></tr></table>
+  <ul><li><button class="fb-borrar" disabled>Borrar</button></li></ul>
+  <div class="report"><h2>Maceta-S</h2><dl><div><dt>Peso</dt><dd>46 g</dd></div></dl></div>
+  <span class="stepper"><output>10</output></span><code>#0095F6</code><pre class="msg">1 != 2</pre>
+  <div class="modal-box"><h2>Premium <span class="badge-pro" id="m7">Pro</span></h2></div>
+  <div class="coleccion"><div class="modal-box"><h2>Tu colección <span class="badge-pro" id="m8">Pro</span></h2></div></div>
   <input type="text" placeholder="Nombre" id="m6">"""
 CONTRASTE = """() => {
   const num = (c) => { const v = c.match(/[\\d.]+/g).map(Number), k = c.startsWith('color(') ? 255 : 1; return [v[0] * k, v[1] * k, v[2] * k, v[3] ?? 1]; };
@@ -151,6 +157,10 @@ def test_hover_apretado_y_deshabilitado_se_leen(browser, base_url):
     ningún texto (tampoco los deshabilitados) por debajo de 4,5."""
     ctx, page = abrir(browser, base_url, "licencia.html", SIN_SCRIPTS)
     page.evaluate("(h) => { document.querySelector('main').innerHTML = '<div class=\"panel\" id=\"muestra\">' + h + '</div>'; }", MUESTRA)
+    for dato in (".report h2", ".report dd", ".stepper output", "#muestra code", "#muestra pre", ".sopa-tabla td"):
+        assert estilo(page, dato, "fontFamily").startswith('"%s"' % MONO), dato
+    for etiqueta in ("#m7", "#m8"):                     # una etiqueta chica, no un cuadrado del alto del título
+        assert page.locator(etiqueta).evaluate("e => e.getBoundingClientRect().height") < 20, etiqueta
     for tema in ("light", "dark"):
         c = DESIGN[tema]
         poner_tema(page, tema)
@@ -169,3 +179,49 @@ def test_hover_apretado_y_deshabilitado_se_leen(browser, base_url):
         page.locator("#m6").focus()
         assert rgb(c["focus"]) in estilo(page, "#m6", "boxShadow"), tema          # en los campos, el foco es un filete
     ctx.close()
+
+
+@pytest.mark.spec("IDV-007")
+def test_la_grilla_de_la_sopa_mantiene_el_ancho_y_no_desborda(browser, base_url):
+    """Con la monoespaciada de la marca, las celdas miden lo de antes (1,7 letras; en el celular se angostan hasta
+    entrar en la tarjeta) y la letra entra en la celda. Con la grilla más grande que arma la página."""
+    ctx, page = abrir(browser, base_url, "sopa.html", SIN_SCRIPTS)
+    page.evaluate("""() => {
+        const n = Math.max(...[...document.querySelectorAll('#grilla option')].map(o => parseInt(o.value) || 0), 14);
+        const t = document.getElementById('tabla');
+        for (let p = t; p; p = p.parentElement) p.hidden = false;
+        t.innerHTML = ('<tr>' + '<td>W</td>'.repeat(n) + '</tr>').repeat(n); }""")
+    page.evaluate("(f) => document.fonts.load('700 15px \"' + f + '\"').then(() => true)", MONO)
+    for ancho in (1360, 390):
+        page.set_viewport_size({"width": ancho, "height": 900})
+        m = page.evaluate("""() => {
+            const t = document.getElementById('tabla'), td = t.querySelector('td'), r = document.createRange();
+            r.selectNodeContents(td);
+            return { fuente: getComputedStyle(t).fontFamily, letra: r.getBoundingClientRect().width, n: t.rows[0].cells.length,
+                celda: td.getBoundingClientRect().width, alto: td.getBoundingClientRect().height,
+                tabla: t.getBoundingClientRect().width, caja: t.parentElement.clientWidth,
+                pagina: document.documentElement.scrollWidth - innerWidth }; }""")
+        assert m["fuente"].startswith('"%s"' % MONO) and m["n"] >= 14
+        esperada = min(25.5, m["caja"] / m["n"])                            # 1,7 × 15 px, o lo que deja la tarjeta
+        assert abs(m["celda"] - esperada) < .6 and abs(m["alto"] - 25.5) < .6, (ancho, m)
+        assert m["tabla"] <= m["caja"] + 1 and m["letra"] <= m["celda"] and m["pagina"] <= 0, (ancho, m)
+    ctx.close()
+
+
+@pytest.mark.spec("CUE-005", "CUE-006")
+def test_en_el_celular_el_admin_llega_a_calidad_desde_el_menu(browser, base_url):
+    """Los enlaces del encabezado no entran en 390 px: Calidad está en el menú de la cuenta, sólo para el admin."""
+    for rol, veces in (("usuario", 0), ("admin", 1)):
+        ctx, page = abrir(browser, base_url, "admin.html", SIN_MOTOR, ancho=390, rol=rol)
+        page.locator("[data-testid=btn-cuenta]").click()
+        page.wait_for_selector("[data-testid=btn-salir]")
+        enlace = page.locator("[data-testid=menu-calidad]")
+        assert enlace.count() == veces, rol
+        if veces:
+            assert enlace.is_visible() and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            enlace.click()
+            page.wait_for_selector("[data-testid=q-gate]")
+            assert page.evaluate("location.pathname").endswith("/calidad/")
+            page.locator("[data-testid=btn-cuenta]").click()            # y desde una subcarpeta, el mismo destino
+            assert page.locator("[data-testid=menu-calidad]").evaluate("e => e.pathname === location.pathname")
+        ctx.close()
