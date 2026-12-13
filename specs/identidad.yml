@@ -168,32 +168,43 @@ specs:
   - id: IDV-011
     titulo: No hay colores de interfaz fuera de tokens.css
     descripcion: >
-      Una guarda en la batería falla si aparece un color de interfaz fuera de tokens.css; los de la pieza 3D y
-      el visor van en una lista de excepciones justificada. Lo implementa el PR 7 del diseño 044.
+      Una guarda en la batería falla si aparece un color de interfaz fuera de tokens.css; los de la pieza 3D, el
+      visor, el botón de Google y las imágenes de perfil van en una lista de excepciones, cada una con su motivo.
     criterio: >
-      A definir al implementarla (diseño 044, PR 7): HEX y rgb() en CSS, HTML y JS de web/ contra la lista de
-      excepciones; falla también si una excepción sobra.
+      En el CSS, el HTML y el JS de web/ (y en la plantilla de licencia.html de tools/build_site.py), todo HEX y toda
+      función rgb(), rgba(), hsl() o hsla() que no sea negro o blanco (con o sin alfa) está en la tabla EXCEPCIONES de
+      tests/motor/test_guardas_marca.py, con el archivo, los colores y el motivo. En el HTML solo valen los
+      theme-color (el canvas de cada tema de DESIGN.md) y los colores de las opciones de la pieza. La lista es exacta:
+      falla si un color sobra, si el archivo ya no existe o si una excepción no tiene motivo. Solo tokens.css
+      declara los --color-* y --font-*.
     prioridad: alta
     nivel: web
-    estado: pendiente
+    estado: activa
   - id: IDV-012
     titulo: El nombre TecnoBear solo queda en los enlaces a las redes
     descripcion: >
       Una guarda en la batería falla si "TecnoBear" aparece fuera de los enlaces a Instagram y YouTube, la clave
-      del cotizador guardada en el navegador y las líneas de copyright. Lo implementa el PR 7 del diseño 044.
+      del cotizador guardada en el navegador y las líneas de copyright. Los logos y las tipografías de la marca
+      vieja ya no están en el repo.
     criterio: >
-      A definir al implementarla (diseño 044, PR 7): búsqueda sin distinguir mayúsculas en web/.
+      Buscando sin distinguir mayúsculas en todos los archivos de texto de web/ (y en la plantilla de licencia.html),
+      "TecnoBear" aparece solo en youtube.com/@TecnoBearARG, instagram.com/tecnobearr/, el nombre de usuario que
+      muestra herramientas.js, la clave "tecnobear.cotizador" de cotizador.js y la línea "© 2026 TecnoBear — Yoel
+      Almirón" de los fuentes; ni en un texto, ni en un atributo, ni en el nombre de un archivo. Cada excepción se
+      usa al menos una vez. No existen web/assets/tecnobear.svg, web/assets/icon.svg ni los logo-tecnobear*.
     prioridad: alta
     nivel: web
-    estado: pendiente
+    estado: activa
   - id: IDV-013
     titulo: Los textos cumplen AA en los dos temas y ninguna página desborda a 390 px
     descripcion: >
       Se mide el contraste real de botones, enlaces, textos suaves, avisos y diálogos de las 14 páginas en claro y
-      oscuro, y que ninguna desborde a 390 px. Lo implementa el PR 7 del diseño 044.
+      oscuro, y que ninguna desborde a 390 px.
     criterio: >
-      A definir al implementarla (diseño 044, PR 7): relación de contraste mínima 4,5 (3 para no-texto) y sin
-      scroll horizontal, a 1360 y 390 px.
+      En las 14 páginas, abiertas una vez cada una, y en los dos temas y a 1360 y 390 px: todo texto visible (también
+      el texto de ejemplo de los campos, el anillo del logo, el menú de la cuenta con su etiqueta de rol y los
+      diálogos de feedback, perfil e ingreso) tiene un contraste de 4,5 o más, salvo lo deshabilitado; el anillo de
+      foco, 3 o más; y no hay scroll horizontal. En macetas, llaveros y mate se espera el primer resultado del motor.
     prioridad: alta
     nivel: web
-    estado: pendiente
+    estado: activa
