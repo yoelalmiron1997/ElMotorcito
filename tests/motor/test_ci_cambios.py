@@ -92,6 +92,8 @@ def _repo(raiz, base, cambios=None):
 
 def _correr(raiz, evento, base):
     salida = raiz / "gh_output.txt"
+    if salida.exists():
+        salida.unlink()                    # GITHUB_OUTPUT se agrega al final: arrancar limpio
     env = dict(os.environ, GITHUB_EVENT_NAME=evento, GITHUB_BASE_REF=base, GITHUB_OUTPUT=str(salida))
     subprocess.check_call([sys.executable, os.path.join(REPO, "tools", "ci_cambios.py")],
                           cwd=raiz, env=env, stdout=subprocess.DEVNULL)
