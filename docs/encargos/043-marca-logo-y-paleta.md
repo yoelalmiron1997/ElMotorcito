@@ -1,6 +1,6 @@
 # Encargo 043: marca El Motorcito, logo y paleta (issue #43)
 
-Fecha: 2026-12-12 · Pedido por: dueño del producto · Estado: en diseño
+Fecha: 2026-12-12 · Pedido por: dueño del producto · Estado: integrado en `Mantra-Development` (#48, #49, #58, #60 y #61)
 Origen: issue #43, `../Proposals/BRAND_BRIEFING.md` y `FRONTEND_HANDOFF.md` (junto al repo), `DESIGN.md`.
 Desbloquea: #44 (pasar las páginas a la marca nueva).
 
@@ -37,6 +37,10 @@ Desbloquea: #44 (pasar las páginas a la marca nueva).
   la parte 3 del diseño). Donde difiere de la guía de D7, manda D8.
 - **D9.** Paleta **aprobada** mirando la página de muestra (PR 4), incluidos el botón apretado que se
   aclara en el tema claro y el índigo de "info".
+- **D10.** Logo terminado **aprobado** mirando todas las versiones y tamaños, 16 px incluido (PR 5).
+- **D11.** Los originales del logo se guardan en el repo **sin los metadatos de Adobe**, porque el repo
+  es público. No se rehízo el historial: el commit `c224fd8` los conserva (un identificador y un enlace
+  al manifiesto de Adobe, sin nombres ni correos).
 
 ## Propuesta por etapas
 1. **Paleta y tipografía** (no depende del logo): tokens definitivos para claro y oscuro, tabla de

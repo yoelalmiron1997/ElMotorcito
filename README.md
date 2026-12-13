@@ -317,8 +317,9 @@ se sube nada. El mismo módulo (`engine/eden_web.py`) se testea con CPython en
 
 La identidad visual de El Motorcito (paleta, tipografías, reglas) está en [DESIGN.md](DESIGN.md); sus valores
 se consumen desde CSS con [web/tokens.css](web/tokens.css) (`--color-*`, `--font-*`). La **lámina de marca**
-(`/marca/`, página interna sin enlace en el menú) muestra la paleta, las tipografías y ejemplos en tema claro
-y oscuro a la vez: [web/marca/index.html](web/marca/index.html).
+(`/marca/`, página interna sin enlace en el menú) muestra la paleta, las tipografías, el logo y ejemplos en tema
+claro y oscuro a la vez: [web/marca/index.html](web/marca/index.html). Las variantes del logo están en
+`web/assets/marca/elmotorcito-*` y salen de `tools/marca_exportar.py`.
 
 ## Calidad: specs → tests → tablero
 
