@@ -58,7 +58,7 @@ specs:
       son del mismo origen y a 390 px no hay scroll horizontal.
     prioridad: media
     nivel: web
-    estado: pendiente
+    estado: activa
   - id: IDV-005
     titulo: El logo existe en todas sus variantes y formatos
     descripcion: >

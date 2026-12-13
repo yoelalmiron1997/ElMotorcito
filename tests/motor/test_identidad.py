@@ -147,6 +147,9 @@ def test_fuentes_de_marca():
             assert os.path.isfile(os.path.join(WEB, u)), "no existe " + u
             usados.add(os.path.basename(u))
     assert usados == set(FUENTES), usados
+    # Sin @import ni direcciones absolutas de ningún tipo (un @import "https://..." no usa url()).
+    assert "@import" not in css_sin_comentarios, "tokens.css no debe usar @import"
+    assert not re.search(r"(?:https?:)?//", css_sin_comentarios), "tokens.css tiene una dirección absoluta"
     # Ninguna url() de todo el archivo es absoluta (sin CDN).
     for u in re.findall(r"url\(\s*['\"]?([^'\")]+?)['\"]?\s*\)", css_sin_comentarios):
         assert not re.match(r"^(?:[a-z][a-z0-9+.-]*:|//|/)", u, flags=re.I), "url absoluta: " + u
@@ -157,13 +160,21 @@ def _tokens():
     with open(os.path.join(WEB, "tokens.css"), encoding="utf-8") as f:
         css = re.sub(r"/\*.*?\*/", "", f.read(), flags=re.S)
     css = re.sub(r"@font-face\s*\{.*?\}", "", css, flags=re.S)
+    # Los dos bloques de tema van sueltos: sin @media ni otra regla que los envuelva (el tema lo
+    # decide el atributo data-theme, no el sistema).
+    assert "@" not in css, "tokens.css tiene una regla @ (por ejemplo @media) fuera de @font-face"
     temas = {}
     for selector, cuerpo in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
         selector = " ".join(selector.split())
         tema = {':root, [data-theme="light"]': "claro", '[data-theme="dark"]': "oscuro"}.get(selector)
         assert tema, "selector inesperado en tokens.css: %r" % selector
         assert tema not in temas, "bloque repetido: " + selector
+        assert cuerpo.rstrip().endswith(";"), "la última declaración de %s no termina en ;" % selector
         decls = re.findall(r"(--[\w-]+)\s*:\s*([^;]+?)\s*;", cuerpo)
+        assert not [n for n, v in decls if ":" in v], "falta un ; en " + selector
+        esquema = re.findall(r"(?<![\w-])color-scheme\s*:\s*([\w -]+?)\s*;", cuerpo)
+        assert esquema == [{"claro": "light", "oscuro": "dark"}[tema]], \
+            "color-scheme de %s: %r (se espera %s)" % (selector, esquema, "light" if tema == "claro" else "dark")
         nombres = [n for n, _ in decls]
         assert len(nombres) == len(set(nombres)), "variable repetida en " + selector
         temas[tema] = dict(decls)

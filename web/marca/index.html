@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Lámina de marca · El Motorcito</title>
+  <meta name="description" content="Lámina interna con la paleta, las tipografías y ejemplos de la marca El Motorcito, en tema claro y oscuro.">
+  <!-- Sin ícono por ahora: el PR 5 lo reemplaza por el ícono definitivo de la marca. -->
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="lamina.css">
+</head>
+<body>
+  <header class="portada">
+    <p class="sobre">Página interna · no está en el menú</p>
+    <h1>Lámina de marca de El Motorcito</h1>
+    <p class="intro">Paleta, tipografías y ejemplos en tema claro y oscuro, lado a lado. Los valores son los de <code>DESIGN.md</code> y se leen de <code>web/tokens.css</code>. Cada color muestra su nombre y su HEX escrito.</p>
+    <div class="logo-pendiente" data-testid="marca-logo-pendiente" role="img" aria-label="Lugar reservado para el logo">
+      <span>Acá va el logo</span>
+      <small>Pendiente: falta elegir los colores.</small>
+    </div>
+    <nav class="salto" aria-label="Ir a un tema"><a href="#h-claro">Tema claro</a><a href="#h-oscuro">Tema oscuro</a></nav>
+  </header>
+
+  <main class="temas">
+    <section class="tema" data-theme="light" data-testid="marca-tema-claro" aria-labelledby="h-claro">
+      <header class="tema-cab"><h2 id="h-claro">Tema claro</h2><p>El principal: lienzo claro con texto azul marino.</p></header>
+
+      <div class="bloque">
+        <h3>Paleta</h3>
+          <h4 class="grupo">Superficies</h4>
+          <div class="muestras">
+            <figure class="muestra" data-testid="marca-muestra" data-token="canvas">
+              <span class="chip" style="background-color: var(--color-canvas)"></span>
+              <figcaption><code class="nombre">canvas</code><code class="hex">#F7F9FB</code><span class="uso">Fondo de la app</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="panel">
+              <span class="chip" style="background-color: var(--color-panel)"></span>
+              <figcaption><code class="nombre">panel</code><code class="hex">#FFFFFF</code><span class="uso">Barra, tarjetas, modales</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="input">
+              <span class="chip" style="background-color: var(--color-input)"></span>
+              <figcaption><code class="nombre">input</code><code class="hex">#ECEEF0</code><span class="uso">Campos, pills inactivas, visor</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="hover">
+              <span class="chip" style="background-color: var(--color-hover)"></span>
+              <figcaption><code class="nombre">hover</code><code class="hex">#E6E8EA</code><span class="uso">Hover de filas y controles</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="border">
+              <span class="chip" style="background-color: var(--color-border)"></span>
+              <figcaption><code class="nombre">border</code><code class="hex">#BFC7D4</code><span class="uso">Bordes de 1 px (decorativo)</span></figcaption>
+            </figure>
+          </div>
+          <h4 class="grupo">Texto</h4>
+          <div class="muestras">
+            <figure class="muestra" data-testid="marca-muestra" data-token="text">
+              <span class="chip" style="background-color: var(--color-text)"></span>
+              <figcaption><code class="nombre">text</code><code class="hex">#082A4D</code><span class="uso">Texto principal</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="text-muted">
+              <span class="chip" style="background-color: var(--color-text-muted)"></span>
+              <figcaption><code class="nombre">text-muted</code><code class="hex">#3F4752</code><span class="uso">Etiquetas y subtítulos</span></figcaption>
+            </figure>
+          </div>
+          <h4 class="grupo">Azul de marca</h4>
+          <div class="muestras">
+            <figure class="muestra" data-testid="marca-muestra" data-token="primary">
+              <span class="chip" style="background-color: var(--color-primary)"></span>
+              <figcaption><code class="nombre">primary</code><code class="hex">#0095F6</code><span class="uso">Relleno del botón principal</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="primary-hover">
+              <span class="chip" style="background-color: var(--color-primary-hover)"></span>
+              <figcaption><code class="nombre">primary-hover</code><code class="hex">#00A8FF</code><span class="uso">Relleno al pasar el mouse</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="primary-pressed">
+              <span class="chip" style="background-color: var(--color-primary-pressed)"></span>
+              <figcaption><code class="nombre">primary-pressed</code><code class="hex">#38BDF8</code><span class="uso">Relleno al apretar</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="on-primary">
+              <span class="chip" style="background-color: var(--color-on-primary)"></span>
+              <figcaption><code class="nombre">on-primary</code><code class="hex">#082A4D</code><span class="uso">Texto sobre el relleno azul</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="primary-text">
+              <span class="chip" style="background-color: var(--color-primary-text)"></span>
+              <figcaption><code class="nombre">primary-text</code><code class="hex">#0061A3</code><span class="uso">Azul usado como texto</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="focus">
+              <span class="chip" style="background-color: var(--color-focus)"></span>
+              <figcaption><code class="nombre">focus</code><code class="hex">#0061A3</code><span class="uso">Anillo de foco</span></figcaption>
+            </figure>
+          </div>
+          <h4 class="grupo">Estados (relleno)</h4>
+          <div class="muestras">
+            <figure class="muestra" data-testid="marca-muestra" data-token="success">
+              <span class="chip" style="background-color: var(--color-success)"></span>
+              <figcaption><code class="nombre">success</code><code class="hex">#10B981</code><span class="uso">Éxito</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="warning">
+              <span class="chip" style="background-color: var(--color-warning)"></span>
+              <figcaption><code class="nombre">warning</code><code class="hex">#F59E0B</code><span class="uso">Advertencia</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="error">
+              <span class="chip" style="background-color: var(--color-error)"></span>
+              <figcaption><code class="nombre">error</code><code class="hex">#EF4444</code><span class="uso">Error</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="info">
+              <span class="chip" style="background-color: var(--color-info)"></span>
+              <figcaption><code class="nombre">info</code><code class="hex">#818CF8</code><span class="uso">Info (índigo, no azul)</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="on-status">
+              <span class="chip" style="background-color: var(--color-on-status)"></span>
+              <figcaption><code class="nombre">on-status</code><code class="hex">#041527</code><span class="uso">Texto sobre un relleno de estado</span></figcaption>
+            </figure>
+          </div>
+          <h4 class="grupo">Estados (texto)</h4>
+          <div class="muestras">
+            <figure class="muestra" data-testid="marca-muestra" data-token="success-text">
+              <span class="chip" style="background-color: var(--color-success-text)"></span>
+              <figcaption><code class="nombre">success-text</code><code class="hex">#065F46</code><span class="uso">Éxito como texto</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="warning-text">
+              <span class="chip" style="background-color: var(--color-warning-text)"></span>
+              <figcaption><code class="nombre">warning-text</code><code class="hex">#92400E</code><span class="uso">Advertencia como texto</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="error-text">
+              <span class="chip" style="background-color: var(--color-error-text)"></span>
+              <figcaption><code class="nombre">error-text</code><code class="hex">#B91C1C</code><span class="uso">Error como texto</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="info-text">
+              <span class="chip" style="background-color: var(--color-info-text)"></span>
+              <figcaption><code class="nombre">info-text</code><code class="hex">#4F46E5</code><span class="uso">Info como texto</span></figcaption>
+            </figure>
+          </div>
+      </div>
+
+      <div class="bloque" data-testid="marca-tipografias">
+        <h3>Tipografías</h3>
+        <p class="nota">Plus Jakarta Sans para la interfaz; JetBrains Mono con cifras de ancho fijo para los datos técnicos.</p>
+        <div class="tipos">
+          <p class="t t-headline-lg"><span class="et">headline-lg · 32/40 · 700</span>Piezas listas para imprimir</p>
+          <p class="t t-headline-md"><span class="et">headline-md · 24/32 · 600</span>Personalizá tu modelo</p>
+          <p class="t t-headline-sm"><span class="et">headline-sm · 20/28 · 600</span>Maceta con plato de autorriego</p>
+          <p class="t t-body-lg"><span class="et">body-lg · 16/24 · 400</span>Elegí las medidas y bajá el archivo para tu impresora.</p>
+          <p class="t t-body-md"><span class="et">body-md · 14/20 · 400</span>Todo corre en tu navegador, sin instalar nada.</p>
+          <p class="t t-body-sm"><span class="et">body-sm · 12/16 · 400</span>Las medidas están en milímetros.</p>
+          <p class="t t-label-lg"><span class="et">label-lg · 14/20 · 500</span>0123456789 mm</p>
+          <p class="t t-label-md"><span class="et">label-md · 12/16 · 500</span>0123456789 mm</p>
+          <p class="t t-label-sm"><span class="et">label-sm · 11/14 · 500</span>0123456789 mm</p>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3>Ejemplos</h3>
+
+        <h4 class="grupo">Botones</h4>
+        <div class="ejemplo" data-testid="marca-ejemplo-boton">
+          <div class="botones">
+            <div class="boton-celda"><button type="button" class="btn btn-primario" data-estado="reposo">Descargar 3MF</button><span class="et">Reposo</span></div>
+            <div class="boton-celda"><button type="button" class="btn btn-primario is-hover" data-estado="hover">Descargar 3MF</button><span class="et">Hover (mouse encima)</span></div>
+            <div class="boton-celda"><button type="button" class="btn btn-primario is-pressed" data-estado="pressed">Descargar 3MF</button><span class="et">Pressed (apretado)</span></div>
+            <div class="boton-celda"><button type="button" class="btn btn-primario is-focus" data-estado="foco">Descargar 3MF</button><span class="et">Foco (teclado)</span></div>
+            <div class="boton-celda"><button type="button" class="btn btn-secundario" data-estado="secundario">Ver ejemplo</button><span class="et">Secundario</span></div>
+          </div>
+          <p class="nota">Los cuatro estados del botón principal están fijados para verlos sin tocar nada. Al apretar, en el tema claro el relleno se aclara (el texto azul marino necesita fondo claro para leerse); en el oscuro se oscurece.</p>
+        </div>
+
+        <h4 class="grupo">Estados</h4>
+        <div class="estados">
+          <span class="insignia ins-success">Listo para imprimir</span>
+          <span class="insignia ins-warning">Pared fina</span>
+          <span class="insignia ins-error">Malla abierta</span>
+          <span class="insignia ins-info">Aviso</span>
+        </div>
+        <ul class="estados-texto">
+          <li class="txt-success"><span class="punto" aria-hidden="true"></span>Éxito: la pieza está lista para imprimir.</li>
+          <li class="txt-warning"><span class="punto" aria-hidden="true"></span>Advertencia: revisá la holgura de las paredes.</li>
+          <li class="txt-error"><span class="punto" aria-hidden="true"></span>Error: la malla tiene un hueco.</li>
+          <li class="txt-info"><span class="punto" aria-hidden="true"></span>Info: este aviso es índigo a propósito, para no confundirlo con un enlace ni con un botón.</li>
+        </ul>
+        <p class="nota">Verde, ámbar, rojo e índigo solo comunican estado, siempre con texto además del color.</p>
+
+        <h4 class="grupo">Tarjeta de generador</h4>
+        <article class="tarjeta" data-testid="marca-ejemplo-tarjeta">
+          <img src="../assets/herramientas/miniaturas/macetas_600.webp" alt="" width="600" height="338" loading="lazy">
+          <div class="tarjeta-cuerpo">
+            <h5>Macetas</h5>
+            <p>Macetas paramétricas con plato de autorriego.</p>
+            <ul class="tags"><li>FDM</li><li>PLA</li><li>3MF</li></ul>
+            <button type="button" class="btn btn-secundario">Abrir</button>
+          </div>
+        </article>
+
+        <h4 class="grupo">Barra superior</h4>
+        <div class="barra" data-testid="marca-ejemplo-barra">
+          <span class="barra-isotipo" aria-hidden="true">M</span>
+          <strong class="barra-nombre">El Motorcito</strong>
+          <span class="buscador"><span class="buscador-texto">Buscar generadores</span><kbd>⌘K</kbd></span>
+          <button type="button" class="btn btn-primario">Crear</button>
+        </div>
+      </div>
+    </section>
+    <section class="tema" data-theme="dark" data-testid="marca-tema-oscuro" aria-labelledby="h-oscuro">
+      <header class="tema-cab"><h2 id="h-oscuro">Tema oscuro</h2><p>Para sesiones largas: fondo azul noche.</p></header>
+
+      <div class="bloque">
+        <h3>Paleta</h3>
+          <h4 class="grupo">Superficies</h4>
+          <div class="muestras">
+            <figure class="muestra" data-testid="marca-muestra" data-token="canvas">
+              <span class="chip" style="background-color: var(--color-canvas)"></span>
+              <figcaption><code class="nombre">canvas</code><code class="hex">#041527</code><span class="uso">Fondo de la app</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="panel">
+              <span class="chip" style="background-color: var(--color-panel)"></span>
+              <figcaption><code class="nombre">panel</code><code class="hex">#08223D</code><span class="uso">Barra, tarjetas, modales</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="input">
+              <span class="chip" style="background-color: var(--color-input)"></span>
+              <figcaption><code class="nombre">input</code><code class="hex">#0F3154</code><span class="uso">Campos, pills inactivas, visor</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="hover">
+              <span class="chip" style="background-color: var(--color-hover)"></span>
+              <figcaption><code class="nombre">hover</code><code class="hex">#113659</code><span class="uso">Hover de filas y controles</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="border">
+              <span class="chip" style="background-color: var(--color-border)"></span>
+              <figcaption><code class="nombre">border</code><code class="hex">#1E3A5F</code><span class="uso">Bordes de 1 px (decorativo)</span></figcaption>
+            </figure>
+          </div>
+          <h4 class="grupo">Texto</h4>
+          <div class="muestras">
+            <figure class="muestra" data-testid="marca-muestra" data-token="text">
+              <span class="chip" style="background-color: var(--color-text)"></span>
+              <figcaption><code class="nombre">text</code><code class="hex">#F1F5F9</code><span class="uso">Texto principal</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="text-muted">
+              <span class="chip" style="background-color: var(--color-text-muted)"></span>
+              <figcaption><code class="nombre">text-muted</code><code class="hex">#94A3B8</code><span class="uso">Etiquetas y subtítulos</span></figcaption>
+            </figure>
+          </div>
+          <h4 class="grupo">Azul de marca</h4>
+          <div class="muestras">
+            <figure class="muestra" data-testid="marca-muestra" data-token="primary">
+              <span class="chip" style="background-color: var(--color-primary)"></span>
+              <figcaption><code class="nombre">primary</code><code class="hex">#00A8FF</code><span class="uso">Relleno del botón principal</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="primary-hover">
+              <span class="chip" style="background-color: var(--color-primary-hover)"></span>
+              <figcaption><code class="nombre">primary-hover</code><code class="hex">#38BDF8</code><span class="uso">Relleno al pasar el mouse</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="primary-pressed">
+              <span class="chip" style="background-color: var(--color-primary-pressed)"></span>
+              <figcaption><code class="nombre">primary-pressed</code><code class="hex">#0088D1</code><span class="uso">Relleno al apretar</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="on-primary">
+              <span class="chip" style="background-color: var(--color-on-primary)"></span>
+              <figcaption><code class="nombre">on-primary</code><code class="hex">#041527</code><span class="uso">Texto sobre el relleno azul</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="primary-text">
+              <span class="chip" style="background-color: var(--color-primary-text)"></span>
+              <figcaption><code class="nombre">primary-text</code><code class="hex">#00A8FF</code><span class="uso">Azul usado como texto</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="focus">
+              <span class="chip" style="background-color: var(--color-focus)"></span>
+              <figcaption><code class="nombre">focus</code><code class="hex">#00A8FF</code><span class="uso">Anillo de foco</span></figcaption>
+            </figure>
+          </div>
+          <h4 class="grupo">Estados (relleno)</h4>
+          <div class="muestras">
+            <figure class="muestra" data-testid="marca-muestra" data-token="success">
+              <span class="chip" style="background-color: var(--color-success)"></span>
+              <figcaption><code class="nombre">success</code><code class="hex">#10B981</code><span class="uso">Éxito</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="warning">
+              <span class="chip" style="background-color: var(--color-warning)"></span>
+              <figcaption><code class="nombre">warning</code><code class="hex">#F59E0B</code><span class="uso">Advertencia</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="error">
+              <span class="chip" style="background-color: var(--color-error)"></span>
+              <figcaption><code class="nombre">error</code><code class="hex">#EF4444</code><span class="uso">Error</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="info">
+              <span class="chip" style="background-color: var(--color-info)"></span>
+              <figcaption><code class="nombre">info</code><code class="hex">#818CF8</code><span class="uso">Info (índigo, no azul)</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="on-status">
+              <span class="chip" style="background-color: var(--color-on-status)"></span>
+              <figcaption><code class="nombre">on-status</code><code class="hex">#041527</code><span class="uso">Texto sobre un relleno de estado</span></figcaption>
+            </figure>
+          </div>
+          <h4 class="grupo">Estados (texto)</h4>
+          <div class="muestras">
+            <figure class="muestra" data-testid="marca-muestra" data-token="success-text">
+              <span class="chip" style="background-color: var(--color-success-text)"></span>
+              <figcaption><code class="nombre">success-text</code><code class="hex">#34D399</code><span class="uso">Éxito como texto</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="warning-text">
+              <span class="chip" style="background-color: var(--color-warning-text)"></span>
+              <figcaption><code class="nombre">warning-text</code><code class="hex">#FBBF24</code><span class="uso">Advertencia como texto</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="error-text">
+              <span class="chip" style="background-color: var(--color-error-text)"></span>
+              <figcaption><code class="nombre">error-text</code><code class="hex">#FCA5A5</code><span class="uso">Error como texto</span></figcaption>
+            </figure>
+            <figure class="muestra" data-testid="marca-muestra" data-token="info-text">
+              <span class="chip" style="background-color: var(--color-info-text)"></span>
+              <figcaption><code class="nombre">info-text</code><code class="hex">#A5B4FC</code><span class="uso">Info como texto</span></figcaption>
+            </figure>
+          </div>
+      </div>
+
+      <div class="bloque" data-testid="marca-tipografias">
+        <h3>Tipografías</h3>
+        <p class="nota">Plus Jakarta Sans para la interfaz; JetBrains Mono con cifras de ancho fijo para los datos técnicos.</p>
+        <div class="tipos">
+          <p class="t t-headline-lg"><span class="et">headline-lg · 32/40 · 700</span>Piezas listas para imprimir</p>
+          <p class="t t-headline-md"><span class="et">headline-md · 24/32 · 600</span>Personalizá tu modelo</p>
+          <p class="t t-headline-sm"><span class="et">headline-sm · 20/28 · 600</span>Maceta con plato de autorriego</p>
+          <p class="t t-body-lg"><span class="et">body-lg · 16/24 · 400</span>Elegí las medidas y bajá el archivo para tu impresora.</p>
+          <p class="t t-body-md"><span class="et">body-md · 14/20 · 400</span>Todo corre en tu navegador, sin instalar nada.</p>
+          <p class="t t-body-sm"><span class="et">body-sm · 12/16 · 400</span>Las medidas están en milímetros.</p>
+          <p class="t t-label-lg"><span class="et">label-lg · 14/20 · 500</span>0123456789 mm</p>
+          <p class="t t-label-md"><span class="et">label-md · 12/16 · 500</span>0123456789 mm</p>
+          <p class="t t-label-sm"><span class="et">label-sm · 11/14 · 500</span>0123456789 mm</p>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3>Ejemplos</h3>
+
+        <h4 class="grupo">Botones</h4>
+        <div class="ejemplo" data-testid="marca-ejemplo-boton">
+          <div class="botones">
+            <div class="boton-celda"><button type="button" class="btn btn-primario" data-estado="reposo">Descargar 3MF</button><span class="et">Reposo</span></div>
+            <div class="boton-celda"><button type="button" class="btn btn-primario is-hover" data-estado="hover">Descargar 3MF</button><span class="et">Hover (mouse encima)</span></div>
+            <div class="boton-celda"><button type="button" class="btn btn-primario is-pressed" data-estado="pressed">Descargar 3MF</button><span class="et">Pressed (apretado)</span></div>
+            <div class="boton-celda"><button type="button" class="btn btn-primario is-focus" data-estado="foco">Descargar 3MF</button><span class="et">Foco (teclado)</span></div>
+            <div class="boton-celda"><button type="button" class="btn btn-secundario" data-estado="secundario">Ver ejemplo</button><span class="et">Secundario</span></div>
+          </div>
+          <p class="nota">Los cuatro estados del botón principal están fijados para verlos sin tocar nada. Al apretar, en el tema claro el relleno se aclara (el texto azul marino necesita fondo claro para leerse); en el oscuro se oscurece.</p>
+        </div>
+
+        <h4 class="grupo">Estados</h4>
+        <div class="estados">
+          <span class="insignia ins-success">Listo para imprimir</span>
+          <span class="insignia ins-warning">Pared fina</span>
+          <span class="insignia ins-error">Malla abierta</span>
+          <span class="insignia ins-info">Aviso</span>
+        </div>
+        <ul class="estados-texto">
+          <li class="txt-success"><span class="punto" aria-hidden="true"></span>Éxito: la pieza está lista para imprimir.</li>
+          <li class="txt-warning"><span class="punto" aria-hidden="true"></span>Advertencia: revisá la holgura de las paredes.</li>
+          <li class="txt-error"><span class="punto" aria-hidden="true"></span>Error: la malla tiene un hueco.</li>
+          <li class="txt-info"><span class="punto" aria-hidden="true"></span>Info: este aviso es índigo a propósito, para no confundirlo con un enlace ni con un botón.</li>
+        </ul>
+        <p class="nota">Verde, ámbar, rojo e índigo solo comunican estado, siempre con texto además del color.</p>
+
+        <h4 class="grupo">Tarjeta de generador</h4>
+        <article class="tarjeta" data-testid="marca-ejemplo-tarjeta">
+          <img src="../assets/herramientas/miniaturas/macetas_600.webp" alt="" width="600" height="338" loading="lazy">
+          <div class="tarjeta-cuerpo">
+            <h5>Macetas</h5>
+            <p>Macetas paramétricas con plato de autorriego.</p>
+            <ul class="tags"><li>FDM</li><li>PLA</li><li>3MF</li></ul>
+            <button type="button" class="btn btn-secundario">Abrir</button>
+          </div>
+        </article>
+
+        <h4 class="grupo">Barra superior</h4>
+        <div class="barra" data-testid="marca-ejemplo-barra">
+          <span class="barra-isotipo" aria-hidden="true">M</span>
+          <strong class="barra-nombre">El Motorcito</strong>
+          <span class="buscador"><span class="buscador-texto">Buscar generadores</span><kbd>⌘K</kbd></span>
+          <button type="button" class="btn btn-primario">Crear</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
