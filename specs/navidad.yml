@@ -71,7 +71,7 @@ specs:
       en el extrusor 2; los STL salen uno por pieza distinta, con su cantidad en el nombre; el servidor
       también los arma; la lista vacía, los caracteres que la tipografía no trae y pasarse de 24 letras,
       30 nombres, 99 copias o 60 bolitas se avisan en español; una bolita se arma en menos de 2 segundos
-      y siempre se avisa que el encastre no se probó con una impresión.
+      y siempre se avisa que el encastre se probó en una impresión con holgura de 0,20 mm y que hay que probar con la propia.
     prioridad: alta
     nivel: motor
     estado: activa

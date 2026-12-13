@@ -320,7 +320,7 @@ def test_resumen_de_la_bolita():
     assert s["actual"]["nombre"] == "Sofía" and s["actual"]["cantidad"] == 1 and s["actual"]["renglones"] == 1
     ancho, alto, fondo = s["actual"]["medidas_mm"]
     assert (ancho, alto) == (50.0, 59.2) and 51 <= fondo <= 51.6
-    assert "no se probó con una impresión" in s["notas"][0]
+    assert s["notas"] == ["El encastre se probó en una impresión con holgura de 0,20 mm. Cada impresora es distinta: hacé una antes de toda la tanda."]
     assert s["motivo"] == "copo" and s["diametro_mm"] == 50 and s["relieve_mm"] == 0.8 and s["holgura_mm"] == 0.2
     assert nw.build({"nombres": "Lucas x2"})["summary"]["sku"] == "Bolita-Lucas-x2"
     # armada y colgada: apoya en 0, la argolla arriba y el frente hacia -y

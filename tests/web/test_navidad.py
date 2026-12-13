@@ -54,7 +54,8 @@ def test_bolitas_en_la_web(browser, base_url):
     assert pg.locator(T % "por-diseno" + " tbody tr").count() == 2
     # la nota del encastre y las capas con cambio, a la vista
     assert pg.locator(T % "nota-encastre").is_visible()
-    assert "todavía no se probó con una impresión" in pg.locator(T % "nota-encastre").inner_text()
+    nota = pg.locator(T % "nota-encastre").inner_text()
+    assert "se probó en una impresión con holgura de 0,20 mm" in nota and "todavía no" not in nota
     assert str(s["capas_color"]) in pg.locator(T % "f-colores").inner_text()
     assert "Cambia de color en unas %d capas" % s["capas_color"] in pg.locator("#colores-hint").inner_text()
     # nombre, motivo y diámetro recalculan

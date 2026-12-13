@@ -21,8 +21,8 @@ import navidad_core as nc
 VERSION = nc.VERSION
 LICENSE_NOTE = lw.LICENSE_NOTE
 _pack, _stl, _3mf, _limpio = lw._pack, lw._stl, lw._3mf, lw._limpio
-NOTA_ENCASTRE = ("El encastre está calculado, pero todavía no se probó con una impresión: "
-                 "hacé una antes de toda la tanda.")
+NOTA_ENCASTRE = ("El encastre se probó en una impresión con holgura de 0,20 mm. "
+                 "Cada impresora es distinta: hacé una antes de toda la tanda.")
 
 
 def info():
