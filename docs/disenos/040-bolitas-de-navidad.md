@@ -108,8 +108,8 @@ vacía, carácter que la tipografía no trae o límite pasado: `ValueError` en e
 - SKU: `Bolita-Lucas-x2`, o `Bolitas-2-nombres-x3`. Una bolita sin nombre se llama «Lisa».
 - 3MF: un objeto por mitad (3 bolitas = 6 objetos), el relieve en el filamento 2. STL: `Bolita-Lucas_x2.stl`,
   `Bolita-Lucas_relieve_x2.stl`, `Bolita-dorso_x3.stl`, `Bolita-dorso_relieve_x3.stl`.
-- `notas` trae siempre: «El encastre está calculado, pero todavía no se probó con una impresión: hacé una antes de
-  toda la tanda.» Se saca cuando alguien la imprima y pase la holgura real.
+- `notas` trae siempre: «El encastre se probó en una impresión con holgura de 0,20 mm. Cada impresora es distinta:
+  hacé una antes de toda la tanda.» (Antes avisaba que no estaba probado; se cambió en el #89.)
 
 **Base y cuotas.** `herramienta_valida` y los dos `check` de `public.feedback` suman `'navidad'`. No cambia
 ninguna tabla, columna ni política. Los `data-testid` que ya existen no cambian.
@@ -215,7 +215,7 @@ Descartable, en Pyodide sobre Node en esta PC. **No** es el tiempo del navegador
 
 | Riesgo | Qué se hace |
 |---|---|
-| **Nadie imprimió una.** El encastre depende de la máquina y el filamento. | Control de holgura, aviso visible y una gota de pegamento recomendada. No se dice «probado». Pregunta P1. |
+| El encastre depende de la máquina y el filamento. Hay **una sola** impresión: un color, holgura 0,20, hecha por el dueño el 2026-12-13; encastra bien. | Control de holgura, aviso visible y una gota de pegamento recomendada. |
 | Dos colores cuesta unas 80 a 130 capas con cambio. | Se informa el número antes de bajar y «un color» está al lado. |
 | El frente apoya en un aro de 1,2 mm. | Más la argolla, 184 mm² o más. Ayuda: si la cama no agarra, usar borde (brim). |
 | Escalones de capa cerca del polo, donde está el nombre. | Es propio de imprimir una esfera así; el relieve de 0,8 mm lo tapa en parte. Con capa de 0,12 mejora. Va en la ayuda. |
@@ -315,9 +315,7 @@ en la descripción va qué cambia respecto de ella.
 - El pop-up cuenta: nombre con acentos, tres motivos o sin motivo, dos mitades que encastran, argolla, sin soportes, por cantidad.
 - **Para el dueño al publicar:** correr `supabase/esquema.sql` antes de mergear a `main`.
 
-### Pregunta para el dueño (no frena a los obreros)
+### P1, respondida
 
-**P1. ¿Quién imprime una bolita de prueba de 70 mm antes de publicar?**
-1. (Recomendada) El dueño u otra persona con impresora, con el 3MF del PR 1; se ajusta la holgura si hace falta y se saca el aviso.
-2. Se publica ya, con el aviso de que el encastre no se probó.
-3. Se espera a la prueba para publicar, aunque se pase la fecha.
+El dueño imprimió una bolita en un color con holgura 0,20 (2026-12-13): las mitades encastran bien y la holgura no cambia.
+En dos colores vio el laminado: el relieve sale entero en el segundo color. Nadie imprimió todavía una en dos colores.

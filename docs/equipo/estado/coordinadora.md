@@ -8,13 +8,16 @@ Tope: 60 líneas. Lo cerrado se borra (queda en git y en el PR).
   no integrar salvo arreglos de esa promoción.
 - **#44, marca en las páginas** (`docs/encargos/044-…`, `docs/disenos/044-…`): integrado (#85); falta publicar y los textos de Supabase y Google.
 - **CI más rápido** (`docs/encargos/ci-mas-rapido.md`): integrado (#63, #77).
-
-- **#40, bolitas de Navidad** (`docs/encargos/040-…`): urgente por la fecha; diseño listo, PR 1 a 3 en obra. PR contra `integracion/40-navidad`.
+- **#40, bolitas de Navidad, etapa 1** (`docs/encargos/040-…`): terminada en `integracion/40-navidad`. Al publicar va primero
+  `supabase/esquema.sql` y después la web. Siguen sin encargo la etapa 2 (calado, reno y pino) y los otros adornos.
 
 ## Cola
 1. #75, pantallas nuevas App-first (`../Proposals/FRONTEND_HANDOFF.md`): el dueño las pidió después de #44.
 2. #39, inglés y español (después de #75: no traducir textos que cambian).
 3. #72, marca de agua de las piezas (después de #44).
+
+Arreglos heredados, sin issue: deshacer dentro de los 250 ms salta dos pasos (`web/historial.js`), y un cambio hecho durante una
+descarga no se vuelve a armar (Medallas, Llaveros, Banda, Trofeo, Topper y Mate).
 
 Sin fecha: #71 (logo imprimible) y #73 (dominio y repositorio).
 
