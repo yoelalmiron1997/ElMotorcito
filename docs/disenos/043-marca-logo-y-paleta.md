@@ -11,7 +11,12 @@ que cumpla contraste en todos los estados, las fuentes en el repo y el logo en f
 
 **Decisiones del dueño que este diseño respeta.** D1 (este encargo va primero), D2 (el archivo del
 logo lo trae el dueño; el equipo arma variantes y formatos), D3 (#44 es solo colores, nombre y logo
-sobre la estructura actual), D4 (texto azul marino `#082A4D` sobre `#0095F6`, no blanco).
+sobre la estructura actual), D4 (texto azul marino `#082A4D` sobre `#0095F6`, no blanco), D5 (el
+dueño trae el isotipo y el logo con el nombre, los dos en SVG), D6 (en la primera visita el tema es el
+del dispositivo; después manda el selector; se aplica en #44) y D7 (los archivos ya están en
+`../Proposals/Logo/Export/`; la paleta de la web no cambia y **el logo se recolorea** con los colores
+del briefing; arquitectura define la correspondencia y el dueño la aprueba mirando la lámina), D8 (opción de color A
+para el logo) y D9 (paleta aprobada).
 
 **Supuestos.**
 - Este encargo **no toca ninguna página existente** (CA6). Todo lo nuevo vive en archivos nuevos
@@ -144,8 +149,8 @@ mockups.** Motivos: lo usan 14 scripts previos al pintado, `theme.js`, `home.css
 `calidad.css` y un test e2e; no usamos Tailwind (y está prohibido su CDN), que es lo único que
 pedía la clase. `DESIGN.md` se corrige en PR 1 (sección Estado y toggle). Tema por defecto: hoy
 es oscuro sin preferencia guardada; el briefing pone el claro como principal. En el CSS nuevo, sin
-atributo manda el claro; qué tema ve quien entra por primera vez se decide en #44 escribiendo el
-atributo en el script previo (ver pregunta 2), así el CSS tiene un solo bloque oscuro.
+atributo manda el claro; quien entra por primera vez ve el tema de su dispositivo (D6): #44 lee
+`prefers-color-scheme` en el script previo y escribe el atributo, así el CSS tiene un solo bloque oscuro.
 
 **Color de "info": índigo** (`#818CF8` relleno, `#4F46E5` / `#A5B4FC` como texto). No es azul de
 marca (Regla del Azul Único: un "info" azul se confundiría con un enlace o un botón) y no choca con
@@ -192,24 +197,92 @@ con `data-theme="light"` o `data-theme="dark"`. En cada tema:
   interactuar) y uno secundario; tarjeta de generador (miniatura local
   `../assets/herramientas/miniaturas/macetas_600.webp`, título, una línea, tags en mono, "Abrir");
   barra superior de 56 px (lugar del isotipo, "El Motorcito", buscador con `⌘K`, CTA).
-- Logo: mientras no llegue (D2), un recuadro rayado `data-testid="marca-logo-pendiente"`. En PR 5 se
-  reemplaza por las variantes y una fila de isotipos a 16, 32, 36 y 192 px.
+- Logo: hasta PR 5, un recuadro rayado `data-testid="marca-logo-pendiente"`. En PR 5 se reemplaza por
+  las variantes de ese tema y una fila de isotipos a 16, 32, 36 y 192 px.
 
 `data-testid` nuevos (contrato nuevo, solo de la lámina): `marca-tema-claro`, `marca-tema-oscuro`,
 `marca-muestra` (con `data-token="<clave>"`), `marca-tipografias`, `marca-ejemplo-boton`,
 `marca-ejemplo-tarjeta`, `marca-ejemplo-barra`, `marca-logo-pendiente` → `marca-logo` en PR 5.
 
-**Logo (PR 5, depende de D2).** Entrada: el archivo del dueño. Salida en `web/assets/marca/`:
-`elmotorcito-principal-{claro,oscuro}.svg`, `elmotorcito-horizontal-{claro,oscuro}.svg`,
-`elmotorcito-isotipo.svg`, `elmotorcito-isotipo-{tinta,blanco}.svg` (un color: `#082A4D` y
-`#FFFFFF`), `elmotorcito-isotipo-{512,192,32}.png`, `favicon.ico` (16, 32 y 48). Los SVG sin
-`<text>`, `<tspan>`, `<image>` ni `href` externos. Rasterizado con `tools/marca_exportar.py`, que usa
-lo que ya está en `requirements-dev.txt`: Playwright/Chromium para pasar SVG a PNG con fondo
-transparente y Pillow para el `.ico`. No corre en el CI; las salidas se commitean. Si a 16 px el
-isotipo completo se empasta, se agrega `elmotorcito-isotipo-16.svg` simplificado (mismas formas, sin
-detalle fino) solo para los cuadros de 16 y 32 del `.ico`, y se le muestra al dueño en la lámina
-antes de integrar. Los `elmotorcito-*` viejos de TecnoBear no se borran (los usan las páginas
-hasta #44).
+**Logo (PR 5).** Entrada: los dos SVG del dueño (D7), que PR 5 copia sin cambios a
+`tools/marca/originales/` (fuera del sitio) para que la exportación se pueda repetir.
+
+*Regla: recolorear sí, redibujar no.* Solo cambian los rellenos. Los `d` y `points` quedan iguales a
+los originales; para componer variantes se permite mover y escalar el isotipo o el nombre enteros.
+
+*Correspondencia de colores: el dueño eligió la A (D8). B y C quedan como alternativas descartadas.* Todos los HEX
+salen del briefing o de `DESIGN.md`. El reemplazo se hace **por pieza, no por HEX**: en el nombre hay
+variantes mínimas del mismo azul que un reemplazo exacto dejaría sin recolorear. Cada forma del SVG
+exportado lleva `data-pieza` con la clave de la tabla.
+
+| Pieza (`data-pieza`) | HEX original | A claro | A oscuro | B claro | B oscuro | C claro | C oscuro |
+|---|---|---|---|---|---|---|---|
+| `m-tapa`: parte superior de la M | `#00B8FE` | `#00A8FF` | `#00A8FF` | `#00A8FF` | `#00A8FF` | `#0095F6` | `#38BDF8` |
+| `m-pared`: las dos paredes | `#0D2645` | `#082A4D` | `#F1F5F9` | `#082A4D` | `#0061A3` | `#082A4D` | `#F1F5F9` |
+| `cubo-tapa`: cara superior | `#E5E5E7` | `#E6E8EA` | `#F1F5F9` | `#E6E8EA` | `#F1F5F9` | `#E6E8EA` | `#F1F5F9` |
+| `cubo-izq`: cara con luz | `#01B9FE` | `#00A8FF` | `#38BDF8` | `#0095F6` | `#00A8FF` | `#0095F6` | `#38BDF8` |
+| `cubo-der`: cara con sombra | `#015CBC` | `#0061A3` | `#0077CC` | `#0061A3` | `#0061A3` | `#082A4D` | `#0061A3` |
+| `nombre-el`: "El" | `#0D2645` | `#082A4D` | `#F1F5F9` | `#082A4D` | `#F1F5F9` | `#082A4D` | `#F1F5F9` |
+| `nombre-motorcito`: "Motorcito", con el punto de la i | `#0155B3`, `#0155B4`, `#0155B5`, `#0154B3` | `#0061A3` | `#00A8FF` | `#0095F6` | `#00A8FF` | `#082A4D` | `#F1F5F9` |
+| `nombre-barra`: barra de abajo | `#02B9FE` | `#00A8FF` | `#38BDF8` | `#00A8FF` | `#0061A3` | `#0095F6` | `#38BDF8` |
+
+Contraste (fórmula WCAG sobre los HEX, calculado con node). Fondo claro `#F7F9FB`, oscuro `#041527`.
+
+| Relación | Original (claro / oscuro) | A claro | A oscuro | B claro | B oscuro | C claro | C oscuro |
+|---|---|---|---|---|---|---|---|
+| cubo-izq / cubo-der | 2,88 | 2,48 | 2,17 | 2,05 | 2,48 | 4,58 | 3,03 |
+| cubo-tapa / cubo-izq | 1,78 | 2,12 | 1,96 | 2,58 | 2,38 | 2,58 | 1,96 |
+| cubo-tapa / cubo-der | 5,12 | 5,28 | 4,25 | 5,28 | 5,92 | 11,80 | 5,92 |
+| m-tapa / m-pared | 6,73 | 5,55 | 2,38 | 5,55 | 2,48 | 4,58 | 1,96 |
+| m-tapa / fondo | 2,14 / 8,13 | 2,47 | 7,05 | 2,47 | 7,05 | 3,00 | 8,59 |
+| m-pared / fondo | 14,42 / 1,21 | 13,74 | 16,79 | 13,74 | 2,84 | 13,74 | 16,79 |
+| cubo-tapa / fondo | 1,19 / 14,62 | 1,16 | 16,79 | 1,16 | 16,79 | 1,16 | 16,79 |
+| cubo-izq / fondo | 2,12 / 8,21 | 2,47 | 8,59 | 3,00 | 7,05 | 3,00 | 8,59 |
+| cubo-der / fondo | 6,11 / 2,85 | 6,14 | 3,95 | 6,14 | 2,84 | 13,74 | 2,84 |
+| nombre-el / fondo | 14,42 / 1,21 | 13,74 | 16,79 | 13,74 | 16,79 | 13,74 | 16,79 |
+| nombre-motorcito / fondo | 6,74 / 2,59 | 6,14 | 7,05 | 3,00 | 7,05 | 13,74 | 16,79 |
+| nombre-barra / fondo | 2,12 / 8,21 | 2,47 | 8,59 | 2,47 | 2,84 | 3,00 | 8,59 |
+
+- **A (elegida por el dueño, D8).** La que más respeta los tonos del original en claro: cubo con luz y sombra, y
+  "Motorcito" en azul profundo, legible en los dos fondos. Es la única en la que todas las piezas pasan
+  3:1 contra el fondo oscuro. Contras: el `#0095F6` de los botones no aparece, y en oscuro las
+  paredes de la M pasan a ser lo más claro del dibujo.
+- **B.** La más literal con el briefing (`#0095F6` es "la cara iluminada del cubo") y con el nombre del
+  color de los botones. Contras: "Motorcito" da 3,00:1 en claro, y en oscuro las paredes dan 2,84:1.
+- **C.** El cubo más marcado y el nombre más legible, en un solo color. Contra: pierde los dos colores
+  del nombre, que son parte del original.
+- **Descartada:** cara cian a `#00A8FF` y cara azul a `#0095F6` (la lectura directa de la guía de D7).
+  Las dos caras quedan a 1,21:1 y el cubo se aplana. Por eso la cara con sombra usa un azul más oscuro
+  del briefing.
+- `#0077CC` (solo en A oscuro) es el "pressed" del briefing, que la paleta de la web reemplazó. Queda
+  como color exclusivo del logo: **no** se agrega a `colors:` ni a `tokens.css`.
+
+*Variantes* en `web/assets/marca/`, con prefijo `elmotorcito-`. La lista anterior tenía un solo isotipo
+a color, que no alcanza: las paredes marino dan 1,27:1 sobre `#041527`. Ahora toda variante a color
+tiene versión clara y oscura:
+- SVG a color, `-{claro,oscuro}`: `principal` (isotipo arriba del nombre), `horizontal` (isotipo a la
+  izquierda del nombre), `logotipo` (solo el nombre, como el archivo del dueño) e `isotipo`.
+- SVG de un color: `isotipo-tinta` (`#082A4D`, para fondo claro) e `isotipo-blanco` (`#FFFFFF`, para
+  fondo oscuro). Con un relleno parejo el cubo sería un hexágono liso, así que las caras se separan con
+  `fill-opacity`: paredes y `cubo-der` 1; `m-tapa` y `cubo-izq` 0,65; `cubo-tapa` 0,3.
+- PNG con fondo transparente: `isotipo-{claro,oscuro}-{512,192,32}.png`, en lienzo cuadrado y centrado.
+- Pestaña del navegador: `favicon.ico` (16, 32 y 48, con los colores de la versión clara) y
+  `elmotorcito-favicon.svg`, que cambia a los de la oscura con `@media (prefers-color-scheme: dark)`,
+  para que la M no se pierda en pestañas oscuras. #44 enlaza los dos.
+
+"Claro" y "oscuro" nombran el **fondo** sobre el que va la variante. Los SVG van sin `<text>`, `<tspan>`,
+`<image>`, `<metadata>` ni `href` externos. Rasterizado con `tools/marca_exportar.py`, que usa lo que ya
+está en `requirements-dev.txt`: Playwright/Chromium para pasar SVG a PNG y Pillow para el `.ico`. No
+corre en el CI; las salidas se commitean. En la prueba de opciones, el isotipo completo se distingue a
+16 px a ojo del Arquitecto, así que no se hace una versión simplificada: sería redibujar, y necesitaría
+una decisión del dueño. Los `logo-tecnobear*` no se borran (los usan las páginas hasta #44).
+
+*Cambios en `DESIGN.md`, todos en PR 5 (no antes):*
+- La regla "sin redibujar ni recolorear" pasa a: "sin redibujar y solo con los colores de la tabla
+  Logo, en la versión que corresponde al fondo". Se quita la aclaración de que el archivo no está.
+- Sección nueva "Logo", con la tabla `Pieza | Claro | Oscuro` de la opción elegida (una sola, sin las
+  alternativas), la lista de variantes y el uso de cada una. Es la fuente del test.
+- El párrafo de identidad (de dónde sale el azul) se ajusta a los colores elegidos.
 
 ## 4. Riesgos y alternativas
 
@@ -233,16 +306,20 @@ hasta #44).
 - **Fuentes nuevas (assets, no dependencias).** Se bajan una vez de Fontsource; no entran en
   `package.json` ni en el CI. Alternativas: Google Fonts por CDN (prohibido: sin CDN), fuentes
   estáticas por peso (más archivos y más peso que la variable). Riesgo de peso: acotado por test.
-- **Logo.** Si el dueño solo consigue un PNG (export de Stitch), no hay SVG fiel sin redibujar, y
-  `DESIGN.md` pide no redibujar el isotipo (pregunta 1). El nombre en curvas necesita los contornos
-  de Jakarta: si lo arma el equipo, se usa fontTools una sola vez fuera del repo (no entra en
-  `requirements-dev.txt`) y se commitea solo el SVG resultante. Se decide con la respuesta a la pregunta 1.
+- **Logo recoloreado (D7).** Riesgo: que quede una pieza con el color viejo o con el de otra. Lo cubren
+  el reemplazo por pieza y el test de HEX. Alternativa: usar los colores originales y sumar una segunda
+  familia de azules a la web; D7 la descarta.
+- **Paredes de la M en claro sobre fondo oscuro.** Es el cambio más visible contra el original.
+  Alternativas: azul profundo (opción B: más parecida en la luz, pero 2,84:1 contra el fondo) o dejar el
+  marino (1,27:1, no se ve). Lo decide el dueño al elegir la opción.
+- **Originales del dueño en el repo.** Son dos SVG (8 KB). Alternativa: leerlos de fuera del repo; se
+  descarta porque nadie más podría repetir la exportación ni comprobar que el dibujo no cambió.
 - **"Se distingue a 16 px" no se puede probar del todo con un test.** El test chequea lo medible
   (cuadro de 16 px presente, cobertura de píxeles opacos entre 15 % y 85 %, al menos dos colores
-  distintos); la legibilidad la aprueba el dueño mirando la fila de 16 px en la lámina.
+  distintos); la legibilidad y los colores los aprueba el dueño mirando la lámina.
 - **CA6.** La evidencia es la batería web existente en verde sin tocar ningún archivo de test
   existente, más que el diff de cada PR solo agregue archivos en `web/tokens.css`, `web/fonts/`,
-  `web/marca/` y `web/assets/marca/` (lo revisa el Analista).
+  `web/marca/` y `web/assets/marca/` de lo que hay en `web/` (lo revisa el Analista).
 
 ## 5. Fases y pruebas
 
@@ -267,15 +344,17 @@ vive en el test (una función de 6 líneas), no en `tools/`.
 | 2 | Fuentes: dos woff2 + dos licencias en `web/fonts/`; crea `web/tokens.css` con los `@font-face` y `--font-ui` / `--font-mono` (valores de `typography` en `DESIGN.md`). Versión y sha256 en la descripción del PR. | IDV-003 activa | `test_fuentes_de_marca`: existen los dos woff2 con firma `wOF2`, cada uno ≤ 80 KB y suma ≤ 150 KB, existe su `LICENSE-*.txt` con "SIL OPEN FONT LICENSE", cada `@font-face` de `tokens.css` apunta a un archivo existente con `font-display: swap`, y ningún `url(` de `tokens.css` es absoluto (sin CDN). | — | sonnet |
 | 3 | `web/tokens.css`: bloques `:root, [data-theme="light"]` y `[data-theme="dark"]` con todos los `--color-*` de la parte 2 y `color-scheme`. | IDV-001 activa | **CA2** `test_tokens_igual_a_design`: por cada clave del frontmatter, `--color-<clave>` en el bloque claro con su valor; por cada `<clave>-dark`, `--color-<clave>` en el bloque oscuro; sin `--color-*` de más ni de menos (HEX sin distinguir mayúsculas); `--font-*` = `fontFamily` de `DESIGN.md`. `test_solo_tokens_define_colores`: ningún otro `.css` ni `<style>` de `web/` declara `--color-` o `--font-`. | Romper: cambiar un HEX en `tokens.css`. | sonnet |
 | 4 | Lámina: `web/marca/index.html` + `web/marca/lamina.css` según la parte 3, con lugar marcado para el logo. Línea en el README (sección de marca: dónde están `DESIGN.md`, `tokens.css` y la lámina). | IDV-004 activa | **CA4** `test_lamina_de_marca` (Playwright sobre `_site`, `open_app(..., path="marca/")`): sin errores de consola; existen `marca-tema-claro` y `marca-tema-oscuro`, y en cada uno una `marca-muestra` por token cuyo color calculado (`getComputedStyle`) es igual al HEX escrito y al valor de `DESIGN.md` para ese tema; `marca-tipografias` con `document.fonts.check` verdadero para Jakarta y Mono después de `document.fonts.ready`; los tres `marca-ejemplo-*` visibles en cada tema; el texto del botón primario en pressed tiene color `on-primary`; todas las peticiones son del mismo origen; a 390 px de ancho, sin scroll horizontal. **CA6**: la batería `tests/web` completa en verde, sin tocar archivos de test existentes. | Abrir `_site/marca/` y mirar los dos temas; captura en el PR para el dueño. | sonnet |
-| 5 | **Depende de D2.** Variantes del logo y formatos en `web/assets/marca/` (parte 3), `tools/marca_exportar.py`, la lámina cambia el lugar marcado por las variantes y la fila de tamaños (16/32/36/192), `DESIGN.md` deja de decir que el logo no está. | IDV-005 activa | **CA5** `test_logo_variantes`: existen todos los archivos; ningún SVG tiene `<text>`, `<tspan>`, `<image>` ni `href` a otro origen; PNG de 512×512, 192×192 y 32×32 con canal alfa (Pillow); `favicon.ico` con cuadros de 16, 32 y 48; el cuadro de 16 tiene entre 15 % y 85 % de píxeles opacos y al menos dos colores distintos. `test_lamina_de_marca` se actualiza: `marca-logo` visible en los dos temas, imágenes cargadas (`naturalWidth > 0`). | El dueño aprueba la fila de 16 px en la lámina antes de integrar. | opus |
+| 5 | **Opción de color A, elegida por el dueño (D8).** Originales en `tools/marca/originales/`, `tools/marca_exportar.py`, variantes y formatos en `web/assets/marca/`; la lámina cambia el lugar marcado por las variantes y la fila de tamaños (16/32/36/192); `DESIGN.md`: sección "Logo", regla de recoloreo y párrafo de identidad (parte 3). Se amplía el criterio de IDV-005 en `specs/identidad.yml` con los colores permitidos y las versiones clara y oscura. | IDV-005 activa | **CA5** `test_logo_variantes`: existen todos los archivos de la parte 3; ningún SVG tiene `<text>`, `<tspan>`, `<image>`, `<metadata>` ni `href` a otro origen; PNG de 512×512, 192×192 y 32×32 con canal alfa (Pillow); `favicon.ico` con cuadros de 16, 32 y 48; el cuadro de 16 tiene entre 15 % y 85 % de píxeles opacos y al menos dos colores distintos. **D7** `test_logo_colores_permitidos`: lee la tabla "Logo" de `DESIGN.md`; en cada SVG a color, toda forma tiene `data-pieza` conocida y un `fill` hexadecimal igual al de su pieza en esa versión (sin distinguir mayúsculas), y no hay otro color en `fill`, `stroke`, `stop-color` ni `style`; los de un color usan solo `#082A4D` o solo `#FFFFFF`; el favicon SVG usa los de claro, y dentro de su `@media` los de oscuro; `cubo-izq` / `cubo-der` ≥ 2:1 en las dos versiones. `test_logo_sin_redibujar`: los `d`, `points` y círculos de cada variante son los de los originales. `test_lamina_de_marca` se actualiza: `marca-logo` visible en los dos temas, imágenes cargadas (`naturalWidth > 0`). | Romper: dejar un `#0155B5` original en el nombre y mostrar el rojo. **El dueño aprueba en la lámina los colores (claro y oscuro) y la fila de 16 px antes de integrar.** | opus |
 
-**Orden de integración.** PR 1 y PR 2 en paralelo (no comparten archivos) → PR 3 (necesita las
-claves de PR 1 y el archivo que crea PR 2) → PR 4 → PR 5 cuando llegue el archivo del logo.
-Los PR 1 a 4 se pueden hacer ya y alcanzan para desbloquear la parte de colores y tipografía de #44;
+**Orden de integración.** PR 1 y PR 2 en paralelo (los dos crean `specs/identidad.yml` y
+`tests/motor/test_identidad.py`: el segundo en entrar mergea la base y une los dos) → PR 3 (necesita las
+claves de PR 1 y el archivo que crea PR 2) → PR 4 → PR 5 (los archivos del logo ya están y el
+dueño eligió la opción de color A, D8).
+Los PR 1 a 4 alcanzan para desbloquear la parte de colores y tipografía de #44;
 el logo de #44 espera a PR 5.
 
 Tamaño estimado: PR 1 ~300 líneas (casi todo `DESIGN.md` y la tabla), PR 2 ~80 + binarios,
-PR 3 ~150, PR 4 ~350, PR 5 ~250 + binarios.
+PR 3 ~150, PR 4 ~350, PR 5 ~350 + binarios y SVG.
 
 ## 6. Impacto en el usuario
 
@@ -284,13 +363,9 @@ PR 3 ~150, PR 4 ~350, PR 5 ~250 + binarios.
 - README: una línea en PR 4 sobre dónde vive la marca (`DESIGN.md`, `web/tokens.css`, `/marca/`).
 - Aviso al dueño: al integrarse PR 4, la Coordinadora le pasa el enlace a la lámina para que la mire
   en claro y oscuro (en especial el botón al apretarlo, el índigo de "info" y los ajustes de la parte 2).
-  Al llegar el logo, aprueba la fila de 16 px antes de que se integre PR 5.
+  Antes de que se integre PR 5, aprueba en la lámina los colores del logo y la fila de 16 px.
 
-**Preguntas para el dueño** (no bloquean PR 1 a 4):
-1. *Formato del logo (bloquea PR 5).* ¿Qué archivo vas a conseguir? (a) del diseñador, el isotipo y
-   el logo con el nombre, los dos en SVG (recomendado: fiel y sin redibujar); (b) solo el isotipo en
-   SVG, y el equipo arma el nombre "El Motorcito" con la tipografía de la marca; (c) solo un PNG
-   grande (1024 px o más), y el equipo redibuja todo en SVG, con tu aprobación final.
-2. *Tema al entrar por primera vez (lo aplica #44).* (a) el que tenga elegido el dispositivo de la
-   persona, claro u oscuro (recomendado); (b) siempre claro, como dice el briefing; (c) siempre
-   oscuro, como hoy.
+**Preguntas para el dueño**
+1. *Formato del logo.* Cerrada por D5: isotipo y logo con el nombre, los dos en SVG (ya están, D7).
+2. *Tema al entrar por primera vez.* Cerrada por D6: el del dispositivo; lo aplica #44.
+3. *Colores del logo.* Cerrada por D8: opción A, la más parecida al original. La paleta quedó aprobada (D9).
