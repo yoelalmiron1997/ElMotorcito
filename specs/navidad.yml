@@ -13,7 +13,7 @@ specs:
       la de sus contornos rellenos, con 2 % de diferencia o menos (no desaparece ninguna letra).
     prioridad: alta
     nivel: motor
-    estado: pendiente
+    estado: activa
   - id: NAV-002
     titulo: Las dos mitades encastran con la holgura elegida
     descripcion: >
@@ -25,7 +25,7 @@ specs:
       conos 0,15 mm (±0,03 mm).
     prioridad: alta
     nivel: motor
-    estado: pendiente
+    estado: activa
   - id: NAV-003
     titulo: Cada mitad se imprime sin soportes
     descripcion: >
@@ -36,7 +36,7 @@ specs:
       argolla también apoya en z = 0.
     prioridad: alta
     nivel: motor
-    estado: pendiente
+    estado: activa
   - id: NAV-004
     titulo: Argolla unida al frente
     descripcion: >
@@ -46,7 +46,7 @@ specs:
       entra 0,8 mm o más en el canto y no asoma al encastre.
     prioridad: alta
     nivel: motor
-    estado: pendiente
+    estado: activa
   - id: NAV-005
     titulo: Textos y motivos legibles
     descripcion: >
@@ -59,7 +59,7 @@ specs:
       95 % o más del área del alfabeto, y los motivos no tienen trazos de menos de 1,2 mm.
     prioridad: alta
     nivel: motor
-    estado: pendiente
+    estado: activa
   - id: NAV-006
     titulo: Lista de nombres, placas y archivos
     descripcion: >
@@ -74,4 +74,4 @@ specs:
       y siempre se avisa que el encastre no se probó con una impresión.
     prioridad: alta
     nivel: motor
-    estado: pendiente
+    estado: activa

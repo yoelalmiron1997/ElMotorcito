@@ -17,7 +17,7 @@ specs:
     titulo: Los archivos llevan la autoría
     descripcion: Los 3MF/STL descargados identifican al autor y el uso permitido.
     criterio: >
-      En los 9 generadores, los metadatos del 3MF dicen El Motorcito (Designer y Copyright
+      En los 10 generadores, los metadatos del 3MF dicen El Motorcito (Designer y Copyright
       empiezan con ese nombre, y Application donde existe) junto a los términos de uso
       personal, y nada dice TecnoBear; fuera del SKU, tampoco Eden3D. El STL es binario
       (84 bytes más 50 por triángulo), su encabezado de 80 bytes es ASCII, empieza con
