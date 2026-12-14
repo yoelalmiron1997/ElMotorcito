@@ -58,4 +58,4 @@ specs:
       motor; los gramos y el costo no cambian.
     prioridad: alta
     nivel: web
-    estado: pendiente
+    estado: activa
