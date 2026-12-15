@@ -242,3 +242,188 @@ def test_bordes_lisos_sin_escalones(browser, base_url):
         assert abs(a - r["disco"]) < 0.001 * r["disco"], (cara, a, r["disco"])
     assert not errores, errores
     ctx.close()
+
+
+# ---------------------------------------------------------------- dibujos que no son redondos
+def sticker_apaisado(tmp_path):
+    """Un sticker inventado, apaisado (3:2), en blanco y negro con antialias: una placa negra
+    redondeada con un texto blanco adentro y arriba una lengüeta con el agujero dibujado."""
+    from PIL import Image, ImageDraw, ImageFont
+    W, H = 1200, 820
+    im = Image.new("RGB", (W, H), "white")
+    d = ImageDraw.Draw(im)
+    d.ellipse((510, 40, 690, 220), fill="black")                     # la lengüeta de arriba
+    d.ellipse((568, 98, 632, 162), fill="white")                     # su agujero (Ø 64 px)
+    d.rounded_rectangle((60, 170, 1140, 780), radius=140, fill="black")
+    d.rounded_rectangle((110, 220, 1090, 730), radius=100, fill="white")
+    d.rounded_rectangle((150, 260, 1050, 690), radius=70, fill="black")
+    try:
+        f = ImageFont.truetype("DejaVuSans-Bold.ttf", 150)
+    except OSError:
+        f = ImageFont.load_default()
+    d.text((600, 475), "HOLA", fill="white", font=f, anchor="mm")
+    im = im.resize((W // 2, H // 2), Image.LANCZOS)                 # bordes suavizados (grises)
+    p = tmp_path / "sticker.png"
+    im.save(p)
+    return str(p), (1140 - 60) / (780 - 40)                          # proporción ancho/alto del dibujo
+
+
+def subir(pg, ruta):
+    n = pg.evaluate(W + ".builds")
+    pg.set_input_files(T % "inp-frente", ruta)
+    esperar(pg, n)
+
+
+def abrir_vacio(browser, base_url, descargas=False):
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=descargas)
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s;" % json.dumps({"role": "usuario"}))
+    pg = ctx.new_page()
+    errores = []
+    pg.on("console", lambda m: errores.append(m.text) if m.type == "error" else None)
+    pg.on("pageerror", lambda e: errores.append(str(e)))
+    pg.goto(base_url + "logo.html")
+    pg.wait_for_function(W + " && " + W + ".ready", timeout=READY_MS)
+    return ctx, pg, errores
+
+
+# medidas de lo que se armó: mallas cerradas, área del núcleo y de los colores de la cara de
+# arriba, huecos del núcleo y caja del dibujo (lo que no es fondo) en la cara del frente
+MALLAS = """async () => {
+  const M = await import('./logo-motor.js');
+  const st = window.__logo;
+  const r = M.generate(st.prep, { ...st.builtOpts, cell: 0.1 });
+  const res = { partes: [], G: { ancho: r.G.ancho, alto: r.G.alto, hole: r.G.hole } };
+  for (const pt of r.parts) {
+    const v = pt.mesh.v, t = pt.mesh.t, E = new Map();
+    for (let i = 0; i < t.length; i += 3) for (let e = 0; e < 3; e++) {
+      const a = t[i + e], b = t[i + (e + 1) % 3]; const k = a < b ? a + '_' + b : b + '_' + a; E.set(k, (E.get(k) || 0) + 1);
+    }
+    let cerrada = t.length > 0; for (const n of E.values()) if (n !== 2) { cerrada = false; break; }
+    let zmin = 1e9; for (let i = 2; i < v.length; i += 3) zmin = Math.min(zmin, v[i]);
+    let area = 0;
+    for (let i = 0; i < t.length; i += 3) {
+      const [a, b, c] = [t[i] * 3, t[i + 1] * 3, t[i + 2] * 3];
+      if ([a, b, c].every(k => Math.abs(v[k + 2] - zmin) < 1e-6))
+        area += Math.abs((v[b] - v[a]) * (v[c + 1] - v[a + 1]) - (v[b + 1] - v[a + 1]) * (v[c] - v[a])) / 2;
+    }
+    res.partes.push({ name: pt.name, cerrada, area, volumen: M.volumen(pt.mesh) });
+  }
+  // caja del dibujo en la grilla del frente: celdas que no son del color de fondo
+  const G = r.G, N = G.N, g = G.grids[0], bg = st.prep.sides[0].info.bg;
+  let x0 = N, x1 = -1, y0 = N, y1 = -1;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const c = g[j * N + i];
+    const x = G.org + (i + .5) * G.cell, y = G.org + (j + .5) * G.cell;
+    // en el círculo no cuentan el aro ni el borde del agujero (son del disco, no del dibujo)
+    const delDisco = G.forma === 'circulo' && (Math.hypot(x, y) > G.Rin - 0.3 || (G.rim > 0 && Math.hypot(x - G.hole.x, y - G.hole.y) < G.rim + 0.3));
+    if (c >= 0 && c !== bg && !delDisco) {
+      if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j;
+    }
+  }
+  res.dibujo = { ancho: (x1 - x0 + 1) * G.cell, alto: (y1 - y0 + 1) * G.cell };
+  return res;
+}"""
+
+
+def revisar_mallas(r):
+    for p in r["partes"]:
+        assert p["cerrada"] and p["volumen"] > 0, p
+    nucleo = [p for p in r["partes"] if p["name"] == "nucleo"][0]
+    frente = sum(p["area"] for p in r["partes"] if p["name"].startswith("frente"))
+    assert abs(frente - nucleo["area"]) < 0.005 * nucleo["area"], (frente, nucleo["area"])
+    return nucleo
+
+
+@pytest.mark.spec("LOG-006")
+def test_contorno_del_dibujo(browser, base_url, tmp_path):
+    ruta, prop = sticker_apaisado(tmp_path)
+    ctx, pg, errores = abrir_vacio(browser, base_url, descargas=True)
+    subir(pg, ruta)
+    st = pg.evaluate(W + ".summary")
+    assert pg.evaluate(W + ".forma") == "contorno"
+    assert pg.locator(T % "forma-contorno").get_attribute("aria-pressed") == "true"
+    assert st["forma"] == "contorno" and st["agujeroTipo"] == "dibujo", st
+    assert st["sku"] == "LLAVERO-LOGO-60-PLANO-CONTORNO"
+    assert st["ancho"] == pytest.approx(60 + 2 * 0.8, abs=1.0)            # el lado pedido + el borde
+    assert st["ancho"] / st["largo"] == pytest.approx(prop, rel=0.06)
+    assert "del dibujo" in pg.locator(T % "f-agujero").inner_text()
+    r = pg.evaluate(MALLAS)
+    revisar_mallas(r)
+    assert r["G"]["hole"]["tipo"] == "dibujo"
+    # el agujero dibujado (Ø 64 px de 1080 px de dibujo, a 60 mm) queda donde estaba: arriba al medio
+    assert r["G"]["hole"]["r"] * 2 == pytest.approx(64 / 1080 * 60, rel=0.15)
+    assert abs(r["G"]["hole"]["x"]) < 1.0 and r["G"]["hole"]["y"] > 0.3 * st["largo"] / 2
+
+    # una argolla agregada arriba: la pieza crece hacia arriba y el agujero es el elegido
+    n = pg.evaluate(W + ".builds")
+    pg.select_option(T % "sel-agujero", "argolla")
+    esperar(pg, n)
+    st2 = pg.evaluate(W + ".summary")
+    assert st2["agujeroTipo"] == "argolla" and st2["agujero"] == pytest.approx(3.0)
+    assert st2["largo"] > st["largo"] + 2
+    revisar_mallas(pg.evaluate(MALLAS))
+
+    # sin agujero
+    n = pg.evaluate(W + ".builds")
+    pg.locator(T % "chk-agujero").uncheck()
+    esperar(pg, n)
+    st3 = pg.evaluate(W + ".summary")
+    assert st3["agujero"] == 0 and st3["agujeroTipo"] == "no"
+    revisar_mallas(pg.evaluate(MALLAS))
+    pg.locator(T % "chk-agujero").check()
+    esperar(pg, n + 1)
+
+    # en relieve también cierra
+    n = pg.evaluate(W + ".builds")
+    pg.locator(T % "modo-relieve").click()
+    esperar(pg, n)
+    revisar_mallas(pg.evaluate(MALLAS))
+
+    with pg.expect_download() as dl:
+        pg.locator(T % "btn-3mf").click()
+    assert dl.value.suggested_filename == "llavero_logo_60mm_relieve_contorno.3mf"
+    nombres, ext, zs = partes_3mf(open(dl.value.path(), "rb").read())
+    assert nombres[0] == "nucleo" and len(nombres) >= 3
+    assert not pg.evaluate(W + ".errors") and not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("LOG-007")
+def test_dibujo_apaisado_en_el_circulo_sin_deformar(browser, base_url, tmp_path):
+    ruta, prop = sticker_apaisado(tmp_path)
+    ctx, pg, errores = abrir_vacio(browser, base_url)
+    subir(pg, ruta)
+    assert pg.evaluate(W + ".prep.redondo") is False
+    # blanco y negro con antialias: 2 filamentos aunque el selector diga 4
+    assert pg.locator(T % "sel-colores").input_value() == "4"
+    assert len(pg.evaluate(W + ".prep.pal")) == 2
+    n = pg.evaluate(W + ".builds")
+    pg.locator(T % "forma-circulo").click()
+    esperar(pg, n)
+    st = pg.evaluate(W + ".summary")
+    assert st["forma"] == "circulo" and st["sku"] == "LLAVERO-LOGO-60-PLANO" and not st["warnings"], st
+    r = pg.evaluate(MALLAS)
+    revisar_mallas(r)
+    d = r["dibujo"]
+    assert d["ancho"] / d["alto"] == pytest.approx(prop, rel=0.06), d     # antes se estiraba a 1:1
+    assert d["ancho"] > 0.75 * 60                                       # entra entero y grande
+    assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("LOG-006", "LOG-007")
+def test_el_ejemplo_redondo_sigue_en_circulo(browser, base_url):
+    ctx, pg, errores = abrir(browser, base_url)
+    assert pg.evaluate(W + ".prep.redondo") is True
+    assert pg.evaluate(W + ".forma") == "circulo"
+    assert pg.evaluate(W + ".summary.sku") == "LLAVERO-LOGO-60-PLANO"
+    assert len(pg.evaluate(W + ".prep.pal")) == 4
+    # también se puede hacer con su contorno (un círculo con borde y una argolla agregada)
+    n = pg.evaluate(W + ".builds")
+    pg.locator(T % "forma-contorno").click()
+    esperar(pg, n)
+    st = pg.evaluate(W + ".summary")
+    assert st["forma"] == "contorno" and st["agujeroTipo"] == "argolla", st
+    revisar_mallas(pg.evaluate(MALLAS))
+    assert not errores, errores
+    ctx.close()
