@@ -23,7 +23,7 @@ const CELDA_ARCHIVO = 0.1;
 
 // estado visible para los tests e2e (window.__logo)
 const state = { ready: true, busy: false, prep: null, imgs: [null, null], summary: null, builds: 0, errors: [],
-  auth: null, scene: "estudio", modo: "plano", colores: {}, lastDownload: null };
+  auth: null, scene: "estudio", modo: "plano", forma: "circulo", formaAuto: true, colores: {}, lastDownload: null };
 window.__logo = state;
 
 // ------------------------------------------------------------------ visor
@@ -117,6 +117,7 @@ async function desdeArchivo(i, file) {
   if (!/^image\//.test(file.type)) { setStatus("Ese archivo no es una imagen.", "err"); return; }
   try {
     await cargarImagen(i, URL.createObjectURL(file), file.name);
+    if (i === 0) state.formaAuto = true;
     await analizar();
   } catch (e) { setStatus(e.message, "err"); }
 }
@@ -132,6 +133,7 @@ $("ejemplo").addEventListener("click", async () => {
   try {
     await cargarImagen(0, "assets/herramientas/logo/ejemplo-frente.webp", "ejemplo-frente");
     await cargarImagen(1, "assets/herramientas/logo/ejemplo-dorso.webp", "ejemplo-dorso");
+    state.formaAuto = true;
   } catch (e) { setStatus(e.message, "err"); }
   setBusy(false);
   await analizar();
@@ -146,14 +148,16 @@ for (const b of document.querySelectorAll("[data-copiar]")) {
   });
 }
 
-// lo que el motor necesita de cada imagen: el recorte cuadrado del círculo, con suavizado
+// lo que el motor necesita de cada imagen: el dibujo en un cuadrado, sin deformar y con
+// suavizado (lo que cae fuera de la imagen queda blanco)
 function recortador(cv) {
   return (box) => {
     const c = document.createElement("canvas");
     c.width = c.height = M.SRC;
     const x = c.getContext("2d", { willReadFrequently: true });
-    x.imageSmoothingQuality = "high";
-    x.drawImage(cv, box.x0, box.y0, box.x1 - box.x0 + 1, box.y1 - box.y0 + 1, 0, 0, M.SRC, M.SRC);
+    x.imageSmoothingQuality = "high";                // lo transparente el motor lo toma como blanco
+    const k = M.SRC / box.lado;
+    x.drawImage(cv, -box.x0 * k, -box.y0 * k, cv.width * k, cv.height * k);
     return x.getImageData(0, 0, M.SRC, M.SRC).data;
   };
 }
@@ -175,6 +179,8 @@ async function analizar() {
     const lista = state.imgs.filter(Boolean);
     state.prep = M.prepare(lista.map((x) => x.data), +$("k").value, lista.map((x) => recortador(x.canvas)));
     state.colores = {};
+    // forma sugerida al cargar un frente nuevo: redondo → círculo; otra forma → su contorno
+    if (state.formaAuto) { state.forma = state.prep.redondo ? "circulo" : "contorno"; state.formaAuto = false; ui(); }
     pintarPaleta();
   } catch (e) {
     state.errors.push(String(e));
@@ -220,12 +226,13 @@ const SL = { diam: [0, " mm"], outline: [1, " mm"], tColor: [1, " mm"], tCore: [
   holeD: [1, " mm"], holeRim: [1, " mm"], holeGap: [1, " mm"], holeDown: [1, " mm"], s0: [1, " %"], s1: [1, " %"] };
 function opts(cell) {
   const p = {
-    cell, modo: state.modo, relieve: +$("relieve").value, escalonado: $("escalonado").checked,
+    cell, modo: state.modo, forma: state.forma, relieve: +$("relieve").value, escalonado: $("escalonado").checked,
     diam: +$("diam").value, outline: +$("outline").value, tColor: +$("tColor").value, tCore: +$("tCore").value,
-    hole: { on: $("holeOn").checked, d: +$("holeD").value, rim: +$("holeRim").value, gap: +$("holeGap").value, down: +$("holeDown").value },
+    hole: { on: $("holeOn").checked, tipo: $("holeTipo").value, d: +$("holeD").value, rim: +$("holeRim").value, gap: +$("holeGap").value, down: +$("holeDown").value },
   };
   const sides = state.prep.sides;
-  if ($("auto").checked) {
+  if (p.forma === "contorno") p.scales = sides.map(() => 1);   // el dibujo es la pieza: va entero
+  else if ($("auto").checked) {
     p.scales = sides.map((s) => M.autoScale(p, s));
     p.scales.forEach((s, i) => { $("s" + i).value = s * 100; $("o-s" + i).textContent = sliderText("s" + i); });
   } else p.scales = sides.map((_, i) => +$("s" + i).value / 100);
@@ -245,6 +252,22 @@ function ui() {
     ? "El fondo del frente queda abajo y los textos, el dibujo y el contorno sobresalen. El dorso va contra la cama: queda plano y liso."
     : "Todo al ras: los colores van en las últimas capas de cada cara, como un sticker. Es la opción más prolija para textos chicos.";
   $("s0").disabled = $("s1").disabled = $("auto").checked;
+  const libre = state.forma === "contorno";
+  for (const b of document.querySelectorAll("[data-forma]")) b.setAttribute("aria-pressed", String(b.dataset.forma === state.forma));
+  const conAgujero = !!state.prep?.agujeroDibujado;
+  $("forma-hint").textContent = libre
+    ? "La pieza sigue el borde del dibujo, sin círculo alrededor. Ideal para stickers con forma, textos y figuras." +
+      (conAgujero ? " El dibujo ya trae un agujero arriba: se usa ese." : " Se le agrega una argolla arriba para colgarlo.")
+    : "Un disco con aro oscuro. Si el dibujo no es redondo, entra entero adentro del círculo, sin deformarse.";
+  $("lbl-diam").textContent = libre ? "Lado más largo" : "Diámetro";
+  $("lbl-outline").textContent = libre ? "Borde" : "Contorno";
+  $("outline-row").title = libre ? "Un borde del color oscuro alrededor del dibujo, que lo hace más firme" : "El aro oscuro de afuera";
+  $("holeTipo-row").hidden = !libre;
+  $("holeGap-row").hidden = libre;
+  $("agujero-hint").textContent = libre
+    ? "Automático usa el agujero que trae el dibujo (como la argolla de un sticker) y, si no tiene, le agrega una argolla arriba."
+    : "Va debajo del contorno. Si choca con el dibujo, el dibujo se achica lo justo para que no se toquen.";
+  document.querySelector('fieldset[data-sec="dibujo"]').hidden = libre;
 }
 
 // ------------------------------------------------------------------ armar
@@ -283,15 +306,20 @@ function resumen(p, r, mallas, ms) {
   const fil = mallas.map((m) => ({ ext: m.ext, ci: m.ci, color: hex(P.pal[m.ci]), rol: rolDe(m.ci),
     gramos: M.volumen(m) / 1000 * DENSIDAD_PLA }));
   const avisos = [];
-  if (p.hole.on && M.collides(p, P.sides, p.scales)) avisos.push("El agujero toca el dibujo: achicá el dibujo o activá el tamaño automático.");
-  if (p.hole.on && p.scales[0] <= 0.6) avisos.push("El dibujo quedó muy chico para que entre el agujero: probá un agujero más chico o bajalo.");
-  if (p.hole.on && p.hole.d < 3) avisos.push("Agujero chico: entra una anilla fina, no una argolla gruesa.");
-  if (p.outline < 0.6) avisos.push("Contorno muy fino: con boquilla 0,4 puede salir cortado.");
+  const libre = p.forma === "contorno", H = r.G.hole;
+  if (!libre && p.hole.on && M.collides(p, P.sides, p.scales)) avisos.push("El agujero toca el dibujo: achicá el dibujo o activá el tamaño automático.");
+  if (!libre && p.hole.on && p.scales[0] <= 0.6) avisos.push("El dibujo quedó muy chico para que entre el agujero: probá un agujero más chico o bajalo.");
+  const dAgujero = !p.hole.on ? 0 : libre ? 2 * H.r : p.hole.d;
+  if (dAgujero && dAgujero < 3) avisos.push(libre && H.tipo === "dibujo"
+    ? "El agujero del dibujo queda chico a este tamaño: agrandá el llavero o elegí «Una argolla arriba»."
+    : "Agujero chico: entra una anilla fina, no una argolla gruesa.");
+  if (p.outline < 0.6) avisos.push(libre ? "Borde muy fino: con boquilla 0,4 puede salir cortado." : "Contorno muy fino: con boquilla 0,4 puede salir cortado.");
   if (p.diam < 50) avisos.push("A este tamaño los textos chicos pueden quedar empastados: mejor 55 mm o más.");
   if (P.pal.length > 4) avisos.push("Más de 4 colores: el AMS lite lleva 4.");
   return {
-    valid: true, sku: `LLAVERO-LOGO-${p.diam}-${p.modo === "relieve" ? "REL" : "PLANO"}`,
-    modo: p.modo, diam: p.diam, alto: r.total, dos, escalas: p.scales, agujero: p.hole.on ? p.hole.d : 0,
+    valid: true, sku: `LLAVERO-LOGO-${p.diam}-${p.modo === "relieve" ? "REL" : "PLANO"}${libre ? "-CONTORNO" : ""}`,
+    modo: p.modo, forma: p.forma, diam: p.diam, ancho: r.G.ancho, largo: r.G.alto, alto: r.total, dos, escalas: p.scales,
+    agujero: dAgujero, agujeroTipo: p.hole.on ? H.tipo || "circulo" : "no",
     filamentos: fil, gramos: fil.reduce((s, f) => s + f.gramos, 0), warnings: avisos,
     triangulos: mallas.reduce((s, m) => s + m.t.length / 3, 0), seconds: ms / 1000,
   };
@@ -300,11 +328,12 @@ function resumen(p, r, mallas, ms) {
 function mostrarReporte(s) {
   $("sku").textContent = s.sku;
   const facts = [
-    ["Medidas", `Ø ${s.diam} mm · ${num(s.alto)} mm de espesor`, "f-medidas"],
+    ["Medidas", (s.forma === "contorno" ? `${num(s.ancho, 0)} × ${num(s.largo, 0)} mm` : `Ø ${s.diam} mm`) + ` · ${num(s.alto)} mm de espesor`, "f-medidas"],
+    ["Forma", s.forma === "contorno" ? "Contorno del dibujo" : "Círculo", "f-forma"],
     ["Estilo", s.modo === "relieve" ? `En relieve · ${num($("relieve").value)} mm` : "Misma capa (al ras)", "f-estilo"],
     ["Caras", s.dos ? "Frente y dorso" : "Solo frente", "f-caras"],
-    ["Agujero", s.agujero ? `Ø ${num(s.agujero)} mm` : "Sin agujero", "f-agujero"],
-    ["Dibujo", s.escalas.map((x, i) => `${i ? "dorso" : "frente"} ${Math.round(x * 100)} %`).join(" · "), "f-dibujo"],
+    ["Agujero", s.agujero ? `Ø ${num(s.agujero)} mm` + (s.agujeroTipo === "dibujo" ? " (el del dibujo)" : s.agujeroTipo === "argolla" ? " (argolla agregada)" : "") : "Sin agujero", "f-agujero"],
+    ["Dibujo", s.forma === "contorno" ? "Entero, siguiendo su borde" : s.escalas.map((x, i) => `${i ? "dorso" : "frente"} ${Math.round(x * 100)} %`).join(" · "), "f-dibujo"],
     ["Filamento", `${num(s.gramos)} g en total`, "f-gramos"],
   ];
   $("facts").innerHTML = facts.map(([k, v, t]) => `<div><dt>${k}</dt><dd data-testid="${t}">${v}</dd></div>`).join("")
@@ -369,7 +398,7 @@ async function download(kind) {
     }
     const p = { ...state.builtOpts, cell: CELDA_ARCHIVO };
     const r = M.generate(state.prep, p);
-    const base = `llavero_logo_${p.diam}mm_${p.modo}`;
+    const base = `llavero_logo_${p.diam}mm_${p.modo}${p.forma === "contorno" ? "_contorno" : ""}`;
     let name, data;
     if (kind === "3mf") {
       name = base + ".3mf";
@@ -432,7 +461,10 @@ for (const k of Object.keys(SL)) {
     tSlider = setTimeout(() => build(k === "diam"), 180);
   });
 }
-for (const id of ["holeOn", "escalonado"]) $(id).addEventListener("change", () => build());
+for (const id of ["holeOn", "escalonado", "holeTipo"]) $(id).addEventListener("change", () => build());
+for (const b of document.querySelectorAll("[data-forma]")) {
+  b.addEventListener("click", () => { state.forma = b.dataset.forma; ui(); build(true); });
+}
 $("auto").addEventListener("change", () => { ui(); build(); });
 for (const b of document.querySelectorAll("[data-modo]")) {
   b.addEventListener("click", () => { state.modo = b.dataset.modo; ui(); build(); });

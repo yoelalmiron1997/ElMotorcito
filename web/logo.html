@@ -41,7 +41,7 @@
             <input type="file" accept="image/png,image/jpeg,image/webp" id="file1" data-testid="inp-dorso"></label>
         </div>
         <button type="button" id="ejemplo" data-testid="btn-ejemplo">Probar con el ejemplo</button>
-        <p class="hint small">Logos redondos con aro oscuro, tipo sticker, de hasta 4 colores planos. El aro se rehace fino y el dorso se espeja solo para que se lea al dar vuelta el llavero.</p>
+        <p class="hint small">Un logo redondo tipo sticker o cualquier dibujo (un sticker con forma, un texto, una figura), de hasta 4 colores planos. El dorso se espeja solo para que se lea al dar vuelta el llavero.</p>
         <details class="lg-ia" data-testid="ayuda-chatgpt">
           <summary>¿No tenés el logo así? Pedíselo a ChatGPT</summary>
           <p>Pedile a ChatGPT (o a otro generador de imágenes) que te arme el logo con este estilo. Cambiá lo que está entre corchetes y subí la imagen que te dé.</p>
@@ -56,6 +56,15 @@
             <textarea id="prompt-dorso" data-testid="prompt-dorso" rows="5" readonly>Ahora hacé el dorso con el mismo estilo exacto: el mismo aro negro y el mismo fondo [celeste] plano. En el centro el ícono de [Instagram] en negro, grueso, y debajo el usuario «[@miusuario]» en letras redondeadas blancas con contorno negro. Mismos colores que el frente, sin degradados ni sombras, fondo blanco fuera del círculo, imagen cuadrada.</textarea></label>
           <button type="button" class="lg-copiar" data-copiar="prompt-dorso" data-testid="copiar-dorso">Copiar el texto del dorso</button>
         </details>
+      </fieldset>
+
+      <fieldset class="sec" data-sec="forma">
+        <legend>Forma</legend>
+        <div class="seg" id="forma" role="radiogroup" aria-label="Forma del llavero" data-testid="sel-forma">
+          <button type="button" role="radio" data-forma="circulo" data-testid="forma-circulo" aria-pressed="true">Círculo</button>
+          <button type="button" role="radio" data-forma="contorno" data-testid="forma-contorno" aria-pressed="false">Contorno del dibujo</button>
+        </div>
+        <p class="hint small" id="forma-hint" data-testid="forma-hint"></p>
       </fieldset>
 
       <fieldset class="sec" data-sec="estilo">
@@ -80,10 +89,10 @@
 
       <fieldset class="sec" data-sec="medidas">
         <legend>Medidas</legend>
-        <label class="slider"><span>Diámetro</span>
+        <label class="slider"><span id="lbl-diam">Diámetro</span>
           <input type="range" id="diam" data-testid="sl-diametro" min="40" max="80" step="1" value="60">
           <output id="o-diam">60 mm</output></label>
-        <label class="slider" title="El aro oscuro de afuera"><span>Contorno</span>
+        <label class="slider" id="outline-row" title="El aro oscuro de afuera"><span id="lbl-outline">Contorno</span>
           <input type="range" id="outline" data-testid="sl-contorno" min="0.4" max="2" step="0.1" value="0.8">
           <output id="o-outline">0,8 mm</output></label>
         <label class="slider" title="Las capas de cada cara que llevan los colores"><span>Capa de color</span>
@@ -97,19 +106,25 @@
       <fieldset class="sec" data-sec="agujero">
         <legend>Agujero</legend>
         <label class="check"><input type="checkbox" id="holeOn" data-testid="chk-agujero" checked> Agujero para la argolla</label>
+        <label id="holeTipo-row" hidden>Dónde
+          <select id="holeTipo" data-testid="sel-agujero">
+            <option value="auto" selected>Automático</option>
+            <option value="dibujo">El que trae el dibujo</option>
+            <option value="argolla">Una argolla arriba</option>
+          </select></label>
         <label class="slider"><span>Diámetro</span>
           <input type="range" id="holeD" data-testid="sl-agujero" min="2.5" max="6" step="0.1" value="3">
           <output id="o-holeD">3,0 mm</output></label>
         <label class="slider" title="El aro oscuro alrededor del agujero"><span>Borde</span>
           <input type="range" id="holeRim" data-testid="sl-borde-agujero" min="0" max="1.2" step="0.1" value="0.5">
           <output id="o-holeRim">0,5 mm</output></label>
-        <label class="slider" title="Aire entre el agujero, el contorno y el dibujo"><span>Separación</span>
+        <label class="slider" id="holeGap-row" title="Aire entre el agujero, el contorno y el dibujo"><span>Separación</span>
           <input type="range" id="holeGap" data-testid="sl-separacion" min="0.3" max="2" step="0.1" value="0.5">
           <output id="o-holeGap">0,5 mm</output></label>
         <label class="slider"><span>Bajarlo</span>
           <input type="range" id="holeDown" data-testid="sl-bajar" min="0" max="8" step="0.1" value="0">
           <output id="o-holeDown">0,0 mm</output></label>
-        <p class="hint small">Va debajo del contorno. Si choca con el dibujo, el dibujo se achica lo justo para que no se toquen.</p>
+        <p class="hint small" id="agujero-hint">Va debajo del contorno. Si choca con el dibujo, el dibujo se achica lo justo para que no se toquen.</p>
       </fieldset>
 
       <fieldset class="sec" data-sec="dibujo" data-closed-mobile>
