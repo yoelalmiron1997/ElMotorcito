@@ -230,3 +230,18 @@ specs:
     prioridad: media
     nivel: web
     estado: activa
+  - id: IDV-015
+    titulo: En la portada, una boquilla de impresora 3D traza el anillo del sello
+    descripcion: >
+      El sello de la portada suma una referencia a la impresión 3D: una boquilla (cuerpo, bloque calefactor y punta)
+      recorre el anillo y deja un trazo de filamento del color primario, como una pieza que se imprime capa a capa.
+      Da una vuelta, el trazo se desvanece y vuelve a empezar. Con movimiento reducido queda quieto, con el trazo
+      casi completo (300 de 360 grados) y la boquilla en la punta del trazo.
+    criterio: >
+      En la portada hay un trazo circular y una boquilla dentro del sello; sin preferencia de movimiento los dos
+      están animados (tb-traza y tb-boquilla) y la boquilla da la vuelta; con movimiento reducido no hay animación,
+      el trazo cubre 300 de 360 y la boquilla está girada 300 grados; los colores salen de los tokens de la marca y
+      el anillo con el nombre sigue igual.
+    prioridad: media
+    nivel: web
+    estado: activa
