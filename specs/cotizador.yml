@@ -46,3 +46,16 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+  - id: COT-004
+    titulo: El cotizador muestra como texto lo que escribe la persona
+    descripcion: >
+      Los nombres de las piezas y los mensajes de error que llegan al panel del cotizador
+      incluyen texto libre de la persona (el nombre de un llavero, el centro de una medalla).
+      El panel lo muestra siempre como texto.
+    criterio: >
+      Un nombre con una etiqueta HTML se ve tal cual en el panel, no crea elementos y no
+      ejecuta nada; pasa tanto en el detalle por pieza como en el mensaje de error del
+      motor; los gramos y el costo no cambian.
+    prioridad: alta
+    nivel: web
+    estado: activa
