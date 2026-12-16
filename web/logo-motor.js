@@ -696,7 +696,7 @@ return earcut;
 
 /* ---------------- fin de earcut ---------------- */
 
-const SRC = 600; // resolución de trabajo del logo (px)
+const SRC = 1000; // resolución de trabajo del logo (px): a 60 mm, 0,06 mm por píxel (letras chicas con sus huecos)
 
 // ---------- 1. imagen -> cuadrado normalizado (sin deformar) ----------
 // img: {width,height,data(RGBA)}; devuelve {rgb:Uint8Array(SRC*SRC*3), valid:Uint8Array}
@@ -813,6 +813,29 @@ function limpiarPaleta(logos, pal) {
   }
 }
 
+// Un "color" que en toda la imagen no tiene cuerpo (casi ningún píxel rodeado por los de su color en un
+// radio de 2) es el halo del JPG o del suavizado alrededor de otro color, no un color del dibujo: se saca.
+// Cualquier zona imprimible (0,3 mm = 5 píxeles de ancho) tiene cuerpo y queda.
+function sinHalos(logos, pal) {
+  for (;;) {
+    if (pal.length <= 2) return pal;
+    const labs = logos.map((L) => labelize(L, pal));
+    const tot = pal.map(() => 0), cuerpo = pal.map(() => 0);
+    for (const lab of labs) for (let y = 2; y < SRC - 2; y++) for (let x = 2; x < SRC - 2; x++) {
+      const i = y * SRC + x, v = lab[i]; if (v < 0) continue;
+      tot[v]++;
+      let ok = true;
+      for (let dy = -2; dy <= 2 && ok; dy += 2) for (let dx = -2; dx <= 2; dx += 2) if (lab[i + dy * SRC + dx] !== v) { ok = false; break; }
+      if (ok) cuerpo[v]++;
+    }
+    const n = tot.reduce((a, b) => a + b, 0);
+    let peor = -1, pf = 1;
+    pal.forEach((_, c) => { const f = cuerpo[c] / Math.max(1, tot[c]); if (tot[c] / n < 0.08 && f < 0.1 && f < pf) { peor = c; pf = f; } });
+    if (peor < 0) return pal;
+    pal = pal.filter((_, c) => c !== peor);
+  }
+}
+
 function labelize(L, pal) {
   const lab = new Int8Array(SRC * SRC).fill(-1);
   for (let i = 0; i < SRC * SRC; i++) {
@@ -821,7 +844,27 @@ function labelize(L, pal) {
     for (let j = 0; j < pal.length; j++) { const a = L.rgb[i * 3] - pal[j][0], b = L.rgb[i * 3 + 1] - pal[j][1], c = L.rgb[i * 3 + 2] - pal[j][2]; const d = a * a + b * b + c * c; if (d < bd) { bd = d; bj = j; } }
     lab[i] = bj;
   }
-  return modeFilter(modeFilter(lab, SRC, SRC, pal.length), SRC, SRC, pal.length);
+  return sinPuntos(lab, SRC, SRC, pal.length);
+}
+// Saca solo los píxeles sueltos (ruido del JPG, antialias): un píxel cambia al color mayoritario
+// de sus 8 vecinos únicamente si casi ninguno es de su color. A diferencia de un filtro de moda,
+// no cierra los huecos de 1 o 2 píxeles entre letras ni adentro de una "A".
+function sinPuntos(lab, W, H, k) {
+  const out = new Int8Array(lab.length); const cnt = new Int32Array(k);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, v0 = lab[i]; if (v0 < 0) { out[i] = -1; continue; }
+    cnt.fill(0);
+    let n = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue;
+      const yy = y + dy, xx = x + dx; if (yy < 0 || xx < 0 || yy >= H || xx >= W) continue;
+      const v = lab[yy * W + xx]; if (v >= 0) { cnt[v]++; n++; }
+    }
+    let b = v0;
+    if (cnt[v0] <= 1 && n >= 5) { let bc = -1; for (let j = 0; j < k; j++) if (cnt[j] > bc) { bc = cnt[j]; b = j; } }
+    out[i] = b;
+  }
+  return out;
 }
 function modeFilter(lab, W, H, k) {
   const out = new Int8Array(lab.length); const cnt = new Int32Array(k);
@@ -1019,8 +1062,8 @@ function buildGrids(p, sides, dark) {
   }
   // suavizado de bordes entre colores (mayoría ponderada) y sin manchitas sueltas: cada isla de
   // color de menos de ~0,6 mm² pasa al color que la rodea (cada una es una retracción más)
-  const minCeldas = Math.max(4, Math.round(0.6 / (cell * cell)));
-  const smooth = grids.map(g => sinManchas(modeFilter(g, N, N, 8), N, minCeldas));
+  const minCeldas = Math.max(3, Math.round(MANCHA_MM2 / (cell * cell)));
+  const smooth = grids.map(g => sinManchas(sinPuntos(g, N, N, 8), N, minCeldas));
   return { N, org, cell, grids: smooth, solid, hole: H, R, ro: p.hole.on ? H.r : 0, Rin, rim: p.hole.on ? H.ro : 0,
     afueraD, bandaD, forma: "circulo", ancho: 2 * R, alto: 2 * R };
 }
@@ -1124,8 +1167,8 @@ function buildGridsLibre(p, sides, dark) {
       grids[si][k] = v < 0 || (si > 0 && s.sil.fuera[yi * SRC + xi]) ? (si > 0 ? s.info.bg : dark) : v;
     });
   }
-  const minCeldas = Math.max(4, Math.round(0.6 / (cell * cell)));
-  const smooth = grids.map((g) => sinManchas(modeFilter(g, N, N, 8), N, minCeldas));
+  const minCeldas = Math.max(3, Math.round(MANCHA_MM2 / (cell * cell)));
+  const smooth = grids.map((g) => sinManchas(sinPuntos(g, N, N, 8), N, minCeldas));
   const afueraD = new Float32Array(n);
   for (let k = 0; k < n; k++) afueraD[k] = -forma[k];
   // medidas reales de la pieza
@@ -1139,6 +1182,9 @@ function buildGridsLibre(p, sides, dark) {
     ancho: mx1 - mx0 + cell, alto: my1 - my0 + cell };
 }
 
+// la mancha de color más chica que se imprime: 0,12 mm² (≈ 0,35 × 0,35 mm, lo que deja una boquilla
+// de 0,4 en la capa de arriba). Antes era 0,6 mm² y se comía la panza de las "A" chicas.
+const MANCHA_MM2 = 0.12;
 // islas de un mismo color más chicas que minCeldas → al color vecino más frecuente
 function sinManchas(g, N, minCeldas) {
   const comp = new Int32Array(g.length).fill(-1);
@@ -1160,7 +1206,18 @@ function sinManchas(g, N, minCeldas) {
         if (comp[q] < 0 && g[q] === c) { comp[q] = id; pila[top++] = q; }
       }
     }
-    if (n < minCeldas) {
+    // además de las islas chicas, las "astillas": zonas finitas (ninguna celda con sus 4 vecinas del
+    // mismo color, o sea de 1 o 2 celdas de ancho) que deja el borde suavizado o el JPG entre dos colores.
+    // La panza de una letra chica tiene cuerpo y queda.
+    let astilla = false;
+    if (n >= minCeldas && n < 40 * minCeldas) {
+      astilla = true;
+      for (const k of celdas) {
+        const x = k % N;
+        if (x > 0 && x < N - 1 && k >= N && k < g.length - N && g[k + 1] === c && g[k - 1] === c && g[k + N] === c && g[k - N] === c) { astilla = false; break; }
+      }
+    }
+    if (n < minCeldas || astilla) {
       const cnt = new Map();
       for (const k of celdas) {
         const x = k % N;
@@ -1445,7 +1502,7 @@ async function zip(files) {
 // ---------- 8. orquestación ----------
 function prepare(imgs, k, resamplers) {
   const logos = imgs.map((im, i) => normalizeLogo(im, resamplers && resamplers[i]));
-  let pal = limpiarPaleta(logos, kmeans(logos, k));
+  let pal = sinHalos(logos, limpiarPaleta(logos, kmeans(logos, k)));
   // orden: oscuro primero para detectar aro
   const lum = c => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
   const dark = pal.reduce((b, c, i) => lum(c) < lum(pal[b]) ? i : b, 0);
