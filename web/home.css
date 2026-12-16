@@ -154,6 +154,25 @@ html.es-admin .tb-menu a.solo-admin { display: inline-flex !important; }
   animation: tb-flota 3.6s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
 .tb-placa:hover .tb-dial-mayor { opacity: 1; }
 
+/* la boquilla traza el sello: el filamento sale de la punta y dibuja el anillo, vuelta tras vuelta */
+.tb-dial .tb-dial-traza { stroke: var(--color-primary); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 300 360; }
+.tb-dial-boquilla { transform-box: view-box; transform-origin: 200px 200px; transform: rotate(300deg); }
+.tb-dial .tb-boq-cuerpo { fill: var(--tb-muted); }
+.tb-dial .tb-boq-bloque { fill: var(--color-primary-text); }
+.tb-dial .tb-boq-punta { fill: var(--color-primary); }
+@keyframes tb-traza {
+  0% { stroke-dasharray: 0 360; opacity: 1; }
+  78% { stroke-dasharray: 360 0; opacity: 1; }
+  92% { stroke-dasharray: 360 0; opacity: 0; }
+  100% { stroke-dasharray: 0 360; opacity: 0; }
+}
+/* la que gira es la boquilla, no el logo: el isotipo sigue quieto (solo flota) */
+@keyframes tb-boquilla { 0% { transform: rotate(0turn); } 78%, 100% { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: no-preference) {
+  .tb-dial .tb-dial-traza { animation: tb-traza 9s cubic-bezier(.45, 0, .55, 1) infinite; }
+  .tb-dial-boquilla { animation: tb-boquilla 9s cubic-bezier(.45, 0, .55, 1) infinite; }
+}
+
 /* ------------------------------------------------------------------ catálogo */
 .tb-catalogo, .tb-beneficios { max-width: var(--tb-w); margin: 0 auto; padding: clamp(64px, 7vw, 96px) var(--tb-pad) 0; }
 .tb-sec-cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
