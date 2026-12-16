@@ -173,7 +173,7 @@ def test_3mf_una_placa_con_filamentos():
         m = z.read("3D/3dmodel.model").decode()
         cfg = z.read("Metadata/model_settings.config").decode()
     assert m.count("<item ") == 3 and m.count("<component ") == 6
-    assert "TecnoBear" in m and "LicenseTerms" in m
+    assert '<metadata name="Designer">El Motorcito</metadata>' in m and "LicenseTerms" in m
     partes = re.findall(r'key="name" value="(\w+)".*?key="extruder" value="(\d)"', cfg, re.S)
     assert partes and all(e == ("1" if n == "LLAVERO" else "2") for n, e in partes if n in ("LLAVERO", "LETRAS"))
     assert {n for n, _ in partes} >= {"LLAVERO", "LETRAS"}

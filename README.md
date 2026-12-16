@@ -9,9 +9,11 @@ la impresora. Todo corre en el navegador: no hay que instalar nada.
 🌐 **Web:** https://yoelalmiron1997.github.io/ElMotorcito/
 
 > Antes se llamaba *TecnoBear / Eden3D Studio*. El repositorio pasó de `eden3d` a
-> `ElMotorcito`, y la web, de `/eden3d/` a `/ElMotorcito/`. Algunos nombres internos (archivos `eden_*`,
-> la variable `EDEN3D_SITE`, la marca de agua "Eden3D") todavía conservan el nombre anterior;
-> el cambio de marca en la web se sigue en las issues #43 y #44.
+> `ElMotorcito`, y la web, de `/eden3d/` a `/ElMotorcito/`. Las páginas, los archivos que se descargan y los
+> PDF ya dicen El Motorcito. Conservan el nombre anterior, a propósito: los nombres internos (archivos `eden_*`,
+> la variable `EDEN3D_SITE`), la marca de agua "Eden3D" y el nombre de los archivos de macetas (issue #72), los
+> enlaces a las redes (`@tecnobearr` en Instagram y `@TecnoBearARG` en YouTube, hasta que haya cuentas nuevas) y
+> el dominio y el repositorio (issue #73).
 
 ## Generadores
 
@@ -313,15 +315,36 @@ navegador** con [Pyodide](https://pyodide.org) en un Web Worker: no hay servidor
 se sube nada. El mismo módulo (`engine/eden_web.py`) se testea con CPython en
 `tests/motor`, así que lo que valida la suite es lo que ve el cliente.
 
+## Marca
+
+La identidad visual de El Motorcito (paleta, tipografías, reglas) está en [DESIGN.md](DESIGN.md); sus valores
+se consumen desde CSS con [web/tokens.css](web/tokens.css) (`--color-*`, `--font-*`). La **lámina de marca**
+(`/marca/`, página interna sin enlace en el menú) muestra la paleta, las tipografías, el logo y ejemplos en tema
+claro y oscuro a la vez: [web/marca/index.html](web/marca/index.html). Las variantes del logo están en
+`web/assets/marca/elmotorcito-*` y salen de `tools/marca_exportar.py`.
+
+Dos guardas de la batería cuidan que la marca no se ensucie (`tests/motor/test_guardas_marca.py`): ningún color de
+interfaz fuera de `web/tokens.css` (lo único que se permite está en la tabla `EXCEPCIONES`, con su motivo: la pieza
+3D, el visor, el botón de Google y las paletas de las imágenes de perfil) y el nombre TecnoBear solo en los enlaces a las redes, la
+clave del cotizador y el copyright. `tests/web/test_contraste_paginas.py` mide el contraste (AA) de las 14 páginas
+en los dos temas y que ninguna desborde a 390 px. Las esquinas son las de `DESIGN.md` (4, 8 y 12 px y la píldora, desde
+`--radius-*` de `web/tokens.css`, sin recortes en diagonal) y `tests/web/test_esquinas.py` mira lo pintado: el anillo de
+foco entero en los botones principales y ningún texto metido en una esquina.
+
 ## Calidad: specs → tests → tablero
 
 1. Cada requisito vive en `specs/*.yml` con un ID (`AUT-001`, `WEB-004`, …) y un
    criterio de aceptación. Ver [specs/README.md](specs/README.md).
 2. Cada test declara qué verifica: `@pytest.mark.spec("AUT-001")`.
-3. En cada push, GitHub Actions corre los tests del motor y los e2e, arma la
-   **matriz de trazabilidad** y aplica el **gate**: falla si una spec activa no tiene
-   tests, si un test no está atado a una spec, si referencia un ID inexistente o si
-   algo falla.
+3. En cada PR, GitHub Actions corre los tests en paralelo (motor en 2 partes y los e2e en 6),
+   arma la **matriz de trazabilidad** y aplica el **gate**: falla si una spec activa no tiene
+   tests, si un test no está atado a una spec, si referencia un ID inexistente, si falta el
+   resultado de alguna parte o si algo falla.
+   Un PR de **solo docs** (`docs/`, `Proposals/` y `*.md`) saltea las baterías: corre el chequeo
+   de la memoria del equipo y el control de specs por colección, en unos 2 minutos. Corre la
+   batería completa, aunque sea un `.md`, lo que toca `specs/` o `.github/`, los `.md` de
+   `engine/` y `web/`, `DESIGN.md` y cualquier `.md` que lean los tests o el armado de la web
+   (la lista `MD_DEL_PRODUCTO` de `tools/ci_cambios.py`). `main` y el PR hacia `main` corren todo.
 4. En `main` se publica la web y el tablero de calidad (con historial por versión).
 
 ## Correr en local
@@ -337,6 +360,9 @@ python -m http.server 8000 -d _site      # http://localhost:8000
 python -m pytest tests/motor --resultados reports/motor.json
 EDEN3D_SITE=_site python -m pytest tests/web --resultados reports/web.json
 python tools/spec_matrix.py --strict --resultados reports/motor.json reports/web.json
+
+# opcional: partir una suite en N partes y correr solo la K (como hace el CI)
+python -m pytest tests/motor --shard 1/2 --resultados reports/motor-1.json
 ```
 
 `EDEN3D_TODO=1` corre los tests del motor sobre los 17 diseños (por defecto, una muestra de 4).

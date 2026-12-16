@@ -20,3 +20,60 @@ specs:
     prioridad: media
     nivel: web
     estado: activa
+  - id: QA-003
+    titulo: El gate falla si falta un reporte, un shard o un resultado
+    descripcion: Con la batería repartida en shards, nada que falte puede dar verde.
+    criterio: >
+      tools/spec_matrix.py --strict falla ante un reporte pedido que no existe, un shard
+      faltante o repetido, shards que no coleccionaron lo mismo (o cuya suma no da la
+      colección), un test elegido sin resultado y un error de colección. Acepta reportes
+      sin bloque reparto, suma los shards de una suite en una sola entrada y da verde con
+      todos los shards completos.
+    prioridad: alta
+    nivel: motor
+    estado: activa
+  - id: QA-004
+    titulo: El reparto en shards no pierde ni repite tests
+    descripcion: >
+      La batería se puede partir en varias máquinas (pytest --shard K/N) para que el CI
+      termine antes, sin que ningún test quede sin correr ni corra dos veces.
+    criterio: >
+      Para una misma colección y un mismo tests/duraciones.json, los N shards forman una
+      partición exacta (la unión es toda la colección), disjunta (ningún test en dos
+      shards) y determinista (el mismo reparto en cada corrida); los tests de un archivo
+      que comparten un fixture propio de scope module, class o package caen en el mismo
+      shard; un test que no figura en las duraciones pesa el resto de su suite; con más
+      shards que unidades, los que quedan vacíos terminan bien. El reporte de cada shard
+      trae el bloque reparto (shard, de, coleccion, huella, elegidos, errores_coleccion).
+    prioridad: alta
+    nivel: motor
+    estado: activa
+  - id: QA-005
+    titulo: El filtro de cambios saltea las baterías solo en PR de solo docs
+    descripcion: >
+      Un PR que toca solo documentación no necesita las baterías de tests, pero nada
+      más puede saltearlas.
+    criterio: >
+      tools/ci_cambios.py decide baterias=false solo para un pull_request con base distinta
+      de main cuyos archivos cambiados son todos de documentación (docs/, Proposals/ o *.md),
+      salvo specs/, .github/, los .md dentro de engine/ o web/ y los de MD_DEL_PRODUCTO
+      (DESIGN.md y cualquier .md que lean los tests), que corren todo. Un push,
+      un workflow_dispatch, un PR con base main, una lista vacía o un fallo de git
+      dan baterias=true; un renombre cuenta origen y destino.
+    prioridad: alta
+    nivel: motor
+    estado: activa
+  - id: QA-006
+    titulo: El control de specs por colección no puede dar verde al gate completo
+    descripcion: >
+      En un PR de solo docs se controlan las specs sin correr los tests, pero esa
+      colección nunca puede pasar por una corrida de verdad.
+    criterio: >
+      Con --collect-only el plugin escribe cada test coleccionado con outcome
+      coleccionado. tools/spec_matrix.py --strict --solo-coleccion falla ante una spec
+      activa sin tests, una spec inexistente, un test sin spec o un error de colección, y
+      da verde si todo está cubierto. Sin --solo-coleccion, un test coleccionado es el
+      problema test-sin-correr y el gate falla.
+    prioridad: alta
+    nivel: motor
+    estado: activa

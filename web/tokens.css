@@ -1,0 +1,84 @@
+/* Tokens de la marca El Motorcito (DESIGN.md es la autoridad).
+   Este archivo define las fuentes y, solo acá, los custom properties --font-*, --color-* y --radius-*.
+   Fuentes: Fontsource 5.3.1 (@fontsource-variable/plus-jakarta-sans y
+   @fontsource-variable/jetbrains-mono), subconjunto latin, licencia SIL OFL 1.1
+   (ver web/fonts/LICENSE-*.txt). Las rutas son relativas a este archivo. */
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --font-ui: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* radios de DESIGN.md (rounded): los usan style.css y home.css; no hay otros en web/ */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+  --color-canvas: #F7F9FB;
+  --color-panel: #FFFFFF;
+  --color-input: #ECEEF0;
+  --color-hover: #E6E8EA;
+  --color-border: #BFC7D4;
+  --color-text: #082A4D;
+  --color-text-muted: #3F4752;
+  --color-primary: #0095F6;
+  --color-primary-hover: #00A8FF;
+  --color-primary-pressed: #38BDF8;
+  --color-on-primary: #082A4D;
+  --color-primary-text: #0061A3;
+  --color-focus: #0061A3;
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-error: #EF4444;
+  --color-info: #818CF8;
+  --color-on-status: #041527;
+  --color-success-text: #065F46;
+  --color-warning-text: #92400E;
+  --color-error-text: #B91C1C;
+  --color-info-text: #4F46E5;
+}
+
+/* Oscuro. Se listan todas las claves, también las que valen igual en los dos temas, para que una
+   sección [data-theme="dark"] dentro de otra clara quede completa. Sin :root a propósito. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #041527;
+  --color-panel: #08223D;
+  --color-input: #0F3154;
+  --color-hover: #113659;
+  --color-border: #1E3A5F;
+  --color-text: #F1F5F9;
+  --color-text-muted: #94A3B8;
+  --color-primary: #00A8FF;
+  --color-primary-hover: #38BDF8;
+  --color-primary-pressed: #0088D1;
+  --color-on-primary: #041527;
+  --color-primary-text: #00A8FF;
+  --color-focus: #00A8FF;
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-error: #EF4444;
+  --color-info: #818CF8;
+  --color-on-status: #041527;
+  --color-success-text: #34D399;
+  --color-warning-text: #FBBF24;
+  --color-error-text: #FCA5A5;
+  --color-info-text: #A5B4FC;
+}

@@ -2,13 +2,23 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <script>try{var t=localStorage.getItem("tb-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#041527">
+  <script>var t;try{t=localStorage.getItem("tb-tema")}catch(e){}t=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;for(var m=document.querySelectorAll('meta[name=theme-color]'),i=0;i<m.length;i++)m[i].content=t==="dark"?"#041527":"#F7F9FB"</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Llavero desde tu logo · TecnoBear</title>
+  <title>Llavero desde tu logo · El Motorcito</title>
   <meta name="description" content="Subí el logo redondo de tu marca (frente y dorso) y bajá un llavero multicolor de dos caras, plano o en relieve, listo para la Bambu Lab A1 mini con AMS lite.">
-  <meta name="copyright" content="© TecnoBear — Yoel Almirón. Todos los derechos reservados.">
-  <meta name="theme-color" content="#090E0F">
-  <link rel="icon" href="assets/marca/logo-tecnobear.svg" type="image/svg+xml">
+  <meta name="copyright" content="© El Motorcito — Yoel Almirón. Todos los derechos reservados.">
+  <meta property="og:site_name" content="El Motorcito">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:title" content="Llavero desde tu logo · El Motorcito">
+  <meta property="og:description" content="Subí el logo redondo de tu marca (frente y dorso) y bajá un llavero multicolor de dos caras, plano o en relieve, listo para la Bambu Lab A1 mini con AMS lite.">
+  <meta property="og:image" content="https://yoelalmiron1997.github.io/ElMotorcito/assets/marca/elmotorcito-isotipo-claro-512.png">
+  <link rel="icon" href="assets/marca/favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/marca/elmotorcito-favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
     { "imports": { "three": "./vendor/three/three.module.js",
@@ -17,8 +27,8 @@
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="./" aria-label="Herramientas de TecnoBear, inicio" data-testid="link-home">
-      <img class="brand-logo" src="assets/marca/logo-tecnobear.svg" alt="" width="36" height="36"><span class="brand-tb">TecnoBear</span><span class="brand-sub">Llavero desde tu logo</span>
+    <a class="brand" href="./" aria-label="Herramientas de El Motorcito, inicio" data-testid="link-home">
+      <span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub">Llavero desde tu logo</span>
     </a>
     <nav class="nav">
       <a href="./" class="hide-sm">Inicio</a>
@@ -41,7 +51,7 @@
             <input type="file" accept="image/png,image/jpeg,image/webp" id="file1" data-testid="inp-dorso"></label>
         </div>
         <button type="button" id="ejemplo" data-testid="btn-ejemplo">Probar con el ejemplo</button>
-        <p class="hint small">Logos redondos con aro oscuro, tipo sticker, de hasta 4 colores planos. El aro se rehace fino y el dorso se espeja solo para que se lea al dar vuelta el llavero.</p>
+        <p class="hint small">Un logo redondo tipo sticker o cualquier dibujo (un sticker con forma, un texto, una figura), de hasta 4 colores planos. El dorso se espeja solo para que se lea al dar vuelta el llavero.</p>
         <details class="lg-ia" data-testid="ayuda-chatgpt">
           <summary>¿No tenés el logo así? Pedíselo a ChatGPT</summary>
           <p>Pedile a ChatGPT (o a otro generador de imágenes) que te arme el logo con este estilo. Cambiá lo que está entre corchetes y subí la imagen que te dé.</p>
@@ -56,6 +66,15 @@
             <textarea id="prompt-dorso" data-testid="prompt-dorso" rows="5" readonly>Ahora hacé el dorso con el mismo estilo exacto: el mismo aro negro y el mismo fondo [celeste] plano. En el centro el ícono de [Instagram] en negro, grueso, y debajo el usuario «[@miusuario]» en letras redondeadas blancas con contorno negro. Mismos colores que el frente, sin degradados ni sombras, fondo blanco fuera del círculo, imagen cuadrada.</textarea></label>
           <button type="button" class="lg-copiar" data-copiar="prompt-dorso" data-testid="copiar-dorso">Copiar el texto del dorso</button>
         </details>
+      </fieldset>
+
+      <fieldset class="sec" data-sec="forma">
+        <legend>Forma</legend>
+        <div class="seg" id="forma" role="radiogroup" aria-label="Forma del llavero" data-testid="sel-forma">
+          <button type="button" role="radio" data-forma="circulo" data-testid="forma-circulo" aria-pressed="true">Círculo</button>
+          <button type="button" role="radio" data-forma="contorno" data-testid="forma-contorno" aria-pressed="false">Contorno del dibujo</button>
+        </div>
+        <p class="hint small" id="forma-hint" data-testid="forma-hint"></p>
       </fieldset>
 
       <fieldset class="sec" data-sec="estilo">
@@ -80,10 +99,10 @@
 
       <fieldset class="sec" data-sec="medidas">
         <legend>Medidas</legend>
-        <label class="slider"><span>Diámetro</span>
+        <label class="slider"><span id="lbl-diam">Diámetro</span>
           <input type="range" id="diam" data-testid="sl-diametro" min="40" max="80" step="1" value="60">
           <output id="o-diam">60 mm</output></label>
-        <label class="slider" title="El aro oscuro de afuera"><span>Contorno</span>
+        <label class="slider" id="outline-row" title="El aro oscuro de afuera"><span id="lbl-outline">Contorno</span>
           <input type="range" id="outline" data-testid="sl-contorno" min="0.4" max="2" step="0.1" value="0.8">
           <output id="o-outline">0,8 mm</output></label>
         <label class="slider" title="Las capas de cada cara que llevan los colores"><span>Capa de color</span>
@@ -97,19 +116,25 @@
       <fieldset class="sec" data-sec="agujero">
         <legend>Agujero</legend>
         <label class="check"><input type="checkbox" id="holeOn" data-testid="chk-agujero" checked> Agujero para la argolla</label>
+        <label id="holeTipo-row" hidden>Dónde
+          <select id="holeTipo" data-testid="sel-agujero">
+            <option value="auto" selected>Automático</option>
+            <option value="dibujo">El que trae el dibujo</option>
+            <option value="argolla">Una argolla arriba</option>
+          </select></label>
         <label class="slider"><span>Diámetro</span>
           <input type="range" id="holeD" data-testid="sl-agujero" min="2.5" max="6" step="0.1" value="3">
           <output id="o-holeD">3,0 mm</output></label>
         <label class="slider" title="El aro oscuro alrededor del agujero"><span>Borde</span>
           <input type="range" id="holeRim" data-testid="sl-borde-agujero" min="0" max="1.2" step="0.1" value="0.5">
           <output id="o-holeRim">0,5 mm</output></label>
-        <label class="slider" title="Aire entre el agujero, el contorno y el dibujo"><span>Separación</span>
+        <label class="slider" id="holeGap-row" title="Aire entre el agujero, el contorno y el dibujo"><span>Separación</span>
           <input type="range" id="holeGap" data-testid="sl-separacion" min="0.3" max="2" step="0.1" value="0.5">
           <output id="o-holeGap">0,5 mm</output></label>
         <label class="slider"><span>Bajarlo</span>
           <input type="range" id="holeDown" data-testid="sl-bajar" min="0" max="8" step="0.1" value="0">
           <output id="o-holeDown">0,0 mm</output></label>
-        <p class="hint small">Va debajo del contorno. Si choca con el dibujo, el dibujo se achica lo justo para que no se toquen.</p>
+        <p class="hint small" id="agujero-hint">Va debajo del contorno. Si choca con el dibujo, el dibujo se achica lo justo para que no se toquen.</p>
       </fieldset>
 
       <fieldset class="sec" data-sec="dibujo" data-closed-mobile>
@@ -164,7 +189,7 @@
   </main>
 
   <footer class="foot">
-    <p data-testid="licencia">© 2026 TecnoBear — Yoel Almirón. Todos los derechos reservados.
+    <p data-testid="licencia">© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados.
       Descargas solo para <strong>uso personal</strong>: no se pueden vender ni compartir. <a href="licencia.html">Licencia</a>.</p>
     <p class="muted">Tus imágenes no se suben a ningún lado: todo corre en tu navegador · triangulación earcut (ISC, Mapbox) · <span id="build-id">web</span></p>
   </footer>

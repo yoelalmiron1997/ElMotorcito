@@ -38,6 +38,25 @@ Estos archivos se distribuyen sin modificaciones. No forman parte de la Obra de 
 """
 
 
+def licencia_html(texto):
+    """licencia.html: el texto de LICENSE con el encabezado y la cabecera de las demás páginas."""
+    return """<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#041527">
+<script>var t;try{t=localStorage.getItem("tb-tema")}catch(e){}t=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;for(var m=document.querySelectorAll('meta[name=theme-color]'),i=0;i<m.length;i++)m[i].content=t==="dark"?"#041527":"#F7F9FB"</script>
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Licencia · El Motorcito</title>
+<meta name="description" content="Licencia de uso de El Motorcito: qué podés hacer con la plataforma y con las piezas que armás.">
+<meta name="copyright" content="© El Motorcito — Yoel Almirón. Todos los derechos reservados.">
+<link rel="icon" href="assets/marca/favicon.ico" sizes="32x32">
+<link rel="icon" href="assets/marca/elmotorcito-favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="style.css"></head><body><header class="top"><a class="brand" href="./">
+<span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub">Licencia</span></a></header>
+<main style="max-width:860px;width:100%%;min-width:0;box-sizing:border-box;margin:0 auto;padding:20px 16px"><pre data-testid="licencia-texto"
+style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 var(--font-mono)">%s</pre></main></body></html>""" % html.escape(texto)
+
+
 def build(out, node_modules):
     if os.path.isdir(out):
         shutil.rmtree(out)
@@ -109,14 +128,7 @@ def build(out, node_modules):
     with open(os.path.join(ROOT, "LICENSE"), encoding="utf-8") as fh:
         lic = fh.read()
     with open(os.path.join(out, "licencia.html"), "w", encoding="utf-8") as fh:
-        fh.write("""<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Licencia · Eden3D</title>
-<script>try{var t=localStorage.getItem("tb-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css"></head><body><header class="top"><a class="brand" href="./">
-<span class="pill">Eden3D</span><span class="brand-sub">Studio</span></a></header>
-<main style="max-width:860px;margin:0 auto;padding:20px 16px"><pre data-testid="licencia-texto"
-style="white-space:pre-wrap;font:14px/1.5 ui-monospace,Consolas,monospace">%s</pre></main></body></html>"""
-                 % html.escape(lic))
+        fh.write(licencia_html(lic))
     api = os.environ.get("EDEN3D_API", "").strip()
     if api:
         modo_servidor(out, api)

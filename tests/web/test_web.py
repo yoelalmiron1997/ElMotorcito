@@ -70,7 +70,7 @@ def test_descarga_3mf(app):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         model = z.read("3D/3dmodel.model").decode("utf-8")
     assert model.count("<object ") == 2
-    assert 'name="Copyright"' in model and "Eden3D" in model
+    assert 'name="Copyright"' in model and '<metadata name="Designer">El Motorcito</metadata>' in model
 
 
 @pytest.mark.spec("WEB-008")
@@ -80,7 +80,7 @@ def test_descarga_stl(app):
         app.locator(T % "btn-stl").click()
     assert dl.value.suggested_filename == "Eden3D-ROMBO-S-AUTORRIEGO-HOJAS_MACETA.stl"
     head = open(dl.value.path(), "rb").read(80)
-    assert b"Eden3D" in head
+    assert head.startswith(b"El Motorcito")
 
 
 @pytest.mark.spec("WEB-005")
@@ -618,27 +618,52 @@ def test_panel_admin(browser, base_url):
 
 
 
-@pytest.mark.spec("WEB-013")
+@pytest.mark.spec("WEB-013", "IDV-006")
 def test_modo_claro_y_oscuro(browser, base_url):
-    page = open_app(browser, base_url, path="")
+    """Sin elegir nada, el tema del dispositivo; el botón alterna, se recuerda y manda sobre el dispositivo."""
+    fondo = lambda page: page.evaluate("getComputedStyle(document.body).backgroundColor")
+    canvas = lambda page: page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--color-canvas').trim()")
+    colores = {}
+    meta = lambda: page.evaluate("[...document.querySelectorAll('meta[name=theme-color]')].map(m => m.content)")
+    for esquema in ("light", "dark"):                    # primera visita: nada guardado
+        page = open_app(browser, base_url, path="", color_scheme=esquema)
+        btn = page.locator(T % "btn-tema")
+        btn.wait_for(state="visible", timeout=10_000)                              # sin pop-up al entrar
+        assert page.evaluate("document.documentElement.dataset.theme") == esquema
+        assert btn.get_attribute("data-tema") == esquema
+        colores[esquema] = fondo(page)
+        page.context.close()
+    assert colores["light"] != colores["dark"]
+    page = open_app(browser, base_url, path="", color_scheme="light")
     btn = page.locator(T % "btn-tema")
-    btn.wait_for(state="visible", timeout=10_000)                                  # sin pop-up al entrar
-    assert btn.is_visible() and btn.get_attribute("data-tema") == "dark"          # oscuro por defecto
-    fondo = lambda: page.evaluate("getComputedStyle(document.body).backgroundColor")
-    oscuro = fondo()
+    btn.wait_for(state="visible", timeout=10_000)
+    assert page.evaluate("localStorage.getItem('tb-tema')") is None, "mirar la página no guarda el tema"
     btn.click()                                                                   # un solo botón: alterna
-    assert page.evaluate("document.documentElement.dataset.theme") == "light"
-    assert btn.get_attribute("data-tema") == "light" and fondo() != oscuro
+    assert page.evaluate("document.documentElement.dataset.theme") == "dark"
+    assert btn.get_attribute("data-tema") == "dark" and fondo(page) == colores["dark"]
+    # la barra del navegador toma el fondo del tema elegido, en las dos metas
+    assert set(meta()) == {canvas(page)} and canvas(page).upper() == "#041527"
     page.reload()
-    assert page.evaluate("document.documentElement.dataset.theme") == "light", "se recuerda"
+    assert page.evaluate("document.documentElement.dataset.theme") == "dark", "se recuerda, aunque el dispositivo sea claro"
+    assert set(meta()) == {"#041527"}, "la barra sale del tema guardado desde la carga, no del dispositivo"
     page.locator(T % "btn-tema").click()
-    assert page.evaluate("document.documentElement.dataset.theme") == "dark" and fondo() == oscuro
-    # en una herramienta, el mismo botón y los mismos colores
+    assert page.evaluate("document.documentElement.dataset.theme") == "light" and fondo(page) == colores["light"]
+    assert set(meta()) == {canvas(page)} and canvas(page).upper() == "#F7F9FB"
+    page.reload()
+    assert set(meta()) == {"#F7F9FB"}, "tras recargar con el tema claro guardado"
+    # en una herramienta, el mismo botón, el mismo tema y los mismos colores
     page.goto(base_url + "sopa.html")
-    assert page.locator(T % "btn-tema").get_attribute("data-tema") == "dark"
-    assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(9, 14, 15)"
+    assert page.locator(T % "btn-tema").get_attribute("data-tema") == "light"
+    assert fondo(page) == colores["light"]
     page.locator(T % "btn-tema").click()
-    assert page.evaluate("getComputedStyle(document.body).backgroundColor") != "rgb(9, 14, 15)"
+    assert fondo(page) == colores["dark"]
+    page.context.close()
+    # un tema guardado de antes manda sobre el del dispositivo
+    page = open_app(browser, base_url, path="", color_scheme="dark")
+    page.evaluate("localStorage.setItem('tb-tema', 'light')")
+    page.reload()
+    assert page.evaluate("document.documentElement.dataset.theme") == "light"
+    assert page.locator(T % "btn-tema").get_attribute("data-tema") == "light" and fondo(page) == colores["light"]
     page.context.close()
 
 
@@ -656,6 +681,15 @@ def test_calidad_solo_admin(browser, base_url):
     page = open_app(browser, base_url, path="")                 # sin cuentas configuradas
     assert not page.locator(T % "link-calidad").is_visible()
     page.context.close()
+
+
+def logo_de(page, selector):
+    """Nombre del archivo del isotipo que muestra el elemento (su background-image calculado)."""
+    return page.locator(selector).evaluate("e => getComputedStyle(e).backgroundImage.replace(/^url\\(\"?|\"?\\)$/g, '').split('/').pop()")
+
+
+def isotipo_del_tema(page):
+    return "elmotorcito-isotipo-%s.svg" % ("oscuro" if page.evaluate("document.documentElement.dataset.theme") == "dark" else "claro")
 
 
 def open_css():
@@ -684,9 +718,10 @@ def test_inicio_catalogo_buscador_y_filtros(browser, base_url):
     page.locator("#tb-limpiar").click()
     assert visibles() == 10 and not page.locator(T % "sin-resultados").is_visible()
     # logo original: no gira; el del navbar quieto y el del hero flota
-    anim = lambda t: page.evaluate("(e) => getComputedStyle(e).animationName", page.locator(T % t).element_handle())
+    anim = lambda t: page.locator(T % t).evaluate("e => getComputedStyle(e).animationName")
     for t in ("logo-nav", "logo-hero"):
-        assert page.locator(T % t).get_attribute("src") == "assets/marca/logo-tecnobear.svg"
+        assert page.locator(T % t).evaluate("e => e.tagName") == "SPAN"
+        assert logo_de(page, T % t) == isotipo_del_tema(page)
     assert anim("logo-nav") == "none" and anim("logo-hero") == "tb-flota"
     assert "rotate(360" not in open_css()
     # planes: Premium por Instagram, "Crear cuenta gratis" abre el registro
@@ -744,16 +779,27 @@ def test_herramientas_con_el_encabezado_nuevo(browser, base_url):
         ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'visitante'};")
         page = ctx.new_page()
         page.goto(base_url + path)
-        logo = page.locator(T % "link-home" + " img")
-        assert logo.get_attribute("src") == "assets/marca/logo-tecnobear.svg", path
+        assert logo_de(page, T % "link-home" + " .marca-iso") == isotipo_del_tema(page), path
         assert page.locator(T % "btn-tema").is_visible() and page.locator(T % "btn-ingresar").is_visible()
         page.wait_for_timeout(300)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), path
         ctx.close()
 
 
+# una entrada por herramienta: cada recorrido de abajo corre un caso por herramienta (y reparte en shards)
+ESTADOS = {"macetas.html": "__eden", "mate.html": "__mate", "sopa.html": "__sopa", "topper.html": "__topper",
+           "chapita.html": "__chapita", "trofeo.html": "__trofeo", "banda.html": "__banda", "llaveros.html": "__llaveros",
+           "medallas.html": "__medallas"}
+ESTADOS_PREMIUM = {k: v for k, v in ESTADOS.items() if k not in ("llaveros.html", "medallas.html")}
+VISORES = {"macetas.html": "__edenViewer", "mate.html": "__mateViewer", "sopa.html": "__sopaViewer",
+           "topper.html": "__topperViewer", "chapita.html": "__chapitaViewer",
+           "trofeo.html": "__trofeoViewer", "banda.html": "__bandaViewer",
+           "llaveros.html": "__llaverosViewer", "medallas.html": "__medallasViewer"}
+
+
 @pytest.mark.spec("WEB-015")
-def test_pantalla_de_carga_de_cada_motor(browser, base_url):
+@pytest.mark.parametrize("path,st", list(ESTADOS.items()), ids=list(ESTADOS))
+def test_pantalla_de_carga_de_cada_motor(browser, base_url, path, st):
     # la pantalla puede durar muy poco: se anota cómo era en el momento en que aparece
     espia = """
       window.__carga = null;
@@ -767,65 +813,59 @@ def test_pantalla_de_carga_de_cada_motor(browser, base_url):
         obs.disconnect();
       }).observe(document, { childList: true, subtree: true });
     """
-    estados = {"macetas.html": "__eden", "mate.html": "__mate", "sopa.html": "__sopa", "topper.html": "__topper",
-               "chapita.html": "__chapita", "trofeo.html": "__trofeo", "banda.html": "__banda", "llaveros.html": "__llaveros",
-               "medallas.html": "__medallas"}
-    for path, st in estados.items():
-        ctx = browser.new_context(viewport={"width": 1280, "height": 800})
-        ctx.add_init_script(espia)
-        page = ctx.new_page()
-        errores = []
-        page.on("pageerror", lambda e: errores.append(str(e)))
-        page.goto(base_url + path)
-        page.wait_for_function("window.__carga", timeout=60_000)   # con la máquina cargada tarda
-        c = page.evaluate("window.__carga")
-        assert c["pieza"] == 1 and c["cabezal"] == 1 and c["barra"] == 1, (path, c)
-        assert c["punteros"] == "none", (path, c)          # no bloquea clics
-        assert c["titulo"] <= 1, (path, c)                 # sólo la impresora y la barra (texto para lectores)
-        page.wait_for_function("window.%s && window.%s.builds >= 1" % (st, st), timeout=READY_MS)
-        # se va sola: se desvanece (carga-lista) y se saca del visor
-        page.wait_for_function("!document.querySelector('[data-testid=carga]:not(.carga-lista)')", timeout=10_000)
-        assert not errores, (path, errores)
-        ctx.close()
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    ctx.add_init_script(espia)
+    page = ctx.new_page()
+    errores = []
+    page.on("pageerror", lambda e: errores.append(str(e)))
+    page.goto(base_url + path)
+    page.wait_for_function("window.__carga", timeout=60_000)   # con la máquina cargada tarda
+    c = page.evaluate("window.__carga")
+    assert c["pieza"] == 1 and c["cabezal"] == 1 and c["barra"] == 1, (path, c)
+    assert c["punteros"] == "none", (path, c)          # no bloquea clics
+    assert c["titulo"] <= 1, (path, c)                 # sólo la impresora y la barra (texto para lectores)
+    page.wait_for_function("window.%s && window.%s.builds >= 1" % (st, st), timeout=READY_MS)
+    # se va sola: se desvanece (carga-lista) y se saca del visor
+    page.wait_for_function("!document.querySelector('[data-testid=carga]:not(.carga-lista)')", timeout=10_000)
+    assert not errores, (path, errores)
+    ctx.close()
 
 
 @pytest.mark.spec("WEB-016")
-def test_render_y_pdf_solo_premium(browser, base_url):
-    estados = {"macetas.html": "__eden", "mate.html": "__mate", "sopa.html": "__sopa", "topper.html": "__topper",
-               "chapita.html": "__chapita", "trofeo.html": "__trofeo", "banda.html": "__banda"}
-    for path, st in estados.items():
-        # cuenta gratis: candado "Pro" y aviso, sin descargas
-        page = open_app(browser, base_url, role="usuario", path=path)
-        page.wait_for_function("window.%s && window.%s.builds >= 1 && !window.%s.busy" % (st, st, st), timeout=READY_MS)
-        bajadas = []
-        page.on("download", lambda d: bajadas.append(d))
-        for btn in ("btn-foto", "btn-pdf"):
-            b = page.locator(T % btn)
-            assert b.locator(".badge-pro").is_visible(), (path, btn)
-            b.click()
-            dlg = page.locator(T % "premium")
-            assert dlg.is_visible(), (path, btn)
-            assert page.locator(T % "premium-quiero").get_attribute("href") == "https://www.instagram.com/tecnobearr/"
-            dlg.locator("[data-close]").click()
-        page.wait_for_timeout(500)
-        assert not bajadas, path
-        page.context.close()
-        # cuenta Pro: foto y PDF
-        page = open_app(browser, base_url, role="pro", path=path)
-        page.wait_for_function("window.%s && window.%s.builds >= 1 && !window.%s.busy" % (st, st, st), timeout=READY_MS)
-        assert not page.locator(T % "btn-foto" + " .badge-pro").is_visible()
+@pytest.mark.parametrize("path,st", list(ESTADOS_PREMIUM.items()), ids=list(ESTADOS_PREMIUM))
+def test_render_y_pdf_solo_premium(browser, base_url, path, st):
+    # cuenta gratis: candado "Pro" y aviso, sin descargas
+    page = open_app(browser, base_url, role="usuario", path=path)
+    page.wait_for_function("window.%s && window.%s.builds >= 1 && !window.%s.busy" % (st, st, st), timeout=READY_MS)
+    bajadas = []
+    page.on("download", lambda d: bajadas.append(d))
+    for btn in ("btn-foto", "btn-pdf"):
+        b = page.locator(T % btn)
+        assert b.locator(".badge-pro").is_visible(), (path, btn)
+        b.click()
+        dlg = page.locator(T % "premium")
+        assert dlg.is_visible(), (path, btn)
+        assert page.locator(T % "premium-quiero").get_attribute("href") == "https://www.instagram.com/tecnobearr/"
+        dlg.locator("[data-close]").click()
+    page.wait_for_timeout(500)
+    assert not bajadas, path
+    page.context.close()
+    # cuenta Pro: foto y PDF
+    page = open_app(browser, base_url, role="pro", path=path)
+    page.wait_for_function("window.%s && window.%s.builds >= 1 && !window.%s.busy" % (st, st, st), timeout=READY_MS)
+    assert not page.locator(T % "btn-foto" + " .badge-pro").is_visible()
+    with page.expect_download(timeout=READY_MS) as dl:
+        page.locator(T % "btn-foto").click()
+    assert dl.value.suggested_filename.endswith(".png")
+    if path != "macetas.html":                     # la guía de las macetas tiene su test (WEB-009)
         with page.expect_download(timeout=READY_MS) as dl:
-            page.locator(T % "btn-foto").click()
-        assert dl.value.suggested_filename.endswith(".png")
-        if path != "macetas.html":                     # la guía de las macetas tiene su test (WEB-009)
-            with page.expect_download(timeout=READY_MS) as dl:
-                page.locator(T % "btn-pdf").click()
-            sku = page.evaluate("window.%s.summary.sku" % st)
-            assert dl.value.suggested_filename == sku + "_consideraciones.pdf"
-            data = open(dl.value.path(), "rb").read()
-            assert data[:5] == b"%PDF-" and b"/Subtype /Image" in data
-        assert not page.console_errors, (path, page.console_errors)
-        page.context.close()
+            page.locator(T % "btn-pdf").click()
+        sku = page.evaluate("window.%s.summary.sku" % st)
+        assert dl.value.suggested_filename == sku + "_consideraciones.pdf"
+        data = open(dl.value.path(), "rb").read()
+        assert data[:5] == b"%PDF-" and b"/Subtype /Image" in data
+    assert not page.console_errors, (path, page.console_errors)
+    page.context.close()
 
 
 @pytest.mark.spec("CUE-006")
@@ -863,38 +903,31 @@ def test_perfil_con_foto(browser, base_url, tmp_path):
 
 
 @pytest.mark.spec("WEB-017")
-def test_vista_desde_todos_los_angulos(browser, base_url):
-    estados = {"macetas.html": "__eden", "mate.html": "__mate", "sopa.html": "__sopa", "topper.html": "__topper",
-               "chapita.html": "__chapita", "trofeo.html": "__trofeo", "banda.html": "__banda", "llaveros.html": "__llaveros",
-               "medallas.html": "__medallas"}
-    visor = {"macetas.html": "__edenViewer", "mate.html": "__mateViewer", "sopa.html": "__sopaViewer",
-             "topper.html": "__topperViewer", "chapita.html": "__chapitaViewer",
-             "trofeo.html": "__trofeoViewer", "banda.html": "__bandaViewer",
-             "llaveros.html": "__llaverosViewer", "medallas.html": "__medallasViewer"}
-    for path, st in estados.items():
-        page = open_app(browser, base_url, role="sin-cuentas", path=path)
-        page.wait_for_function("window.%s && window.%s.builds >= 1 && !window.%s.busy" % (st, st, st), timeout=READY_MS)
-        V = "window." + visor[path]
-        assert page.evaluate("!!%s" % V), path
-        # cubo de orientación (6 caras) + ⌂ (vista inicial) + 360°
-        assert page.locator(T % "vistas" + " button").count() == 8, path
-        assert page.locator(T % "cubo-vista" + " .cara").count() == 6, path
-        assert page.evaluate("%s.controls.maxPolarAngle" % V) >= 3.14, path
-        page.locator(T % "vista-abajo").dispatch_event("click")         # (las caras de atrás no se tocan)
-        page.wait_for_function("!%s.vuelo" % V, timeout=10_000)
-        page.wait_for_timeout(200)
-        assert page.evaluate("%s.camera.position.y < 0 && %s.stats.desdeAbajo" % (V, V)), path
-        assert not page.evaluate("%s.ground.visible || (%s.sceneGroup && %s.sceneGroup.visible)" % (V, V, V)), path
-        page.locator(T % "vista-arriba").dispatch_event("click")
-        page.wait_for_function("!%s.vuelo" % V, timeout=10_000)
-        page.wait_for_timeout(200)
-        assert page.evaluate("!%s.stats.desdeAbajo && %s.camera.position.y > %s.controls.target.y" % (V, V, V)), path
-        page.locator(T % "vista-girar").click()
-        assert page.evaluate("%s.controls.autoRotate" % V) and page.locator(T % "vista-girar").get_attribute("aria-pressed") == "true"
-        page.locator(T % "vista-girar").click()
-        assert not page.evaluate("%s.controls.autoRotate" % V)
-        assert not page.console_errors, (path, page.console_errors)
-        page.context.close()
+@pytest.mark.parametrize("path,st,visor", [(p, ESTADOS[p], VISORES[p]) for p in ESTADOS], ids=list(ESTADOS))
+def test_vista_desde_todos_los_angulos(browser, base_url, path, st, visor):
+    page = open_app(browser, base_url, role="sin-cuentas", path=path)
+    page.wait_for_function("window.%s && window.%s.builds >= 1 && !window.%s.busy" % (st, st, st), timeout=READY_MS)
+    V = "window." + visor
+    assert page.evaluate("!!%s" % V), path
+    # cubo de orientación (6 caras) + ⌂ (vista inicial) + 360°
+    assert page.locator(T % "vistas" + " button").count() == 8, path
+    assert page.locator(T % "cubo-vista" + " .cara").count() == 6, path
+    assert page.evaluate("%s.controls.maxPolarAngle" % V) >= 3.14, path
+    page.locator(T % "vista-abajo").dispatch_event("click")         # (las caras de atrás no se tocan)
+    page.wait_for_function("!%s.vuelo" % V, timeout=10_000)
+    page.wait_for_timeout(200)
+    assert page.evaluate("%s.camera.position.y < 0 && %s.stats.desdeAbajo" % (V, V)), path
+    assert not page.evaluate("%s.ground.visible || (%s.sceneGroup && %s.sceneGroup.visible)" % (V, V, V)), path
+    page.locator(T % "vista-arriba").dispatch_event("click")
+    page.wait_for_function("!%s.vuelo" % V, timeout=10_000)
+    page.wait_for_timeout(200)
+    assert page.evaluate("!%s.stats.desdeAbajo && %s.camera.position.y > %s.controls.target.y" % (V, V, V)), path
+    page.locator(T % "vista-girar").click()
+    assert page.evaluate("%s.controls.autoRotate" % V) and page.locator(T % "vista-girar").get_attribute("aria-pressed") == "true"
+    page.locator(T % "vista-girar").click()
+    assert not page.evaluate("%s.controls.autoRotate" % V)
+    assert not page.console_errors, (path, page.console_errors)
+    page.context.close()
 
 
 def _con_cuenta(browser, base_url, role, path="", seed=None):
@@ -1020,3 +1053,84 @@ def test_feedback_de_la_comunidad(browser, base_url):
     assert page.locator(T % "fb-resolver").inner_text() == "Reabrir"
     assert not page.console_errors, page.console_errors
     page.context.close()
+
+
+@pytest.mark.spec("CUE-016")
+@pytest.mark.parametrize("pagina,herramienta,etiqueta", [
+    ("banda.html", "banda", "Banda de recibida"),
+    ("llaveros.html", "llaveros", "Llaveros con nombre"),
+    ("medallas.html", "medallas", "Medallas"),
+])
+def test_feedback_viene_con_la_herramienta_del_generador(browser, base_url, pagina, herramienta, etiqueta):
+    page = _con_cuenta(browser, base_url, "usuario", path=pagina)
+    page.locator(T % "btn-cuenta").click()
+    page.locator(T % "btn-perfil").click()
+    page.locator(T % "perfil-nombre").fill("Yoel")
+    page.locator(T % "perfil-guardar").click()
+    page.locator(T % "btn-feedback").click()
+    assert page.locator(T % "feedback").is_visible()
+    assert page.locator(T % "fb-herramienta").input_value() == herramienta       # preseleccionada
+    page.locator(T % "fb-tipo-idea").click()
+    page.locator(T % "fb-texto").fill("Me gustaría poder cambiar la tipografía.")
+    page.locator(T % "fb-enviar").click()
+    page.wait_for_function("document.querySelectorAll('[data-testid=fb-item]').length === 1")
+    assert etiqueta in page.locator(T % "fb-item").nth(0).inner_text()
+    assert not page.console_errors, page.console_errors
+    page.context.close()
+
+
+PAGINAS_MARCA = ["index.html", "macetas.html", "mate.html", "sopa.html", "topper.html", "chapita.html", "trofeo.html",
+                 "banda.html", "llaveros.html", "medallas.html", "logo.html", "admin.html", "calidad/", "licencia.html"]
+
+
+@pytest.mark.spec("IDV-006", "WEB-014")
+@pytest.mark.parametrize("pagina", PAGINAS_MARCA)
+def test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas(browser, base_url, pagina):
+    """CA1 (logo): cada página muestra el isotipo claro u oscuro según el tema del dispositivo, el nombre en
+    texto al lado y sin scroll horizontal a 390 px. Con el otro tema, el otro archivo."""
+    for esquema, archivo in (("light", "claro"), ("dark", "oscuro")):
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, color_scheme=esquema)
+        ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'visitante'};")
+        page = ctx.new_page()
+        page.goto(base_url + pagina)
+        assert page.evaluate("document.documentElement.dataset.theme") == esquema
+        logo = ".brand-logo.marca-iso" if pagina != "index.html" else "[data-testid=logo-nav]"
+        assert logo_de(page, logo) == "elmotorcito-isotipo-%s.svg" % archivo, (pagina, esquema)
+        assert page.locator(logo).evaluate("e => e.getBoundingClientRect().width") > 20
+        assert page.locator(logo).evaluate("e => getComputedStyle(e).borderRadius") in ("0px", "")
+        nombre = ".tb-marca-txt" if pagina == "index.html" else ".brand-tb"
+        assert page.locator(nombre).first.inner_text() == "El Motorcito"
+        page.wait_for_timeout(300)
+        if pagina != "admin.html":              # admin ya desborda a 390 px: lo arregla el PR 3 del 044 (IDV-007)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (pagina, esquema)
+        ctx.close()
+
+
+def solo_el_documento(route):
+    """Deja pasar el HTML y corta todo lo demás (scripts, estilos, fuentes, imágenes, el motor y el visor).
+    Los casos de abajo miran el <head> y el script de tema, que viven en el documento: no necesitan que arranque nada.
+    Lo que hacen los scripts externos (theme.js: el botón de tema, setTheme y el theme-color que actualiza) no se ve
+    acá porque están cortados: lo cubre test_modo_claro_y_oscuro."""
+    if route.request.resource_type == "document":
+        route.continue_()
+    else:
+        route.abort()
+
+
+@pytest.mark.spec("IDV-006", "WEB-013")
+@pytest.mark.parametrize("pagina", PAGINAS_MARCA)
+@pytest.mark.parametrize("equipo,guardado", [("light", "dark"), ("dark", "light"), ("light", None), ("dark", None)])
+def test_theme_color_sale_del_tema_vigente_desde_la_carga(browser, base_url, pagina, equipo, guardado):
+    """Con el tema guardado distinto al del equipo, la barra del navegador toma el guardado; sin guardado, el del equipo."""
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, color_scheme=equipo)
+    ctx.route("**/*", solo_el_documento)
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'visitante'};")
+    if guardado:
+        ctx.add_init_script("try { localStorage.setItem('tb-tema', '%s') } catch (e) {}" % guardado)
+    page = ctx.new_page()
+    page.goto(base_url + pagina)
+    tema = guardado or equipo
+    assert page.evaluate("document.documentElement.dataset.theme") == tema
+    esperado = "#041527" if tema == "dark" else "#F7F9FB"
+    assert page.evaluate("[...document.querySelectorAll('meta[name=theme-color]')].map(m => m.content)") == [esperado, esperado], (pagina, equipo, guardado)
+    ctx.close()

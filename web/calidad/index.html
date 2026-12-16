@@ -2,18 +2,23 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <script>try{var t=localStorage.getItem("tb-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#041527">
+  <script>var t;try{t=localStorage.getItem("tb-tema")}catch(e){}t=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;for(var m=document.querySelectorAll('meta[name=theme-color]'),i=0;i<m.length;i++)m[i].content=t==="dark"?"#041527":"#F7F9FB"</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Calidad · Eden3D</title>
-  <meta name="description" content="Tablero de calidad de Eden3D Studio: specs, trazabilidad y resultados de los tests de cada versión.">
-  <link rel="icon" href="../assets/marca/logo-tecnobear.svg" type="image/svg+xml">
+  <title>Calidad · El Motorcito</title>
+  <meta name="description" content="Tablero de calidad de El Motorcito: specs, trazabilidad y resultados de los tests de cada versión.">
+  <meta name="copyright" content="© El Motorcito — Yoel Almirón. Todos los derechos reservados.">
+  <link rel="icon" href="../assets/marca/favicon.ico" sizes="32x32">
+  <link rel="icon" href="../assets/marca/elmotorcito-favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../tokens.css">
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="calidad.css">
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="../"><img class="brand-logo" src="../assets/marca/logo-tecnobear.svg" alt="" width="36" height="36"><span class="brand-tb">TecnoBear</span><span class="brand-sub">Calidad</span></a>
+    <a class="brand" href="../"><span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub">Calidad</span></a>
     <nav class="nav"><a href="../macetas.html">Generador</a><a href="#matriz" class="hide-sm">Specs</a><a href="#tests" class="hide-sm">Tests</a>
       <span id="account" class="account"></span></nav>
   </header>
@@ -70,7 +75,7 @@
       <ul id="probs" class="probs"></ul>
     </section>
   </main>
-  <footer class="foot"><p>© 2026 Eden3D — Yoel Almirón. Todos los derechos reservados. <a href="../licencia.html">Licencia</a>.</p></footer>
+  <footer class="foot"><p>© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados. <a href="../licencia.html">Licencia</a>.</p></footer>
   <div class="tip" id="tip" role="tooltip" hidden></div>
   <script type="module" src="calidad.js"></script>
   <script type="module">

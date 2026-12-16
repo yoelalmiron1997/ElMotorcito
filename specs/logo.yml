@@ -65,3 +65,37 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+  - id: LOG-006
+    titulo: Forma "Contorno del dibujo" (sin círculo)
+    descripcion: >
+      Además del disco, el llavero puede seguir el borde del dibujo: la silueta es todo lo que no
+      es el fondo que toca el borde de la imagen (los blancos de adentro de las letras quedan), con
+      un borde oscuro opcional alrededor. El agujero puede ser el que ya trae el dibujo (un círculo
+      del color de fondo, encerrado y pegado al borde de arriba, como la argolla de un sticker), una
+      argolla agregada arriba del dibujo, o ninguno. Un frente que no es redondo arranca en esta forma.
+    criterio: >
+      Con un sticker apaisado con argolla dibujada, la página elige "Contorno del dibujo" y usa el
+      agujero del dibujo; la pieza respeta la proporción del dibujo (±6 %) y el lado más largo es el
+      pedido (±1 mm); con "Una argolla arriba" la pieza crece hacia arriba y el agujero tiene el
+      diámetro elegido; sin agujero, el núcleo no tiene huecos; todas las partes son mallas
+      cerradas, los colores cubren el núcleo (±0,5 %) y el 3MF se llama ..._contorno.3mf. El
+      ejemplo redondo sigue arrancando en "Círculo".
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: LOG-007
+    titulo: Un dibujo que no es redondo entra en el círculo sin deformarse
+    descripcion: >
+      El dibujo se recorta por lo que no es fondo y se lleva a un cuadrado con la misma escala en
+      x y en y (antes se estiraba y un dibujo apaisado salía deformado y con el borde comido). Si
+      el dibujo no tiene un aro oscuro que toque el círculo en casi todo el contorno, en la forma
+      "Círculo" se encaja entero adentro del disco, sobre el color de fondo de la imagen. Los grises
+      del borde suavizado (mezcla de dos colores, poco uso) y los colores repetidos no cuentan
+      como filamentos.
+    criterio: >
+      Con el mismo sticker apaisado en "Círculo": el dibujo conserva su proporción (±6 %), entra
+      entero en el disco y no toca el aro; un dibujo en blanco y negro con antialias sale con 2
+      filamentos aunque se pidan 4; las partes son mallas cerradas.
+    prioridad: alta
+    nivel: web
+    estado: activa

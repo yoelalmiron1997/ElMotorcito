@@ -92,10 +92,21 @@ def test_feedback_con_rls():
     assert "on delete cascade" in SQL_FB and "primary key (feedback_id, autor)" in SQL_FB
 
 
-@pytest.mark.spec("CUE-009")
+@pytest.mark.spec("CUE-009", "CUE-015")
 def test_las_herramientas_del_feedback_coinciden():
     js = open(os.path.join(REPO, "web", "feedback.js"), encoding="utf-8").read()
     m = re.search(r"export const HERRAMIENTAS = \{([^}]*)\}", js)
     web = set(re.findall(r"(\w+):", m.group(1)))
-    base = set(re.findall(r"'(\w+)'", re.search(r"check \(herramienta in \(([^)]*)\)\)", SQL_FB).group(1)))
-    assert web == base == {"general", "macetas", "mate", "sopa", "topper", "chapita", "trofeo", "logo"}
+    # los dos check de public.feedback (el de la tabla y el del alter) tienen la misma lista
+    checks = re.findall(r"check \(herramienta in \(([^)]*)\)\)", SQL_FB)
+    assert len(checks) == 2, "tienen que estar los dos check (create table y alter table)"
+    listas = [set(re.findall(r"'(\w+)'", c)) for c in checks]
+    assert listas[0] == listas[1], "los dos check de la base difieren entre sí"
+    base = listas[0]
+    # los generadores publicados: cada id de web/herramientas.js
+    cat = open(os.path.join(REPO, "web", "herramientas.js"), encoding="utf-8").read()
+    publicadas = set(re.findall(r'^\s+id: "(\w+)", ruta: "\w+\.html"', cat, re.M))
+    assert len(publicadas) >= 10, "no se leyó bien web/herramientas.js"
+    assert web == base == publicadas | {"general"}, (
+        "web sin base: %s; base sin web: %s; publicadas sin feedback: %s"
+        % (sorted(web - base), sorted(base - web), sorted(publicadas - web - base)))
