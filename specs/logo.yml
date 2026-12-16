@@ -109,11 +109,24 @@ specs:
       filamento 1…): al sincronizar el AMS en Bambu Studio u Orca, con "Sobrescribir" o con
       "Cartografía", cada parte cae en su bobina. El 3MF trae un solo llavero.
     criterio: >
-      Con el ejemplo y el AMS por defecto (blanco, negro, rojo, azul) cada color va a una ranura
+      Con el ejemplo y el AMS por defecto (blanco, negro, rojo, cian) cada color va a una ranura
       distinta y el núcleo (negro) es el filamento 2; al pasar el fondo a A3 y poner Amarillo en A3,
       la vista usa ese color, el 3MF pone esa parte en el extrusor 3 y el STL se llama ..._A3.stl;
       el AMS elegido sigue al recargar la página; dos colores en la misma ranura dan un aviso; el
       3MF tiene un solo objeto en la placa.
     prioridad: alta
+    nivel: web
+    estado: activa
+  - id: LOG-009
+    titulo: Al entrar al generador ya hay un llavero de ejemplo armado
+    descripcion: >
+      Al abrir el Llavero desde tu logo se carga solo el ejemplo (frente y dorso) y se arma el llavero, así se
+      ven la vista 3D, las caras y el reporte, y se pueden probar los controles antes de subir nada. El estado
+      avisa que es el ejemplo. Subir un logo propio lo reemplaza; el botón "Probar con el ejemplo" lo vuelve a cargar.
+    criterio: >
+      Sin tocar nada, la página arma el llavero del ejemplo (60 mm, plano, 4 filamentos), con las dos imágenes en
+      los recuadros, el aviso de que es el ejemplo y las partes en la vista 3D; mover el diámetro lo rearma; al
+      subir un dibujo propio se reemplaza.
+    prioridad: media
     nivel: web
     estado: activa

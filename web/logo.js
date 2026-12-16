@@ -106,12 +106,16 @@ async function cargarImagen(i, src, nombre) {
     d.appendChild(x);
   }
 }
-function quitar(i) {
+function vaciar(i) {
   state.imgs[i] = null;
+  if (i === 1) state.dorsoEjemplo = false;
   const d = $("drop" + i);
   d.querySelectorAll("img,.lg-x").forEach((n) => n.remove());
   d.querySelector(".lg-ph").hidden = false;
   $("file" + i).value = "";
+}
+function quitar(i) {
+  vaciar(i);
   analizar();
 }
 async function desdeArchivo(i, file) {
@@ -120,6 +124,9 @@ async function desdeArchivo(i, file) {
   try {
     await cargarImagen(i, URL.createObjectURL(file), file.name);
     if (i === 0) state.formaAuto = true;
+    // el logo propio no se queda con el dorso del ejemplo
+    if (i === 0 && state.dorsoEjemplo) vaciar(1);
+    if (i === 1) state.dorsoEjemplo = false;
     await analizar();
   } catch (e) { setStatus(e.message, "err"); }
 }
@@ -130,16 +137,18 @@ for (const i of [0, 1]) {
   d.addEventListener("dragleave", () => d.classList.remove("over"));
   d.addEventListener("drop", (e) => { e.preventDefault(); d.classList.remove("over"); desdeArchivo(i, e.dataTransfer.files[0]); });
 }
-$("ejemplo").addEventListener("click", async () => {
+async function cargarEjemplo() {
   setBusy(true, "Cargando el ejemplo…");
   try {
     await cargarImagen(0, "assets/herramientas/logo/ejemplo-frente.webp", "ejemplo-frente");
     await cargarImagen(1, "assets/herramientas/logo/ejemplo-dorso.webp", "ejemplo-dorso");
     state.formaAuto = true;
+    state.dorsoEjemplo = true;
   } catch (e) { setStatus(e.message, "err"); }
   setBusy(false);
   await analizar();
-});
+}
+$("ejemplo").addEventListener("click", () => cargarEjemplo());
 for (const b of document.querySelectorAll("[data-copiar]")) {
   b.addEventListener("click", async () => {
     const t = $(b.dataset.copiar);
@@ -166,7 +175,7 @@ function recortador(cv) {
 
 async function analizar() {
   if (!state.imgs[0]) {
-    state.prep = null; state.summary = null;
+    state.prep = null; state.summary = null; state.vista = null;
     viewer.model.clear();
     $("pal").innerHTML = "";
     $("facts").innerHTML = ""; $("warnings").innerHTML = ""; $("sku").textContent = "—";
@@ -323,6 +332,8 @@ async function build(refit = false) {
   if (state.busy) { pendiente = true; return; }
   setBusy(true, "Armando el llavero…");
   await espera();
+  // mientras tanto se pudo quitar el frente: no hay nada que armar (y no se pisa el cartel)
+  if (!state.prep) { setBusy(false); pendiente = false; return; }
   const t0 = performance.now();
   try {
     const p = opts(CELDA_VISTA);
@@ -548,3 +559,9 @@ window.addEventListener("error", (e) => state.errors.push(String(e.message)));
 setBusy(false);
 
 montarMakes("logo");                             // las fotos de la comunidad, abajo de todo
+// al entrar ya hay un llavero armado con el ejemplo, para probar los controles enseguida; el logo
+// propio lo reemplaza (si la persona subió uno antes de que termine, no se pisa)
+if (!state.imgs[0] && !state.imgs[1]) cargarEjemplo().then(() => {
+  state.ejemploInicial = true;
+  if (state.summary) setStatus("Este es el ejemplo: subí tu logo para reemplazarlo.");
+});
