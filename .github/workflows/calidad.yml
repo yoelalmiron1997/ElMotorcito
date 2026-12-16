@@ -286,6 +286,9 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+          # un nombre por intento: al relanzar los jobs fallidos, el intento nuevo sube su propio artefacto y
+          # deploy-pages ya no encuentra dos "github-pages" en la misma corrida
+          name: github-pages-${{ github.run_attempt }}
 
       - name: Resultado
         if: always() && (needs.cambios.result != 'success' || needs.motor.result != 'success' || needs.web.result != 'success' || steps.gate.outcome != 'success')
@@ -312,3 +315,5 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
