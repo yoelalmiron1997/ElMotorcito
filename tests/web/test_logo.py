@@ -50,7 +50,9 @@ def test_llavero_desde_el_ejemplo(browser, base_url):
     ctx, pg, errores = abrir(browser, base_url, descargas=True)
     s = pg.evaluate(W + ".summary")
     assert s["valid"] and s["dos"] and len(s["filamentos"]) == 4
-    assert s["filamentos"][0]["rol"] == "fondo" and s["filamentos"][1]["rol"] == "contorno y núcleo"
+    # los filamentos van por ranura del AMS (LOG-008): el negro en A2, un solo fondo
+    roles = {f["ext"]: f["rol"] for f in s["filamentos"]}
+    assert roles[2] == "contorno y núcleo" and list(roles.values()).count("fondo") == 1, roles
     assert pg.evaluate(W + ".viewer.meshes") == ["COLOR1", "COLOR2", "COLOR3", "COLOR4"]
     # el agujero no toca el dibujo: el frente se achica, el dorso no
     assert 0.6 < s["escalas"][0] < 1 and s["escalas"][1] == 1
@@ -426,4 +428,56 @@ def test_el_ejemplo_redondo_sigue_en_circulo(browser, base_url):
     assert st["forma"] == "contorno" and st["agujeroTipo"] == "argolla", st
     revisar_mallas(pg.evaluate(MALLAS))
     assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("LOG-008")
+def test_mi_ams_cada_color_en_su_ranura(browser, base_url):
+    ctx, pg, errores = abrir(browser, base_url, descargas=True)
+    pg.evaluate("() => localStorage.removeItem('motorcito-ams')")
+    pg.reload()
+    pg.wait_for_function(W + " && " + W + ".ready", timeout=READY_MS)
+    pg.locator(T % "btn-ejemplo").click()
+    esperar(pg, 0)
+    st = pg.evaluate("({ams: __logo.ams, ranura: __logo.ranura, prep: {dark: __logo.prep.dark}, summary: {warnings: __logo.summary.warnings}})")
+    assert [r["nombre"] for r in st["ams"]] == ["Blanco jade", "Negro", "Rojo", "Azul"]
+    ranura = st["ranura"]
+    assert sorted(ranura) == [1, 2, 3, 4]                                    # una ranura por color
+    assert ranura[st["prep"]["dark"]] == 2                                   # el negro (núcleo) a A2
+    assert not st["summary"]["warnings"]
+
+    # el fondo (filamento-1 de la lista) a A3, y en A3 una bobina amarilla
+    n = pg.evaluate(W + ".builds")
+    pg.select_option(T % "ams-color-3", "#F4EE2A")
+    esperar(pg, n)
+    n = pg.evaluate(W + ".builds")
+    pg.select_option(T % "ranura-1", "3")
+    esperar(pg, n)
+    bg = pg.evaluate(W + ".prep.sides[0].info.bg")
+    assert pg.evaluate(W + ".ranura")[bg] == 3
+    assert pg.evaluate("window.__logoViewer.mats.COLOR3.color.getHexString()") == "f4ee2a"
+    assert any("misma bobina (A3)" in w for w in pg.evaluate(W + ".summary.warnings"))   # el rojo también estaba en A3
+    assert "AMS A3 · Amarillo" in pg.locator("#facts").inner_text()
+
+    with pg.expect_download() as dl:
+        pg.locator(T % "btn-3mf").click()
+    data = open(dl.value.path(), "rb").read()
+    nombres, ext, zs = partes_3mf(data)
+    assert nombres[0] == "nucleo" and ext[0] == "2"
+    assert {(n_, e) for n_, e in zip(nombres, ext)} >= {("frente_A3", "3"), ("dorso_A3", "3")}
+    assert all(n_ == "nucleo" or n_.endswith("_A" + e) for n_, e in zip(nombres, ext))
+    modelo = zipfile.ZipFile(io.BytesIO(data)).read("3D/3dmodel.model").decode()
+    assert len(re.findall(r"<item ", modelo)) == 1                           # un solo llavero
+
+    with pg.expect_download() as dl:
+        pg.locator(T % "btn-stl").click()
+    stls = zipfile.ZipFile(dl.value.path()).namelist()
+    assert "llavero_logo_60mm_plano_A3.stl" in stls and "llavero_logo_60mm_plano_A2.stl" in stls
+
+    # el AMS queda guardado
+    pg.reload()
+    pg.wait_for_function(W + " && " + W + ".ready", timeout=READY_MS)
+    assert [r["nombre"] for r in pg.evaluate(W + ".ams")] == ["Blanco jade", "Negro", "Amarillo", "Azul"]
+    assert pg.locator(T % "ams-color-3").input_value() == "#F4EE2A"
+    assert not pg.evaluate(W + ".errors") and not errores, errores
     ctx.close()
