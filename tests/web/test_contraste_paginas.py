@@ -57,6 +57,9 @@ def abrir(browser, base_url, pagina):
     if pagina in CON_MOTOR:
         n = CON_MOTOR[pagina]
         page.wait_for_function("() => window.%s && window.%s.builds >= 1 && !window.%s.busy" % (n, n, n), timeout=READY_MS)
+        # la pantalla de carga se desvanece y se saca hasta 0,7 s después del primer resultado: medir mientras
+        # se desvanece daba el título "Cargando el motor…" con contraste 1:1 (falla intermitente en CI)
+        page.wait_for_function("() => !document.querySelector('.carga')", timeout=READY_MS)
     elif pagina == "index.html":
         page.wait_for_selector("[data-testid=tool-macetas]")
     if pagina != "licencia.html":
