@@ -163,6 +163,10 @@ jobs:
         run: |
           npm ci
           pip install -r requirements-dev.txt
+          # Algunas máquinas de GitHub traen el repositorio de paquetes de Microsoft con la firma vencida
+          # ("is no longer signed") y el apt-get update de Playwright corta la instalación de todo el shard.
+          # No usamos nada de ese repositorio: se saca antes de instalar.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
           python -m playwright install --with-deps chromium
 
       - name: Armar la web
