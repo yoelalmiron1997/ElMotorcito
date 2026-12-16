@@ -508,3 +508,43 @@ def test_al_entrar_ya_hay_un_llavero_de_ejemplo(browser, base_url, tmp_path):
     assert pg.evaluate(W + ".summary.dos") is False
     assert not errores, errores
     ctx.close()
+
+
+# huecos del color de fondo (componentes que no son la zona grande) en la cara del frente, en mm²
+HUECOS = """async () => {
+  const M = await import('./logo-motor.js');
+  const st = window.__logo;
+  const r = M.generate(st.prep, { ...st.builtOpts, cell: 0.08 });
+  const G = r.G, N = G.N, g = G.grids[0], bg = st.prep.sides[0].info.bg, vis = new Uint8Array(N * N), areas = [];
+  for (let s = 0; s < N * N; s++) {
+    if (g[s] !== bg || vis[s]) continue;
+    let n = 0; const pila = [s]; vis[s] = 1;
+    while (pila.length) { const k = pila.pop(); n++; const x = k % N;
+      for (const q of [x > 0 ? k - 1 : -1, x < N - 1 ? k + 1 : -1, k - N, k + N])
+        if (q >= 0 && q < N * N && !vis[q] && g[q] === bg) { vis[q] = 1; pila.push(q); } }
+    areas.push(n * G.cell * G.cell);
+  }
+  areas.sort((a, b) => b - a);
+  return areas.slice(1);
+}"""
+
+
+@pytest.mark.spec("LOG-010")
+def test_letras_chicas_con_sus_huecos(browser, base_url, tmp_path):
+    ctx, pg, errores = abrir(browser, base_url)
+    huecos = pg.evaluate(HUECOS)
+    assert len(huecos) == 4 and min(huecos) >= 0.15, huecos          # las "A" y la "R" de SANTA TERESITA
+    revisar_mallas(pg.evaluate(MALLAS))
+    # un JPG: el halo oscuro alrededor del rojo no es un color del dibujo
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (900, 700), "white")
+    d = ImageDraw.Draw(im)
+    d.ellipse((150, 100, 470, 420), fill=(220, 30, 40)); d.ellipse((430, 100, 750, 420), fill=(220, 30, 40))
+    d.polygon([(165, 320), (735, 320), (450, 650)], fill=(220, 30, 40))
+    ruta = tmp_path / "corazon.jpg"
+    im.save(ruta, quality=70)
+    subir(pg, str(ruta))
+    assert len(pg.evaluate(W + ".prep.pal")) == 2, pg.evaluate(W + ".prep.pal")
+    revisar_mallas(pg.evaluate(MALLAS))
+    assert not errores, errores
+    ctx.close()
