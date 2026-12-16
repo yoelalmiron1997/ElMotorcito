@@ -19,8 +19,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const num = (v, d = 1) => (+v).toFixed(d).replace(".", ",");
 const DENSIDAD_PLA = 1.24;       // g/cm³
-const CELDA_VISTA = 0.15;        // mm (vista); el archivo sale a 0,1 mm
-const CELDA_ARCHIVO = 0.1;
+const CELDA_VISTA = 0.12;        // mm (vista); el archivo sale a 0,08 mm (letras chicas con sus huecos)
+const CELDA_ARCHIVO = 0.08;
 
 // estado visible para los tests e2e (window.__logo)
 const state = { ready: true, busy: false, prep: null, imgs: [null, null], summary: null, builds: 0, errors: [],
