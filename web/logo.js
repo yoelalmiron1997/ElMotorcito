@@ -7,6 +7,7 @@
 import * as THREE from "three";
 import * as M from "./logo-motor.js";
 import { montarMakes } from "./makes.js";
+import { PLA_BASIC, RANURAS, cargarAms, guardarAms, asignar, nombreDe } from "./ams.js";
 import { Viewer, SCENES } from "./viewer.js";
 import { mountAccount, openLogin } from "./auth-ui.js";
 import { onAuth, snapshot } from "./auth.js";
@@ -23,7 +24,8 @@ const CELDA_ARCHIVO = 0.1;
 
 // estado visible para los tests e2e (window.__logo)
 const state = { ready: true, busy: false, prep: null, imgs: [null, null], summary: null, builds: 0, errors: [],
-  auth: null, scene: "estudio", modo: "plano", forma: "circulo", formaAuto: true, colores: {}, lastDownload: null };
+  auth: null, scene: "estudio", modo: "plano", forma: "circulo", formaAuto: true, lastDownload: null,
+  ams: cargarAms(), ranura: [] };
 window.__logo = state;
 
 // ------------------------------------------------------------------ visor
@@ -178,7 +180,8 @@ async function analizar() {
   try {
     const lista = state.imgs.filter(Boolean);
     state.prep = M.prepare(lista.map((x) => x.data), +$("k").value, lista.map((x) => recortador(x.canvas)));
-    state.colores = {};
+    // cada color del dibujo a la ranura del AMS más parecida (se puede cambiar)
+    state.ranura = asignar(state.prep.pal, state.ams);
     // forma sugerida al cargar un frente nuevo: redondo → círculo; otra forma → su contorno
     if (state.formaAuto) { state.forma = state.prep.redondo ? "circulo" : "contorno"; state.formaAuto = false; ui(); }
     pintarPaleta();
@@ -193,32 +196,75 @@ async function analizar() {
 }
 $("k").addEventListener("change", () => state.imgs[0] && analizar());
 
-// ------------------------------------------------------------------ paleta
+// ------------------------------------------------------------------ mi AMS y paleta
+// "Mi AMS": las 4 ranuras con su bobina (queda guardado). Cada color del dibujo se imprime con una
+// ranura: la vista lo pinta con el color de esa bobina y el 3MF pone la parte en el filamento con
+// el mismo número, así al sincronizar el AMS (Sobrescribir o Cartografía) no hay que tocar nada.
 const hex = (c) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
-const colorDe = (ci) => state.colores[ci] || hex(state.prep.pal[ci]);
+const colorDe = (ci) => state.ams[(state.ranura[ci] || 1) - 1].color;
 function rolDe(ci) {
   const P = state.prep;
   return ci === P.dark ? "contorno y núcleo" : ci === P.sides[0].info.bg ? "fondo" : "detalle";
 }
+function pintarAms() {
+  $("ams").innerHTML = state.ams.map((r, i) => {
+    const enLista = PLA_BASIC.some((c) => c[1] === r.color);
+    return `<div class="lg-ams-r" data-testid="ams-${i + 1}">
+      <span class="lg-ams-n">A${i + 1}</span><span class="lg-ams-c" style="background:${r.color}"></span>
+      <select data-ams="${i}" data-testid="ams-color-${i + 1}" aria-label="Bobina de la ranura A${i + 1}">
+        ${PLA_BASIC.map(([n, c]) => `<option value="${c}"${c === r.color ? " selected" : ""}>${n}</option>`).join("")}
+        <option value="otro"${enLista ? "" : " selected"}>Otro color…</option></select>
+      <input type="color" value="${r.color.toLowerCase()}" data-ams-otro="${i}" data-testid="ams-otro-${i + 1}" title="Otro color" aria-label="Otro color para A${i + 1}"${enLista ? " hidden" : ""}>
+    </div>`;
+  }).join("");
+}
 function pintarPaleta() {
   const P = state.prep;
+  if (!P) { $("pal").innerHTML = ""; return; }
   const orden = P.pal.map((_, i) => i).sort((a, b) => P.ext[a] - P.ext[b]);
   $("pal").innerHTML = orden.map((ci) => `<div class="lg-sw" data-testid="filamento-${P.ext[ci]}">
-      <input type="color" value="${colorDe(ci)}" data-ci="${ci}" title="Color de la vista (no cambia el archivo)" aria-label="Color del filamento ${P.ext[ci]}">
-      <span><b>Filamento ${P.ext[ci]}</b> · ${rolDe(ci)}</span><code>${hex(P.pal[ci]).toUpperCase()}</code></div>`).join("");
+      <span class="lg-ams-c" style="background:${colorDe(ci)}" title="Así se va a imprimir"></span>
+      <span><b>${rolDe(ci)}</b> <code>${hex(P.pal[ci]).toUpperCase()}</code></span>
+      <select data-ci="${ci}" data-testid="ranura-${P.ext[ci]}" aria-label="Ranura del AMS para el ${rolDe(ci)}">
+        ${state.ams.map((r, i) => `<option value="${i + 1}"${state.ranura[ci] === i + 1 ? " selected" : ""}>A${i + 1} · ${esc(r.nombre)}</option>`).join("")}
+      </select></div>`).join("");
   pintarMateriales();
 }
-$("pal").addEventListener("input", (ev) => {
-  const t = ev.target.closest("input[type=color]");
+function cambioDeColores() {
+  guardarAms(state.ams);
+  pintarAms();
+  pintarPaleta();
+  if (state.prep) build();
+}
+$("ams").addEventListener("change", (ev) => {
+  const sel = ev.target.closest("select[data-ams]"), otro = ev.target.closest("input[data-ams-otro]");
+  if (sel) {
+    const i = +sel.dataset.ams;
+    if (sel.value === "otro") { const inp = $("ams").querySelector(`[data-ams-otro="${i}"]`); inp.hidden = false; inp.click(); return; }
+    state.ams[i] = { color: sel.value, nombre: nombreDe(sel.value) };
+  } else if (otro) {
+    const i = +otro.dataset.amsOtro;
+    state.ams[i] = { color: otro.value.toUpperCase(), nombre: nombreDe(otro.value) };
+  } else return;
+  cambioDeColores();
+});
+$("pal").addEventListener("change", (ev) => {
+  const t = ev.target.closest("select[data-ci]");
   if (!t) return;
-  state.colores[+t.dataset.ci] = t.value;
-  pintarMateriales();
-  if (state.vista) pintarCaras(state.vista);
+  state.ranura[+t.dataset.ci] = +t.value;
+  pintarPaleta();
+  build();
 });
 function pintarMateriales() {
-  const P = state.prep;
-  if (!P) return;
-  P.pal.forEach((_, ci) => viewer.mats["COLOR" + P.ext[ci]].color.set(colorDe(ci)));
+  for (let f = 1; f <= RANURAS; f++) viewer.mats["COLOR" + f].color.set(state.ams[f - 1].color);
+}
+// las partes del motor van al filamento de su ranura (y se llaman por ella)
+function aRanuras(parts) {
+  for (const pt of parts) {
+    pt.ext = state.ranura[pt.ci] || 1;
+    pt.name = pt.name.replace(/_color\d+$/, "_A" + pt.ext);
+  }
+  return parts;
 }
 
 // ------------------------------------------------------------------ opciones
@@ -281,6 +327,7 @@ async function build(refit = false) {
   try {
     const p = opts(CELDA_VISTA);
     const r = M.generate(state.prep, p);
+    aRanuras(r.parts);
     const mallas = M.porFilamento(r.parts);
     viewer.showModel(mallas.map((m) => ({ name: "COLOR" + m.ext, positions: m.v, indices: m.t })), null, refit);
     pintarMateriales();
@@ -303,7 +350,8 @@ async function build(refit = false) {
 
 function resumen(p, r, mallas, ms) {
   const P = state.prep, dos = P.sides.length > 1;
-  const fil = mallas.map((m) => ({ ext: m.ext, ci: m.ci, color: hex(P.pal[m.ci]), rol: rolDe(m.ci),
+  const roles = (ext) => [...new Set(P.pal.map((_, ci) => ci).filter((ci) => state.ranura[ci] === ext).map(rolDe))].join(" y ");
+  const fil = mallas.map((m) => ({ ext: m.ext, ci: m.ci, color: state.ams[m.ext - 1].color, bobina: state.ams[m.ext - 1].nombre, rol: roles(m.ext),
     gramos: M.volumen(m) / 1000 * DENSIDAD_PLA }));
   const avisos = [];
   const libre = p.forma === "contorno", H = r.G.hole;
@@ -316,6 +364,9 @@ function resumen(p, r, mallas, ms) {
   if (p.outline < 0.6) avisos.push(libre ? "Borde muy fino: con boquilla 0,4 puede salir cortado." : "Contorno muy fino: con boquilla 0,4 puede salir cortado.");
   if (p.diam < 50) avisos.push("A este tamaño los textos chicos pueden quedar empastados: mejor 55 mm o más.");
   if (P.pal.length > 4) avisos.push("Más de 4 colores: el AMS lite lleva 4.");
+  const usadas = P.pal.map((_, ci) => state.ranura[ci]);
+  const repetida = usadas.find((r, i) => usadas.indexOf(r) !== i);
+  if (repetida) avisos.push(`Dos colores del dibujo van a la misma bobina (A${repetida}): salen del mismo color.`);
   return {
     valid: true, sku: `LLAVERO-LOGO-${p.diam}-${p.modo === "relieve" ? "REL" : "PLANO"}${libre ? "-CONTORNO" : ""}`,
     modo: p.modo, forma: p.forma, diam: p.diam, ancho: r.G.ancho, largo: r.G.alto, alto: r.total, dos, escalas: p.scales,
@@ -337,7 +388,7 @@ function mostrarReporte(s) {
     ["Filamento", `${num(s.gramos)} g en total`, "f-gramos"],
   ];
   $("facts").innerHTML = facts.map(([k, v, t]) => `<div><dt>${k}</dt><dd data-testid="${t}">${v}</dd></div>`).join("")
-    + s.filamentos.map((f) => `<div class="minor"><dt>Filamento ${f.ext}</dt><dd data-testid="f-fil-${f.ext}">
+    + s.filamentos.map((f) => `<div class="minor"><dt>AMS A${f.ext} · ${esc(f.bobina)}</dt><dd data-testid="f-fil-${f.ext}">
       <span class="lg-dot" style="background:${f.color}"></span>${esc(f.rol)} · ${num(f.gramos)} g</dd></div>`).join("");
   $("warnings").innerHTML = s.warnings.map((w) => `<li>${esc(w)}</li>`).join("");
 }
@@ -399,6 +450,7 @@ async function download(kind) {
     }
     const p = { ...state.builtOpts, cell: CELDA_ARCHIVO };
     const r = M.generate(state.prep, p);
+    aRanuras(r.parts);
     const base = `llavero_logo_${p.diam}mm_${p.modo}${p.forma === "contorno" ? "_contorno" : ""}`;
     let name, data;
     if (kind === "3mf") {
@@ -406,7 +458,7 @@ async function download(kind) {
       data = await M.zip(M.threeMF(r.parts, 90));
     } else {
       name = base + "_STL.zip";
-      data = await M.zip(M.porFilamento(r.parts).map((m) => [`${base}_filamento${m.ext}.stl`, M.stl(m)]));
+      data = await M.zip(M.porFilamento(r.parts).map((m) => [`${base}_A${m.ext}.stl`, M.stl(m)]));
     }
     if (conCupo()) avisarCupo(HERRAMIENTA, await registrarDescarga(HERRAMIENTA));
     state.lastDownload = { name, bytes: data.size };
@@ -485,6 +537,7 @@ sections();
 sceneButtons();
 ui();
 pintarCaras(null);
+pintarAms();
 // el cartel de las caras se pinta con el color del tema: al cambiarlo se vuelve a dibujar
 document.addEventListener("tema", () => pintarCaras(state.vista || null));
 for (const k of Object.keys(SL)) $("o-" + k).textContent = sliderText(k);

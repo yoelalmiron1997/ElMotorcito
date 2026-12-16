@@ -94,7 +94,11 @@
         <legend>Colores</legend>
         <label>Cantidad de colores <span class="hint">(la A1 mini con AMS lite lleva hasta 4)</span>
           <select id="k" data-testid="sel-colores"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option></select></label>
+        <p class="lg-ams-t">Mi AMS <span class="hint">· qué bobina tenés en cada ranura (queda guardado)</span></p>
+        <div class="lg-ams" id="ams" data-testid="ams"></div>
+        <p class="lg-ams-t">Cada color del dibujo, con qué bobina</p>
         <div class="lg-pal" id="pal" data-testid="paleta"></div>
+        <p class="hint small">En Bambu Studio u Orca: sincronizá el AMS (con «Sobrescribir» o con «Cartografía») y cada parte ya cae en su ranura.</p>
       </fieldset>
 
       <fieldset class="sec" data-sec="medidas">
@@ -177,8 +181,8 @@
         <details class="lg-guia">
           <summary>Cómo imprimirlo en la A1 mini</summary>
           <ol>
-            <li>Abrí el <strong>3MF</strong> en Bambu Studio: cada parte ya viene en su filamento (1, 2, 3, 4).</li>
-            <li>Cargá en el AMS lite los colores de la lista y asignalos a esos filamentos.</li>
+            <li>Abrí el <strong>3MF</strong> en Bambu Studio u Orca: cada parte ya viene en el filamento de su ranura (filamento 1 = A1, 2 = A2…).</li>
+            <li>Tocá «Sincronizar» el AMS: con «Sobrescribir» (o «Cartografía») cada parte toma la bobina que elegiste en <em>Mi AMS</em>, sin reasignar nada.</li>
             <li>Perfil <strong>0,20 mm Standard</strong>, boquilla 0,4. El dorso va contra la cama: con la placa texturizada sale con lindo acabado.</li>
             <li>Si el 3MF no te trae los colores, importá todos los <strong>STL</strong> juntos y aceptá cargarlos como un solo objeto con varias partes.</li>
           </ol>

@@ -99,3 +99,21 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+  - id: LOG-008
+    titulo: "Mi AMS: cada color del dibujo en su ranura, igual en el slicer"
+    descripcion: >
+      La persona carga una vez qué bobina tiene en cada ranura del AMS (A1 a A4, de la lista de
+      PLA Basic o un color propio) y queda guardado en el navegador. Cada color del dibujo se
+      asigna solo a la ranura más parecida, sin repetir, y se puede cambiar. La vista se pinta con
+      el color de la bobina y el 3MF pone cada parte en el filamento con el número de su ranura (A1 =
+      filamento 1…): al sincronizar el AMS en Bambu Studio u Orca, con "Sobrescribir" o con
+      "Cartografía", cada parte cae en su bobina. El 3MF trae un solo llavero.
+    criterio: >
+      Con el ejemplo y el AMS por defecto (blanco, negro, rojo, azul) cada color va a una ranura
+      distinta y el núcleo (negro) es el filamento 2; al pasar el fondo a A3 y poner Amarillo en A3,
+      la vista usa ese color, el 3MF pone esa parte en el extrusor 3 y el STL se llama ..._A3.stl;
+      el AMS elegido sigue al recargar la página; dos colores en la misma ranura dan un aviso; el
+      3MF tiene un solo objeto en la placa.
+    prioridad: alta
+    nivel: web
+    estado: activa
