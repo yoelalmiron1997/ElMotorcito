@@ -103,6 +103,13 @@
           <text class="tb-dial-txt"><textPath href="#tb-anillo" startOffset="0" textLength="985" lengthAdjust="spacing">EL MOTORCITO · EL MOTORCITO · EL MOTORCITO · EL MOTORCITO · EL MOTORCITO · EL MOTORCITO · EL MOTORCITO ·</textPath></text>
           <circle class="tb-dial-borde tb-dial-fino" cx="200" cy="200" r="146"/>
           <path class="tb-dial-cruz" d="M200 8v26M200 366v26M8 200h26M366 200h26"/>
+          <!-- la boquilla de una impresora 3D va trazando el anillo, como una pieza que se imprime -->
+          <path class="tb-dial-traza" data-testid="sello-traza" pathLength="360" d="M200 25a175 175 0 1 1 0 350a175 175 0 1 1 0-350"/>
+          <g class="tb-dial-boquilla" data-testid="sello-boquilla">
+            <rect class="tb-boq-cuerpo" x="189" y="-10" width="22" height="12" rx="2"/>
+            <rect class="tb-boq-bloque" x="183" y="2" width="34" height="13" rx="2.5"/>
+            <path class="tb-boq-punta" d="M191 15h18l-6 10h-6z"/>
+          </g>
         </svg>
         <span class="tb-iso tb-iso-hero marca-iso" aria-hidden="true" data-testid="logo-hero"></span>
       </div>

@@ -242,3 +242,29 @@ def test_boton_principal_deshabilitado_se_distingue_en_el_ingreso(browser, base_
     r = page.evaluate(CONTRASTE, sel)
     assert r["min"] >= 4.5, (tema, r)
     ctx.close()
+
+
+@pytest.mark.spec("IDV-015")
+def test_la_boquilla_traza_el_sello(browser, base_url):
+    """Opción 3 del dueño: una boquilla de impresora 3D recorre el anillo y deja el trazo de filamento."""
+    ctx, page = abrir(browser, base_url, 1360)
+    assert page.locator("[data-testid=sello-traza]").count() == 1
+    assert page.locator("[data-testid=sello-boquilla] rect, [data-testid=sello-boquilla] path").count() == 3
+    assert estilo(page, "[data-testid=sello-traza]", "animationName") == "tb-traza"
+    assert estilo(page, "[data-testid=sello-boquilla]", "animationName") == "tb-boquilla"
+    # la boquilla se mueve: dos fotos separadas por un rato dan ángulos distintos
+    giro = "getComputedStyle(document.querySelector('[data-testid=sello-boquilla]')).transform"
+    a = page.evaluate(giro)
+    page.wait_for_timeout(900)
+    assert page.evaluate(giro) != a
+    ctx.close()
+    ctx, page = abrir(browser, base_url, 1360, reducido=True)
+    assert estilo(page, "[data-testid=sello-traza]", "animationName") == "none"
+    assert estilo(page, "[data-testid=sello-boquilla]", "animationName") == "none"
+    assert estilo(page, "[data-testid=sello-traza]", "strokeDasharray").replace("px", "").split(",")[0].strip() == "300"
+    m = page.evaluate(giro)                                          # rotate(300deg) = matrix(cos, sin, ...)
+    cos_, sin_ = [float(x) for x in m[m.index("(") + 1:].split(",")[:2]]
+    assert abs(cos_ - 0.5) < 0.01 and abs(sin_ + 0.866) < 0.01, m
+    anillo = page.locator(".tb-dial-txt").first.text_content().strip()
+    assert anillo == " · ".join(["EL MOTORCITO"] * 7) + " ·"
+    ctx.close()
