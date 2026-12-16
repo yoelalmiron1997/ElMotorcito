@@ -27,8 +27,7 @@ def abrir(browser, base_url, descargas=False):
     pg.on("pageerror", lambda e: errores.append(str(e)))
     pg.goto(base_url + "logo.html")
     pg.wait_for_function(W + " && " + W + ".ready", timeout=READY_MS)
-    pg.locator(T % "btn-ejemplo").click()
-    esperar(pg, 0)
+    esperar(pg, 0)                                   # el ejemplo se arma solo al entrar (LOG-009)
     return ctx, pg, errores
 
 
@@ -112,6 +111,10 @@ def test_el_cartel_de_las_caras_se_lee_en_los_dos_temas(browser, base_url):
     pg = ctx.new_page()
     pg.goto(base_url + "logo.html")
     pg.wait_for_function(W + " && " + W + ".ready", timeout=READY_MS)
+    esperar(pg, 0)                                   # se arma el ejemplo (LOG-009): se quitan las dos imágenes
+    pg.locator(T % "quitar-dorso").click()
+    pg.locator(T % "quitar-frente").click()
+    pg.wait_for_function(W + ".prep === null && !" + W + ".busy")
     for tema in ("light", "dark"):
         pg.evaluate("(t) => { document.documentElement.dataset.theme = t; document.dispatchEvent(new CustomEvent('tema', { detail: t })); }", tema)
         r = pg.evaluate(CARTEL, "cv0")
@@ -285,6 +288,7 @@ def abrir_vacio(browser, base_url, descargas=False):
     pg.on("pageerror", lambda e: errores.append(str(e)))
     pg.goto(base_url + "logo.html")
     pg.wait_for_function(W + " && " + W + ".ready", timeout=READY_MS)
+    esperar(pg, 0)                                   # primero se arma el ejemplo; después se sube el dibujo
     return ctx, pg, errores
 
 
@@ -437,10 +441,9 @@ def test_mi_ams_cada_color_en_su_ranura(browser, base_url):
     pg.evaluate("() => localStorage.removeItem('motorcito-ams')")
     pg.reload()
     pg.wait_for_function(W + " && " + W + ".ready", timeout=READY_MS)
-    pg.locator(T % "btn-ejemplo").click()
     esperar(pg, 0)
     st = pg.evaluate("({ams: __logo.ams, ranura: __logo.ranura, prep: {dark: __logo.prep.dark}, summary: {warnings: __logo.summary.warnings}})")
-    assert [r["nombre"] for r in st["ams"]] == ["Blanco jade", "Negro", "Rojo", "Azul"]
+    assert [r["nombre"] for r in st["ams"]] == ["Blanco jade", "Negro", "Rojo", "Cian"]
     ranura = st["ranura"]
     assert sorted(ranura) == [1, 2, 3, 4]                                    # una ranura por color
     assert ranura[st["prep"]["dark"]] == 2                                   # el negro (núcleo) a A2
@@ -477,7 +480,31 @@ def test_mi_ams_cada_color_en_su_ranura(browser, base_url):
     # el AMS queda guardado
     pg.reload()
     pg.wait_for_function(W + " && " + W + ".ready", timeout=READY_MS)
-    assert [r["nombre"] for r in pg.evaluate(W + ".ams")] == ["Blanco jade", "Negro", "Amarillo", "Azul"]
+    assert [r["nombre"] for r in pg.evaluate(W + ".ams")] == ["Blanco jade", "Negro", "Amarillo", "Cian"]
     assert pg.locator(T % "ams-color-3").input_value() == "#F4EE2A"
     assert not pg.evaluate(W + ".errors") and not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("LOG-009")
+def test_al_entrar_ya_hay_un_llavero_de_ejemplo(browser, base_url, tmp_path):
+    ctx, pg, errores = abrir_vacio(browser, base_url)
+    st = pg.evaluate("({ej: __logo.ejemploInicial, sku: __logo.summary.sku, n: __logo.builds, fil: __logo.summary.filamentos.length})")
+    assert st["sku"] == "LLAVERO-LOGO-60-PLANO" and st["fil"] == 4 and st["n"] >= 1, st
+    pg.wait_for_function(W + ".ejemploInicial === true", timeout=READY_MS)
+    assert pg.locator("#drop0 img").count() == 1 and pg.locator("#drop1 img").count() == 1
+    assert "ejemplo" in pg.locator(T % "estado").inner_text().lower()
+    assert len(pg.evaluate(W + ".viewer.meshes")) >= 3                       # se ve en la vista 3D
+    # se puede tocar enseguida: cambiar el diámetro rearma el llavero
+    n = pg.evaluate(W + ".builds")
+    pg.locator(T % "sl-diametro").fill("70")
+    esperar(pg, n)
+    assert pg.evaluate(W + ".summary.sku") == "LLAVERO-LOGO-70-PLANO"
+    # el logo propio reemplaza al ejemplo
+    ruta, _ = sticker_apaisado(tmp_path)
+    subir(pg, ruta)
+    assert pg.evaluate(W + ".forma") == "contorno" and pg.evaluate(W + ".summary.sku").endswith("-CONTORNO")
+    assert pg.locator("#drop1 img").count() == 0 and pg.evaluate(W + ".imgs[1]") is None   # sin el dorso del ejemplo
+    assert pg.evaluate(W + ".summary.dos") is False
+    assert not errores, errores
     ctx.close()
