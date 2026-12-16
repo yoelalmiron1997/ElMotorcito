@@ -19,7 +19,7 @@ export const PLA_BASIC = [
 ];
 export const RANURAS = 4;
 const CLAVE = "motorcito-ams";
-const DEFECTO = ["Blanco jade", "Negro", "Rojo", "Azul"];
+const DEFECTO = ["Blanco jade", "Negro", "Rojo", "Cian"];
 
 const deLista = (nombre) => { const c = PLA_BASIC.find((x) => x[0] === nombre); return { nombre: c[0], color: c[1] }; };
 const esColor = (c) => typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c);
