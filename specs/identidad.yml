@@ -190,12 +190,12 @@ specs:
   - id: IDV-012
     titulo: El nombre TecnoBear solo queda en los enlaces a las redes
     descripcion: >
-      Una guarda en la batería falla si "TecnoBear" aparece fuera de los enlaces a Instagram y YouTube, la clave
+      Una guarda en la batería falla si "TecnoBear" aparece fuera del enlace al canal de YouTube, la clave
       del cotizador guardada en el navegador y las líneas de copyright. Los logos y las tipografías de la marca
       vieja ya no están en el repo.
     criterio: >
       Buscando sin distinguir mayúsculas en todos los archivos de texto de web/ (y en la plantilla de licencia.html),
-      "TecnoBear" aparece solo en youtube.com/@TecnoBearARG, instagram.com/tecnobearr/, el nombre de usuario que
+      "TecnoBear" aparece solo en youtube.com/@TecnoBearARG, el nombre de usuario del canal que
       muestra herramientas.js, la clave "tecnobear.cotizador" de cotizador.js y la línea "© 2026 TecnoBear — Yoel
       Almirón" de los fuentes; ni en un texto, ni en un atributo, ni en el nombre de un archivo. Cada excepción se
       usa al menos una vez. No existen web/assets/tecnobear.svg, web/assets/icon.svg ni los logo-tecnobear*.
@@ -242,6 +242,19 @@ specs:
       están animados (tb-traza y tb-boquilla) y la boquilla da la vuelta; con movimiento reducido no hay animación,
       el trazo cubre 300 de 360 y la boquilla está girada 300 grados; los colores salen de los tokens de la marca y
       el anillo con el nombre sigue igual.
+    prioridad: media
+    nivel: web
+    estado: activa
+  - id: IDV-016
+    titulo: El Instagram de El Motorcito enlazado en toda la web
+    descripcion: >
+      La cuenta propia @elmotorcito3d (https://www.instagram.com/elmotorcito3d/) reemplaza al Instagram de
+      TecnoBear: en "Contacto" de la portada, en el botón de Premium de la portada y de cada generador, y en el pie
+      de cada generador ("Seguinos en Instagram · @elmotorcito3d"). Se abre en otra pestaña, sin parámetros de rastreo.
+    criterio: >
+      Las 10 páginas de generador tienen en el pie un enlace a https://www.instagram.com/elmotorcito3d/ con
+      target="_blank" y rel="noopener noreferrer"; la portada muestra @elmotorcito3d en sus redes y el botón de
+      Premium apunta ahí; "tecnobearr" ya no aparece en web/.
     prioridad: media
     nivel: web
     estado: activa

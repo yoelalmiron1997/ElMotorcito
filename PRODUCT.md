@@ -70,9 +70,10 @@ Repositorio: `yoelalmiron1997/ElMotorcito`.
 - Identidad visual: azul (primario `#0095F6` en claro, `#00A8FF` en oscuro), claro y oscuro,
   App-first. El detalle está en `DESIGN.md`; todas las páginas lo usan, con las esquinas redondeadas de
   la marca (4, 8 y 12 px) y las imágenes de perfil de la marca en azul.
-- Redes: siguen siendo las de TecnoBear, YouTube https://www.youtube.com/@TecnoBearARG e Instagram
-  https://www.instagram.com/tecnobearr/, hasta que haya cuentas nuevas (decisión del dueño, encargo 044). Los
-  enlaces no cambian. No inventar otras.
+- Redes: Instagram propio de El Motorcito, https://www.instagram.com/elmotorcito3d/ (@elmotorcito3d), enlazado
+  en el pie de todas las páginas, en "Contacto" de la portada y en Premium. YouTube sigue siendo el de TecnoBear,
+  https://www.youtube.com/@TecnoBearARG, hasta que haya un canal nuevo (decisión del dueño, encargo 044). No
+  inventar otras.
 
 ## Evidence on Hand
 Imágenes reales de cada herramienta renderizadas por los motores en
