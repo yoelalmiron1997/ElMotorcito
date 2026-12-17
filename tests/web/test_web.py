@@ -733,7 +733,7 @@ def test_inicio_catalogo_buscador_y_filtros(browser, base_url):
     gratis = page.locator(T % "plan-gratis").inner_text().lower()
     assert "sin render ni pdf" in gratis and "5 descargas por día en cada herramienta" in gratis
     assert "sin colección" in gratis
-    assert page.locator(T % "plan-premium-cta").get_attribute("href") == "https://www.instagram.com/tecnobearr/"
+    assert page.locator(T % "plan-premium-cta").get_attribute("href") == "https://www.instagram.com/elmotorcito3d/"
     cta = page.locator(T % "plan-gratis-cta")
     assert "crear cuenta gratis" in cta.inner_text().lower()
     cta.click()
@@ -742,7 +742,7 @@ def test_inicio_catalogo_buscador_y_filtros(browser, base_url):
     page.keyboard.press("Escape")
     # redes reales
     assert page.locator(T % "red-youtube").get_attribute("href") == "https://www.youtube.com/@TecnoBearARG"
-    assert page.locator(T % "red-instagram").get_attribute("href") == "https://www.instagram.com/tecnobearr/"
+    assert page.locator(T % "red-instagram").get_attribute("href") == "https://www.instagram.com/elmotorcito3d/"
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator(T % "ir-topper").click()
     page.wait_for_url("**/topper.html")
@@ -845,7 +845,7 @@ def test_render_y_pdf_solo_premium(browser, base_url, path, st):
         b.click()
         dlg = page.locator(T % "premium")
         assert dlg.is_visible(), (path, btn)
-        assert page.locator(T % "premium-quiero").get_attribute("href") == "https://www.instagram.com/tecnobearr/"
+        assert page.locator(T % "premium-quiero").get_attribute("href") == "https://www.instagram.com/elmotorcito3d/"
         dlg.locator("[data-close]").click()
     page.wait_for_timeout(500)
     assert not bajadas, path
@@ -959,7 +959,7 @@ def test_perfil_con_imagen_y_datos(browser, base_url):
     page.locator(T % "perfil-instagram").fill("@tecno bear")               # inválido
     page.locator(T % "perfil-guardar").click()
     assert "instagram" in page.locator("#perfil-msg").inner_text().lower()
-    page.locator(T % "perfil-instagram").fill("@tecnobearr")
+    page.locator(T % "perfil-instagram").fill("@elmotorcito3d")
     page.locator(T % "perfil-guardar").click()
     assert not page.locator(T % "perfil").is_visible()
     src = page.locator(T % "btn-cuenta" + " img").get_attribute("src")
@@ -968,7 +968,7 @@ def test_perfil_con_imagen_y_datos(browser, base_url):
     page.locator(T % "btn-perfil").click()
     for k, v in datos.items():
         assert page.locator(T % ("perfil-" + k)).input_value() == v, k
-    assert page.locator(T % "perfil-instagram").input_value() == "@tecnobearr"
+    assert page.locator(T % "perfil-instagram").input_value() == "@elmotorcito3d"
     assert page.locator(T % "avatar-perro").get_attribute("aria-checked") == "true"
     assert not page.console_errors, page.console_errors
     page.context.close()
