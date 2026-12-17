@@ -268,3 +268,27 @@ def test_la_boquilla_traza_el_sello(browser, base_url):
     anillo = page.locator(".tb-dial-txt").first.text_content().strip()
     assert anillo == " · ".join(["EL MOTORCITO"] * 7) + " ·"
     ctx.close()
+
+
+IG = "https://www.instagram.com/elmotorcito3d/"
+GENERADORES = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo"]
+
+
+@pytest.mark.spec("IDV-016")
+def test_el_instagram_de_el_motorcito_en_toda_la_web(browser, base_url):
+    """El Instagram propio (@elmotorcito3d) en la portada y en el pie de cada generador."""
+    ctx, page = abrir(browser, base_url, 1360)
+    red = page.locator("[data-testid=red-instagram]")
+    assert red.get_attribute("href") == IG and "@elmotorcito3d" in red.text_content()
+    assert page.locator("[data-testid=plan-premium-cta]").get_attribute("href") == IG
+    for g in GENERADORES:
+        page.goto(base_url + g + ".html", wait_until="domcontentloaded")
+        a = page.locator("footer.foot [data-testid=pie-instagram]")
+        assert a.count() == 1, g
+        assert a.get_attribute("href") == IG and a.get_attribute("target") == "_blank", g
+        assert a.get_attribute("rel") == "noopener noreferrer" and "@elmotorcito3d" in a.text_content(), g
+    ctx.close()
+    for raiz, _, archivos in os.walk("web"):
+        for f in archivos:
+            if f.endswith((".html", ".js", ".css")):
+                assert "tecnobearr" not in open(os.path.join(raiz, f), encoding="utf-8").read().lower(), f

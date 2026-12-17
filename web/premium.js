@@ -4,7 +4,7 @@
 import { onAuth } from "./auth.js";
 import { openLogin } from "./auth-ui.js";
 
-const INSTAGRAM = "https://www.instagram.com/tecnobearr/";
+const INSTAGRAM = "https://www.instagram.com/elmotorcito3d/";
 let dlg = null;
 
 function dialogo() {

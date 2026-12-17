@@ -105,5 +105,5 @@ export const HERRAMIENTAS = [
 
 export const REDES = [
   { id: "youtube", nombre: "YouTube", usuario: "@TecnoBearARG", url: "https://www.youtube.com/@TecnoBearARG" },
-  { id: "instagram", nombre: "Instagram", usuario: "@tecnobearr", url: "https://www.instagram.com/tecnobearr/" },
+  { id: "instagram", nombre: "Instagram", usuario: "@elmotorcito3d", url: "https://www.instagram.com/elmotorcito3d/" },
 ];
