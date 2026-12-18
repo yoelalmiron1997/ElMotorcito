@@ -185,7 +185,7 @@ function opts() {
     const t = $("linea-" + n).value.trim();
     if (t) lineas.push({ texto: t, fuente: $("fuente-" + n).value, escala: +$("escala-" + n).value });
   }
-  const o = { lineas, estilo: $("estilo").value, marco: $("marco").value, palitos: +$("palitos").value, calidad: CALIDAD };
+  const o = { lineas, estilo: $("estilo").value, marco: $("marco").value, adorno: $("adorno").value, palitos: +$("palitos").value, calidad: CALIDAD };
   for (const k of Object.keys(SL)) o[k] = +$(k).value;
   o.numero = { activo: numeroOn(), numero: $("numero").value.trim(), estilo: $("estilo-num").value,
     fuente: $("fuente-num").value, alto: +$("alto-num").value, palitos: +$("palitos-num").value };
@@ -410,7 +410,8 @@ async function main() {
     $("estilo-num").value = I.defecto_numero.estilo;
     $("estilo").innerHTML = I.estilos.map((e) => `<option value="${e.id}">${esc(e.nombre)}</option>`).join("");
     $("marco").innerHTML = I.marcos.map((e) => `<option value="${e.id}">${esc(e.nombre)}</option>`).join("");
-    for (const id of ["estilo", "marco", "fuente-num", "estilo-num"]) $(id).disabled = false;
+    $("adorno").innerHTML = I.adornos.map((e) => `<option value="${e.id}">${esc(e.nombre)}</option>`).join("");
+    for (const id of ["estilo", "marco", "adorno", "fuente-num", "estilo-num"]) $(id).disabled = false;
     $("engine-v").textContent = I.motor;
     $("build-id").textContent = "web " + boot.version;
     state.ready = true;
@@ -429,7 +430,7 @@ for (const n of [1, 2, 3]) {
   $("fuente-" + n).addEventListener("change", () => build());
   $("escala-" + n).addEventListener("change", () => build());
 }
-for (const id of ["estilo", "marco", "palitos"]) $(id).addEventListener("change", () => { letrasUi(); build(); });
+for (const id of ["estilo", "marco", "adorno", "palitos"]) $(id).addEventListener("change", () => { letrasUi(); build(); });
 for (const k of Object.keys(SL)) {
   $(k).addEventListener("input", () => { $("o-" + k).textContent = sliderText(k); });
   $(k).addEventListener("change", () => build());
@@ -487,7 +488,7 @@ window.__cotizador = montarCotizador({
 // historial: deshacer / rehacer (Ctrl+Z), vista inicial y "Default"
 window.__historial = montarHistorial({
   controles: () => ["linea-1", "fuente-1", "escala-1", "linea-2", "fuente-2", "escala-2", "linea-3", "fuente-3", "escala-3",
-    "numero-on", "numero", "estilo-num", "fuente-num", "palitos-num", "alto-num", "estilo", "marco", "palitos", ...Object.keys(SL)],
+    "numero-on", "numero", "estilo-num", "fuente-num", "palitos-num", "alto-num", "estilo", "marco", "adorno", "palitos", ...Object.keys(SL)],
   refrescar: () => {
     letrasUi();
     $("o-alto-num").textContent = $("alto-num").value + " mm";
