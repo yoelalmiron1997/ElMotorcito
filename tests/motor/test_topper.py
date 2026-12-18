@@ -388,3 +388,14 @@ def test_adorno_desconocido_y_3mf():
     assert nombre.endswith(".3mf")
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         assert any(n.endswith(".model") for n in z.namelist())
+
+
+# ----------------------------------------------------------------- TOP-015
+@pytest.mark.spec("TOP-015")
+def test_vista_previa_mas_fina_y_rapida():
+    import time
+    t = time.time()
+    r = tc.construir({})
+    assert time.time() - t < 3.0
+    assert r["reporte"]["res_mm"] == pytest.approx(0.24)
+    assert tc.construir({"calidad": "normal"})["reporte"]["res_mm"] == pytest.approx(0.16)

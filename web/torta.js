@@ -600,7 +600,7 @@ export class Torta {
 
   // ------------------------------------------------------------------ piezas clavadas
   // cuánto entran los palitos: 60 % del largo, sin atravesar una torta baja
-  profundidad(largo) { return Math.min(0.6 * largo, this.arriba - this.plato - 6); }
+  profundidad(largo) { return Math.min(0.4 * largo, this.arriba - this.plato - 6); }   // un 40 %: el topper luce arriba de las velas
 
   clavar(pose, largo, animar = true, donde = {}) {
     pose.position.x = donde.x || 0;

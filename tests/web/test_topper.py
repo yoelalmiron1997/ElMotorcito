@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
-"""Topper para tortas en la web (TOP-005, TOP-007, TOP-011, TOP-013)."""
+"""Topper para tortas en la web (TOP-005, TOP-007, TOP-011, TOP-013..015)."""
 import json
 
 import pytest
@@ -109,7 +109,7 @@ def test_torta_y_modo_cumpleanos(browser, base_url):
     m0 = pg.evaluate("window.__topperMedir()")
     assert m0["tortaPiso"] == pytest.approx(0, abs=0.5)
     largo = pg.evaluate("+document.getElementById('largo').value")
-    assert m0["topperAbajo"] == pytest.approx(m0["tortaArriba"] - 0.6 * largo, abs=1.0)   # clavado 60 %
+    assert m0["topperAbajo"] == pytest.approx(m0["tortaArriba"] - 0.4 * largo, abs=1.0)   # clavado 40 %
     # con el nombre: la torta no se mueve y el topper crece para arriba
     b = pg.evaluate("window.__topper.builds")
     pg.locator(T % "linea-3").fill("Sofi")
@@ -147,7 +147,7 @@ def test_tortas_con_topper_y_numero(browser, base_url):
         v = pg.evaluate("window.__topper.viewer")
         assert v["tortaTipo"] == tipo and v["clavadas"] == 2
         m = pg.evaluate("window.__topperMedir()")
-        prof = min(0.6 * largo, m["tortaArriba"] - 7 - 6)
+        prof = min(0.4 * largo, m["tortaArriba"] - 7 - 6)
         assert m["tortaPiso"] == pytest.approx(0, abs=0.5), tipo
         assert m["topperAbajo"] == pytest.approx(m["tortaArriba"] - prof, abs=1.0), tipo
         assert m["numeroAbajo"] == pytest.approx(m["tortaArriba"] - prof, abs=1.0), tipo
@@ -188,3 +188,35 @@ def test_adornos_en_la_web(browser, base_url):
         assert s["valid"] and s["adorno"] == a, a
         assert pg.evaluate("window.__topper.viewer.meshes") == ["TOPPER", "LETRAS"]
     assert not pg.console_errors, pg.console_errors
+
+
+@pytest.mark.spec("TOP-014")
+def test_tipos_de_topper(browser, base_url):
+    pg = abrir(browser, base_url)
+    tipos = pg.locator("[data-testid=tipos] .tipo")
+    assert tipos.count() == 8
+    # todas las miniaturas cargan
+    pg.wait_for_function("[...document.querySelectorAll('#tipos img')].every((i) => i.complete && i.naturalWidth > 0)",
+                         timeout=READY_MS)
+    for t, adorno, marco, linea1 in (("redondo", "estrellas", "circulo", "Feliz"), ("globo", "globo", "ninguno", "Feliz"),
+                                      ("felicidades", "filete", "ninguno", "Felicidades")):
+        b = pg.evaluate("window.__topper.builds")
+        pg.locator(T % ("tipo-" + t)).click()
+        esperar(pg, b)
+        s = pg.evaluate("window.__topper.summary")
+        assert s["valid"] and s["adorno"] == adorno and s["marco"] == marco, t
+        assert s["lineas"][0]["texto"] == linea1
+        assert pg.locator(T % ("tipo-" + t)).get_attribute("aria-pressed") == "true"
+        assert pg.evaluate("window.__topper.viewer.meshes") == ["TOPPER", "LETRAS"]
+    assert pg.evaluate("window.__topper.viewer.letras") == "#f4f1ea"
+    assert not pg.console_errors, pg.console_errors
+
+
+@pytest.mark.spec("TOP-015")
+def test_normales_con_pliegue(browser, base_url):
+    pg = abrir(browser, base_url)
+    r = pg.evaluate("""() => { const v = window.__topperViewer; let ok = 0, n = 0;
+      v.model.traverse((o) => { if (o.isMesh && /^(TOPPER|LETRAS|NUMERO)/.test(o.name)) { n++;
+        if (!o.geometry.index && o.geometry.attributes.normal) ok++; } });
+      return [ok, n]; }""")
+    assert r[1] >= 1 and r[0] == r[1]

@@ -9,6 +9,7 @@ import { tomarWorker } from "./motor-temprano.js";
 import { montarCotizador } from "./cotizador.js";
 import { montarHistorial } from "./historial.js";
 import { Viewer, SCENES } from "./viewer.js";
+import { normalesConPliegue } from "./normales.js";
 import { mountAccount, openLogin } from "./auth-ui.js";
 import { onAuth } from "./auth.js";
 import { Torta, TORTAS } from "./torta.js";
@@ -97,7 +98,7 @@ function encuadrar() {
   // la torta entera, con el topper y el número clavados arriba (antes se cortaba la torta
   // abajo y el número arriba)
   const foco = box.clone();
-  viewer.viewDir = parado ? new THREE.Vector3(-0.2, 0.42, 1) : new THREE.Vector3(0, 1.4, 0.5);
+  viewer.viewDir = parado ? new THREE.Vector3(-0.18, 0.3, 1) : new THREE.Vector3(0, 1.4, 0.5);
   viewer.viewDist = parado ? 1.08 : 1.1;
   viewer.fit(foco);
   if (parado) {                                  // un poco más abajo: entra el plato de la torta
@@ -238,12 +239,63 @@ function showReport() {
   $("warnings").innerHTML = [...errs.map((e) => `<li class="err">${esc(e)}</li>`), ...warns.map((w) => `<li>${esc(w)}</li>`)].join("");
 }
 
+// tipos: arranques armados (inspirados en toppers reales) que se cambian como cualquier otro
+const TIPOS = [
+  { id: "clasico", nombre: "Clásico", lineas: [["Feliz", "great_vibes", 1], ["Cumpleaños", "great_vibes", 1]], marco: "ninguno", adorno: "ninguno", estilo: "simple", palitos: 2, color: "Lila", letras: "Blanco" },
+  { id: "redondo", nombre: "Redondo con estrellas", lineas: [["Feliz", "great_vibes", 1], ["Cumple", "great_vibes", 1]], marco: "circulo", adorno: "estrellas", estilo: "doble", palitos: 1, color: "Blanco", letras: "Lila" },
+  { id: "globo", nombre: "Con globo", lineas: [["Feliz", "dancing_script", 1], ["Cumpleaños", "dancing_script", 1]], marco: "ninguno", adorno: "globo", estilo: "doble", palitos: 2, color: "Rosa", letras: "Blanco" },
+  { id: "corazon", nombre: "Frase con corazón", lineas: [["Te", "lobster", 1], ["Quiero", "lobster", 1]], marco: "ninguno", adorno: "corazon", estilo: "doble", palitos: 2, color: "Blanco", letras: "Rojo" },
+  { id: "hojas", nombre: "Con ramitas", lineas: [["Ríe", "pacifico", 1], ["cada día", "pacifico", 1]], marco: "ninguno", adorno: "hojas", estilo: "doble", palitos: 2, color: "Blanco", letras: "Dorado" },
+  { id: "rayitos", nombre: "Con rayitos", lineas: [["Vive", "dancing_script", 1], ["cada momento", "dancing_script", 1]], marco: "ninguno", adorno: "rayitos", estilo: "doble", palitos: 2, color: "Celeste", letras: "Blanco" },
+  { id: "felicidades", nombre: "Felicidades", lineas: [["Felicidades", "great_vibes", 1]], marco: "ninguno", adorno: "filete", estilo: "doble", palitos: 2, color: "Dorado", letras: "Blanco" },
+  { id: "nombre", nombre: "Nombre en bloque", lineas: [["Sofi", "lilita_one", 1]], marco: "ninguno", adorno: "estrellas", estilo: "doble", palitos: 2, color: "Rosa", letras: "Blanco", contorno: 3 },
+];
+
+function porNombre(sel, nombre) {
+  const o = [...sel.options].find((x) => x.text === nombre);
+  if (o) sel.value = o.value;
+}
+
+function aplicarTipo(t) {
+  for (const n of [1, 2, 3]) {
+    const L = t.lineas[n - 1];
+    $("linea-" + n).value = L ? L[0] : "";
+    if (L) { $("fuente-" + n).value = L[1]; $("escala-" + n).value = L[2]; }
+  }
+  for (const k of ["marco", "adorno", "estilo", "palitos"]) $(k).value = String(t[k]);
+  $("contorno").value = t.contorno ?? (t.estilo === "simple" ? 0.4 : 2);
+  $("o-contorno").textContent = sliderText("contorno");
+  porNombre($("color"), t.color);              // los colores, por el nombre del filamento
+  porNombre($("color-letras"), t.letras);
+  for (const b of $("tipos").children) b.setAttribute("aria-pressed", String(b.dataset.tipo === t.id));
+  state.tipo = t.id;
+  letrasUi();
+  build();
+}
+
+function montarTipos() {
+  $("tipos").innerHTML = TIPOS.map((t) => `<button type="button" class="tipo" data-tipo="${t.id}" data-testid="tipo-${t.id}"
+    aria-pressed="false"><img src="assets/toppers/${t.id}.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>${esc(t.nombre)}</span></button>`).join("");
+  $("tipos").addEventListener("click", (e) => {
+    const b = e.target.closest(".tipo");
+    const t = b && TIPOS.find((x) => x.id === b.dataset.tipo);
+    if (t && state.ready) aplicarTipo(t);
+  });
+}
+montarTipos();
+
 // las mallas del topper y del número juntas en el visor
 let partsT = [], partsN = [];
 function mostrar(animar = true) {
   pose.clear();
   poseN.clear();
   viewer.showModel([...partsT, ...(numeroOn() ? partsN : [])], null, true);
+  for (const o of viewer.model.children) {        // paredes lisas y bordes filosos
+    if (!o.isMesh) continue;
+    const g = normalesConPliegue(o.geometry);
+    o.geometry.dispose();
+    o.geometry = g;
+  }
   viewer.mats.TOPPER.color.set($("color").value);
   viewer.mats.LETRAS.color.set($("color-letras").value);
   posar(animar);
