@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
-"""Topper para tortas (TOP-001..004)."""
+"""Topper para tortas (TOP-001..012)."""
 import io
 import math
 import os
@@ -304,3 +304,87 @@ def test_dos_colores_dos_alturas_y_ams(fn):
     # el borde de las últimas capas tiene las letras como agujeros: con el mismo largo de
     # borde que las letras de afuera más el contorno de la pieza
     assert a["reporte"]["cambio_mm"] is None and d["reporte"]["capa_color_mm"] is None
+
+
+# ----------------------------------------------------------------- TOP-012
+ADORNO_TXT = [{"texto": "Feliz", "fuente": "great_vibes"}, {"texto": "Cumple", "fuente": "great_vibes"}]
+_AD = {}
+
+
+def con_adorno(adorno, marco="ninguno", estilo="doble"):
+    k = (adorno, marco, estilo)
+    if k not in _AD:
+        _AD[k] = tc.construir({"lineas": ADORNO_TXT, "adorno": adorno, "marco": marco, "estilo": estilo,
+                               "palitos": 1})
+    return _AD[k]
+
+
+@pytest.mark.spec("TOP-012")
+@pytest.mark.parametrize("marco", ["ninguno", "circulo"])
+@pytest.mark.parametrize("adorno", [a for a, _ in tc.ADORNOS if a != "ninguno"])
+def test_adorno_en_una_pieza(adorno, marco):
+    r = con_adorno(adorno, marco)
+    g, S = r["grilla"], r["region"]
+    assert tc.componentes(S, g.nx, g.ny)[1] == 1
+    assert r["reporte"]["adorno"] == adorno and r["reporte"]["adorno_polys"] > 0
+    for nombre, V, F in r["piezas"]:
+        assert ew.mesh_check(F)["closed"], nombre
+    xs = [v[0] for v in r["piezas"][0][1]]
+    assert max(xs) - min(xs) <= tc.DEFECTO["ancho"] + 10.0
+    for p in r["reporte"]["palos"]:
+        i_ = int((p["x"] - g.x0) / g.res)
+        j_ = int((p["arriba"] - 0.5 - g.y0) / g.res)
+        assert S[j_][i_], "el palito no entra en la pieza"
+    # en dos colores el adorno viene con las letras: todo el adorno cae en la parte LETRAS
+    D = g.llenar(r["adorno"])
+    celdas = [(j, i) for j in range(g.ny) for i in range(g.nx) if D[j][i]]
+    assert celdas and all(r["letras"][j][i] for j, i in celdas)
+    assert len(r["piezas"]) == 2 and r["piezas"][1][0] == "LETRAS"
+
+
+@pytest.mark.spec("TOP-012")
+def test_adorno_en_ams_con_las_letras():
+    a = con_adorno("estrellas", "ninguno", "ams")
+    n = con_adorno("ninguno", "ninguno", "ams")
+    assert len(a["piezas"]) == 2
+    for nombre, V, F in a["piezas"]:
+        assert ew.mesh_check(F)["closed"], nombre
+    g = a["grilla"]
+    D = g.llenar(a["adorno"])
+    assert all(a["letras"][j][i] for j in range(g.ny) for i in range(g.nx) if D[j][i])
+    # todo al ras: las letras (y el adorno) en las últimas capas, como sin adorno
+    zs = [v[2] for v in a["piezas"][1][1]]
+    assert max(zs) == pytest.approx(n["reporte"]["grosor_mm"])
+    assert a["reporte"]["capa_color_mm"] == n["reporte"]["capa_color_mm"]
+
+
+@pytest.mark.spec("TOP-012")
+def test_estrellas_sobre_el_anillo():
+    polys, _, caja, _ = tc.maquetar(ADORNO_TXT, 120.0, True)
+    m = tc.marco("circulo", caja)
+    R = max(math.hypot(x, y) for x, y in m)
+    for P in tc.adornos("estrellas", polys, caja, m):
+        cx = sum(p[0] for p in P) / len(P)
+        cy = sum(p[1] for p in P) / len(P)
+        assert math.hypot(cx, cy) == pytest.approx(R + tc.MARCO_ANCHO / 2.0, abs=1.0)
+
+
+@pytest.mark.spec("TOP-012")
+def test_adornos_no_tan_finos():
+    assert tc.TRAZO >= 2.0
+    polys, _, caja, _ = tc.maquetar(ADORNO_TXT, 140.0, True)
+    for a, _ in tc.ADORNOS:
+        for P in tc.adornos(a, polys, caja, None):
+            xs, ys = [p[0] for p in P], [p[1] for p in P]
+            assert min(max(xs) - min(xs), max(ys) - min(ys)) >= tc.TRAZO - 0.05, a
+
+
+@pytest.mark.spec("TOP-012")
+def test_adorno_desconocido_y_3mf():
+    with pytest.raises(ValueError, match="Adorno desconocido"):
+        tc.construir({"adorno": "fuegos"})
+    assert {"id": "globo", "nombre": "Globo"} in tw.info()["adornos"]
+    nombre, data = tw.export_3mf({"lineas": ADORNO_TXT, "adorno": "corazon", "estilo": "doble"})
+    assert nombre.endswith(".3mf")
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        assert any(n.endswith(".model") for n in z.namelist())

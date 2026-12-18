@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
-"""Topper para tortas en la web (TOP-005, TOP-007, TOP-011)."""
+"""Topper para tortas en la web (TOP-005, TOP-007, TOP-011, TOP-013)."""
 import json
 
 import pytest
@@ -168,3 +168,23 @@ def test_tortas_con_topper_y_numero(browser, base_url):
     assert not pg.locator(T % "btn-stl-numero").is_visible()
     assert not pg.console_errors, pg.console_errors
     pg.context.close()
+
+
+@pytest.mark.spec("TOP-013")
+def test_adornos_en_la_web(browser, base_url):
+    pg = abrir(browser, base_url)
+    ops = pg.locator(T % "sel-adorno" + " option")
+    assert ops.count() == 7
+    ids = [ops.nth(i).get_attribute("value") for i in range(ops.count())]
+    assert ids[0] == "ninguno" and "estrellas" in ids and "globo" in ids
+    b = pg.evaluate("window.__topper.builds")
+    pg.locator(T % "sel-estilo").select_option("doble")
+    esperar(pg, b)
+    for a in ids[1:]:
+        b = pg.evaluate("window.__topper.builds")
+        pg.locator(T % "sel-adorno").select_option(a)
+        esperar(pg, b)
+        s = pg.evaluate("window.__topper.summary")
+        assert s["valid"] and s["adorno"] == a, a
+        assert pg.evaluate("window.__topper.viewer.meshes") == ["TOPPER", "LETRAS"]
+    assert not pg.console_errors, pg.console_errors

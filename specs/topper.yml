@@ -151,3 +151,32 @@ specs:
     prioridad: media
     nivel: web
     estado: activa
+  - id: TOP-012
+    titulo: Adornos del topper que se pintan con las letras
+    descripcion: >
+      Además del marco, el topper puede llevar un adorno: estrellas (sobre el anillo si hay
+      marco), corazón, globo con su hilo, ramitas de hojas que abrazan el texto, rayitos o
+      un filete abajo con rulos y corazón. El adorno se pega al texto (o al marco) y en dos
+      colores sale del color de las letras, como en los llaveros.
+    criterio: >
+      Cada adorno, sin marco y con marco círculo, arma UNA sola región con mallas cerradas y
+      el palito adentro de la pieza; el ancho total no supera el pedido en más de 10 mm; en
+      dos colores (dos alturas y AMS) la parte de las letras crece con el adorno (lo trae);
+      con marco círculo las estrellas quedan montadas sobre el anillo; lo más fino de un
+      adorno mide al menos 2 mm; un adorno que no existe da un error en español; el 3MF
+      con adorno se exporta.
+    prioridad: media
+    nivel: motor
+    estado: activa
+  - id: TOP-013
+    titulo: Elegir el adorno en la página
+    descripcion: >
+      En "Forma" hay un selector de adorno con las 7 opciones; al cambiarlo se vuelve a
+      armar el topper y se ve en el visor pintado con el color de las letras.
+    criterio: >
+      El selector sel-adorno trae 7 opciones (sin adorno y los 6 adornos); elegir cada uno
+      rearma el topper válido y el resumen informa el adorno elegido; en dos colores el
+      visor muestra TOPPER y LETRAS; sin errores en la consola.
+    prioridad: media
+    nivel: web
+    estado: activa
