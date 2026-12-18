@@ -13,7 +13,7 @@ TOPPER PARA TORTAS — Puente entre el motor y la página web (topper.html)
 
 opts = {"lineas": [{"texto": "Feliz", "fuente": "great_vibes", "escala": 1}, ...],
         "ancho": 140, "contorno": 1.2, "grosor": 3, "letras": 1.2, "estilo": "simple",
-        "marco": "ninguno", "palitos": 2, "largo": 90, "calidad": "preview"}
+        "marco": "ninguno", "adorno": "ninguno", "palitos": 2, "largo": 90, "calidad": "preview"}
 """
 import array
 import os
@@ -35,6 +35,7 @@ def info():
     return {"motor": TOPPER_VERSION,
             "fuentes": [{"id": f, "nombre": n} for f, n in tc.FUENTES],
             "marcos": [{"id": k, "nombre": n} for k, n in tc.MARCOS],
+            "adornos": [{"id": k, "nombre": n} for k, n in tc.ADORNOS],
             "estilos": [{"id": k, "nombre": n} for k, n in tc.COLORES],
             "estilos_numero": [{"id": k, "nombre": n} for k, n in tc.ESTILOS_NUM],
             "defecto_numero": dict(tc.DEFECTO_NUM),
