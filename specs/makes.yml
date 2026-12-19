@@ -4,7 +4,7 @@ specs:
   - id: MAK-001
     titulo: Fotos de lo que la gente imprimió, en cada generador
     descripcion: >
-      Abajo de cada generador está "Makes de la comunidad": las fotos de piezas impresas con esa
+      Debajo del visor de cada generador está "Makes y comentarios": las fotos de piezas impresas con esa
       herramienta, con el nombre de quien la subió, la impresora y un comentario. Las ve cualquiera;
       para subir una hay que tener cuenta. La web achica la foto (1600 px y una miniatura) y le saca
       los datos EXIF (como la ubicación) antes de subirla.
@@ -30,7 +30,8 @@ specs:
   - id: MAK-003
     titulo: Makes en la web
     descripcion: >
-      La sección aparece en todos los generadores, con "Subir mi impresión" (pide ingresar si no hay
+      La sección aparece en todos los generadores, dentro de la columna del visor (debajo del
+      visor), con "Subir mi impresión" (pide ingresar si no hay
       cuenta), la vista en grande, borrar las propias, denunciar las ajenas y, para el admin,
       mostrar las ocultas.
     criterio: >
@@ -38,6 +39,39 @@ specs:
       el nombre de la cuenta y la impresora del perfil; la sexta del día avisa el límite en español;
       la vista en grande muestra la foto, el texto y la fecha; las propias se borran; las ajenas se
       denuncian; sin errores en la consola.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: MAK-004
+    titulo: Comentarios con estrellas y reacciones
+    descripcion: >
+      Como en Printables: en cada generador se puede comentar con estrellas (1 a 5, opcional),
+      las fotos también llevan estrellas, y cada cuenta le pone un 👍 o un 👎 a cada make o
+      comentario ajeno (uno por cuenta, se cambia o se saca). Los votos los cuenta la base.
+    criterio: >
+      Los comentarios los ve cualquiera; el texto va de 1 a 1000 letras y las estrellas de 1 a 5;
+      nadie escribe a nombre de otro ni se pone votos al escribir; cada cuenta escribe hasta 20 por
+      día (borrar no saltea el límite; el admin no tiene límite); con 3 denuncias un comentario se
+      oculta (el autor lo sigue viendo); una reacción por cuenta y por make o comentario, sólo ±1,
+      no a lo propio ni a lo que no existe; los contadores likes y dislikes siguen a las reacciones
+      (al cambiar o sacar una también) y no se pueden tocar a mano; cada uno ve sólo sus
+      reacciones; al borrar un make se van sus reacciones.
+    prioridad: alta
+    nivel: motor
+    estado: activa
+  - id: MAK-005
+    titulo: Makes y comentarios en la página, pegados al generador
+    descripcion: >
+      La sección muestra la cantidad de makes y comentarios, el promedio de estrellas, la grilla
+      de fotos (con la cara de quien la subió, sus estrellas y sus 👍; de a 8 con "Ver más"), y
+      los comentarios con su formulario (estrellas, texto y "Adjuntar foto"), ordenables por más
+      nuevos, más votados o más estrellas, y con "Sólo makes".
+    criterio: >
+      Sin cuenta se ven fotos y comentarios y comentar o votar pide ingresar; con cuenta, publicar
+      un comentario con 4 estrellas lo muestra primero con sus estrellas y actualiza el promedio;
+      el 👍 en un make o comentario ajeno suma 1 y queda marcado, tocarlo de nuevo lo saca y el 👎
+      lo cambia; lo propio no se vota; ordenar por más votados pone primero al más votado; "Sólo
+      makes" deja sólo las fotos; con más de 8 fotos aparece "Ver más"; sin errores en la consola.
     prioridad: alta
     nivel: web
     estado: activa
