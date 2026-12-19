@@ -172,7 +172,7 @@ export function montarHistorial({ controles, extra = null, refrescar = () => {},
   const coleccion = montarColecciones({ herramienta, viewer, barra: bar, abrir: abrirDiseno,
     capturar: () => { const p = capturar(); return { c: p.c, x: p.x }; } });
   montarCupo(herramienta);
-  montarMakes(herramienta);                      // las fotos de la comunidad, abajo de todo
+  montarMakes(herramienta);                      // makes y comentarios, debajo del visor
 
   return {
     deshacer, rehacer, deCero, coleccion,

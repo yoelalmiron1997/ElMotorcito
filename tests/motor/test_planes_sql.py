@@ -250,3 +250,103 @@ def test_bucket_cada_uno_en_su_carpeta(pg):
     assert pg("select count(*) from storage.objects where name = '%s'" % _foto(U["gratis"], "archivo1")) == "1"
     como(pg, "admin", "delete from storage.objects where name = '%s'" % _foto(U["gratis"], "archivo1"))
     assert pg("select count(*) from storage.objects where name = '%s'" % _foto(U["gratis"], "archivo1")) == "0"
+
+
+# ----------------------------------------------------------------- MAK-004
+def _com(pg, quien, texto="Quedó hermoso", herramienta="topper", estrellas="null"):
+    return como(pg, quien, "insert into comentarios (nombre, herramienta, texto, estrellas) values "
+                "('Ana', '%s', '%s', %s) returning id" % (herramienta, texto, estrellas))
+
+
+@pytest.mark.spec("MAK-004")
+def test_comentarios_con_estrellas(pg):
+    cid = _com(pg, "otro", estrellas=5)
+    assert pg("select estrellas from comentarios where id = %s" % cid, "anon", None) == "5"
+    # estrellas de 1 a 5, texto no vacío ni de más de 1000 letras
+    for malo in ("estrellas=6", "estrellas=0"):
+        with pytest.raises(RuntimeError, match="check"):
+            _com(pg, "gratis", estrellas=malo.split("=")[1])
+    with pytest.raises(RuntimeError, match="check"):
+        _com(pg, "gratis", texto="   ")
+    with pytest.raises(RuntimeError, match="check"):
+        _com(pg, "gratis", texto="x" * 1001)
+    # nadie escribe a nombre de otro ni se pone votos al escribir
+    with pytest.raises(RuntimeError, match="row-level security"):
+        como(pg, "gratis", "insert into comentarios (autor, nombre, herramienta, texto) values ('%s', 'X', 'topper', 'hola')" % U["otro"])
+    c2 = como(pg, "gratis", "insert into comentarios (nombre, herramienta, texto, likes) values ('X', 'topper', 'hola', 99) returning id")
+    assert pg("select likes from comentarios where id = %s" % c2) == "0"
+    # sólo el admin cambia uno ajeno; borra el autor o el admin
+    como(pg, "gratis", "update comentarios set texto = 'hack' where id = %s" % cid)
+    assert pg("select texto from comentarios where id = %s" % cid) == "Quedó hermoso"
+    como(pg, "gratis", "delete from comentarios where id = %s" % cid)
+    assert pg("select count(*) from comentarios where id = %s" % cid) == "1"
+    como(pg, "otro", "delete from comentarios where id = %s" % cid)
+    assert pg("select count(*) from comentarios where id = %s" % cid) == "0"
+    # los makes también llevan estrellas
+    mid = como(pg, "otro", "insert into makes (nombre, herramienta, foto, miniatura, estrellas) values "
+               "('Ana', 'topper', '%s', '%s', 4) returning id" % (_foto(U["otro"], "estrella1"), _foto(U["otro"], "estrella1_t")))
+    assert pg("select estrellas from makes where id = %s" % mid) == "4"
+
+
+@pytest.mark.spec("MAK-004")
+def test_veinte_comentarios_por_dia(pg):
+    pg("delete from comentarios_envios")
+    for i in range(20):
+        _com(pg, "pro", texto="n%d" % i)
+    with pytest.raises(RuntimeError, match="limite_comentarios"):
+        _com(pg, "pro")
+    pg("delete from comentarios where autor = '%s'" % U["pro"])
+    with pytest.raises(RuntimeError, match="limite_comentarios"):          # borrar no saltea el límite
+        _com(pg, "pro")
+    for i in range(21):
+        _com(pg, "admin", texto="a%d" % i)                                 # el admin no tiene límite
+
+
+@pytest.mark.spec("MAK-004")
+def test_reacciones_cuentan_y_no_se_tocan_a_mano(pg):
+    pg("delete from comentarios_envios")
+    cid = _com(pg, "otro", texto="Para votar")
+    mid = como(pg, "otro", "insert into makes (nombre, herramienta, foto, miniatura) values "
+               "('Ana', 'topper', '%s', '%s') returning id" % (_foto(U["otro"], "votable1"), _foto(U["otro"], "votable1_t")))
+    vot = lambda q, t, o, v: como(pg, q, "insert into reacciones (tipo, objeto, valor) values ('%s', %s, %s)" % (t, o, v))
+    vot("gratis", "comentario", cid, 1)
+    vot("pro", "comentario", cid, -1)
+    vot("admin", "make", mid, 1)
+    assert pg("select likes || '/' || dislikes from comentarios where id = %s" % cid) == "1/1"
+    assert pg("select likes || '/' || dislikes from makes where id = %s" % mid) == "1/0"
+    # una por cuenta: se cambia o se saca
+    with pytest.raises(RuntimeError, match="duplicate|unique"):
+        vot("gratis", "comentario", cid, -1)
+    como(pg, "gratis", "update reacciones set valor = -1 where tipo = 'comentario' and objeto = %s" % cid)
+    assert pg("select likes || '/' || dislikes from comentarios where id = %s" % cid) == "0/2"
+    como(pg, "pro", "delete from reacciones where tipo = 'comentario' and objeto = %s" % cid)
+    assert pg("select likes || '/' || dislikes from comentarios where id = %s" % cid) == "0/1"
+    # no a lo propio, no a lo que no existe, no a nombre de otro, valores sólo ±1
+    with pytest.raises(RuntimeError, match="reaccion_propia"):
+        vot("otro", "make", mid, 1)
+    with pytest.raises(RuntimeError, match="reaccion_sin_objeto"):
+        vot("gratis", "make", 999999, 1)
+    with pytest.raises(RuntimeError, match="row-level security"):
+        como(pg, "gratis", "insert into reacciones (tipo, objeto, autor, valor) values ('make', %s, '%s', 1)" % (mid, U["pro"]))
+    with pytest.raises(RuntimeError, match="check"):
+        vot("pro", "make", mid, 5)
+    # cada uno ve sólo las suyas; los contadores no se tocan a mano
+    assert como(pg, "gratis", "select count(*) from reacciones where tipo = 'make' and objeto = %s" % mid) == "0"
+    como(pg, "gratis", "update makes set likes = 500 where id = %s" % mid)
+    assert pg("select likes from makes where id = %s" % mid) == "1"
+    # al borrar el make se van sus reacciones
+    como(pg, "otro", "delete from makes where id = %s" % mid)
+    assert pg("select count(*) from reacciones where tipo = 'make' and objeto = %s" % mid) == "0"
+
+
+@pytest.mark.spec("MAK-004")
+def test_comentarios_denunciados_se_ocultan(pg):
+    pg("delete from comentarios_envios")
+    cid = _com(pg, "otro", texto="Spam")
+    for q in ("gratis", "pro", "admin"):
+        como(pg, q, "insert into comentarios_denuncias (comentario_id) values (%s)" % cid)
+    with pytest.raises(RuntimeError, match="duplicate|unique"):
+        como(pg, "gratis", "insert into comentarios_denuncias (comentario_id) values (%s)" % cid)
+    assert pg("select oculto from comentarios where id = %s" % cid) == "t"
+    assert pg("select count(*) from comentarios where id = %s" % cid, "anon", None) == "0"
+    assert como(pg, "otro", "select count(*) from comentarios where id = %s" % cid) == "1"    # el autor la sigue viendo
