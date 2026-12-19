@@ -1088,11 +1088,11 @@ def build_mate(opts=None):
 # ===========================================================================
 # DECORACIÓN (mate_deco.py): marca en la base, relieve y cuña
 # ===========================================================================
-MARCA_DEFECTO = "Eden3D"
+MARCA_DEFECTO = "El Motorcito"
 
 
 def _marca(opts, filas, avisos):
-    """Marca grabada debajo de la base (la de Eden3D salvo que se pida otra; ""
+    """Marca grabada debajo de la base (la de El Motorcito salvo que se pida otra; ""
     = sin marca). Devuelve el reporte con los contornos en "_loops"."""
     import eden_font
     import mate_deco

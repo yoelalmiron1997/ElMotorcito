@@ -2,6 +2,7 @@
 # © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
 """Tests de punta a punta de Eden3D Studio (GitHub Pages)."""
 import json
+import os
 import io
 import math
 import zipfile
@@ -582,9 +583,9 @@ def test_marca_solo_para_pro(browser, base_url):
     assert b["text"] == "TecnoBear" and any(b["pieces"].values())
     assert "TecnoBear" in page.locator(T % "marca-msg").inner_text()
     page.locator(T % "btn-cuenta").click()
-    page.locator(T % "btn-salir").click()                       # sin cuenta vuelve a Eden3D
-    page.wait_for_function("window.__eden.summary.brand.text === 'Eden3D' && !window.__eden.busy", timeout=180_000)
-    assert page.locator(T % "marca-texto").input_value() == "Eden3D"
+    page.locator(T % "btn-salir").click()                       # sin cuenta vuelve a El Motorcito
+    page.wait_for_function("window.__eden.summary.brand.text === 'El Motorcito' && !window.__eden.busy", timeout=180_000)
+    assert page.locator(T % "marca-texto").input_value() == "El Motorcito"
     page.context.close()
 
 
@@ -1135,3 +1136,31 @@ def test_theme_color_sale_del_tema_vigente_desde_la_carga(browser, base_url, pag
     esperado = "#041527" if tema == "dark" else "#F7F9FB"
     assert page.evaluate("[...document.querySelectorAll('meta[name=theme-color]')].map(m => m.content)") == [esperado, esperado], (pagina, equipo, guardado)
     ctx.close()
+
+
+@pytest.mark.spec("CUE-017")
+def test_feedback_no_queda_cargando(browser, base_url):
+    seed = [{"nombre": "Lucía", "tipo": "idea", "herramienta": "general", "texto": "Que el mate tenga más bordes."}]
+    page = _con_cuenta(browser, base_url, "usuario", seed=seed)
+    page.add_init_script("window.__EDEN_ESPERA_BASE_MS = 800; window.__EDEN_FEEDBACK_COLGADO = true;")
+    page.reload()
+    page.locator(T % "btn-feedback").click()
+    page.wait_for_selector(T % "fb-reintentar", timeout=10_000)
+    assert "no contesta" in page.locator(T % "fb-estado").inner_text()
+    page.locator(T % "fb-reintentar").click()
+    page.wait_for_function("document.querySelectorAll('[data-testid=fb-item]').length === 1", timeout=10_000)
+    assert page.locator(T % "fb-estado").inner_text().strip() == ""
+    assert not page.console_errors, page.console_errors
+    page.context.close()
+
+
+@pytest.mark.spec("CUE-017")
+def test_el_aviso_de_sesion_no_consulta_la_base_adentro():
+    import re
+    src = open(os.path.join(os.path.dirname(__file__), "..", "..", "web", "auth.js"), encoding="utf-8").read()
+    m = re.search(r"onAuthStateChange\(\((.*?)\n      \}\);", src, re.S)
+    assert m, "no está el aviso de sesión"
+    cuerpo = m.group(1)
+    assert "setTimeout(" in cuerpo
+    antes = cuerpo.split("setTimeout(")[0]
+    assert "await" not in antes and "async" not in antes.split("=>")[0]

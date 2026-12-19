@@ -45,6 +45,8 @@ DEBUG = None   # dict para inspeccionar funciones internas en pruebas
 TAU = 2.0 * math.pi
 PLA_DENSITY = 1.24  # g/cm3
 
+MARCA_CASA = "El Motorcito"   # lo que se graba en la base si no se pide otra marca
+
 # ---------------------------------------------------------------------------
 # PARÁMETROS POR DEFECTO  (EDEN-Wave M base)
 # ---------------------------------------------------------------------------
@@ -129,7 +131,7 @@ DEFAULTS = {
     "sw_gap": 1.2,         # holgura entre inserto y cubremaceta
     "sw_wick_d": 12.0,     # agujero central para la mecha
     # --- calidad de malla --------------------------------------------------
-    "brand": "Eden3D",     # marca grabada en la base de cada pieza ("" = sin marca)
+    "brand": "El Motorcito",   # marca grabada en la base de cada pieza ("" = sin marca)
     "brand_size": 6.0,     # altura de mayúscula, mm (se achica sola si no entra)
     "brand_depth": 0.6,    # profundidad del grabado, mm (3 capas de 0,2)
     "quality": "normal",   # "preview" | "normal" | "fine"
@@ -1564,18 +1566,29 @@ def _build_floor(p, V, F, ring_bot, ring_top, floor_t, report, brand=None, featu
             avoid = list(holes)
             if feature and feature.get("bottom"):
                 avoid.append([(x, y) for x, y, _ in feature["bottom"]["rings"][0]])
-            try:
-                pl = fnt.place(str(brand["text"]).strip(), rc - 1.2, avoid,
-                               cap_h=float(brand.get("size", 6.0)),
-                               min_cap=float(brand.get("min_size", 3.5)))
-            except ValueError as ex:
-                pl = None
-                report["warnings"].append(str(ex))
+            texto = str(brand["text"]).strip()
+            minimo = float(brand.get("min_size", 3.5))
+            # la marca de la casa en una base chica: primero entera con letra algo menor y, si
+            # tampoco entra, "Motorcito" (una marca personalizada no se toca)
+            pruebas = [(texto, minimo)]
+            if texto == MARCA_CASA:
+                pruebas += [(texto, 3.0), ("Motorcito", 3.0)]
+            pl = None
+            for texto_i, min_i in pruebas:
+                try:
+                    pl = fnt.place(texto_i, rc - 1.2, avoid, cap_h=float(brand.get("size", 6.0)), min_cap=min_i)
+                except ValueError as ex:
+                    pl = None
+                    report["warnings"].append(str(ex))
+                    break
+                if pl is not None:
+                    texto = texto_i
+                    break
             if pl is None:
                 report["warnings"].append("Marca: no entra en la base sin pisar el drenaje")
             else:
                 glyphs = pl[0]
-                report["brand"] = {"text": str(brand["text"]).strip(), "cap_h_mm": pl[1],
+                report["brand"] = {"text": texto, "cap_h_mm": pl[1],
                                    "depth_mm": round(b_depth, 2),
                                    "pos": [round(pl[2][0], 1), round(pl[2][1], 1), pl[2][2]]}
 
@@ -1755,7 +1768,7 @@ def build_saucer(pot_params, clearance=2.5, lip=14.0, flare_deg=12.0,
         "drain_d": 0.0, "drain_pattern": "none", "quality": pp["quality"],
         "polygon_sides": pp.get("polygon_sides", 0),
         "polygon_blend": pp.get("polygon_blend", 0) * 0.5,
-        "brand": pp.get("brand", "Eden3D"), "brand_size": float(pp.get("brand_size", 6.0)) * 1.5,
+        "brand": pp.get("brand", "El Motorcito"), "brand_size": float(pp.get("brand_size", 6.0)) * 1.5,
         "brand_depth": pp.get("brand_depth", 0.6),
     }
     res = build_pot(sp)
@@ -1985,7 +1998,7 @@ def _xml(s):
 
 
 def save_params(path, result):
-    data = {"brand": result["params"].get("brand", "Eden3D"), "engine": ENGINE_VERSION,
+    data = {"brand": result["params"].get("brand", "El Motorcito"), "engine": ENGINE_VERSION,
             "params": result["params"], "report": result["report"]}
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(data, fh, indent=2, ensure_ascii=False)
