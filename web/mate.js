@@ -5,6 +5,7 @@ import { botonesPremium } from "./premium.js";
 import { exportar, pdfConsideracionesArchivo } from "./servidor.js";
 import { pantallaCarga } from "./cargando.js";
 import { tomarWorker } from "./motor-temprano.js";
+import { crearExportador } from "./exportador.js";
 import { montarCotizador } from "./cotizador.js";
 import { montarHistorial } from "./historial.js";
 import { TransformControls } from "three/addons/controls/TransformControls.js";
@@ -27,6 +28,7 @@ window.__mate = state;
 
 // ------------------------------------------------------------------ worker
 const worker = tomarWorker("mate-worker.js");      // ya arrancó en el <head>
+const adelanto = crearExportador("mate-worker.js");    // el 3MF se arma en paralelo, ya listo al tocar
 pantallaCarga({ motor: "mate", worker, estado: state });   // la impresora imprimiendo mientras carga
 let seq = 0;
 const pending = new Map();
@@ -156,7 +158,7 @@ async function build(refit = false) {
     state.triangles = viewer.triangles;
     state.meshes = viewer.meshNames();
     state.builds++;
-    if (r.summary.valid) state.builtOpts = o;
+    if (r.summary.valid) { state.builtOpts = o; adelanto.adelantar("3mf", o); }
     setStatus(r.summary.valid ? `Listo · ${r.summary.seconds} s` : (r.summary.errors || ["No se pudo armar el mate"])[0],
       r.summary.valid ? "ok" : "err");
   } catch (e) {
@@ -220,7 +222,7 @@ async function download(kind, pieza) {
   }
   setBusy(true, kind === "3mf" ? "Armando el 3MF (calidad de impresión)…" : "Armando el STL…");
   try {
-    const r = await exportar("mate", kind, { opts: state.builtOpts || opts(), pieza, archivos: state.archivos }, call);
+    const r = await exportar("mate", kind, { opts: state.builtOpts || opts(), pieza, archivos: state.archivos }, (k, p) => adelanto.pedir(k, p, call));
     state.lastDownload = { name: r.name, bytes: r.data.byteLength };
     save(r.name, r.data, kind === "3mf" ? "model/3mf" : "model/stl");
     setStatus(`Descargado ${r.name}`, "ok");
@@ -448,6 +450,7 @@ async function subirSvg(file) {
   }
   const buf = await file.arrayBuffer();
   state.archivos = { ...state.archivos, svg: buf.slice(0) };
+  adelanto.espejar("svg", { data: buf });       // el motor del 3MF adelantado también lo necesita
   await call("svg", { data: buf }, [buf]);
   state.deco.svg = file.name;
   $("deco-msg").textContent = "Proyectando " + file.name + "…";

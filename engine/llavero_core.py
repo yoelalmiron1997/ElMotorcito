@@ -149,27 +149,50 @@ def _suavizar(f, pasadas=2):
 
 
 def _rellenar_huecos(M, nx, ny):
-    """Rellena lo vacío que no toca el borde de la grilla (el adentro de la o, la a…)."""
-    afuera = [bytearray(nx) for _ in range(ny)]
-    pila = [(i, j) for i in range(nx) for j in (0, ny - 1)] + [(i, j) for j in range(ny) for i in (0, nx - 1)]
-    while pila:
-        i, j = pila.pop()
-        if afuera[j][i] or M[j][i]:
-            continue
-        afuera[j][i] = 1
-        if i > 0:
-            pila.append((i - 1, j))
-        if i < nx - 1:
-            pila.append((i + 1, j))
-        if j > 0:
-            pila.append((i, j - 1))
-        if j < ny - 1:
-            pila.append((i, j + 1))
+    """Rellena lo vacío que no toca el borde de la grilla (el adentro de la o, la a…).
+    Por tramos vacíos de cada fila (4 vecinos): los unidos a un tramo que toca el borde
+    quedan; el resto se llena. Mismo resultado que rellenar desde el borde celda por celda."""
+    tramos, por_fila = [], []
     for j in range(ny):
-        Mj, Aj = M[j], afuera[j]
-        for i in range(nx):
-            if not Aj[i]:
-                Mj[i] = 1
+        b = bytes(M[j]).translate(tc._UNO)            # cualquier valor distinto de 0 es lleno
+        estos = []
+        i = b.find(0)
+        while i >= 0:
+            e = b.find(1, i)
+            if e < 0:
+                e = nx
+            estos.append(len(tramos))
+            tramos.append((j, i, e))
+            i = b.find(0, e)
+        por_fila.append(estos)
+    padre = list(range(len(tramos)))
+
+    def raiz(t):
+        while padre[t] != t:
+            padre[t] = padre[padre[t]]
+            t = padre[t]
+        return t
+
+    for j in range(1, ny):
+        arriba, estos = por_fila[j - 1], por_fila[j]
+        k = 0
+        for t in estos:
+            _, i0, i1 = tramos[t]
+            while k < len(arriba) and tramos[arriba[k]][2] <= i0:
+                k += 1
+            m = k
+            while m < len(arriba) and tramos[arriba[m]][1] < i1:     # se tocan de costado (4 vecinos)
+                a, c = raiz(arriba[m]), raiz(t)
+                if a != c:
+                    padre[c] = a
+                m += 1
+    borde = set()
+    for t, (j, i0, i1) in enumerate(tramos):
+        if j == 0 or j == ny - 1 or i0 == 0 or i1 == nx:
+            borde.add(raiz(t))
+    for t, (j, i0, i1) in enumerate(tramos):
+        if raiz(t) not in borde:
+            M[j][i0:i1] = b"\x01" * (i1 - i0)
 
 
 def _escala(nombre, o):

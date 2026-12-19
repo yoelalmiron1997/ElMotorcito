@@ -75,3 +75,80 @@ def test_los_3mf_comprimen_rapido():
             if "ZIP_DEFLATED" in linea and "ZipFile(" in linea and "compresslevel=1" not in linea:
                 sueltos.append(os.path.basename(f))
     assert not sueltos, sueltos
+
+
+def _edt_fuerza_bruta(M, nx, ny, objetivo):
+    pts = [(i, j) for j in range(ny) for i in range(nx) if M[j][i] == objetivo]
+    return [[min(((i - a) ** 2 + (j - b) ** 2 for a, b in pts), default=None) for i in range(nx)]
+            for j in range(ny)]
+
+
+def _componentes_relleno(M, nx, ny):
+    """El relleno de siempre (pila, 8 vecinos), para comparar."""
+    L = [[0] * nx for _ in range(ny)]
+    n, tam = 0, [0]
+    for j in range(ny):
+        for i in range(nx):
+            if M[j][i] and not L[j][i]:
+                n += 1
+                c, pila = 0, [(i, j)]
+                L[j][i] = n
+                while pila:
+                    a, b = pila.pop()
+                    c += 1
+                    for bb in (b - 1, b, b + 1):
+                        for aa in (a - 1, a, a + 1):
+                            if 0 <= aa < nx and 0 <= bb < ny and M[bb][aa] and not L[bb][aa]:
+                                L[bb][aa] = n
+                                pila.append((aa, bb))
+                tam.append(c)
+    return L, n, tam
+
+
+@pytest.mark.spec("EXP-004")
+def test_distancia_y_regiones_exactas():
+    """La distancia (por filas, con tramos) y las regiones (por tramos) dan lo mismo que el
+    cálculo directo, en grillas al azar de varias densidades y como bytearray o lista."""
+    rnd = random.Random(7)
+    for caso in range(60):
+        nx, ny = rnd.randint(1, 40), rnd.randint(1, 30)
+        p = rnd.choice((0.0, 0.02, 0.1, 0.4, 0.8, 1.0))
+        M = [bytearray(1 if rnd.random() < p else 0 for _ in range(nx)) for _ in range(ny)]
+        if caso % 2:
+            M = [list(f) for f in M]
+        for obj in (1, 0):
+            D = tc.edt(M, nx, ny, obj)
+            B = _edt_fuerza_bruta(M, nx, ny, obj)
+            for j in range(ny):
+                for i in range(nx):
+                    assert (D[j][i] >= 1e19) if B[j][i] is None else D[j][i] == B[j][i]
+        assert tc.componentes(M, nx, ny) == _componentes_relleno(M, nx, ny)
+
+
+def _huecos_relleno(M, nx, ny):
+    """El relleno de siempre desde el borde (4 vecinos), para comparar."""
+    afuera = [bytearray(nx) for _ in range(ny)]
+    pila = [(i, j) for i in range(nx) for j in (0, ny - 1)] + [(i, j) for j in range(ny) for i in (0, nx - 1)]
+    while pila:
+        i, j = pila.pop()
+        if afuera[j][i] or M[j][i]:
+            continue
+        afuera[j][i] = 1
+        pila += [(a, b) for a, b in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)) if 0 <= a < nx and 0 <= b < ny]
+    for j in range(ny):
+        for i in range(nx):
+            if not afuera[j][i]:
+                M[j][i] = 1
+
+
+@pytest.mark.spec("EXP-004")
+def test_huecos_del_llavero_exactos():
+    rnd = random.Random(11)
+    for _ in range(200):
+        nx, ny = rnd.randint(1, 30), rnd.randint(1, 30)
+        p = rnd.choice((0.1, 0.3, 0.5, 0.7, 0.9))
+        M = [bytearray(rnd.choice((1, 2)) if rnd.random() < p else 0 for _ in range(nx)) for _ in range(ny)]
+        A, B = [bytearray(f) for f in M], [bytearray(f) for f in M]
+        _huecos_relleno(A, nx, ny)
+        llavero_core._rellenar_huecos(B, nx, ny)
+        assert [bytes(1 if x else 0 for x in f) for f in A] == [bytes(1 if x else 0 for x in f) for f in B]

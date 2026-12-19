@@ -106,9 +106,10 @@ export function mostrarExportando({ herramienta = "", formato = "3mf" } = {}) {
   raf = requestAnimationFrame(paso);
   const parar = () => { fin = true; cancelAnimationFrame(raf); delete d.dataset.corriendo; };
   return {
-    listo(nombre) {
+    listo(nombre, { medir = true } = {}) {
       if (fin) return;
-      anotar(clave, (performance.now() - t0) / 1000);
+      // un archivo que ya estaba armado (exportador.js) no cuenta para estimar la próxima vez
+      if (medir) anotar(clave, (performance.now() - t0) / 1000);
       parar();
       d.classList.add("listo");
       // el "¡Listo!" queda un momento pero ya sin bloquear la página (deja de ser modal)
