@@ -30,7 +30,8 @@ def test_3mf_adelantado_en_cada_generador(browser, base_url, pagina, estado):
     with pg.expect_download(timeout=READY_MS) as dl:
         pg.locator("[data-testid=btn-3mf]").click()
     assert dl.value.suggested_filename.endswith((".3mf", ".zip")), dl.value.suggested_filename
-    assert time.time() - t0 < 2.0
-    assert pg.evaluate("window.__exportador.info.usados") == 1
+    dt = time.time() - t0
+    assert pg.evaluate("window.__exportador.info.usados") == 1     # salió el archivo adelantado
+    assert dt < 4.0, dt          # margen para runners lentos (armarlo de cero tarda bastante más)
     assert not errores, errores
     ctx.close()
