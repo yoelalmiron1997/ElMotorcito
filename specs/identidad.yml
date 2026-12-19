@@ -258,3 +258,21 @@ specs:
     prioridad: media
     nivel: web
     estado: activa
+
+  - id: IDV-017
+    titulo: El sello de la portada "exporta" los archivos
+    descripcion: >
+      Opción D del dueño. El trazo de la boquilla es la barra de avance de una exportación: un cartel abajo del
+      sello dice "Generando archivos · N %" mientras la boquilla da la vuelta. Al cerrarla, el anillo destella,
+      el cartel pasa a "¡Listo! · 3MF · STL · PDF" y salen volando del logo las fichas 3MF, STL y PDF, por
+      delante del isotipo. Todo en el mismo ciclo de 9 s. Con movimiento reducido no hay fichas y el cartel
+      queda quieto en "¡Listo! · 3MF · STL · PDF".
+    criterio: >
+      En la portada hay tres fichas (3MF, STL, PDF) y un cartel; sin preferencia de movimiento las fichas y el
+      porcentaje están animados y, a mitad de la vuelta, el cartel muestra "Generando archivos" con un
+      porcentaje entre 1 y 99, y al cerrar la vuelta "¡Listo!" con las fichas visibles; con movimiento reducido
+      no hay animación, las fichas no se ven y el cartel dice "¡Listo! · 3MF · STL · PDF"; el cartel entra en
+      la placa a 390 px y se lee (AA) en los dos temas.
+    prioridad: media
+    nivel: web
+    estado: activa
