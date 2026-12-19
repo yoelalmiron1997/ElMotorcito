@@ -58,7 +58,7 @@ specs:
       quieta un momento, un segundo motor (otro worker, en paralelo, sin frenar la vista) arma
       el 3MF de lo que está en pantalla. Al tocar "3MF", si nada cambió, se descarga ese
       archivo al instante (el cupo se cuenta igual, al descargar). Si cambiaste algo, se arma
-      como siempre. No corre con servidor ni en equipos con poca memoria.
+      como siempre. No corre con servidor ni en equipos con poca memoria o con 2 núcleos o menos.
     criterio: >
       En el topper, el 3MF adelantado se descarga en menos de un segundo, es el mismo archivo
       que arma el motor de la página (misma malla) y el modal muestra "¡Listo!"; si se cambia

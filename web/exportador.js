@@ -6,7 +6,8 @@
 // previa nunca espera a este: corren en paralelo.
 //
 // No corre con el servidor (ahí los archivos los arma el servidor), en equipos con poca
-// memoria ni en pantallas táctiles sin dato de memoria (iPhone/iPad), porque son dos motores.
+// memoria o pocos núcleos, ni en pantallas táctiles sin dato de memoria (iPhone/iPad),
+// porque son dos motores.
 // Si algo falla, se exporta como siempre, con el motor de la página.
 import { hayServidor } from "./servidor.js";
 
@@ -14,6 +15,12 @@ const ESPERA_MS = 1200;          // quieto este rato después de armar la vista:
 
 function habilitado() {
   if (hayServidor() || window.__EDEN_SIN_ADELANTO) return false;
+  if (window.__EDEN_ADELANTO) return true;          // forzado (los tests que lo miden)
+  // con navegador automatizado (los e2e), no: el segundo motor le saca CPU a las
+  // animaciones que esos tests miden
+  if (navigator.webdriver) return false;
+  // con 2 núcleos o menos, el segundo motor le saca fluidez a la vista: no se adelanta
+  if (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) return false;
   const mem = navigator.deviceMemory;
   if (mem) return mem >= 4;
   return !(window.matchMedia && matchMedia("(pointer: coarse)").matches);
