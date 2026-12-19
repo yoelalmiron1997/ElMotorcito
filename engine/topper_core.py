@@ -625,14 +625,21 @@ def unir(M, g):
     for _ in range(n - 1):
         # distancia de cada celda a lo ya unido (EDT con la celda más cercana)
         Mu = [bytearray(1 if L[j][i] in hechas else 0 for i in range(g.nx)) for j in range(g.ny)]
-        D = edt(Mu, g.nx, g.ny, 1)
+        # primero cerca (los puentes casi siempre son cortos: la distancia sólo hasta el tope,
+        # mucho más rápido); si no hay nada a esa distancia, la distancia entera. Da la misma
+        # celda: la más cercana está adentro del tope si alguna lo está.
         mejor = None
-        for j in range(g.ny):
-            Lj, Dj = L[j], D[j]
-            for i in range(g.nx):
-                k = Lj[i]
-                if k and k not in hechas and (mejor is None or Dj[i] < mejor[0]):
-                    mejor = (Dj[i], i, j, k)
+        for tope in (12.0 / g.res, None):
+            D = edt(Mu, g.nx, g.ny, 1, tope)
+            lim = tope * tope if tope else None
+            for j in range(g.ny):
+                Lj, Dj = L[j], D[j]
+                for i in range(g.nx):
+                    k = Lj[i]
+                    if k and k not in hechas and (lim is None or Dj[i] <= lim) and (mejor is None or Dj[i] < mejor[0]):
+                        mejor = (Dj[i], i, j, k)
+            if mejor is not None:
+                break
         if mejor is None:
             break
         _, i, j, k = mejor
