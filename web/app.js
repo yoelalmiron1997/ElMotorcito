@@ -4,6 +4,7 @@ import { botonesPremium } from "./premium.js";
 import { pantallaCarga } from "./cargando.js";
 import { tomarWorker } from "./motor-temprano.js";
 import { crearExportador } from "./exportador.js";
+import { galeria } from "./galeria.js";
 import { montarCotizador } from "./cotizador.js";
 import { montarHistorial } from "./historial.js";
 import { renderCare, renderCompat } from "./care.js";
@@ -373,6 +374,9 @@ async function main() {
     state.info = info;
     viewer.setPlantMaterials(info.materiales, info.decor_mats || []);
     fill($("design"), info.designs, (d) => d.code, (d) => `${d.code} · ${d.name}`);
+    // las 17 macetas con su foto, arriba del selector
+    galeria($("design"), { carpeta: "macetas", testid: "tipos-maceta", etiqueta: "Modelos de maceta",
+      nombre: (o) => o.text.split(" · ").slice(1).join(" · ").replace(/\s*\(.*\)$/, "") || o.text });
     fill($("size"), info.sizes, (s) => s, (s) => s);
     fill($("mode"), info.modes, (m) => m.code, (m) => m.label);
     fill($("drain"), info.drains, (d) => d.code, (d) => d.label);
