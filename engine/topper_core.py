@@ -437,18 +437,34 @@ def _edt1(f, n):
             z[k] = s
             z[k + 1] = INF
             break
-    d = [0.0] * n
-    k = 0
-    zk1 = z[1]
-    p = v[0]
-    fp = f[p]
-    for q in range(n):
-        while zk1 < q:
-            k += 1
-            zk1 = z[k + 1]
+    if len(fuentes) * 6 > n:
+        # muchas parábolas (casi una por celda): el barrido celda por celda
+        d = [0.0] * n
+        k = 0
+        zk1 = z[1]
+        p = v[0]
+        fp = f[p]
+        for q in range(n):
+            while zk1 < q:
+                k += 1
+                zk1 = z[k + 1]
+                p = v[k]
+                fp = f[p]
+            d[q] = (q - p) * (q - p) + fp
+        return d
+    # pocas: cada parábola gana en un tramo [z[k], z[k+1]] y se llena el tramo de una vez
+    d = []
+    q = 0
+    for k in range(len(fuentes)):
+        hasta = z[k + 1]
+        b = n if hasta >= n else int(math.floor(hasta)) + 1
+        if b > q:
             p = v[k]
             fp = f[p]
-        d[q] = (q - p) * (q - p) + fp
+            d.extend([y * y + fp for y in range(q - p, b - p)])
+            q = b
+            if q >= n:
+                break
     return d
 
 
@@ -480,48 +496,89 @@ def edt(M, nx, ny, objetivo=1, tope=None):
     `objetivo`. Con `tope` (celdas) sólo es exacta hasta esa distancia: más lejos da un valor
     mayor que tope² (infinito), y sale mucho más rápido (casi todas las filas quedan vacías)."""
     INF = 1e20
-    cols = [None] * nx
-    for i in range(nx):
-        cols[i] = _edt1_bin([fila[i] == objetivo for fila in M], ny, INF)
-    if tope is not None:
-        t2 = float(tope) * tope
-        for c in cols:
-            for j in range(ny):
-                if c[j] > t2:
-                    c[j] = INF
-    D = []
-    for j in range(ny):
-        f = [cols[i][j] for i in range(nx)]
-        D.append(_edt1(f, nx))
+    # primera pasada (por columnas) hecha fila por fila: la distancia vertical al objetivo
+    # más cercano, con dos barridos (de arriba y de abajo). Mismos valores que _edt1_bin.
+    GRANDE = 1 << 40
+    arriba = []
+    prev = [GRANDE] * nx
+    for fila in M:
+        prev = [0 if x == objetivo else p + 1 for x, p in zip(fila, prev)]
+        arriba.append(prev)
+    lim = float(tope) * tope if tope is not None else None
+    D = [None] * ny
+    prev = [GRANDE] * nx
+    for j in range(ny - 1, -1, -1):
+        fila, up = M[j], arriba[j]
+        prev = [0 if x == objetivo else p + 1 for x, p in zip(fila, prev)]
+        if lim is None:
+            f = [INF if m >= GRANDE // 2 else float(m * m)
+                 for m in [u if u < p else p for u, p in zip(up, prev)]]
+        else:
+            f = [INF if m * m > lim else float(m * m)
+                 for m in [u if u < p else p for u, p in zip(up, prev)]]
+        D[j] = _edt1(f, nx)
     return D
 
 
+_UNO = bytes([0] + [1] * 255)
+
+
 def componentes(M, nx, ny):
-    """Etiquetas de las regiones conectadas (8 vecinos). -> (etiquetas, cantidad, tamaños)."""
-    L = [[0] * nx for _ in range(ny)]
-    n = 0
-    tam = [0]
+    """Etiquetas de las regiones conectadas (8 vecinos). -> (etiquetas, cantidad, tamaños).
+    Por tramos de cada fila (unión de tramos que se tocan con la fila de arriba): mismas
+    etiquetas, en el mismo orden (el de la primera celda de cada región), que el relleno."""
+    tramos = []                       # (fila, desde, hasta)
+    por_fila = []
     for j in range(ny):
-        for i in range(nx):
-            if M[j][i] and not L[j][i]:
-                n += 1
-                c = 0
-                pila = [(i, j)]
-                L[j][i] = n
-                while pila:
-                    a, b = pila.pop()
-                    c += 1
-                    for db in (-1, 0, 1):
-                        bb = b + db
-                        if 0 <= bb < ny:
-                            fila, Lf = M[bb], L[bb]
-                            for da in (-1, 0, 1):
-                                aa = a + da
-                                if 0 <= aa < nx and fila[aa] and not Lf[aa]:
-                                    Lf[aa] = n
-                                    pila.append((aa, bb))
-                tam.append(c)
-    return L, n, tam
+        fila = M[j]
+        b = bytes(fila).translate(_UNO) if isinstance(fila, (bytes, bytearray)) else \
+            bytes(1 if x else 0 for x in fila)
+        estos = []
+        i = b.find(1)
+        while i >= 0:
+            e = b.find(0, i)
+            if e < 0:
+                e = nx
+            estos.append(len(tramos))
+            tramos.append((j, i, e))
+            i = b.find(1, e)
+        por_fila.append(estos)
+    padre = list(range(len(tramos)))
+
+    def raiz(t):
+        while padre[t] != t:
+            padre[t] = padre[padre[t]]
+            t = padre[t]
+        return t
+
+    for j in range(1, ny):
+        arriba, estos = por_fila[j - 1], por_fila[j]
+        k = 0
+        for t in estos:
+            _, i0, i1 = tramos[t]
+            while k < len(arriba) and tramos[arriba[k]][2] < i0:     # termina antes (sin tocar)
+                k += 1
+            m = k
+            while m < len(arriba) and tramos[arriba[m]][1] <= i1:    # 8 vecinos: se tocan en diagonal
+                a, b = raiz(arriba[m]), raiz(t)
+                if a != b:
+                    if a < b:
+                        padre[b] = a
+                    else:
+                        padre[a] = b
+                m += 1
+    L = [[0] * nx for _ in range(ny)]
+    etiqueta = {}
+    tam = [0]
+    for t, (j, i0, i1) in enumerate(tramos):
+        r = raiz(t)
+        lab = etiqueta.get(r)
+        if lab is None:
+            lab = etiqueta[r] = len(tam)
+            tam.append(0)
+        tam[lab] += i1 - i0
+        L[j][i0:i1] = [lab] * (i1 - i0)
+    return L, len(tam) - 1, tam
 
 
 def capsula(M, g, a, b, ancho):

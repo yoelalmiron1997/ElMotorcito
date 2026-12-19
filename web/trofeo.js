@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { pantallaCarga } from "./cargando.js";
 import { tomarWorker } from "./motor-temprano.js";
+import { crearExportador } from "./exportador.js";
 import { montarCotizador } from "./cotizador.js";
 import { montarHistorial } from "./historial.js";
 import { botonesPremium } from "./premium.js";
@@ -23,6 +24,7 @@ window.__trofeo = state;
 
 // ------------------------------------------------------------------ worker
 const worker = tomarWorker("trofeo-worker.js");      // ya arrancó en el <head>
+const adelanto = crearExportador("trofeo-worker.js");    // el 3MF se arma en paralelo, ya listo al tocar
 pantallaCarga({ motor: "trofeo", worker, estado: state });
 let seq = 0;
 const pending = new Map();
@@ -182,6 +184,7 @@ async function build() {
       $("dldetalle").hidden = !piezas.includes("DETALLE");
       $("dltexto").hidden = !piezas.includes("TEXTO");
       state.builtOpts = o;
+      adelanto.adelantar("3mf", o);
     }
     state.builds++;
     setStatus(r.summary.valid ? `Listo · ${r.summary.seconds} s` : (r.summary.errors || ["No se pudo armar el trofeo"])[0],
@@ -212,7 +215,7 @@ async function download(kind, pieza) {
   }
   setBusy(true, kind === "3mf" ? "Armando el 3MF…" : "Armando el STL…");
   try {
-    const r = await exportar("trofeo", kind, { opts: state.builtOpts || opts(), pieza }, call);
+    const r = await exportar("trofeo", kind, { opts: state.builtOpts || opts(), pieza }, (k, p) => adelanto.pedir(k, p, call));
     state.lastDownload = { name: r.name, bytes: r.data.byteLength };
     save(r.name, r.data, kind === "3mf" ? "model/3mf" : "model/stl");
     setStatus(`Descargado ${r.name}`, "ok");

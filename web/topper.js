@@ -6,6 +6,7 @@ import { botonesPremium } from "./premium.js";
 import { exportar, pdfConsideracionesArchivo } from "./servidor.js";
 import { pantallaCarga } from "./cargando.js";
 import { tomarWorker } from "./motor-temprano.js";
+import { crearExportador } from "./exportador.js";
 import { montarCotizador } from "./cotizador.js";
 import { montarHistorial } from "./historial.js";
 import { Viewer, SCENES } from "./viewer.js";
@@ -25,6 +26,7 @@ window.__topper = state;
 
 // ------------------------------------------------------------------ worker
 const worker = tomarWorker("topper-worker.js");      // ya arrancó en el <head>
+const adelanto = crearExportador("topper-worker.js");    // el 3MF se arma en paralelo, ya listo al tocar
 pantallaCarga({ motor: "topper", worker, estado: state });   // la impresora imprimiendo mientras carga
 let seq = 0;
 const pending = new Map();
@@ -328,7 +330,7 @@ async function build(que = "todo") {
     showReport();
     if (state.summary.valid) mostrar();
     state.builds++;
-    if (state.summary.valid) state.builtOpts = o;
+    if (state.summary.valid) { state.builtOpts = o; adelanto.adelantar("3mf", o); }
     const n = numeroOn() ? state.summaryNum : null;
     const err = !state.summary.valid ? (state.summary.errors || ["No se pudo armar el topper"])[0]
       : (n && !n.valid ? (n.errors || ["No se pudo armar el número"])[0] : null);
@@ -363,7 +365,7 @@ async function download(kind, pieza) {
   }
   setBusy(true, kind === "3mf" ? "Armando el 3MF…" : "Armando el STL…");
   try {
-    const r = await exportar("topper", kind, { opts: state.builtOpts || opts(), pieza }, call);
+    const r = await exportar("topper", kind, { opts: state.builtOpts || opts(), pieza }, (k, p) => adelanto.pedir(k, p, call));
     state.lastDownload = { name: r.name, bytes: r.data.byteLength };
     save(r.name, r.data, kind === "3mf" ? "model/3mf" : "model/stl");
     setStatus(`Descargado ${r.name}`, "ok");
