@@ -964,7 +964,7 @@ body.visor-grande { overflow: hidden; }
 .lg-sig { position: sticky; bottom: 0; z-index: 3; padding: 10px 0 calc(6px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--surface) 30%); border-radius: var(--radius-md); }
 .lg-sig button, .lg-btn-subir { width: 100%; min-height: 50px; font-size: 16px; }
 .lg-btn-subir { display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; flex-direction: row; color: var(--color-on-primary); }
-button.link, .link { background: none; border: 0; color: var(--color-primary-text); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 6px; }
+.lg-editor button.link, .lg-editor .link { background: none; border: 0; color: var(--color-primary-text); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 6px; }
 .lg-drops-1 { grid-template-columns: 1fr; }
 .lg-drops-1 .lg-drop { aspect-ratio: auto; min-height: 150px; border-style: dashed; }
 .lg-acc-logo { display: grid; grid-template-columns: 1fr; gap: 4px; justify-items: center; }
@@ -1094,6 +1094,7 @@ button.link, .link { background: none; border: 0; color: var(--color-primary-tex
   header .brand { min-height: 44px; display: inline-flex; align-items: center; }
   main [role=radio], main [role=tab] { min-height: 44px; }
   .modo-vista .seg-modo button { min-height: 44px; }
+  .disenos .link, main button.link { min-height: 44px; }
   .tema-btn { width: 44px; height: 44px; }
   .vistas-botones button { height: 44px; min-width: 44px; }
   .chip { min-height: 44px; }

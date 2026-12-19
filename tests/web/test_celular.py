@@ -25,7 +25,11 @@ def test_objetivos_de_44_px_y_sin_desborde_a_360(browser, base_url, pagina):
     pg.on("pageerror", lambda e: errores.append(str(e)))
     pg.goto(base_url + pagina)
     pg.wait_for_selector("[data-testid=visor] canvas", timeout=READY_MS)
-    pg.wait_for_timeout(800)
+    # con la pieza armada: también la tabla de diseños y las placas que llegan con el resultado
+    pg.wait_for_function("""() => { const s = window.__logo || window.__llaveros || window.__mate || window.__eden || window.__topper
+      || window.__chapita || window.__trofeo || window.__medallas || window.__banda || window.__sopa;
+      return s && s.summary && !s.busy; }""", timeout=READY_MS)
+    pg.wait_for_timeout(500)
     assert pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1"), pagina
     chicos = pg.evaluate(CHICOS)
     assert not chicos, chicos
