@@ -961,7 +961,7 @@ body.visor-grande { overflow: hidden; }
 .lg-h3 { margin: 6px 0 0; font-size: 1.05rem; }
 .lg-paso { display: flex; flex-direction: column; gap: 14px; }
 .lg-paso[hidden] { display: none; }
-.lg-sig { position: sticky; bottom: 0; z-index: 3; padding: 10px 0 calc(6px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--surface) 30%); border-radius: 0 0 var(--radius-md) var(--radius-md); }
+.lg-sig { position: sticky; bottom: 0; z-index: 3; padding: 10px 0 calc(6px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--surface) 30%); border-radius: var(--radius-md); }
 .lg-sig button, .lg-btn-subir { width: 100%; min-height: 50px; font-size: 16px; }
 .lg-btn-subir { display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; flex-direction: row; color: var(--color-on-primary); }
 button.link, .link { background: none; border: 0; color: var(--color-primary-text); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 6px; }
