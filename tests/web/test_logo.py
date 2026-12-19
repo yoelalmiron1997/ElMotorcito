@@ -44,7 +44,7 @@ def partes_3mf(data):
     return nombres, ext, zs
 
 
-@pytest.mark.spec("LOG-001", "LOG-002", "LOG-004")
+@pytest.mark.spec("LOG-001", "LOG-002", "LOG-004", "EXP-003")
 def test_llavero_desde_el_ejemplo(browser, base_url):
     ctx, pg, errores = abrir(browser, base_url, descargas=True)
     s = pg.evaluate(W + ".summary")
@@ -65,6 +65,9 @@ def test_llavero_desde_el_ejemplo(browser, base_url):
     with pg.expect_download(timeout=READY_MS) as dl:
         pg.locator(T % "btn-3mf").click()
     assert dl.value.suggested_filename == "llavero_logo_60mm_plano.3mf"
+    # el modal "Generando el 3MF" (EXP-003) termina en ¡Listo! con el nombre y se cierra solo
+    assert "llavero_logo_60mm_plano.3mf" in pg.locator("[data-testid=exportando-msg]").inner_text()
+    pg.wait_for_function("!document.querySelector('[data-testid=exportando]').open", timeout=5000)
     nombres, ext, zs = partes_3mf(open(dl.value.path(), "rb").read())
     modelo = zipfile.ZipFile(dl.value.path()).read("3D/3dmodel.model").decode()
     assert '<metadata name="Title">Llavero El Motorcito</metadata>' in modelo, "el 3MF del logo lleva el nombre de la marca"

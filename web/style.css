@@ -907,3 +907,24 @@ body.visor-grande { overflow: hidden; }
 .lg-ams-c { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); }
 .lg-ams-r select, .lg-sw select { min-width: 0; font-size: 13px; padding: 4px 6px; }
 .lg-sw { grid-template-columns: 18px 1fr minmax(0, 46%); }
+
+/* ---- modal "Generando tu archivo" (exportar 3MF / STL) ---- */
+.exportando .modal-box { width: min(440px, 92vw); text-align: center; gap: 12px; }
+.exportando[open]:not(:modal) { position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 1000; }
+.exp-previa { border-radius: var(--radius-lg); overflow: hidden; background: var(--stage); }
+.exp-previa[hidden] { display: none; }
+.exp-previa img { width: 100%; height: auto; max-height: 300px; object-fit: contain; display: block; animation: exp-flota 3.2s ease-in-out infinite; }
+.exportando.listo .exp-previa img { animation: none; }
+.exp-barra { position: relative; height: 12px; border-radius: var(--radius-full); background: var(--color-input); overflow: hidden; }
+.exp-lleno { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: var(--color-primary);
+  overflow: hidden; transition: width .25s ease-out; }
+.exp-rayas { position: absolute; inset: 0 -40px 0 -40px;
+  background: repeating-linear-gradient(-45deg, transparent 0 10px, color-mix(in srgb, var(--color-on-primary) 18%, transparent) 10px 20px);
+  animation: exp-rayas .9s linear infinite; }
+.exportando.listo .exp-rayas, .exportando.fallo .exp-rayas { animation: none; }
+.exportando.listo .exp-lleno { background: var(--color-success); }
+.exp-pie { display: flex; justify-content: space-between; gap: 12px; margin: 0; font-size: 14px; color: var(--muted); text-align: left; }
+.exp-pie strong { color: var(--ink); font-family: var(--font-mono); font-size: 13px; }
+@keyframes exp-rayas { from { transform: translateX(0); } to { transform: translateX(28.28px); } }
+@keyframes exp-flota { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.015); } }
+@media (prefers-reduced-motion: reduce) { .exp-rayas, .exp-previa img { animation: none; } }

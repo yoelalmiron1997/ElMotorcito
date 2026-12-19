@@ -406,16 +406,19 @@ class Grilla(object):
 
 
 def _edt1(f, n):
-    """Transformada de distancia 1D (Felzenszwalb & Huttenlocher), cuadrados."""
+    """Transformada de distancia 1D (Felzenszwalb & Huttenlocher), cuadrados. Las celdas en
+    infinito no pueden ganar: la envolvente se arma sólo con las finitas (mismo resultado)."""
     INF = 1e20
-    d = [0.0] * n
-    v = [0] * n
-    z = [0.0] * (n + 1)
+    fuentes = [q for q in range(n) if f[q] < INF]
+    if not fuentes:
+        return [INF] * n
+    v = [0] * len(fuentes)
+    z = [0.0] * (len(fuentes) + 1)
     k = 0
-    v[0] = 0
+    v[0] = fuentes[0]
     z[0] = -INF
     z[1] = INF
-    for q in range(1, n):
+    for q in fuentes[1:]:
         fq = f[q] + q * q
         while True:
             p = v[k]
@@ -434,12 +437,18 @@ def _edt1(f, n):
             z[k] = s
             z[k + 1] = INF
             break
+    d = [0.0] * n
     k = 0
+    zk1 = z[1]
+    p = v[0]
+    fp = f[p]
     for q in range(n):
-        while z[k + 1] < q:
+        while zk1 < q:
             k += 1
-        p = v[k]
-        d[q] = (q - p) * (q - p) + f[p]
+            zk1 = z[k + 1]
+            p = v[k]
+            fp = f[p]
+        d[q] = (q - p) * (q - p) + fp
     return d
 
 
@@ -466,13 +475,20 @@ def _edt1_bin(es, n, INF):
     return d
 
 
-def edt(M, nx, ny, objetivo=1):
+def edt(M, nx, ny, objetivo=1, tope=None):
     """Distancia al cuadrado (en celdas) de cada celda a la celda más cercana con valor
-    `objetivo`."""
+    `objetivo`. Con `tope` (celdas) sólo es exacta hasta esa distancia: más lejos da un valor
+    mayor que tope² (infinito), y sale mucho más rápido (casi todas las filas quedan vacías)."""
     INF = 1e20
-    cols = [[0.0] * ny for _ in range(nx)]
+    cols = [None] * nx
     for i in range(nx):
-        cols[i] = _edt1_bin([M[j][i] == objetivo for j in range(ny)], ny, INF)
+        cols[i] = _edt1_bin([fila[i] == objetivo for fila in M], ny, INF)
+    if tope is not None:
+        t2 = float(tope) * tope
+        for c in cols:
+            for j in range(ny):
+                if c[j] > t2:
+                    c[j] = INF
     D = []
     for j in range(ny):
         f = [cols[i][j] for i in range(nx)]
@@ -674,13 +690,20 @@ def unir(M, g):
 # ===========================================================================
 # CONTORNOS → sólidos
 # ===========================================================================
-def campo(M, g):
-    """Distancia firmada (mm) desde el borde de la región: + adentro."""
-    Din = edt(M, g.nx, g.ny, 0)       # adentro: distancia a lo de afuera
-    Dout = edt(M, g.nx, g.ny, 1)      # afuera: distancia a lo de adentro
+def campo(M, g, tope=None):
+    """Distancia firmada (mm) desde el borde de la región: + adentro. Con `tope` (celdas), la
+    distancia sólo es exacta cerca del borde y lejos queda en ±tope (alcanza para sacar el
+    contorno, que es donde vale cero), mucho más rápido."""
+    Din = edt(M, g.nx, g.ny, 0, tope)       # adentro: distancia a lo de afuera
+    Dout = edt(M, g.nx, g.ny, 1, tope)      # afuera: distancia a lo de adentro
     r = g.res
-    return [[(math.sqrt(Din[j][i]) - 0.5) * r if M[j][i] else -(math.sqrt(Dout[j][i]) - 0.5) * r
-             for i in range(g.nx)] for j in range(g.ny)]
+    raiz = math.sqrt
+    if tope is None:
+        return [[(raiz(a) - 0.5) * r if m else -(raiz(b) - 0.5) * r for m, a, b in zip(Mj, Ai, Bo)]
+                for Mj, Ai, Bo in zip(M, Din, Dout)]
+    t2 = float(tope) * tope
+    return [[(raiz(a if a < t2 else t2) - 0.5) * r if m else -(raiz(b if b < t2 else t2) - 0.5) * r
+             for m, a, b in zip(Mj, Ai, Bo)] for Mj, Ai, Bo in zip(M, Din, Dout)]
 
 
 def lazos(f, g):
@@ -886,10 +909,10 @@ def engordar(T, g, c, cierre=CIERRE, A=None):
     if c <= 0:
         return [bytearray(f) for f in T]
     r = g.res
-    D = edt(T, g.nx, g.ny, 1)
     lim = ((c + cierre) / r + 0.5) ** 2
+    D = edt(T, g.nx, g.ny, 1, math.sqrt(lim) + 2)
     G = [bytearray(1 if D[j][i] <= lim else 0 for i in range(g.nx)) for j in range(g.ny)]
-    E = edt(G, g.nx, g.ny, 0)                   # se le saca el cierre de vuelta
+    E = edt(G, g.nx, g.ny, 0, cierre / r + 2)   # se le saca el cierre de vuelta
     lim2 = (cierre / r) ** 2
     A = afuera(T, g) if A is None else A
     S = [bytearray(1 if (T[j][i] or (E[j][i] > lim2 and A[j][i])) else 0 for i in range(g.nx))
@@ -1010,8 +1033,8 @@ def _pieza(polys, grupos, mpoly, o, ext, nombres=("TOPPER", "LETRAS"), extra=())
     S = engordar(T, g, o["contorno"], A=fondo)
     if mpoly:
         A = g.llenar([mpoly])
-        Da = edt(A, g.nx, g.ny, 1)
         lim = (MARCO_ANCHO / res + 0.5) ** 2
+        Da = edt(A, g.nx, g.ny, 1, math.sqrt(lim) + 2)
         for j in range(g.ny):
             Sj, Aj, Dj = S[j], A[j], Da[j]
             for i in range(g.nx):
@@ -1023,13 +1046,13 @@ def _pieza(polys, grupos, mpoly, o, ext, nombres=("TOPPER", "LETRAS"), extra=())
         for G in grupos:
             Li = g.llenar(G)
             if o["contorno"] > 0:
-                Dl = edt(Li, g.nx, g.ny, 1)
                 lim = (o["contorno"] / res + 0.5) ** 2
+                Dl = edt(Li, g.nx, g.ny, 1, math.sqrt(lim) + 2)
                 Li = [bytearray(1 if Dl[j][i] <= lim else 0 for i in range(g.nx)) for j in range(g.ny)]
             lineas_m.append(Li)
     apoyos = reforzar_lineas(S, g, lineas_m)
     puentes = unir(S, g)
-    f = campo(S, g)
+    f = campo(S, g, tope=8)                  # el contorno sale del cero: alcanza cerca del borde
     eps = 0.03 if o["calidad"] == "normal" else 0.035
     lz = [_simplificar(_suave(P), eps) for P in lazos(f, g)]
     lz = [P for P in lz if abs(_area(P)) > 0.3]
@@ -1046,7 +1069,7 @@ def _pieza(polys, grupos, mpoly, o, ext, nombres=("TOPPER", "LETRAS"), extra=())
         Fb.extend((a + off, b + off, c + off) for a, b, c in F)
     piezas = []
     if o["estilo"] != "simple":
-        fl = campo(T, g)
+        fl = campo(T, g, tope=8)
         # al ras (AMS) las letras y el anillo que las rodea comparten el borde: sin suavizar,
         # así calzan justo (y el anillo, que puede ser finito entre letras, no se cruza)
         ll = [_simplificar(P if ams else _suave(P), eps) for P in lazos(fl, g)]

@@ -186,7 +186,7 @@ def export_3mf(opts):
             '</Relationships>')
     name = rep["sku"] + ".3mf"
     path = os.path.join(os.environ.get("TMPDIR", "/tmp"), name)
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
         z.writestr("[Content_Types].xml", ctypes)
         z.writestr("_rels/.rels", rels)
         z.writestr("3D/3dmodel.model", model)
