@@ -9,6 +9,7 @@ import * as M from "./logo-motor.js";
 import { montarMakes } from "./makes.js";
 import { PLA_BASIC, RANURAS, cargarAms, guardarAms, asignar, nombreDe } from "./ams.js";
 import { dorsoContacto, normalizarInstagram, avisoLegible } from "./logo-dorso.js";
+import { DESTINOS, guardarMarca, planDeMarca } from "./marca-reuso.js";
 import { Viewer, SCENES } from "./viewer.js";
 import { mountAccount, openLogin } from "./auth-ui.js";
 import { onAuth, snapshot } from "./auth.js";
@@ -936,7 +937,41 @@ function montarEditor() {
   ponerVista(viewer.sinVista3D ? "frente" : "3d");
   uiDorso();
   irPaso(1, false);
+  montarReuso();
 }
+// ---- «Usar mi marca en otro producto»: texto del dorso y color principal, solo si se eligen
+function marcaElegida() {
+  const texto = state.dorso === "instagram" ? normalizarInstagram(state.dorsoIg) : state.dorso === "texto" ? state.dorsoTexto.trim().replace(/\s+/g, " ") : "";
+  let color = "", nombreColor = "";
+  if (state.prep) {
+    const r = state.ams[(state.ranura[state.prep.sides[0].info.bg] || 1) - 1];
+    color = r.color; nombreColor = r.nombre;
+  }
+  return { texto, color, nombreColor };
+}
+function pintarReuso() {
+  const m = marcaElegida(), dest = $("reuso-destino").value;
+  $("reuso-texto").disabled = !m.texto;
+  if (!m.texto) $("reuso-texto").checked = false;
+  $("reuso-texto-lbl").textContent = m.texto ? `Texto: «${m.texto}»` : "Texto (escribilo en el dorso: Instagram o Texto)";
+  $("reuso-color-lbl").textContent = m.color ? `Color principal: ${m.nombreColor}` : "Color principal";
+  const elegida = { texto: $("reuso-texto").checked ? m.texto : "", color: $("reuso-color").checked ? m.color : "", nombreColor: m.nombreColor };
+  const { usa, no } = planDeMarca(dest, elegida);
+  $("reuso-plan").textContent = (usa.length ? `Se usa: ${usa.join("; ")}. ` : "Nada de lo elegido se usa en ese producto. ") + `No se pasa: ${no.join("; ")}.`;
+  $("reuso-ir").disabled = !usa.length;
+  return elegida;
+}
+function montarReuso() {
+  $("reuso-destino").innerHTML = Object.entries(DESTINOS).map(([k, d]) => `<option value="${k}">${esc(d.nombre)}</option>`).join("");
+  for (const id of ["reuso-destino", "reuso-texto", "reuso-color"]) $(id).addEventListener("change", pintarReuso);
+  $("reuso").addEventListener("toggle", () => { if ($("reuso").open) pintarReuso(); });
+  $("reuso-ir").addEventListener("click", () => {
+    const m = pintarReuso();
+    guardarMarca(m);
+    location.href = `${$("reuso-destino").value}.html?marca=1`;
+  });
+}
+
 window.__logoEditor = { irPaso, ponerVista, deshacer, normalizarInstagram };
 
 // ------------------------------------------------------------------ armado de la página

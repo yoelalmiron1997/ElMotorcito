@@ -1,5 +1,6 @@
 // © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados.
 import { Viewer, LIGHTS, SCENES } from "./viewer.js";
+import { montarMarcaRecibida, colorParecido } from "./marca-reuso.js";
 import { botonesPremium } from "./premium.js";
 import { pantallaCarga } from "./cargando.js";
 import { tomarWorker } from "./motor-temprano.js";
@@ -682,3 +683,8 @@ window.__historial = montarHistorial({
   ocupado: () => state.busy,
   viewer,
 });
+
+// «Usar mi marca en otro producto»: el color de la vista de la maceta
+montarMarcaRecibida("macetas", { listo: () => state.ready, aplicar: {
+  color: (c) => { const s = $("color"), v = colorParecido(c, [...s.options].map((o) => o.value)); if (v) { s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); } },
+} });

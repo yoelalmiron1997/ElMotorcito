@@ -1,6 +1,7 @@
 // © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados.
 // "Mate con hueco": mate imperial para imprimir en 3D con el hueco exacto del inserto.
 import * as THREE from "three";
+import { montarMarcaRecibida, colorParecido } from "./marca-reuso.js";
 import { botonesPremium } from "./premium.js";
 import { exportar, pdfConsideracionesArchivo } from "./servidor.js";
 import { pantallaCarga } from "./cargando.js";
@@ -792,3 +793,9 @@ window.__historial = montarHistorial({
   ocupado: () => state.busy,
   viewer,
 });
+
+// «Usar mi marca en otro producto»: el texto en relieve y el color de la vista (la imagen no: pide SVG)
+montarMarcaRecibida("mate", { listo: () => state.ready, aplicar: {
+  texto: (t) => { $("deco-tipo").querySelector('[data-t="texto"]').click(); $("deco-txt").value = t; $("deco-aplicar").click(); },
+  color: (c) => { const s = $("color"), v = colorParecido(c, [...s.options].map((o) => o.value)); if (v) { s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); } },
+} });

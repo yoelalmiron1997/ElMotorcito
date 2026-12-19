@@ -282,6 +282,16 @@
           <summary>No tengo impresora</summary>
           <p>Podés llevar el 3MF o los STL a un taller o a alguien con impresora 3D. Las descargas son para <strong>uso personal</strong>: para vender piezas o usarlas en tu negocio, <a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer">consultá el uso comercial</a>. Mirá las <a href="licencia.html">condiciones vigentes</a>.</p>
         </details>
+        <details class="lg-sinimp lg-reuso" id="reuso" data-testid="reuso">
+          <summary>Usar mi marca en otro producto</summary>
+          <p>Elegí qué pasar. Queda solo en esta pestaña y el otro producto te pregunta antes de usarlo.</p>
+          <label>Producto
+            <select id="reuso-destino" data-testid="reuso-destino"></select></label>
+          <label class="check"><input type="checkbox" id="reuso-texto" data-testid="reuso-texto"> <span id="reuso-texto-lbl">Texto</span></label>
+          <label class="check"><input type="checkbox" id="reuso-color" data-testid="reuso-color" checked> <span id="reuso-color-lbl">Color principal</span></label>
+          <p class="hint small" id="reuso-plan" data-testid="reuso-plan" aria-live="polite"></p>
+          <button type="button" class="primary" id="reuso-ir" data-testid="reuso-ir">Abrir con mi marca</button>
+        </details>
         <div class="actions"><button type="button" id="photo" data-testid="btn-foto" disabled>Foto</button>
           <button type="button" class="link" data-ir="2" data-testid="volver-personaliza">← Volver a personalizar</button></div>
       </div>
