@@ -218,9 +218,10 @@ def _suavizar(f, pasadas=2):
     y el contorno sale liso (las paredes de la chapita no quedan rayadas)."""
     ny, nx = len(f), len(f[0])
     for _ in range(pasadas):
-        f = [[(r[max(i - 1, 0)] + 2 * r[i] + r[min(i + 1, nx - 1)]) * 0.25 for i in range(nx)] for r in f]
-        f = [[(f[max(j - 1, 0)][i] + 2 * f[j][i] + f[min(j + 1, ny - 1)][i]) * 0.25 for i in range(nx)]
-             for j in range(ny)]
+        # [1 2 1]/4 en x y después en y, con los vecinos corridos por listas (sin índices)
+        f = [[(a + 2 * b + c) * 0.25 for a, b, c in zip([r[0]] + r[:-1], r, r[1:] + [r[-1]])] for r in f]
+        f = [[(a + 2 * b + c) * 0.25 for a, b, c in zip(fa, fb, fc)]
+             for fa, fb, fc in zip([f[0]] + f[:-1], f, f[1:] + [f[-1]])]
     return f
 
 
@@ -322,8 +323,8 @@ def construir(opts):
         for i in range(g.nx):
             if Tj[i] and not Bj[i]:
                 Tj[i] = 0
-    fB = _suavizar(tc.campo(B, g))
-    fT = _suavizar(tc.campo(T, g))
+    fB = _suavizar(tc.campo(B, g, tope=8))
+    fT = _suavizar(tc.campo(T, g, tope=8))
     eps = 0.03 if o["calidad"] == "normal" else 0.05
     lazos = lambda f, amin: [P for P in (tc._simplificar(Q, eps) for Q in tc.lazos(f, g)) if abs(tc._area(P)) > amin]
     lB, lT = lazos(fB, 0.08), lazos(fT, 0.04)
