@@ -6,6 +6,7 @@ import { exportar, pdfConsideracionesArchivo } from "./servidor.js";
 import { pantallaCarga } from "./cargando.js";
 import { tomarWorker } from "./motor-temprano.js";
 import { crearExportador } from "./exportador.js";
+import { galeria } from "./galeria.js";
 import { montarCotizador } from "./cotizador.js";
 import { montarHistorial } from "./historial.js";
 import { TransformControls } from "three/addons/controls/TransformControls.js";
@@ -322,6 +323,7 @@ async function main() {
     const boot = await call("init");
     state.info = boot.info;
     fill($("tipo"), boot.info.tipos, (t) => t.id, (t) => t.nombre);
+    galeria($("tipo"), { carpeta: "mate", testid: "tipos-mate", etiqueta: "Modelos de mate" });
     fill($("inserto"), boot.info.insertos, (t) => t.id, (t) => t.nombre);
     $("engine-v").textContent = boot.info.motor;
     $("build-id").textContent = "web " + boot.version;
