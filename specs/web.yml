@@ -268,3 +268,92 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+
+  - id: WEB-022
+    titulo: Editor del llavero con logo en tres pasos
+    descripcion: >
+      El llavero con logo se arma en tres pasos (Tu logo · Personalizá · Descargá) sobre un solo
+      estado del diseño: la vista grande a la izquierda (arriba en el celular) y los controles a la
+      derecha. El ejemplo se identifica con la etiqueta «Ejemplo» y el logo propio la retira. Una
+      imagen dañada o que no es imagen no borra el diseño anterior y avisa qué hacer. Circular y
+      Silueta muestran miniaturas del logo. Con degradados o más colores de los que se imprimen se
+      compara original y simplificado, con Cancelar (vuelve al anterior) y Aplicar. Los tamaños
+      rápidos (4, 5, 6 cm) no pisan una medida exacta de «Ajustes de impresión», y navegar entre
+      pasos no cambia nada. Cada cambio sube la revisión: la vista, el resumen y el archivo son
+      siempre del último diseño, y «Deshacer» vuelve al anterior.
+    criterio: >
+      UX-02, UX-05, UX-06, UX-07, UX-12 y UX-13 de tests/web/datos/flujos.json pasan con el motor real.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-023
+    titulo: Dorso con Instagram, texto o imagen
+    descripcion: >
+      El dorso es Sin dorso, Instagram, Texto o Subir imagen, cada uno con su borrador; al archivo va
+      solo el activo. El usuario de Instagram se normaliza a una sola @ y se dibuja como imagen del
+      dorso, que pasa por el mismo motor que la imagen subida (se espeja una sola vez). Si las letras
+      quedan más chicas que lo que se lee y se imprime, avisa «El usuario no entra a este tamaño.
+      Probá una pieza más grande o acortá el texto.» sin cortar letras. La imagen subida vuelve al
+      elegir otra vez «Subir imagen».
+    criterio: >
+      UX-08, UX-09, UX-10, UX-11 y UX-19 pasan: una sola @ en las cuatro variantes, borradores
+      independientes, el aviso exacto a 4 cm, la imagen recuperada y un 3MF de 5 cm (±0,6 mm) con
+      frente, dorso y núcleo, sin argolla, y un STL por color.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-024
+    titulo: Resumen y descarga sin perder el diseño
+    descripcion: >
+      «Descargá» resume tamaño, colores, caras y acabado, las dos caras, los archivos («3MF para
+      abrir en Bambu Studio», «STL por color»), «No tengo impresora», el uso personal y la consulta
+      de uso comercial, y la cuenta (gratis: las descargas por día de planes.js; sin repetir datos).
+      Mirar el resumen no gasta descargas. Para descargar sin cuenta se pide ingresar y el diseño
+      queda guardado solo en esta pestaña hasta volver. Un doble toque es una sola descarga. Cupo
+      agotado o error de red explican el motivo, no anuncian éxito y dejan el diseño.
+    criterio: >
+      UX-16, UX-17 y UX-18 pasan con la cuenta simulada (__EDEN_AUTH_MOCK), sin cuentas, pagos ni
+      cupo reales.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-025
+    titulo: El visor se recupera si no hay vista 3D
+    descripcion: >
+      Si el navegador no abre WebGL o pierde el contexto, el visor muestra «No pudimos abrir la
+      vista 3D» con Reintentar y, donde hay vista 2D real (llavero con logo), «Seguir en 2D». La
+      página no queda esperando: el diseño se sigue armando y se descarga. Reintentar usa un solo
+      canvas, los mismos controles y la misma escena.
+    criterio: >
+      UX-14 y UX-15 pasan; un generador con motor Python sin WebGL también muestra el aviso.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-026
+    titulo: Editor usable con una mano, teclado y zoom
+    descripcion: >
+      En 360 y 390 px la pieza queda arriba y los controles abajo, con la acción del paso pegada
+      abajo y sin que el botón de feedback la tape; los botones miden al menos 44 px. En 768 y 1366
+      px, claro y oscuro, y al 200 % no hay desplazamiento horizontal; lo elegido se marca además
+      con un borde y el foco se ve.
+    criterio: >
+      UX-20 y UX-21 pasan en las medidas indicadas.
+    prioridad: media
+    nivel: web
+    estado: activa
+
+  - id: WEB-027
+    titulo: El logo y el contacto no salen del navegador
+    descripcion: >
+      Cargar y editar el llavero no manda la imagen, el contacto ni lo que se busca a ningún
+      servidor, y no deja una copia guardada salvo el borrador de la pestaña mientras se ingresa.
+    criterio: >
+      UX-24 pasa: sin pedidos a otros sitios ni pedidos que no sean GET o HEAD, y nada del logo o
+      el contacto en el almacenamiento.
+    prioridad: alta
+    nivel: web
+    estado: activa
