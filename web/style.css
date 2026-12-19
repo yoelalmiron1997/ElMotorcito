@@ -109,6 +109,17 @@ button.link { background: none; border: 0; color: var(--color-primary-text); pad
 .chip[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
 .chip[aria-pressed="true"] small { color: var(--color-on-primary); }
 .seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+/* tipos de topper: miniaturas para arrancar de un modelo */
+.tipos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tipo {
+  font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--ink); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px 8px;
+  border-radius: var(--radius-lg); background: var(--bg); border: 1px solid var(--line); text-align: center;
+}
+.tipo img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: var(--radius-md); }
+.tipo:hover { border-color: var(--color-primary); }
+.tipo[aria-pressed="true"] { border-color: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary); }
+@media (max-width: 420px) { .tipos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .seg.small { width: 100%; }
 .seg button { font-size: 13px; min-height: 34px; padding: 6px 8px; }
 .seg button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
