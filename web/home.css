@@ -186,7 +186,7 @@ html.es-admin .tb-menu a.solo-admin { display: inline-flex !important; }
 .tb-placa-estado { position: absolute; left: 50%; bottom: 3.2%; translate: -50% 0; display: grid; white-space: nowrap;
   font: 600 clamp(10px, 2.6cqi, 13px)/1 var(--font-mono, ui-monospace, monospace); color: var(--color-text);
   padding: clamp(4px, 1.3cqi, 7px) clamp(8px, 2.2cqi, 12px);
-  background: var(--tb-surf); border: 1px solid var(--tb-line); border-radius: 999px; }
+  background: var(--tb-surf); border: 1px solid var(--tb-line); border-radius: var(--radius-full); }
 .tb-placa-estado > span { grid-area: 1 / 1; text-align: center; }
 .tb-est-gen { visibility: hidden; }
 .tb-placa-estado i { font-style: normal; color: var(--color-primary-text); }
