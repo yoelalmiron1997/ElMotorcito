@@ -823,13 +823,13 @@ body.visor-grande { overflow: hidden; }
 .makes-n { font-weight: 400; font-size: 15px; }
 .makes-prom { margin: 6px 0 0; display: flex; align-items: center; gap: 6px; font-size: 14px; }
 .makes-mas { margin-top: 10px; }
-.estrellas { color: var(--color-warning); letter-spacing: 1px; font-size: 16px; white-space: nowrap; }
+.estrellas { color: var(--warn-ink); letter-spacing: 1px; font-size: 16px; white-space: nowrap; }
 .estrellas.chica { font-size: 13px; }
-.estrellas .apagadas { color: var(--line); }
+.estrellas .apagadas { color: var(--muted); }
 .elegir-estrellas { display: inline-flex; gap: 2px; }
 .elegir-estrellas button { font: inherit; font-size: 22px; line-height: 1; padding: 2px; min-height: 0; background: none; border: 0;
-  color: var(--line); cursor: pointer; }
-.elegir-estrellas button.on, .elegir-estrellas button:hover { color: var(--color-warning); }
+  color: var(--muted); cursor: pointer; }
+.elegir-estrellas button.on, .elegir-estrellas button:hover { color: var(--warn-ink); }
 .votos { display: inline-flex; gap: 6px; }
 .voto { font: inherit; font-size: 13px; min-height: 28px; padding: 2px 10px; border-radius: var(--radius-full); background: var(--bg);
   border: 1px solid var(--line); color: var(--ink); cursor: pointer; }
