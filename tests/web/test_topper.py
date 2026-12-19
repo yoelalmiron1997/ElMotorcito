@@ -12,9 +12,11 @@ from web_helpers import READY_MS
 T = "[data-testid=%s]"
 
 
-def abrir(browser, base_url):
+def abrir(browser, base_url, adelanto=False):
     ctx = browser.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True)
     ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s;" % json.dumps({"role": "sin-cuentas"}))
+    if adelanto:                  # el 3MF adelantado (EXP-005) sólo en los tests que lo miden
+        ctx.add_init_script("window.__EDEN_ADELANTO = true;")
     pg = ctx.new_page()
     pg.console_errors = []
     pg.on("console", lambda m: pg.console_errors.append(m.text) if m.type == "error" else None)
@@ -251,7 +253,7 @@ def _modelo(path):
 
 @pytest.mark.spec("EXP-005")
 def test_3mf_adelantado(browser, base_url, tmp_path):
-    pg = abrir(browser, base_url)
+    pg = abrir(browser, base_url, adelanto=True)
     pg.wait_for_function("window.__exportador && window.__exportador.info.hechos >= 1", timeout=READY_MS)
     t0 = time.time()
     with pg.expect_download(timeout=READY_MS) as dl:
@@ -279,7 +281,7 @@ def test_3mf_adelantado(browser, base_url, tmp_path):
 
 @pytest.mark.spec("EXP-005")
 def test_3mf_adelantado_cambia_con_el_texto(browser, base_url):
-    pg = abrir(browser, base_url)
+    pg = abrir(browser, base_url, adelanto=True)
     pg.wait_for_function("window.__exportador && window.__exportador.info.hechos >= 1", timeout=READY_MS)
     n = pg.evaluate("window.__topper.builds")
     pg.locator(T % "linea-3").fill("Sofi")

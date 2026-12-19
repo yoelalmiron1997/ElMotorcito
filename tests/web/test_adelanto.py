@@ -17,7 +17,7 @@ PAGINAS = [("macetas.html", "__eden"), ("banda.html", "__banda"), ("chapita.html
 @pytest.mark.parametrize("pagina,estado", PAGINAS, ids=[p for p, _ in PAGINAS])
 def test_3mf_adelantado_en_cada_generador(browser, base_url, pagina, estado):
     ctx = browser.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True)
-    ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s;" % json.dumps({"role": "sin-cuentas"}))
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s; window.__EDEN_ADELANTO = true;" % json.dumps({"role": "sin-cuentas"}))
     pg = ctx.new_page()
     errores = []
     pg.on("console", lambda m: errores.append(m.text) if m.type == "error" else None)
