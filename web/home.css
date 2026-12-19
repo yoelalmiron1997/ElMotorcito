@@ -173,6 +173,56 @@ html.es-admin .tb-menu a.solo-admin { display: inline-flex !important; }
   .tb-dial-boquilla { animation: tb-boquilla 9s cubic-bezier(.45, 0, .55, 1) infinite; }
 }
 
+/* el trazo es la barra de avance de una exportación: el cartel cuenta el porcentaje y, cuando
+   la boquilla cierra la vuelta (78 % del ciclo), el anillo destella y salen las fichas 3MF, STL
+   y PDF por delante del logo. Todo en el mismo ciclo de 9 s que la boquilla. */
+.tb-dial-frente { pointer-events: none; }
+.tb-dial .tb-dial-listo { stroke: var(--color-primary); stroke-width: 3; opacity: 0;
+  transform-box: view-box; transform-origin: 200px 200px; }
+.tb-ficha { visibility: hidden; transform-box: view-box; transform: translate(200px, 215px) scale(0); }
+.tb-dial .tb-ficha rect { fill: var(--tb-surf); stroke: var(--color-primary); stroke-width: 2; }
+.tb-ficha text { font: 700 17px/1 var(--font-mono, ui-monospace, monospace); fill: var(--color-primary-text); text-anchor: middle; letter-spacing: .04em; }
+.tb-placa { container-type: inline-size; }
+.tb-placa-estado { position: absolute; left: 50%; bottom: 3.2%; translate: -50% 0; display: grid; white-space: nowrap;
+  font: 600 clamp(10px, 2.6cqi, 13px)/1 var(--font-mono, ui-monospace, monospace); color: var(--color-text);
+  padding: clamp(4px, 1.3cqi, 7px) clamp(8px, 2.2cqi, 12px);
+  background: var(--tb-surf); border: 1px solid var(--tb-line); border-radius: var(--radius-full); }
+.tb-placa-estado > span { grid-area: 1 / 1; text-align: center; }
+.tb-est-gen { visibility: hidden; }
+.tb-placa-estado i { font-style: normal; color: var(--color-primary-text); }
+@property --tb-pct { syntax: "<integer>"; inherits: true; initial-value: 100; }
+.tb-placa-estado i::after { counter-reset: tb-pct var(--tb-pct); content: counter(tb-pct) " %"; }
+/* sin transparencias a medias en los textos (siempre se leen bien): aparecen y se van de golpe
+   (visibility) o achicándose (scale), nunca con opacidad */
+@keyframes tb-pct { 0% { --tb-pct: 0; } 78%, 100% { --tb-pct: 100; } }
+@keyframes tb-est-gen { 0%, 79% { visibility: visible; } 79.01%, 100% { visibility: hidden; } }
+@keyframes tb-est-listo { 0%, 79% { visibility: hidden; } 79.01%, 97% { visibility: visible; } 97.01%, 100% { visibility: hidden; } }
+@keyframes tb-listo { 0%, 77% { opacity: 0; transform: scale(1); } 79% { opacity: .9; transform: scale(1); }
+  90%, 100% { opacity: 0; transform: scale(1.09); } }
+@keyframes tb-ficha-1 { 0%, 78% { visibility: hidden; transform: translate(200px, 215px) scale(0); }
+  78.01% { visibility: visible; transform: translate(200px, 215px) scale(.4); }
+  90% { transform: translate(92px, 120px) scale(1); } 94% { transform: translate(92px, 120px) scale(1); }
+  97%, 100% { visibility: visible; transform: translate(92px, 120px) scale(0); } }
+@keyframes tb-ficha-2 { 0%, 80% { visibility: hidden; transform: translate(200px, 215px) scale(0); }
+  80.01% { visibility: visible; transform: translate(200px, 215px) scale(.4); }
+  91% { transform: translate(200px, 70px) scale(1); } 95% { transform: translate(200px, 70px) scale(1); }
+  98%, 100% { visibility: visible; transform: translate(200px, 70px) scale(0); } }
+@keyframes tb-ficha-3 { 0%, 82% { visibility: hidden; transform: translate(200px, 215px) scale(0); }
+  82.01% { visibility: visible; transform: translate(200px, 215px) scale(.4); }
+  92% { transform: translate(308px, 120px) scale(1); } 96% { transform: translate(308px, 120px) scale(1); }
+  99%, 100% { visibility: visible; transform: translate(308px, 120px) scale(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .tb-placa-estado i { animation: tb-pct 9s cubic-bezier(.45, 0, .55, 1) infinite; }
+  .tb-est-gen { animation: tb-est-gen 9s linear infinite; }
+  .tb-est-listo { animation: tb-est-listo 9s linear infinite; }
+  .tb-dial .tb-dial-listo { animation: tb-listo 9s linear infinite; }
+  .tb-ficha--1 { animation: tb-ficha-1 9s cubic-bezier(.2, .7, .3, 1) infinite; }
+  .tb-ficha--2 { animation: tb-ficha-2 9s cubic-bezier(.2, .7, .3, 1) infinite; }
+  .tb-ficha--3 { animation: tb-ficha-3 9s cubic-bezier(.2, .7, .3, 1) infinite; }
+}
+/* quieto: el cartel dice qué archivos salen, sin fichas volando */
+@media (prefers-reduced-motion: reduce) { .tb-est-listo { visibility: visible; } }
+
 /* ------------------------------------------------------------------ catálogo */
 .tb-catalogo, .tb-beneficios { max-width: var(--tb-w); margin: 0 auto; padding: clamp(64px, 7vw, 96px) var(--tb-pad) 0; }
 .tb-sec-cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
