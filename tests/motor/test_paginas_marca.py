@@ -227,5 +227,5 @@ def test_los_ejemplos_y_el_resumen_dicen_el_motorcito():
     assert 'id="cov-text" maxlength="20" value="El Motorcito"' in _fuente("admin.html")
     sm = open(os.path.join(ROOT, "tools", "spec_matrix.py"), encoding="utf-8").read()
     assert "## Calidad El Motorcito" in sm and "## Calidad Eden3D" not in sm
-    # lo que describe la marca grabada en la pieza sigue siendo Eden3D (issue #72)
-    assert 'id="brand" data-testid="marca-texto" maxlength="20" value="Eden3D"' in _fuente("macetas.html")
+    # la marca grabada en la pieza es El Motorcito (issue #72, MAR-004)
+    assert 'id="brand" data-testid="marca-texto" maxlength="20" value="El Motorcito"' in _fuente("macetas.html")

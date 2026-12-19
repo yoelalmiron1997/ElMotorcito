@@ -22,7 +22,7 @@ specs:
       personal, y nada dice TecnoBear; fuera del SKU, tampoco Eden3D. El STL es binario
       (84 bytes más 50 por triángulo), su encabezado de 80 bytes es ASCII, empieza con
       "El Motorcito" y no con "solid", y no nombra a TecnoBear ni a Eden3D. La geometría no
-      cambia. La marca grabada en la pieza (Eden3D) no entra: es el issue #72.
+      cambia. La marca grabada en la pieza es "El Motorcito" (issue #72, MAR-007).
     prioridad: alta
     nivel: motor
     estado: activa

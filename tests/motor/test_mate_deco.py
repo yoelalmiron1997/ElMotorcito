@@ -44,7 +44,7 @@ def test_marca_eden3d_debajo_de_la_base(tipo):
     rep = r["report"]
     assert rep["valid"] and rep["cerrada"], rep["errors"]
     if rep["marca"]:
-        assert rep["marca"]["texto"] == "Eden3D" and rep["marca"]["prof_mm"] == pytest.approx(0.6)
+        assert rep["marca"]["texto"] == "El Motorcito" and rep["marca"]["prof_mm"] == pytest.approx(0.6)
         V = r["shells"][0][0]
         z0 = min(v[2] for v in V)
         hundidos = [v for v in V if abs(v[2] - (z0 + 0.6)) < 1e-6]

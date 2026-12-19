@@ -222,3 +222,19 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+
+  - id: CUE-017
+    titulo: El feedback nunca queda en "Cargando…"
+    descripcion: >
+      Al abrir el feedback, si la base no contesta en 10 s el listado deja de decir "Cargando…":
+      avisa que la conexión no contesta y ofrece "Reintentar". Además, el aviso de cambio de sesión
+      ya no consulta la base mientras la librería tiene la sesión tomada (eso trababa todas las
+      consultas que salían de ahí, como el listado del feedback): el rol y los avisos a la página
+      van en la vuelta siguiente.
+    criterio: >
+      Con la base simulada que no contesta la primera vez, el listado muestra el aviso y
+      "Reintentar"; al tocarlo carga el feedback; el formulario sigue andando; en auth.js el aviso
+      de onAuthStateChange no espera ninguna consulta (la manda con setTimeout).
+    prioridad: alta
+    nivel: web
+    estado: activa

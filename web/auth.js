@@ -90,10 +90,16 @@ export async function initAuth() {
       const { data } = await auth.client.auth.getSession();
       auth.user = data.session ? data.session.user : null;
       await loadRole();
-      auth.client.auth.onAuthStateChange(async (_ev, session) => {
+      // ojo: la librería espera a este aviso con la sesión tomada. Si acá adentro se consulta la
+      // base (el rol, o lo que hacen los que escuchan emit(): el feedback, los makes…), esa
+      // consulta espera la sesión y la sesión espera al aviso: queda todo trabado ("Cargando…"
+      // para siempre). Por eso el trabajo va en la vuelta siguiente, ya sin la sesión tomada.
+      auth.client.auth.onAuthStateChange((_ev, session) => {
         auth.user = session ? session.user : null;
-        await loadRole();
-        emit();
+        setTimeout(async () => {
+          try { await loadRole(); } catch (e) { console.error(e); }
+          emit();
+        }, 0);
       });
     }
   } catch (e) {

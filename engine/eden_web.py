@@ -49,7 +49,7 @@ def catalog():
 def info():
     cat = catalog()
     return {
-        "brand": cat.get("brand", "Eden3D"),
+        "brand": cat.get("marca", "El Motorcito"),
         "engine": core.ENGINE_VERSION,
         "designs": [{"code": d["code"], "name": d.get("name", d["code"]),
                      "tex_type": d["params"].get("tex_type", "none")} for d in cat["designs"]],
