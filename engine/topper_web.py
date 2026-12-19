@@ -25,6 +25,11 @@ import zipfile
 import mate_fuentes
 import topper_core as tc
 import cotizador
+from eden_core import recordar
+
+# la misma pieza no se arma dos veces (3MF, cada STL, el número): ver eden_core.recordar
+tc.construir = recordar(tc.construir)
+tc.construir_numero = recordar(tc.construir_numero)
 
 TOPPER_VERSION = "1.1.0"
 LICENSE_NOTE = ("© El Motorcito — Yoel Almirón. Diseño protegido: uso personal y no comercial. "

@@ -910,6 +910,7 @@ body.visor-grande { overflow: hidden; }
 
 /* ---- modal "Generando tu archivo" (exportar 3MF / STL) ---- */
 .exportando .modal-box { width: min(440px, 92vw); text-align: center; gap: 12px; }
+.exportando [data-testid=exportando-cancelar] { margin-top: 10px; width: 100%; }
 .exportando[open]:not(:modal) { position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 1000; }
 .exp-previa { border-radius: var(--radius-lg); overflow: hidden; background: var(--stage); }
 .exp-previa[hidden] { display: none; }

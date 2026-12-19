@@ -18,6 +18,10 @@ import unicodedata
 import zipfile
 
 import banda_core as bc
+from eden_core import recordar
+
+# la misma pieza no se arma dos veces (3MF, cada STL): ver eden_core.recordar
+bc.construir = recordar(bc.construir)
 import mate_fuentes
 import cotizador
 

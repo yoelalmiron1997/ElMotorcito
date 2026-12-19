@@ -67,3 +67,34 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+
+  - id: EXP-006
+    titulo: Exportar nunca queda clavado
+    descripcion: >
+      La barra del modal es estimada y se frena en 96 % hasta que el archivo está. Si tarda más
+      de lo estimado, el modal cuenta los segundos ("Sigue trabajando…") y a los 20 s ofrece
+      "Cancelar". Si la base no contesta (consulta del cupo o anotación de la descarga) en 8 s,
+      el archivo sale igual: la consulta sigue de largo y la anotación deja salir lo ya armado.
+      La sesión usa un candado propio de la pestaña (en Safari del iPhone el de navigator.locks
+      podía trabar todas las consultas). Si el motor de la página se cae, lo que esperaba falla
+      con un mensaje. El motor arranca en paralelo con la consulta del cupo.
+    criterio: >
+      Con la base simulada que no contesta (cupo o anotación), el 3MF baja igual y el modal
+      llega a 100 %. Con una exportación más larga que lo estimado aparece "Sigue trabajando" y
+      "Cancelar"; al cancelar se cierra el modal, el archivo no baja y se puede volver a exportar.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: EXP-007
+    titulo: Lo armado se reutiliza en cada exportación
+    descripcion: >
+      El motor guarda las últimas piezas armadas (por sus opciones) en topper (y su número),
+      llavero, medallas, trofeo, chapita, banda y macetas: el 3MF y después cada STL de la
+      misma pieza no la vuelven a armar.
+    criterio: >
+      Exportar 3MF, STL de cada parte y otra vez 3MF da los mismos bytes (sin la fecha) que
+      armando todo de cero cada vez, y el STL que sigue al 3MF tarda menos de un quinto.
+    prioridad: media
+    nivel: motor
+    estado: activa
