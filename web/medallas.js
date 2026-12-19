@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { pantallaCarga } from "./cargando.js";
 import { tomarWorker } from "./motor-temprano.js";
 import { crearExportador } from "./exportador.js";
+import { galeria } from "./galeria.js";
 import { montarCotizador } from "./cotizador.js";
 import { montarHistorial } from "./historial.js";
 import { botonesPremium } from "./premium.js";
@@ -413,6 +414,8 @@ async function main() {
     $("impresora").value = I.defecto.impresora;
     $("modelo").innerHTML = opcion(I.modelos);
     $("modelo").value = I.defecto.modelo;
+    galeria($("modelo"), { carpeta: "medallas", testid: "tipos-medalla", etiqueta: "Modelos de medalla",
+      nombre: (o) => o.text.replace(/\s*\(.*\)$/, "").replace(/ o texto al centro$/, "").replace(/ \+ texto$/, "").replace(/ de fútbol$/, "") });
     for (const d of I.densidades || []) DENSIDAD[d.id] = d.nombre;
     for (const id of ["fuente", "colores", "impresora", "modelo"]) $(id).disabled = false;
     ui();

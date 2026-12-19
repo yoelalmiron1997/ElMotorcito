@@ -201,3 +201,19 @@ specs:
     prioridad: media
     nivel: web
     estado: activa
+
+  - id: WEB-018
+    titulo: Tipos con miniatura en cada generador
+    descripcion: >
+      Como en el topper, los generadores muestran sus tipos con una foto de la pieza (hecha con
+      el mismo generador, tools/miniaturas_tipos.py, en web/assets/tipos/): los 17 modelos de
+      maceta y los 17 de mate (en una tira de dos filas que se desliza de costado), los
+      modelos de medalla, las formas de chapita y las figuras de trofeo. Tocar una miniatura
+      elige ese tipo (el selector de siempre sigue y se mantienen sincronizados).
+    criterio: >
+      En macetas, mate, medallas, chapita y trofeo hay una miniatura por opción y todas las
+      imágenes cargan; tocar una arma ese tipo, la marca (aria-pressed) y cambia el selector;
+      cambiar el selector marca la miniatura; sin errores de consola.
+    prioridad: media
+    nivel: web
+    estado: activa

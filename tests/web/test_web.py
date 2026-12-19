@@ -463,7 +463,8 @@ def test_celular_simple(browser, base_url):
     page.locator(T % "sec-vista").click()
     assert page.locator(T % "sec-vista").get_attribute("aria-expanded") == "true"
     assert page.locator(T % "sl-separar").is_visible()
-    largos = page.evaluate("""() => [...document.querySelectorAll('section.panel button:not(.chip)')]
+    # (las miniaturas de tipos llevan su nombre abajo, en dos renglones: no cuentan)
+    largos = page.evaluate("""() => [...document.querySelectorAll('section.panel button:not(.chip):not(.tipo)')]
         .map(b => b.textContent.trim()).filter(t => t.length > 14)""")
     assert not largos, largos
     # ficha: lo esencial visible y el resto plegado

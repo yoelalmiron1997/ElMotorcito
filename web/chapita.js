@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { pantallaCarga } from "./cargando.js";
 import { tomarWorker } from "./motor-temprano.js";
 import { crearExportador } from "./exportador.js";
+import { miniatura } from "./galeria.js";
 import { montarCotizador } from "./cotizador.js";
 import { montarHistorial } from "./historial.js";
 import { botonesPremium } from "./premium.js";
@@ -246,7 +247,7 @@ function sceneButtons() {
 
 function formaButtons() {
   $("formas").innerHTML = (state.info?.formas || []).map((f) => `
-    <button type="button" role="radio" data-forma="${f.id}" data-testid="forma-${f.id}" aria-pressed="${f.id === state.forma}">${esc(f.nombre)}</button>`).join("");
+    <button type="button" role="radio" class="tipo" data-forma="${f.id}" data-testid="forma-${f.id}" aria-pressed="${f.id === state.forma}">${miniatura("chapita", f.id, f.nombre)}</button>`).join("");
 }
 
 function sections() {
