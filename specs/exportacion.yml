@@ -19,3 +19,32 @@ specs:
     prioridad: media
     nivel: motor
     estado: activa
+  - id: EXP-003
+    titulo: Modal "Generando tu archivo" con vista previa y barra de avance
+    descripcion: >
+      Al bajar el 3MF o el STL de cualquier generador se abre un modal con la vista previa de
+      lo generado (lo que muestra el visor), una barra de avance y mensajes de que falta poco
+      ("Empaquetando el archivo…", "Falta poco, ya está llegando…"). Al terminar llega al
+      100 %, dice "¡Listo!" con el nombre del archivo y se cierra solo; si falla, muestra el
+      error y un botón para cerrar. Mientras se arma no se cierra con Escape.
+    criterio: >
+      Al tocar 3MF el modal se abre con la vista previa (una imagen del visor), la barra
+      avanza, al bajar el archivo marca 100 % y "¡Listo!" con su nombre y se cierra solo; el
+      archivo baja igual; en el llavero desde tu logo también aparece; sin errores en la consola.
+    prioridad: media
+    nivel: web
+    estado: activa
+  - id: EXP-004
+    titulo: Exportaciones más rápidas, con el mismo archivo
+    descripcion: >
+      El 3MF y el STL salen más rápido sin cambiar una sola pieza: la compresión del zip es la
+      rápida (nivel 1) y las distancias de la grilla se calculan sólo hasta donde hacen falta
+      (cerca del borde del contorno), con el mismo resultado.
+    criterio: >
+      Las mallas del topper (un color, AMS con marco, nombre en bloque, corazón sin contorno),
+      del trofeo, del llavero con nombre y de la chapita son idénticas a las del cálculo sin
+      tope de distancia; la distancia con tope es exacta hasta el tope y más lejos da más que
+      el tope; los 3MF se comprimen con nivel 1.
+    prioridad: media
+    nivel: motor
+    estado: activa

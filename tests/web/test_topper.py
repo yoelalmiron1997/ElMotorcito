@@ -220,3 +220,21 @@ def test_normales_con_pliegue(browser, base_url):
         if (!o.geometry.index && o.geometry.attributes.normal) ok++; } });
       return [ok, n]; }""")
     assert r[1] >= 1 and r[0] == r[1]
+
+
+@pytest.mark.spec("EXP-003")
+def test_modal_al_exportar(browser, base_url):
+    pg = abrir(browser, base_url)
+    with pg.expect_download(timeout=READY_MS) as dl:
+        pg.locator(T % "btn-3mf").click()
+        m = pg.locator(T % "exportando")
+        m.wait_for(state="visible")
+        assert "Generando el 3MF" in pg.locator(T % "exportando-titulo").inner_text()
+        assert pg.evaluate("document.querySelector('[data-testid=exportando-previa]').src.startsWith('data:image/jpeg')")
+        assert pg.evaluate("document.querySelector('[data-testid=exportando]').open")
+    nombre = dl.value.suggested_filename
+    pg.wait_for_function("document.querySelector('[data-testid=exportando-pct]').textContent === '100 %'")
+    assert "¡Listo!" in pg.locator(T % "exportando-titulo").inner_text()
+    assert nombre in pg.locator(T % "exportando-msg").inner_text()
+    pg.wait_for_function("!document.querySelector('[data-testid=exportando]').open", timeout=5000)
+    assert not pg.console_errors, pg.console_errors

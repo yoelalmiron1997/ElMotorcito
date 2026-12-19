@@ -7,6 +7,7 @@ import { API } from "./config.js";
 import { conexion, snapshot } from "./auth.js";
 import { conCupo, cupo, registrarDescarga, avisarCupo, LimiteError, LIMITE_DIARIO } from "./planes.js";
 import { avisarLimite } from "./premium.js";
+import { mostrarExportando } from "./exportando.js";
 
 export const hayServidor = () => !!(API && API.url);
 
@@ -61,25 +62,31 @@ async function pedir(ruta, cuerpo) {
 // cupo lo controla el servidor; sin servidor, la página lo pide a la base antes de armar el
 // archivo y lo anota cuando salió bien. Al pasarse, se explica el plan y se corta la descarga.
 export async function exportar(herramienta, kind, args, call) {
+  // el modal con la vista previa y la barra de avance, mientras se arma el archivo
+  const modal = mostrarExportando({ herramienta, formato: kind });
   try {
+    let r;
     if (!hayServidor()) {
       const limitar = conCupo() && !snapshot().perms.premium;
       if (limitar) {
         const c = await cupo(herramienta);
         if (c.limite !== null && c.usadas >= c.limite) throw new LimiteError();
       }
-      const r = await call(kind, { opts: args.opts, pieza: args.pieza, part: args.pieza });
+      r = await call(kind, { opts: args.opts, pieza: args.pieza, part: args.pieza });
       if (conCupo()) avisarCupo(herramienta, await registrarDescarga(herramienta));
-      return r;
+    } else {
+      const archivos = {};
+      for (const [k, v] of Object.entries(args.archivos || {})) if (v) archivos[k] = b64(v);
+      r = await pedir("/descargar", { herramienta, formato: kind, opts: args.opts, pieza: args.pieza || null, archivos });
     }
-    const archivos = {};
-    for (const [k, v] of Object.entries(args.archivos || {})) if (v) archivos[k] = b64(v);
-    return await pedir("/descargar", { herramienta, formato: kind, opts: args.opts, pieza: args.pieza || null, archivos });
+    modal.listo(r && r.name);
+    return r;
   } catch (e) {
     if (e && e.limite) {
+      modal.cerrar();
       avisarCupo(herramienta, { usadas: LIMITE_DIARIO, limite: LIMITE_DIARIO });
       avisarLimite(snapshot());
-    }
+    } else modal.error(e && e.message);
     throw e;
   }
 }

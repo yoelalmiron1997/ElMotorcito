@@ -141,9 +141,10 @@ def _texto(txt, fid):
 def _suavizar(f, pasadas=2):
     ny, nx = len(f), len(f[0])
     for _ in range(pasadas):
-        f = [[(r[max(i - 1, 0)] + 2 * r[i] + r[min(i + 1, nx - 1)]) * 0.25 for i in range(nx)] for r in f]
-        f = [[(f[max(j - 1, 0)][i] + 2 * f[j][i] + f[min(j + 1, ny - 1)][i]) * 0.25 for i in range(nx)]
-             for j in range(ny)]
+        # [1 2 1]/4 en x y después en y, con los vecinos corridos por listas (sin índices)
+        f = [[(a + 2 * b + c) * 0.25 for a, b, c in zip([r[0]] + r[:-1], r, r[1:] + [r[-1]])] for r in f]
+        f = [[(a + 2 * b + c) * 0.25 for a, b, c in zip(fa, fb, fc)]
+             for fa, fb, fc in zip([f[0]] + f[:-1], f, f[1:] + [f[-1]])]
     return f
 
 
@@ -233,8 +234,8 @@ def llavero(nombre, o):
     g = tc.Grilla(tx0 - pad, ty0 - c - 2.0, tx1 + c + 2.0, ty1 + c + 2.0, res)
     T = g.llenar(T_polys)
     # la placa: todo lo que está a menos de "contorno" de las letras, sin huecos adentro
-    D = tc.edt(T, g.nx, g.ny, 1)
     lim = (c / res) ** 2
+    D = tc.edt(T, g.nx, g.ny, 1, c / res + 2)
     B = [bytearray(1 if d <= lim else 0 for d in fila) for fila in D]
     _rellenar_huecos(B, g.nx, g.ny)
     # el ojal: a la izquierda, a media altura de las mayúsculas, encimado con la placa
@@ -252,10 +253,10 @@ def llavero(nombre, o):
                 Bj[i] = 1
     # unión suave entre el ojal y la placa: un cierre (dilatar y erosionar 1,2 mm)
     r_c = 1.2
-    Dout = tc.edt(B, g.nx, g.ny, 1)
     lim_c = (r_c / res) ** 2
+    Dout = tc.edt(B, g.nx, g.ny, 1, r_c / res + 2)
     Bd = [bytearray(1 if d <= lim_c else 0 for d in fila) for fila in Dout]
-    Din = tc.edt(Bd, g.nx, g.ny, 0)
+    Din = tc.edt(Bd, g.nx, g.ny, 0, r_c / res + 2)
     B = [bytearray(1 if d > lim_c else 0 for d in fila) for fila in Din]
     agujero = g.llenar([_circ(ax, ay, ra, 48)])
     for j in range(g.ny):
@@ -266,8 +267,8 @@ def llavero(nombre, o):
                 Tj[i] = 0
             elif Tj[i] and not Bj[i]:
                 Tj[i] = 0
-    fB = _suavizar(tc.campo(B, g))
-    fT = _suavizar(tc.campo(T, g), 1)
+    fB = _suavizar(tc.campo(B, g, tope=8))
+    fT = _suavizar(tc.campo(T, g, tope=8), 1)
     lazos = lambda f, amin: [Q for Q in (tc._simplificar(L, eps) for L in tc.lazos(f, g)) if abs(tc._area(Q)) > amin]
     lB, lT = lazos(fB, 0.1), lazos(fT, 0.04)
     h, r = o["grosor"], o["relieve"]

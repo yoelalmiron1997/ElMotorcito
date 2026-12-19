@@ -13,6 +13,7 @@ import { mountAccount, openLogin } from "./auth-ui.js";
 import { onAuth, snapshot } from "./auth.js";
 import { botonesPremium, avisarLimite } from "./premium.js";
 import { conCupo, cupo, registrarDescarga, avisarCupo, montarCupo, LimiteError, LIMITE_DIARIO } from "./planes.js";
+import { mostrarExportando } from "./exportando.js";
 
 const HERRAMIENTA = "logo";
 const $ = (id) => document.getElementById(id);
@@ -452,7 +453,9 @@ async function download(kind) {
     return;
   }
   setBusy(true, kind === "3mf" ? "Armando el 3MF para la impresora…" : "Armando los STL…");
+  const modal = mostrarExportando({ herramienta: HERRAMIENTA, formato: kind === "3mf" ? "3mf" : "zip" });
   await espera();
+  await new Promise((r) => setTimeout(r, 60));      // que se dibuje el modal antes de armar el archivo
   try {
     // plan gratis: 5 archivos por día por herramienta (Premium sin límite); lo anota la base
     if (conCupo() && !snapshot().perms.premium) {
@@ -474,8 +477,10 @@ async function download(kind) {
     if (conCupo()) avisarCupo(HERRAMIENTA, await registrarDescarga(HERRAMIENTA));
     state.lastDownload = { name, bytes: data.size };
     save(name, data, kind === "3mf" ? "model/3mf" : "application/zip");
+    modal.listo(name);
     setStatus(`Descargado ${name}`, "ok");
   } catch (e) {
+    if (e && e.limite) modal.cerrar(); else modal.error(e && e.message);
     if (e && e.limite) {
       avisarCupo(HERRAMIENTA, { usadas: LIMITE_DIARIO, limite: LIMITE_DIARIO });
       avisarLimite(snapshot());

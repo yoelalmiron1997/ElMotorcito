@@ -179,7 +179,7 @@ def export_stl(opts, pieza=None):
     if len(archivos) == 1:
         return archivos[0]
     buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
         for nombre, data in archivos:
             z.writestr(nombre, data)
     return _sku(oo) + "_stl.zip", buf.getvalue()

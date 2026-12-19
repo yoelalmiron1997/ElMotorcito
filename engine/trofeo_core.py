@@ -321,10 +321,10 @@ def _redondear(M, g, radio):
     r = radio
     while r >= 0.4:
         R2 = (r / g.res) ** 2
-        Din = tc.edt(M, g.nx, g.ny, 0)                 # distancia (al cuadrado) a lo vacío
+        Din = tc.edt(M, g.nx, g.ny, 0, math.sqrt(R2) + 2)   # distancia (al cuadrado) a lo vacío
         E = [bytearray(1 if d > R2 else 0 for d in fila) for fila in Din]
         if any(any(f) for f in E):
-            Dd = tc.edt(E, g.nx, g.ny, 1)
+            Dd = tc.edt(E, g.nx, g.ny, 1, math.sqrt(R2) + 2)
             O = [bytearray(1 if (m and d <= R2) else 0 for m, d in zip(fm, fd)) for fm, fd in zip(M, Dd)]
             area = sum(sum(f) for f in O)
             _, comp, _ = tc.componentes(O, g.nx, g.ny)
