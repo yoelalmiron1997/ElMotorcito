@@ -499,7 +499,7 @@ def test_cambio_de_modelo_mientras_calcula(browser, base_url):
 @pytest.mark.spec("WEB-012")
 def test_home_tecnobear(browser, base_url):
     page = open_app(browser, base_url, path="")
-    assert " ".join(page.locator(T % "home-titulo").inner_text().lower().split()) == "herramientas para crear en 3d"
+    assert " ".join(page.locator(T % "home-titulo").inner_text().lower().split()) == "creá en 3d sin saber diseñar."
     page.wait_for_function("(() => { const e = document.querySelector('[data-testid=tool-imagen]');"
                            " return e.complete && e.naturalWidth > 0 && e.currentSrc.includes('miniaturas/macetas'); })()", timeout=15_000)
     pop = page.locator(T % "popup-macetas")

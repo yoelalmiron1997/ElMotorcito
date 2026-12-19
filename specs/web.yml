@@ -217,3 +217,54 @@ specs:
     prioridad: media
     nivel: web
     estado: activa
+
+  - id: WEB-019
+    titulo: Portada que dice qué hacer
+    descripcion: >
+      La portada arranca con «Creá en 3D sin saber diseñar.», la bajada «Subí tu logo o escribí un
+      nombre. Mirá cómo queda y descargá el archivo para imprimir en 3D.» y tres acciones: «Crear
+      llavero con mi logo» (abre el editor en un toque, sin pedir cuenta), «Ver productos» (lleva al
+      catálogo) y «Probar ejemplo» (abre el llavero con el ejemplo). Aclara «Probá sin cuenta. Para
+      descargar, ingresá gratis.» y «Uso personal · Consultar uso comercial». A la derecha (arriba en
+      el celular) se ve el logo plano y la pieza 3D que arma el generador, con su espacio reservado.
+      El menú prioriza Productos, Cómo funciona, Planes y Ayuda (los enlaces viejos a #herramientas,
+      #categorias y #beneficios siguen llegando). La portada no inicia el motor 3D.
+    criterio: >
+      Título, bajada, acciones y aclaraciones con esos textos y destinos; el menú tiene esos cuatro
+      enlaces; #herramientas lleva al catálogo; las imágenes de la muestra tienen ancho y alto; no se
+      crea ningún worker ni contexto WebGL en la portada; sin errores de consola.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-020
+    titulo: Buscador que entiende lo que la persona busca
+    descripcion: >
+      El buscador del catálogo ignora mayúsculas, espacios de más, tildes y conectores («con», «de»…),
+      reconoce singular y plural y los alias de cada producto. Ordena primero el título o alias exacto
+      y después los que tienen todas las palabras; aparte muestra sugerencias para lo que se busca
+      («empresa», «negocio», «souvenir»…). Sin coincidencias ofrece ejemplos y «Limpiar búsqueda y
+      filtros»; si el filtro tapa coincidencias, avisa y deja verlas.
+    criterio: >
+      Los 16 casos de tests/web/datos/busqueda.json (BUS-01…BUS-16) dan lo esperado, sin duplicados,
+      con el buscador de la página y con la interfaz.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-021
+    titulo: Catálogo por lo que querés crear
+    descripcion: >
+      «¿Qué querés crear?» muestra tarjetas de producto terminado con lo que se personaliza y una
+      acción concreta. La foto y el título abren el editor; «Ver detalles» abre la información en un
+      cuadro y al cerrarlo el foco vuelve al botón. Los filtros son por necesidad (Todos, Con mi logo,
+      Con nombres, Eventos, Hogar y plantas, Mascotas, Juegos y educación), con varias etiquetas por
+      herramienta y todas cubiertas. Al volver del editor se recuperan la búsqueda, el filtro y la
+      posición.
+    criterio: >
+      Hay una tarjeta por herramienta con acción y «Ver detalles»; cada herramienta tiene al menos una
+      necesidad; «Ver detalles» con teclado abre, Escape cierra y el foco vuelve; abrir un producto
+      con búsqueda, filtro y página desplazada y volver con Atrás recupera las tres cosas.
+    prioridad: alta
+    nivel: web
+    estado: activa
