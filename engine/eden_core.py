@@ -1863,6 +1863,42 @@ def _normal(A, B, C):
     return nx / L, ny / L, nz / L
 
 
+def recordar(fn, n=3):
+    """La misma pieza no se arma dos veces: guarda las últimas `n` que armó `fn` (por sus
+    opciones). Exportar el 3MF y después cada STL (o el número) usa lo ya armado. Devuelve
+    copias de las listas de primer nivel, así nadie toca lo guardado."""
+    if getattr(fn, "_recordada", False):
+        return fn
+    import json
+    hechos = []
+
+    def _copia(r):
+        if isinstance(r, dict):
+            return {k: (list(v) if isinstance(v, list) else v) for k, v in r.items()}
+        if isinstance(r, list):
+            return list(r)
+        return r
+
+    def envuelta(*a, **k):
+        try:
+            clave = json.dumps([a, k], sort_keys=True)
+        except (TypeError, ValueError):
+            return fn(*a, **k)
+        for c, r in hechos:
+            if c == clave:
+                return _copia(r)
+        r = fn(*a, **k)
+        hechos.append((clave, r))
+        del hechos[:-n]
+        return _copia(r)
+
+    envuelta._recordada = True
+    envuelta.__wrapped__ = fn
+    envuelta.__name__ = getattr(fn, "__name__", "recordada")
+    envuelta.__doc__ = fn.__doc__
+    return envuelta
+
+
 def write_stl(path, V, F, name="EDEN3D"):
     """STL binario en milímetros."""
     with open(path, "wb") as fh:

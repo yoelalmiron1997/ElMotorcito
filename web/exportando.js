@@ -64,15 +64,23 @@ function dialogo() {
       <p class="exp-pie"><span data-testid="exportando-msg" aria-live="polite"></span><strong data-testid="exportando-pct">0 %</strong></p>
       <p class="makes-error" role="alert" data-testid="exportando-error" hidden></p>
       <button type="button" class="primary" data-testid="exportando-cerrar" hidden>Cerrar</button>
+      <button type="button" class="ghost" data-testid="exportando-cancelar" hidden>Cancelar</button>
     </div>`;
   document.body.appendChild(dlg);
   // mientras se exporta no se cierra con Escape (no se puede cancelar a mitad)
   dlg.addEventListener("cancel", (e) => { if (dlg.dataset.corriendo) e.preventDefault(); });
   dlg.querySelector("[data-testid=exportando-cerrar]").addEventListener("click", () => dlg.close());
+  dlg.querySelector("[data-testid=exportando-cancelar]").addEventListener("click", () => dlg._cancelar && dlg._cancelar());
   return dlg;
 }
 
-/** Abre el modal. Devuelve { listo(nombre), error(mensaje), cerrar() }. */
+// pasado lo estimado, el modal cuenta los segundos (se ve que sigue trabajando) y a los
+// CANCELAR_S ofrece cancelar: nunca queda una barra quieta sin salida
+const CANCELAR_S = 20;
+const cancelarS = () => window.__EDEN_CANCELAR_S || CANCELAR_S;      // tests: más corto
+
+/** Abre el modal. Devuelve { listo(nombre), error(mensaje), cerrar(), cancelado }:
+ *  `cancelado` es una promesa que se rechaza si la persona toca "Cancelar". */
 export function mostrarExportando({ herramienta = "", formato = "3mf" } = {}) {
   const d = dialogo();
   const $ = (t) => d.querySelector(`[data-testid=${t}]`);
@@ -86,6 +94,11 @@ export function mostrarExportando({ herramienta = "", formato = "3mf" } = {}) {
   $("exportando-titulo").textContent = `Generando ${NOMBRES[formato] || "el archivo"}…`;
   $("exportando-error").hidden = true;
   $("exportando-cerrar").hidden = true;
+  $("exportando-cancelar").hidden = true;
+  const est = estimado(clave);
+  let cancelar;
+  const cancelado = new Promise((_, rej) => { cancelar = rej; });
+  cancelado.catch(() => {});
   d.classList.remove("listo", "fallo");
   d.dataset.corriendo = "1";
   const pintar = (p, msg) => {
@@ -98,14 +111,26 @@ export function mostrarExportando({ herramienta = "", formato = "3mf" } = {}) {
   const paso = () => {
     if (fin) return;
     const t = (performance.now() - t0) / 1000;
-    pintar(Math.max(pct, 96 * (1 - Math.exp(-t / tau))));
+    const p = Math.max(pct, 96 * (1 - Math.exp(-t / tau)));
+    if (t > est * 1.4 && t > Math.min(6, cancelarS())) {
+      pintar(p, `Sigue trabajando, en este equipo tarda un poco más… ${Math.floor(t)} s`);
+      if (t > cancelarS()) $("exportando-cancelar").hidden = false;
+    } else pintar(p);
     raf = requestAnimationFrame(paso);
   };
   pintar(0);
   if (!d.open) d.showModal();
   raf = requestAnimationFrame(paso);
-  const parar = () => { fin = true; cancelAnimationFrame(raf); delete d.dataset.corriendo; };
+  const parar = () => { fin = true; cancelAnimationFrame(raf); delete d.dataset.corriendo; d._cancelar = null; $("exportando-cancelar").hidden = true; };
+  d._cancelar = () => {
+    parar();
+    if (d.open) d.close();
+    const e = new Error("Cancelaste la exportación.");
+    e.cancelado = true;
+    cancelar(e);
+  };
   return {
+    cancelado,
     listo(nombre, { medir = true } = {}) {
       if (fin) return;
       // un archivo que ya estaba armado (exportador.js) no cuenta para estimar la próxima vez

@@ -152,3 +152,77 @@ def test_huecos_del_llavero_exactos():
         _huecos_relleno(A, nx, ny)
         llavero_core._rellenar_huecos(B, nx, ny)
         assert [bytes(1 if x else 0 for x in f) for f in A] == [bytes(1 if x else 0 for x in f) for f in B]
+
+
+class _G:
+    def __init__(self, nx, ny):
+        self.nx, self.ny = nx, ny
+
+
+def _afuera_relleno(M, nx, ny):
+    A = [bytearray(nx) for _ in range(ny)]
+    pila = [(i, j) for i in range(nx) for j in (0, ny - 1)] + [(i, j) for j in range(ny) for i in (0, nx - 1)]
+    while pila:
+        i, j = pila.pop()
+        if A[j][i] or M[j][i]:
+            continue
+        A[j][i] = 1
+        pila += [(a, b) for a, b in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)) if 0 <= a < nx and 0 <= b < ny]
+    return A
+
+
+@pytest.mark.spec("EXP-004")
+def test_fondo_de_afuera_exacto():
+    rnd = random.Random(19)
+    for caso in range(200):
+        nx, ny = rnd.randint(1, 30), rnd.randint(1, 30)
+        p = rnd.choice((0.1, 0.3, 0.5, 0.7, 0.9))
+        M = [bytearray(rnd.choice((1, 2)) if rnd.random() < p else 0 for _ in range(nx)) for _ in range(ny)]
+        if caso % 2:
+            M = [list(f) for f in M]
+        assert tc.afuera(M, _G(nx, ny)) == _afuera_relleno(M, nx, ny)
+
+
+def _sin_fecha(data):
+    import io, re, zipfile
+    try:
+        z = zipfile.ZipFile(io.BytesIO(data))
+    except zipfile.BadZipFile:
+        return data
+    return b"".join(_sin_fecha(z.read(n)) if n.endswith((".3mf", ".zip")) else
+                    re.sub(rb'<metadata name="CreationDate">[^<]*</metadata>', b"", z.read(n))
+                    for n in sorted(z.namelist()))
+
+
+@pytest.mark.spec("EXP-007")
+def test_lo_armado_se_reutiliza_con_el_mismo_archivo(monkeypatch):
+    """El 3MF y después cada STL (y el número) usan la pieza ya armada: mismos bytes que
+    armándola de cero cada vez, y el STL que sigue al 3MF sale al toque."""
+    import time
+    import topper_web
+    o = {"estilo": "ams", "numero": {"activo": True, "numero": "7"}}
+    seq = [("3mf", None), ("stl", "TOPPER"), ("stl", "LETRAS"), ("3mf", None)]
+
+    def correr():
+        out = []
+        for k, p in seq:
+            t = time.time()
+            r = topper_web.export_3mf(dict(o)) if k == "3mf" else topper_web.export_stl(dict(o), p)
+            out.append((_sin_fecha(r[1]), time.time() - t))
+        return out
+
+    con = correr()
+    monkeypatch.setattr(tc, "construir", tc.construir.__wrapped__)
+    monkeypatch.setattr(tc, "construir_numero", tc.construir_numero.__wrapped__)
+    sin = correr()
+    assert [a for a, _ in con] == [a for a, _ in sin]
+    assert con[1][1] < sin[1][1] / 5                 # el STL después del 3MF no se vuelve a armar
+
+
+@pytest.mark.spec("EXP-007")
+def test_cada_generador_guarda_lo_armado():
+    import banda_web, chapita_web, eden_web, llavero_web, medalla_web, topper_web, trofeo_web  # noqa: F401
+    import banda_core, chapita_core, eden_core, llavero_core, medalla_core, trofeo_core
+    for f in (tc.construir, tc.construir_numero, llavero_core.construir, trofeo_core.construir,
+              chapita_core.construir, banda_core.construir, medalla_core.construir, eden_core.build_pot):
+        assert getattr(f, "_recordada", False), f
