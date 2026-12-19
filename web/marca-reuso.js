@@ -1,4 +1,3 @@
-// -*- coding: utf-8 -*-
 // © 2026 TecnoBear — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
 // «Usar mi marca en otro producto»: el llavero con logo deja, solo en esta pestaña y solo si la
 // persona lo pide, lo que eligió pasar (texto y color). El otro generador lo ofrece al abrirse con
@@ -45,12 +44,12 @@ export function planDeMarca(destino, m) {
   return { usa, no };
 }
 
-const rgb = (h) => [1, 3, 5].map((o) => parseInt(String(h).substr(o, 2), 16));
+const canales = (h) => [1, 3, 5].map((o) => parseInt(String(h).substr(o, 2), 16));
 export function colorParecido(hex, opciones) {
-  const a = rgb(hex);
+  const a = canales(hex);
   let mejor = null, d0 = Infinity;
   for (const o of opciones) {
-    const b = rgb(o);
+    const b = canales(o);
     if (b.some(Number.isNaN)) continue;
     const d = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
     if (d < d0) { d0 = d; mejor = o; }

@@ -708,16 +708,15 @@ def test_inicio_catalogo_buscador_y_filtros(browser, base_url):
     assert rutas == {"macetas": "macetas.html", "mate": "mate.html", "sopa": "sopa.html", "topper": "topper.html",
                      "chapita": "chapita.html", "trofeo": "trofeo.html", "banda": "banda.html",
                      "llaveros": "llaveros.html", "medallas": "medallas.html", "logo": "logo.html"}
-    assert page.locator(T % "indice" + " a").count() == 10
+    # el catálogo es el índice: una tarjeta por herramienta, filtros por necesidad (rediseño, WEB-021)
     visibles = lambda: page.locator(".tb-card:not([hidden])").count()
     assert visibles() == 10 and page.locator(T % "contador").inner_text() == "10"
-    page.locator(T % "filtro-impresion").click()
-    assert visibles() == 2 and page.locator(T % "filtro-impresion").get_attribute("aria-pressed") == "true"
-    page.locator(T % "buscar").fill("polimero")                  # sin tilde, con filtro: sólo el mate
-    assert visibles() == 1 and page.locator(T % "contador").inner_text() == "1"
-    page.locator(T % "filtro-entretenimiento").click()
+    page.locator(T % "filtro-mascotas").click()
+    assert 0 < visibles() < 10 and page.locator(T % "filtro-mascotas").get_attribute("aria-pressed") == "true"
+    page.locator(T % "filtro-todos").click()
+    page.locator(T % "buscar").fill("zzqx")
     assert visibles() == 0 and page.locator(T % "sin-resultados").is_visible()
-    page.locator("#tb-limpiar").click()
+    page.locator(T % "limpiar-busqueda").click()
     assert visibles() == 10 and not page.locator(T % "sin-resultados").is_visible()
     # logo original: no gira; el del navbar quieto y el del hero flota
     anim = lambda t: page.locator(T % t).evaluate("e => getComputedStyle(e).animationName")

@@ -1,4 +1,3 @@
-// -*- coding: utf-8 -*-
 // © 2026 TecnoBear — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
 // La lista de nombres con su cantidad, igual que la lee el motor (engine/llavero_core.py, leer_nombres):
 // "Lucas x3", "Lucas ×3", "Lucas *3", "3 x Lucas", "Lucas, 3" o "Lucas (3)"; un nombre por renglón o

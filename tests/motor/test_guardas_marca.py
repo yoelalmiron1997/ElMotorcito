@@ -34,6 +34,7 @@ EXCEPCIONES = {
     "sopa.js": ("#e8562a", "color de la palabra marcada en la pieza de la sopa"),
     "ams.js": ("#000000 #0056b8 #0086d6 #00ae42 #00b1b7 #0a2989 #3f8e43 #482960 #545454 #5b6579 #5e43b7 #6f5034 #847d48 #8e9089 #9d2235 #9d432c #a6a9aa #becf00 #c12e1f #d1d3d5 #e4bd68 #ec008c #f4ee2a #f55a74 #f7e6de #fec600 #ff6a13 #ff9016 #ffffff", "colores de las bobinas PLA Basic de Bambu Lab para \"Mi AMS\" del llavero de logo: son de la pieza"),
     "logo.js": ("#fff", "fondo blanco del lienzo donde se dibuja el logo que sube la persona (solo esa línea)"),
+    "logo-dorso.js": ("#ffffff", "fondo blanco del lienzo del dorso armado con el contacto: es la misma imagen de entrada que una subida"),
     "makes.js": ("#fff", "fondo de la foto cuando trae transparencias (solo esa línea)"),
     "slicer.js": ("#2a2c30", "fondo de la escena de la vista capa por capa"),
     "impresora3d.js": ("#2a2723 rgba(196,160,96) rgba(220,200,160)", "textura de madera de la cama de la impresora 3D"),

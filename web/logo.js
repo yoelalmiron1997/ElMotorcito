@@ -664,6 +664,13 @@ function zoom(k) {
   viewer.controls.update();
 }
 
+// colores sacados del dibujo (paleta del motor o la esquina de la imagen), para las vistas 2D
+const aHex = (c) => "#" + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+function colorDeEsquina(cv) {
+  const d = cv.getContext("2d", { willReadFrequently: true }).getImageData(1, 1, 1, 1).data;
+  return aHex([d[0], d[1], d[2]]);
+}
+
 // ---- miniaturas de las dos formas, con el logo cargado (2D: no se arma ninguna malla de más)
 function pintarMinis() {
   const im = state.imgs[0];
@@ -675,9 +682,10 @@ function pintarMinis() {
     const w = src.width * k, h = src.height * k, x = (W - w) / 2, y = (W - h) / 2;
     if (forma === "circulo") {
       cx.save();
-      cx.beginPath(); cx.arc(W / 2, W / 2, W / 2 - 3, 0, Math.PI * 2); cx.fillStyle = "#1b1b1b"; cx.fill();
+      // el aro con el color oscuro del logo y adentro su fondo (los dos salen del dibujo, no de la interfaz)
+      cx.beginPath(); cx.arc(W / 2, W / 2, W / 2 - 3, 0, Math.PI * 2); cx.fillStyle = state.prep ? aHex(state.prep.pal[state.prep.dark]) : colorDeEsquina(src); cx.fill();
       cx.beginPath(); cx.arc(W / 2, W / 2, W / 2 - 7, 0, Math.PI * 2); cx.clip();
-      cx.fillStyle = "#fff"; cx.fillRect(0, 0, W, W);
+      cx.fillStyle = colorDeEsquina(src); cx.fillRect(0, 0, W, W);
       const kk = Math.min((W - 14) / src.width, (W - 14) / src.height);
       cx.drawImage(src, (W - src.width * kk) / 2, (W - src.height * kk) / 2, src.width * kk, src.height * kk);
       cx.restore();
@@ -762,8 +770,7 @@ function coloresFrente() {
   const im = state.imgs[0], k = +$("k").value;
   if (coloresCache && coloresCache.im === im && coloresCache.k === k) return coloresCache;
   const P = M.prepare([im.data], k, [recortador(im.canvas)]);
-  const rgb = (c) => `rgb(${c.map((v) => Math.round(v)).join(",")})`;
-  coloresCache = { im, k, fondo: rgb(P.pal[P.sides[0].info.bg]), tinta: rgb(P.pal[P.dark]) };
+  coloresCache = { im, k, fondo: aHex(P.pal[P.sides[0].info.bg]), tinta: aHex(P.pal[P.dark]) };
   return coloresCache;
 }
 async function ladoDorso() {
@@ -812,7 +819,7 @@ function revisarColores() {
   if (!muchos) return;
   $("simplif-k").textContent = String(k);
   const o = $("cv-orig").getContext("2d"), L = $("cv-orig").width;
-  o.fillStyle = "#fff"; o.fillRect(0, 0, L, L);
+  o.fillStyle = colorDeEsquina(im.canvas); o.fillRect(0, 0, L, L);
   const kk = Math.min(L / im.canvas.width, L / im.canvas.height);
   o.drawImage(im.canvas, (L - im.canvas.width * kk) / 2, (L - im.canvas.height * kk) / 2, im.canvas.width * kk, im.canvas.height * kk);
   $("cv-red").getContext("2d").drawImage($("cv0"), 0, 0, L, L);
