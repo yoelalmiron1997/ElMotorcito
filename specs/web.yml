@@ -357,3 +357,17 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+
+  - id: WEB-028
+    titulo: Todos los generadores se usan con una mano
+    descripcion: >
+      En pantallas chicas o táctiles, los botones, listas, campos, opciones y el logo de la cabecera
+      miden al menos 44 px de alto, y a 360 px ninguna página se desplaza de costado (los carruseles
+      de tipos se desplazan adentro suyo). El cubo de vistas queda fuera de la regla: es un control
+      único de 50 px.
+    criterio: >
+      A 360 px con pantalla táctil, en los diez generadores, no hay controles visibles de menos de
+      44 px ni desplazamiento horizontal de la página.
+    prioridad: media
+    nivel: web
+    estado: activa

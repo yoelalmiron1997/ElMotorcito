@@ -1084,3 +1084,20 @@ button.link, .link { background: none; border: 0; color: var(--color-primary-tex
 }
 .lg-editor > .panel, .lg-editor > .column, .lg-paso, .lg-paso > * { min-width: 0; }
 .lg-editor .seg button { min-width: 0; overflow-wrap: anywhere; }
+
+/* ================================================================== una mano en el celular (rediseño, etapa 4)
+   Todo lo que se toca mide al menos 44 px en pantallas chicas o táctiles. */
+@media (max-width: 860px), (pointer: coarse) {
+  main button:not(.cara), main select, main .btn, main summary,
+  main input[type=text], main input[type=number], main input[type=email], main input[type=search], main input[type=url],
+  header .nav a, header button { min-height: 44px; }
+  header .brand { min-height: 44px; display: inline-flex; align-items: center; }
+  main [role=radio], main [role=tab] { min-height: 44px; }
+  .modo-vista .seg-modo button { min-height: 44px; }
+  .tema-btn { width: 44px; height: 44px; }
+  .vistas-botones button { height: 44px; min-width: 44px; }
+  .chip { min-height: 44px; }
+  .lg-x { width: 44px; height: 44px; }
+  main input[type=checkbox], main input[type=radio] { width: 22px; height: 22px; }
+  main input[type=range] { min-height: 32px; }
+}
