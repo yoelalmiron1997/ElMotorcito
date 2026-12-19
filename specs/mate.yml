@@ -111,10 +111,10 @@ specs:
   - id: MAT-012
     titulo: Marca de agua grabada debajo de la base
     descripcion: >
-      Cada mate lleva grabada debajo de la base la marca Eden3D (se lee dando vuelta el
+      Cada mate lleva grabada debajo de la base la marca El Motorcito (se lee dando vuelta el
       mate); con el paquete Pro se cambia por otro texto.
     criterio: >
-      En los 17 modelos la marca por defecto es "Eden3D", queda hundida 0,6 mm en la
+      En los 17 modelos la marca por defecto es "El Motorcito", queda hundida 0,6 mm en la
       base (que sigue siendo una malla cerrada) y, si no entra, se avisa; un texto
       propio (acentos, ñ, signos) se graba igual; "" la saca; un carácter que no se
       puede grabar da error claro. En la web el campo está bloqueado con candado "Pro"

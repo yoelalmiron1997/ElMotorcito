@@ -88,7 +88,7 @@ function opts() {
     if (d.tipo === "texto" && d.fuente) o.deco.fuente = d.fuente;
     if (d.medallon) o.deco.medallon = { diam: d.diam, holgura: d.holgura };
   }
-  // marca debajo de la base: la de Eden3D salvo para Pro / admin
+  // marca debajo de la base: la de El Motorcito salvo para Pro / admin
   if (state.marca !== null && state.auth?.perms.brand) o.marca = state.marca;
   if (state.cuna) o.cuna = { angulo: +$("cuna-ang").value };
   return o;
@@ -721,7 +721,7 @@ function marcaUi() {
   $("brand-apply").disabled = !can || !state.ready;
   $("brand-lock").hidden = can;
   $("brand-lock").title = "Cambiar la marca es parte del paquete Pro";
-  if (!can) $("brand").value = state.info?.marca || "Eden3D";
+  if (!can) $("brand").value = state.info?.marca || "El Motorcito";
 }
 
 async function aplicarMarca() {

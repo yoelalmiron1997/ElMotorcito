@@ -159,9 +159,10 @@ def design_params(cat, design, size="M", mode="screw_dish_sw", drain="leaf", qua
             p.update(extra)
     p["mode"] = mode
     p["quality"] = quality
-    p["brand"] = cat.get("brand", "Eden3D")
+    # lo grabado en la pieza es la marca (El Motorcito); el SKU conserva su prefijo (issue #73)
+    p["brand"] = cat.get("marca", "El Motorcito")
     p = scale_params(p, size)
-    p["model_id"] = sku(design["code"], size, mode, drain, p["brand"]) + override_tag(overrides)
+    p["model_id"] = sku(design["code"], size, mode, drain, cat.get("brand", "Eden3D")) + override_tag(overrides)
     if overrides:
         p["overrides"] = dict(overrides)
     p["design_code"] = design["code"]
@@ -190,8 +191,8 @@ def export_set(res, out_root, write_stl=True):
     """Escribe un SKU completo. Devuelve la lista de archivos."""
     p = res["params"]
     code = p.get("design_code", "DISENO")
-    brand = p.get("brand", "Eden3D") or "Eden3D"
-    folder = os.path.join(out_root, "%s-%s" % (brand, code))
+    brand = p.get("brand", "El Motorcito") or "El Motorcito"
+    folder = os.path.join(out_root, "%s-%s" % (p["model_id"].split("-", 1)[0], code))
     os.makedirs(folder, exist_ok=True)
     base = os.path.join(folder, p["model_id"])
     files = []

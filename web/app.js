@@ -95,7 +95,7 @@ function opts() {
     design: $("design").value, size: $("size").value, mode: $("mode").value,
     drain: $("drain").value, quality: $("hq").checked ? "normal" : "preview", overrides,
   };
-  // marca personalizada: sólo con permiso (Pro o admin); si no, la del motor (Eden3D)
+  // marca personalizada: sólo con permiso (Pro o admin); si no, la del motor (El Motorcito)
   if (state.brand !== null && state.auth?.perms.brand) o.brand = state.brand;
   if ($("patitas").value) {
     o.patitas = { tipo: $("patitas").value, pie: $("pies").value, eslabones: +$("eslabones").value,
@@ -462,7 +462,7 @@ function brandUi() {
   $("brand-lock").hidden = can;
   $("brand-lock").title = "Cambiar la marca es parte del paquete Pro";
   if (!can) {
-    $("brand").value = "Eden3D";
+    $("brand").value = "El Motorcito";
     if (!state.auth?.user && state.auth?.configured) $("brand-msg").textContent = "Con el paquete Pro grabás tu propio texto.";
   }
 }
@@ -488,7 +488,7 @@ onAuth((a) => {
   const before = state.auth;
   state.auth = a;
   brandUi();
-  // si perdió el permiso (salió de la cuenta) se vuelve a la marca de Eden3D
+  // si perdió el permiso (salió de la cuenta) se vuelve a la marca de El Motorcito
   if (state.brand !== null && !a.perms.brand) { state.brand = null; build(); }
   else if (before && before.role !== a.role && state.ready) build();
 });
