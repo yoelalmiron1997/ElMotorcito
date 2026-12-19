@@ -292,3 +292,49 @@ def test_el_instagram_de_el_motorcito_en_toda_la_web(browser, base_url):
         for f in archivos:
             if f.endswith((".html", ".js", ".css")):
                 assert "tecnobearr" not in open(os.path.join(raiz, f), encoding="utf-8").read().lower(), f
+
+
+def _en(page, ms):
+    page.evaluate("(t) => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = t; })", ms)
+    page.wait_for_timeout(80)
+
+
+def _cartel(page):
+    return page.evaluate("""() => [...document.querySelectorAll('[data-testid=sello-estado] > span')]
+        .filter((s) => getComputedStyle(s).visibility === 'visible').map((s) => s.textContent.trim()).join(' | ')""")
+
+
+def _fichas_visibles(page):
+    return page.evaluate("""() => [...document.querySelectorAll('.tb-ficha')].filter((g) => getComputedStyle(g).visibility === 'visible'
+        && g.getBoundingClientRect().width > 20).length""")
+
+
+@pytest.mark.spec("IDV-017")
+def test_el_sello_exporta_los_archivos(browser, base_url):
+    ctx, page = abrir(browser, base_url, 1360)
+    fichas = page.locator(".tb-ficha text").all_text_contents()
+    assert fichas == ["3MF", "STL", "PDF"]
+    assert estilo(page, ".tb-ficha--1", "animationName") == "tb-ficha-1"
+    _en(page, 3000)                                   # a mitad de la vuelta: generando, con porcentaje
+    txt = _cartel(page)
+    assert txt.startswith("Generando archivos"), txt
+    pct = int(page.evaluate("getComputedStyle(document.querySelector('[data-testid=sello-estado] i')).getPropertyValue('--tb-pct')"))
+    assert 1 <= pct <= 99, pct
+    assert _fichas_visibles(page) == 0
+    _en(page, 7900)                                   # cerró la vuelta: listo y salen las fichas
+    assert _cartel(page).startswith("¡Listo!"), _cartel(page)
+    assert _fichas_visibles(page) >= 2
+    for tema in ("light", "dark"):
+        poner_tema(page, tema)
+        r = page.evaluate(CONTRASTE, "[data-testid=sello-estado]")
+        assert r["min"] >= 4.5, (tema, r)
+    ctx.close()
+    ctx, page = abrir(browser, base_url, 390, reducido=True)
+    assert estilo(page, ".tb-ficha--1", "animationName") == "none"
+    assert _fichas_visibles(page) == 0
+    assert _cartel(page) == "¡Listo! · 3MF · STL · PDF"
+    d = page.evaluate("""() => { const c = document.querySelector('[data-testid=sello-estado]').getBoundingClientRect(),
+        p = document.querySelector('.tb-placa').getBoundingClientRect();
+        return [c.left >= p.left, c.right <= p.right, c.bottom <= p.bottom]; }""")
+    assert all(d), d
+    ctx.close()
