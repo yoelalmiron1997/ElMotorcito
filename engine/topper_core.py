@@ -1000,7 +1000,7 @@ def opciones_numero(opts):
 def _pieza(polys, grupos, mpoly, o, ext, nombres=("TOPPER", "LETRAS"), extra=()):
     """Lo común del topper y del número: grilla, contorno (sin tapar los huecos), marco,
     apoyos entre líneas, puentes, contornos suaves, palitos y las partes de color."""
-    res = 0.26 if o["calidad"] == "preview" else 0.16
+    res = 0.24 if o["calidad"] == "preview" else 0.16
     pad = o["contorno"] + CIERRE + MARCO_ANCHO + 3.0
     g = Grilla(ext[0] - pad, ext[1] - pad, ext[2] + pad, ext[3] + pad, res)
     T = g.llenar(polys)
@@ -1030,7 +1030,7 @@ def _pieza(polys, grupos, mpoly, o, ext, nombres=("TOPPER", "LETRAS"), extra=())
     apoyos = reforzar_lineas(S, g, lineas_m)
     puentes = unir(S, g)
     f = campo(S, g)
-    eps = 0.03 if o["calidad"] == "normal" else 0.06
+    eps = 0.03 if o["calidad"] == "normal" else 0.035
     lz = [_simplificar(_suave(P), eps) for P in lazos(f, g)]
     lz = [P for P in lz if abs(_area(P)) > 0.3]
     z1 = o["grosor"]
