@@ -558,7 +558,7 @@ montarCupo(HERRAMIENTA);
 window.addEventListener("error", (e) => state.errors.push(String(e.message)));
 setBusy(false);
 
-montarMakes("logo");                             // las fotos de la comunidad, abajo de todo
+montarMakes("logo");                             // makes y comentarios, debajo del visor
 // al entrar ya hay un llavero armado con el ejemplo, para probar los controles enseguida; el logo
 // propio lo reemplaza (si la persona subió uno antes de que termine, no se pisa)
 if (!state.imgs[0] && !state.imgs[1]) cargarEjemplo().then(() => {
