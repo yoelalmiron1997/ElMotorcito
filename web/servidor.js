@@ -79,7 +79,7 @@ export async function exportar(herramienta, kind, args, call) {
       for (const [k, v] of Object.entries(args.archivos || {})) if (v) archivos[k] = b64(v);
       r = await pedir("/descargar", { herramienta, formato: kind, opts: args.opts, pieza: args.pieza || null, archivos });
     }
-    modal.listo(r && r.name);
+    modal.listo(r && r.name, { medir: !(r && r.adelantado) });
     return r;
   } catch (e) {
     if (e && e.limite) {

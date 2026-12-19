@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { pantallaCarga } from "./cargando.js";
 import { tomarWorker } from "./motor-temprano.js";
+import { crearExportador } from "./exportador.js";
 import { montarCotizador } from "./cotizador.js";
 import { montarHistorial } from "./historial.js";
 import { botonesPremium } from "./premium.js";
@@ -24,6 +25,7 @@ window.__banda = state;
 
 // ------------------------------------------------------------------ worker
 const worker = tomarWorker("banda-worker.js");      // ya arrancó en el <head>
+const adelanto = crearExportador("banda-worker.js");    // el 3MF se arma en paralelo, ya listo al tocar
 pantallaCarga({ motor: "banda", worker, estado: state });
 let seq = 0;
 const pending = new Map();
@@ -196,6 +198,7 @@ async function build() {
       state.marco = marco;
       pintar();
       state.builtOpts = o;
+      adelanto.adelantar("3mf", o);
     }
     state.builds++;
     setStatus(r.summary.valid ? `Listo · ${r.summary.seconds} s` : (r.summary.errors || ["No se pudo armar el collar"])[0],
@@ -270,7 +273,7 @@ async function download(kind) {
   }
   setBusy(true, kind === "3mf" ? "Armando el 3MF…" : "Armando los STL…");
   try {
-    const r = await exportar("banda", kind, { opts: state.builtOpts || opts() }, call);
+    const r = await exportar("banda", kind, { opts: state.builtOpts || opts() }, (k, p) => adelanto.pedir(k, p, call));
     state.lastDownload = { name: r.name, bytes: r.data.byteLength };
     save(r.name, r.data, kind === "3mf" ? "model/3mf" : "application/zip");
     setStatus(`Descargado ${r.name}`, "ok");

@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 # © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
-"""Topper para tortas en la web (TOP-005, TOP-007, TOP-011, TOP-013..015)."""
+"""Topper para tortas en la web (TOP-005, TOP-007, TOP-011, TOP-013..015, EXP-003, EXP-005)."""
 import json
+import re
+import time
 
 import pytest
 
@@ -238,3 +240,51 @@ def test_modal_al_exportar(browser, base_url):
     assert nombre in pg.locator(T % "exportando-msg").inner_text()
     pg.wait_for_function("!document.querySelector('[data-testid=exportando]').open", timeout=5000)
     assert not pg.console_errors, pg.console_errors
+
+
+def _modelo(path):
+    import zipfile
+    with zipfile.ZipFile(path) as z:
+        x = z.read("3D/3dmodel.model").decode()
+    return re.sub(r'<metadata name="CreationDate">[^<]*</metadata>', "", x)
+
+
+@pytest.mark.spec("EXP-005")
+def test_3mf_adelantado(browser, base_url, tmp_path):
+    pg = abrir(browser, base_url)
+    pg.wait_for_function("window.__exportador && window.__exportador.info.hechos >= 1", timeout=READY_MS)
+    t0 = time.time()
+    with pg.expect_download(timeout=READY_MS) as dl:
+        pg.locator(T % "btn-3mf").click()
+    rapido = time.time() - t0
+    pg.wait_for_function("document.querySelector('[data-testid=exportando-pct]').textContent === '100 %'")
+    assert "¡Listo!" in pg.locator(T % "exportando-titulo").inner_text()
+    assert pg.evaluate("window.__exportador.info.usados") == 1
+    assert rapido < 1.5, rapido
+    adelantado = tmp_path / "a.3mf"
+    dl.value.save_as(adelantado)
+    # el mismo archivo que arma el motor de la página
+    normal = pg.evaluate("""async () => {
+      const w = new Worker('topper-worker.js'); let id = 0; const pend = {};
+      w.onmessage = (e) => pend[e.data.id] && pend[e.data.id](e.data);
+      const call = (type, o) => new Promise((r) => { const i = ++id; pend[i] = r; w.postMessage({ id: i, type, ...o }); });
+      await call('init', {});
+      const r = await call('3mf', { opts: window.__topper.builtOpts });
+      return Array.from(new Uint8Array(r.result.data));
+    }""")
+    (tmp_path / "b.3mf").write_bytes(bytes(normal))
+    assert _modelo(adelantado) == _modelo(tmp_path / "b.3mf")
+    assert not pg.console_errors, pg.console_errors
+
+
+@pytest.mark.spec("EXP-005")
+def test_3mf_adelantado_cambia_con_el_texto(browser, base_url):
+    pg = abrir(browser, base_url)
+    pg.wait_for_function("window.__exportador && window.__exportador.info.hechos >= 1", timeout=READY_MS)
+    n = pg.evaluate("window.__topper.builds")
+    pg.locator(T % "linea-3").fill("Sofi")
+    esperar(pg, n)
+    with pg.expect_download(timeout=READY_MS) as dl:
+        pg.locator(T % "btn-3mf").click()
+    assert "Sofi" in dl.value.suggested_filename or pg.evaluate("window.__exportador.info.usados") == 0
+    assert pg.evaluate("window.__exportador.info.usados") == 0     # lo viejo no sirve: se armó de nuevo

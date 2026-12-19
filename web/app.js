@@ -3,6 +3,7 @@ import { Viewer, LIGHTS, SCENES } from "./viewer.js";
 import { botonesPremium } from "./premium.js";
 import { pantallaCarga } from "./cargando.js";
 import { tomarWorker } from "./motor-temprano.js";
+import { crearExportador } from "./exportador.js";
 import { montarCotizador } from "./cotizador.js";
 import { montarHistorial } from "./historial.js";
 import { renderCare, renderCompat } from "./care.js";
@@ -36,6 +37,7 @@ window.__eden = state;
 // el worker lo arranca macetas.html apenas abre (así Pyodide baja mientras carga three.js);
 // los pasos que avisó antes de llegar acá se repiten para la pantalla de carga
 const worker = tomarWorker("worker.js");      // ya arrancó en el <head>
+const adelanto = crearExportador("worker.js");    // el 3MF se arma en paralelo, ya listo al tocar
 pantallaCarga({ motor: "macetas", worker, estado: state });   // la impresora imprimiendo mientras carga
 let seq = 0;
 const pending = new Map();
@@ -163,7 +165,7 @@ async function build(refit = false) {
     state.triangles = viewer.triangles;
     state.meshes = viewer.meshNames();
     state.builds++;
-    if (r.summary.valid) state.builtOpts = o;
+    if (r.summary.valid) { state.builtOpts = o; adelanto.adelantar("3mf", o); }
     setStatus(r.summary.valid ? `Listo · ${r.summary.seconds} s` : "El diseño no es válido con esta combinación", r.summary.valid ? "ok" : "err");
     lastKey = key;
   } catch (e) {
@@ -310,7 +312,7 @@ async function download(kind, part) {
   }
   setBusy(true, kind === "3mf" ? "Armando el 3MF (calidad de impresión)…" : "Armando el STL…");
   try {
-    const r = await exportar("macetas", kind, { opts: opts(), pieza: part }, call);
+    const r = await exportar("macetas", kind, { opts: opts(), pieza: part }, (k, p) => adelanto.pedir(k, p, call));
     state.lastDownload = { name: r.name, bytes: r.data.byteLength };
     save(r.name, r.data, kind === "3mf" ? "model/3mf" : "model/stl");
     setStatus(`Descargado ${r.name}`, "ok");
