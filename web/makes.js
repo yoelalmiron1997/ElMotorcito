@@ -524,9 +524,9 @@ export function montarMakes(herramienta, dentro = document.querySelector("main .
   }
   function pintarComs(yo = (snapshot().user || {}).id) {
     const solo = $("[data-testid=com-solo-makes]").checked, orden = $("[data-testid=com-orden]").value;
-    // los makes con texto o estrellas también son opiniones, con su foto
+    // los makes con texto también son opiniones, con su foto (en "Sólo makes", todos)
     let items = [...(solo ? [] : coms.map((c) => ({ tipo: "comentario", x: c }))),
-      ...lista.map((m, i) => ({ tipo: "make", x: m, i })).filter((o) => o.x.texto || o.x.estrellas || solo)];
+      ...lista.map((m, i) => ({ tipo: "make", x: m, i })).filter((o) => o.x.texto || solo)];
     const k = { nuevos: (o) => o.x.creado, votados: (o) => String(1e6 + (o.x.likes || 0) - (o.x.dislikes || 0)).padStart(8, "0") + o.x.creado,
       estrellas: (o) => String(o.x.estrellas || 0) + o.x.creado }[orden];
     items.sort((a, b) => k(b).localeCompare(k(a)));
