@@ -17,6 +17,10 @@ import zipfile
 import cotizador
 import llavero_web as lw
 import medalla_core as mc
+from eden_core import recordar
+
+# la misma pieza no se arma dos veces (3MF, cada STL, el número): ver eden_core.recordar
+mc.construir = recordar(mc.construir)
 
 VERSION = mc.VERSION
 LICENSE_NOTE = lw.LICENSE_NOTE

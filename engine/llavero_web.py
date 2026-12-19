@@ -19,6 +19,10 @@ import zipfile
 
 import cotizador
 import llavero_core as lc
+from eden_core import recordar
+
+# la misma pieza no se arma dos veces (3MF, cada STL, el número): ver eden_core.recordar
+lc.construir = recordar(lc.construir)
 
 VERSION = "1.0.0"
 LICENSE_NOTE = ("© El Motorcito — Yoel Almirón. Diseño protegido: uso personal y no comercial. "

@@ -681,7 +681,7 @@ def unir(M, g):
     hechas = {principal}
     for _ in range(n - 1):
         # distancia de cada celda a lo ya unido (EDT con la celda más cercana)
-        Mu = [bytearray(1 if L[j][i] in hechas else 0 for i in range(g.nx)) for j in range(g.ny)]
+        Mu = [bytearray(1 if k in hechas else 0 for k in Lj) for Lj in L]
         # primero cerca (los puentes casi siempre son cortos: la distancia sólo hasta el tope,
         # mucho más rápido); si no hay nada a esa distancia, la distancia entera. Da la misma
         # celda: la más cercana está adentro del tope si alguna lo está.
@@ -690,11 +690,15 @@ def unir(M, g):
             D = edt(Mu, g.nx, g.ny, 1, tope)
             lim = tope * tope if tope else None
             for j in range(g.ny):
-                Lj, Dj = L[j], D[j]
-                for i in range(g.nx):
-                    k = Lj[i]
-                    if k and k not in hechas and (lim is None or Dj[i] <= lim) and (mejor is None or Dj[i] < mejor[0]):
-                        mejor = (Dj[i], i, j, k)
+                # la primera celda (en orden de fila) con la menor distancia, como celda por celda
+                if lim is None:
+                    cand = [(d, i, k) for i, (k, d) in enumerate(zip(L[j], D[j])) if k and k not in hechas]
+                else:
+                    cand = [(d, i, k) for i, (k, d) in enumerate(zip(L[j], D[j])) if d <= lim and k and k not in hechas]
+                if cand:
+                    d, i, k = min(cand)
+                    if mejor is None or d < mejor[0]:
+                        mejor = (d, i, j, k)
             if mejor is not None:
                 break
         if mejor is None:
@@ -719,7 +723,7 @@ def unir(M, g):
         capsula(M, g, a, b, PUENTE)
         puentes += 1
         # piezas de más de 6 mm: un segundo apoyo, lejos del primero
-        celdas = [(ii, jj) for jj in range(g.ny) for ii in range(g.nx) if L[jj][ii] == k]
+        celdas = [(ii, jj) for jj in range(g.ny) for ii, kk in enumerate(L[jj]) if kk == k]
         ext = max(max(c[0] for c in celdas) - min(c[0] for c in celdas),
                   max(c[1] for c in celdas) - min(c[1] for c in celdas)) * g.res
         if ext >= 6.0:
@@ -943,26 +947,53 @@ def palito(x, y_arriba, largo, ancho, z0, z1, punta=12.0):
 # ===========================================================================
 def afuera(M, g):
     """1 en el fondo que llega al borde de la grilla (4 vecinos); el resto del fondo son
-    huecos encerrados por las letras."""
+    huecos encerrados por las letras. Por tramos vacíos de cada fila (unidos con los de la
+    fila de arriba que se tocan de costado): mismo resultado que rellenar celda por celda."""
     nx, ny = g.nx, g.ny
-    A = [bytearray(nx) for _ in range(ny)]
-    pila = []
-    for i in range(nx):
-        for j in (0, ny - 1):
-            if not M[j][i] and not A[j][i]:
-                A[j][i] = 1
-                pila.append((i, j))
+    tramos, por_fila = [], []
     for j in range(ny):
-        for i in (0, nx - 1):
-            if not M[j][i] and not A[j][i]:
-                A[j][i] = 1
-                pila.append((i, j))
-    while pila:
-        i, j = pila.pop()
-        for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
-            if 0 <= a < nx and 0 <= b < ny and not A[b][a] and not M[b][a]:
-                A[b][a] = 1
-                pila.append((a, b))
+        fila = M[j]
+        b = bytes(fila).translate(_UNO) if isinstance(fila, (bytes, bytearray)) else \
+            bytes(1 if x else 0 for x in fila)
+        estos = []
+        i = b.find(0)
+        while i >= 0:
+            e = b.find(1, i)
+            if e < 0:
+                e = nx
+            estos.append(len(tramos))
+            tramos.append((j, i, e))
+            i = b.find(0, e)
+        por_fila.append(estos)
+    padre = list(range(len(tramos)))
+
+    def raiz(t):
+        while padre[t] != t:
+            padre[t] = padre[padre[t]]
+            t = padre[t]
+        return t
+
+    for j in range(1, ny):
+        arriba, estos = por_fila[j - 1], por_fila[j]
+        k = 0
+        for t in estos:
+            _, i0, i1 = tramos[t]
+            while k < len(arriba) and tramos[arriba[k]][2] <= i0:
+                k += 1
+            m = k
+            while m < len(arriba) and tramos[arriba[m]][1] < i1:
+                a, c = raiz(arriba[m]), raiz(t)
+                if a != c:
+                    padre[c] = a
+                m += 1
+    borde = set()
+    for t, (j, i0, i1) in enumerate(tramos):
+        if j == 0 or j == ny - 1 or i0 == 0 or i1 == nx:
+            borde.add(raiz(t))
+    A = [bytearray(nx) for _ in range(ny)]
+    for t, (j, i0, i1) in enumerate(tramos):
+        if raiz(t) in borde:
+            A[j][i0:i1] = b"\x01" * (i1 - i0)
     return A
 
 

@@ -22,6 +22,9 @@ import time
 
 import eden_catalog as ec
 import eden_core as core
+
+# la misma pieza no se arma dos veces (3MF, cada STL): ver eden_core.recordar
+core.build_pot = core.recordar(core.build_pot)
 import eden_patitas
 import eden_plantas
 import cotizador
