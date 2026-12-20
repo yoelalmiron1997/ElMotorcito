@@ -111,21 +111,15 @@ def test_buscador_en_la_interfaz(browser, base_url):
 @pytest.mark.spec("WEB-019")
 def test_portada_dice_que_hacer(browser, base_url):
     ctx, pg = abrir(browser, base_url)
-    assert " ".join(pg.locator(T % "home-titulo").inner_text().split()) == "Creá en 3D sin saber diseñar."
-    assert "Subí tu logo o escribí un nombre." in pg.locator(".tb-lead").inner_text()
-    assert pg.locator(T % "cta-logo").inner_text().strip() == "Crear llavero con mi logo"
-    assert pg.locator(T % "cta-logo").get_attribute("href") == "logo.html"
-    assert pg.locator(T % "cta-productos").get_attribute("href") == "#productos"
-    assert pg.locator(T % "cta-ejemplo").get_attribute("href") == "logo.html?ejemplo=1"
-    assert pg.locator(T % "hero-nota").inner_text() == "Probá sin cuenta. Para descargar, ingresá gratis."
-    assert pg.locator(T % "uso-comercial").is_visible() and pg.locator(T % "planes-uso-comercial").count() == 1
-    menu = [x.strip() for x in pg.locator("#tb-menu > a:visible").all_inner_texts()]
-    assert menu[:4] == ["Productos", "Cómo funciona", "Planes", "Ayuda"], menu
-    for img in pg.locator(T % "muestra" + " img").all():
-        assert img.get_attribute("width") and img.get_attribute("height")
-    # enlaces viejos siguen llegando
-    for viejo in ("#herramientas", "#categorias", "#beneficios", "#contacto", "#planes"):
-        assert pg.locator(viejo).count() == 1, viejo
+    assert " ".join(pg.locator(T % "home-titulo").inner_text().split()) == "Catálogo de Generadores"
+    assert pg.locator(T % "cta-nuevo").get_attribute("href") == "logo.html"
+    assert pg.locator(T % "uso-comercial").is_visible()
+    assert pg.locator(T % "nav-explorar").is_visible()
+    assert pg.locator(T % "nav-colecciones").is_visible()
+    assert pg.locator(T % "nav-planes").is_visible()
+    assert pg.locator(T % "nav-ayuda").is_visible()
+    for ancla in ("#herramientas", "#categorias", "#productos", "#contacto"):
+        assert pg.locator(ancla).count() == 1, ancla
     # la portada no inicia el motor 3D
     assert pg.evaluate("() => !window.__edenViewer && !document.querySelector('canvas')")
     assert not pg.errores, pg.errores
@@ -135,7 +129,7 @@ def test_portada_dice_que_hacer(browser, base_url):
 @pytest.mark.spec("WEB-019")
 def test_crear_llavero_abre_el_editor_sin_pedir_cuenta(browser, base_url):
     ctx, pg = abrir(browser, base_url, rol="visitante")
-    pg.locator(T % "cta-logo").click()
+    pg.locator(T % "cta-nuevo").click()
     pg.wait_for_url("**/logo.html")
     pg.wait_for_function("window.__logo && window.__logo.builds >= 1", timeout=60_000)
     assert pg.evaluate("document.querySelectorAll('dialog[open]').length") == 0
@@ -182,4 +176,82 @@ def test_volver_del_editor_recupera_busqueda_filtro_y_posicion(browser, base_url
     assert visibles(pg) == ["llaveros"]
     assert abs(pg.evaluate("scrollY") - y) < 80
     assert pg.locator(T % "ir-llaveros").is_visible()
+    ctx.close()
+
+
+@pytest.mark.spec("WEB-033")
+def test_app_shell_responsive_impresora_recientes_y_calidad_solo_admin(browser, base_url):
+    for ancho, alto in ((390, 844), (768, 1024), (1366, 900)):
+        ctx, pg = abrir(browser, base_url, ancho=ancho, alto=alto, rol="usuario")
+        over = pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+        assert over <= 0, (ancho, over)
+        assert pg.locator(T % "shell-topbar").is_visible()
+        assert pg.locator(T % "btn-feedback").count() == 1
+        if ancho >= 768:
+            assert pg.locator(T % "shell-rail").is_visible()
+            assert not pg.locator(T % "shell-bottom").is_visible()
+            assert not pg.locator(T % "link-calidad").is_visible()
+        else:
+            assert not pg.locator(T % "shell-rail").is_visible()
+            assert pg.locator(T % "shell-bottom").is_visible()
+            assert pg.locator(T % "btn-menu").is_visible()
+        ctx.close()
+
+    # admin ve link-calidad; selector de impresora persiste en localStorage["tb-impresora"]
+    ctx, pg = abrir(browser, base_url, ancho=1366, alto=900, rol="admin")
+    assert pg.locator(T % "link-calidad").is_visible()
+    pg.select_option(T % "selector-impresora", "Bambu Lab A1 mini")
+    assert pg.evaluate("localStorage.getItem('tb-impresora')") == "Bambu Lab A1 mini"
+    pg.reload()
+    pg.wait_for_selector(T % "selector-impresora")
+    assert pg.locator(T % "selector-impresora").input_value() == "Bambu Lab A1 mini"
+    # recientes se actualizan al abrir tarjetas (hasta 3)
+    pg.evaluate("() => document.addEventListener('click', (e) => { if (e.target.closest('a[href]')) e.preventDefault(); }, true)")
+    for tid in ("ir-mate", "ir-macetas", "ir-topper", "ir-llaveros"):
+        pg.locator(T % tid).click()
+    rec = pg.evaluate("JSON.parse(localStorage.getItem('tb-recientes') || '[]')")
+    assert [x["id"] for x in rec] == ["llaveros", "topper", "macetas"]
+    assert pg.locator(T % "shell-recientes" + " [data-reciente-id]").count() == 3
+    ctx.close()
+
+
+@pytest.mark.spec("WEB-034")
+def test_explorar_ordenamiento_atajo_cmdk_y_miniaturas_16_9(browser, base_url):
+    ctx, pg = abrir(browser, base_url)
+    # ⌘K / Ctrl+K enfoca el buscador
+    pg.keyboard.press("Control+k")
+    assert pg.evaluate("document.activeElement.dataset.testid") == "buscar"
+    # ordenamiento A-Z y Z-A
+    pg.select_option(T % "orden-catalogo", "az")
+    az = visibles(pg)
+    pg.select_option(T % "orden-catalogo", "za")
+    za = visibles(pg)
+    assert az == list(reversed(za)) and az != za
+    # miniaturas 16:9 (aspect-video)
+    ratio = pg.evaluate("() => { const r = document.querySelector('[data-testid=foto-logo]').getBoundingClientRect(); return r.width / r.height; }")
+    assert abs(ratio - 16 / 9) < 0.08, ratio
+    assert not pg.errores, pg.errores
+    ctx.close()
+
+
+@pytest.mark.spec("WEB-035")
+@pytest.mark.spec("PLN-003")
+def test_modales_planes_y_ayuda_y_deep_links(browser, base_url):
+    ctx, pg = abrir(browser, base_url, rol="visitante")
+    btn_planes = pg.locator(T % "nav-planes")
+    btn_planes.click()
+    pg.wait_for_selector(T % "modal-planes" + "[open]")
+    assert pg.locator(T % "plan-gratis").is_visible()
+    assert pg.locator(T % "plan-premium").is_visible()
+    assert pg.locator(T % "planes-uso-comercial").is_visible()
+    pg.keyboard.press("Escape")
+    pg.wait_for_function("!document.querySelector('[data-testid=modal-planes]').open")
+    assert pg.evaluate("document.activeElement.dataset.testid") == "nav-planes"
+
+    pg.goto(base_url + "index.html#como-funciona")
+    pg.wait_for_selector(T % "modal-ayuda" + "[open]")
+    assert pg.locator(T % "faq").is_visible()
+    assert pg.locator(T % "cta-tutoriales").is_visible()
+    pg.keyboard.press("Escape")
+    pg.wait_for_function("!document.querySelector('[data-testid=modal-ayuda]').open")
     ctx.close()

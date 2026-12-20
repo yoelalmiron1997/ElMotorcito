@@ -20,232 +20,99 @@
   <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tailwind.css">
   <link rel="stylesheet" href="home.css">
 </head>
-<body class="home tb">
-  <svg class="tb-sprite" aria-hidden="true" focusable="false">
-    <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
-    <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol>
-    <symbol id="i-todas" viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></symbol>
-    <symbol id="i-cubo" viewBox="0 0 24 24"><path d="M12 2.8 20 7.3v9.4l-8 4.5-8-4.5V7.3z"/><path d="M4 7.3l8 4.5 8-4.5M12 11.8v9.4"/></symbol>
-    <symbol id="i-lapiz" viewBox="0 0 24 24"><path d="M15.2 4.8l4 4L8.6 19.4 3.8 20.2l.8-4.8z"/><path d="M13 7l4 4"/></symbol>
-    <symbol id="i-pieza" viewBox="0 0 24 24"><path d="M4 9h3.2a2.3 2.3 0 1 1 4.6 0H15v3.2a2.3 2.3 0 1 1 0 4.6V20H4z"/><path d="M15 9V4h5v5h-2.3"/></symbol>
-    <symbol id="i-planta" viewBox="0 0 24 24"><path d="M12 14c0-4.5-2.8-7.5-7-7.5 0 4.2 2.8 7.5 7 7.5zM12 14c0-3.6 2.4-6 6-6 0 3.6-2.4 6-6 6z"/><path d="M12 14v2.5M7 16.5h10l-1.4 4.5H8.4z"/></symbol>
-    <symbol id="i-engranaje" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.3M12 18.2v2.3M3.5 12h2.3M18.2 12h2.3M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/><circle cx="12" cy="12" r="6.2"/></symbol>
-    <symbol id="i-birrete" viewBox="0 0 24 24"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.3c1.4 1.5 3.4 2.2 5.5 2.2s4.1-.7 5.5-2.2v-4.3M21.5 9.5v5"/></symbol>
-    <symbol id="i-torta" viewBox="0 0 24 24"><path d="M4.5 20.5h15v-7h-15zM4.5 16.5c2.5 1.4 5 1.4 7.5 0s5-1.4 7.5 0M8 13.5V10M12 13.5V10M16 13.5V10"/><path d="M8 7.5v-.5M12 7.5v-.5M16 7.5v-.5"/></symbol>
-    <symbol id="i-pata" viewBox="0 0 24 24"><path d="M12 12.5c-3 0-5.5 3.2-5.5 5.4 0 1.9 1.6 2.6 3.3 2.1 1-.3 1.4-.6 2.2-.6s1.2.3 2.2.6c1.7.5 3.3-.2 3.3-2.1 0-2.2-2.5-5.4-5.5-5.4z"/><ellipse cx="5.5" cy="10.5" rx="1.7" ry="2.2"/><ellipse cx="9.2" cy="6.2" rx="1.8" ry="2.4"/><ellipse cx="14.8" cy="6.2" rx="1.8" ry="2.4"/><ellipse cx="18.5" cy="10.5" rx="1.7" ry="2.2"/></symbol>
-    <symbol id="i-copa" viewBox="0 0 24 24"><path d="M7 4h10v4.5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4c0 3 1.3 4.6 3.4 5M17 5.5h3c0 3-1.3 4.6-3.4 5M12 13.5v3.5M8.5 20.5h7l-.8-3.5h-5.4z"/></symbol>
-    <symbol id="i-destello" viewBox="0 0 24 24"><path d="M10 3.5c.6 4.2 2.3 5.9 6.5 6.5-4.2.6-5.9 2.3-6.5 6.5-.6-4.2-2.3-5.9-6.5-6.5 4.2-.6 5.9-2.3 6.5-6.5zM18 14.5c.3 2 1.1 2.7 3 3-1.9.3-2.7 1-3 3-.3-2-1.1-2.7-3-3 1.9-.3 2.7-1 3-3z"/></symbol>
-    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/></symbol>
-    <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></symbol>
-    <symbol id="i-gratis" viewBox="0 0 24 24"><path d="M3.5 12.5 11.5 4.5H20v8.5l-8 8z"/><circle cx="15.8" cy="8.2" r="1.5"/></symbol>
-    <symbol id="i-rayo" viewBox="0 0 24 24"><path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z"/></symbol>
-    <symbol id="i-capas" viewBox="0 0 24 24"><path d="M12 3.5 21 8l-9 4.5L3 8z"/><path d="M3 12l9 4.5 9-4.5M3 16l9 4.5 9-4.5"/></symbol>
-    <symbol id="i-comunidad" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.5 14.6c1.8.6 3 2.4 3.5 4.9"/></symbol>
-    <symbol id="i-youtube" viewBox="0 0 24 24"><path d="M21.2 8.2a2.6 2.6 0 0 0-1.8-1.9C17.8 5.9 12 5.9 12 5.9s-5.8 0-7.4.4a2.6 2.6 0 0 0-1.8 1.9C2.4 9.8 2.4 12 2.4 12s0 2.2.4 3.8a2.6 2.6 0 0 0 1.8 1.9c1.6.4 7.4.4 7.4.4s5.8 0 7.4-.4a2.6 2.6 0 0 0 1.8-1.9c.4-1.6.4-3.8.4-3.8s0-2.2-.4-3.8z"/><path d="M10 9.2v5.6l4.8-2.8z"/></symbol>
-    <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6"/></symbol>
-    <symbol id="i-subir" viewBox="0 0 24 24"><path d="M12 15.5V4M7 8.5 12 3.5l5 5M4.5 14.5v4.5h15v-4.5"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l4.5 4.5L19.5 6.5"/></symbol>
-    <symbol id="i-externo" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
-  </svg>
-
+<body class="home tb bg-canvas text-text">
   <a class="tb-saltar" href="#productos">Ir a los productos</a>
 
-  <header class="tb-nav" data-abierto="false">
-    <div class="tb-nav-in">
-      <a class="tb-marca" href="./" aria-label="El Motorcito, inicio">
-        <span class="tb-iso-caja"><span class="tb-iso marca-iso" aria-hidden="true" data-testid="logo-nav"></span></span>
-        <span class="tb-marca-txt">El Motorcito</span>
-      </a>
-      <nav class="tb-menu" id="tb-menu" aria-label="Principal">
-        <a href="#productos" data-testid="nav-productos">Productos</a>
-        <a href="#como-funciona" data-testid="nav-como">Cómo funciona</a>
-        <a href="#planes" data-testid="nav-planes">Planes</a>
-        <a href="#ayuda" data-testid="nav-ayuda">Ayuda</a>
-        <a href="calidad/" class="solo-admin" data-testid="link-calidad">Calidad</a>
-        <a class="tb-yt" href="https://www.youtube.com/@TecnoBearARG" target="_blank" rel="noopener noreferrer">
-          <svg class="tb-ico" aria-hidden="true"><use href="#i-youtube"/></svg>Tutoriales<span class="tb-sr"> en YouTube (abre en otra pestaña)</span></a>
-      </nav>
-      <div class="tb-cuenta">
-        <span id="account" class="account"></span>
-      </div>
-      <button type="button" class="tb-hamb" aria-expanded="false" aria-controls="tb-menu" data-testid="btn-menu">
-        <svg class="tb-ico" aria-hidden="true"><use href="#i-menu"/></svg><span class="tb-sr">Abrir menú</span>
-      </button>
+  <div class="shell-layout">
+    <aside id="shell-rail"></aside>
+    <div class="min-w-0 flex flex-col">
+      <header id="shell-topbar"></header>
+
+      <main id="contenido" class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-6 py-6 pb-24 md:pb-8">
+        <section class="tb-catalogo" id="productos" aria-labelledby="home-titulo">
+          <span id="herramientas" class="tb-ancla"></span><span id="categorias" class="tb-ancla"></span>
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+            <div>
+              <h1 id="home-titulo" data-testid="home-titulo" class="text-2xl md:text-3xl font-bold tracking-tight text-text m-0">Catálogo de Generadores</h1>
+              <p class="text-sm text-text-muted mt-1 mb-0">Elegí un producto, personalizalo en 3D desde el navegador y descargá el 3MF o STL listo para imprimir.</p>
+            </div>
+            <p class="tb-cuenta-res m-0" aria-live="polite" id="tb-n-txt-largo">
+              <output id="tb-n" data-testid="contador" class="font-mono font-semibold text-xl text-text tabular-nums">10</output>
+              <span id="tb-n-txt" class="text-sm text-text-muted">productos</span>
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div class="tb-filtros" role="group" aria-label="Filtrar por lo que querés hacer" id="tb-filtros" data-testid="filtros"></div>
+            <label class="inline-flex items-center gap-2 text-xs text-text-muted shrink-0">
+              <span>Ordenar:</span>
+              <select id="tb-orden" data-testid="orden-catalogo" aria-label="Ordenar catálogo"
+                class="min-h-[38px] px-2.5 rounded-md border border-border bg-input text-text text-xs font-medium focus-ring">
+                <option value="relevancia">Relevancia</option>
+                <option value="az">Nombre A–Z</option>
+                <option value="za">Nombre Z–A</option>
+                <option value="categoria">Categoría</option>
+              </select>
+            </label>
+          </div>
+
+          <ul class="tb-grilla grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 list-none p-0 m-0" id="tb-grilla" data-testid="grilla"></ul>
+
+          <div class="tb-fuera" id="tb-fuera" hidden data-testid="fuera-de-filtro">
+            <p id="tb-fuera-txt"></p>
+            <button type="button" class="tb-btn" id="tb-ver-todos" data-testid="ver-fuera-de-filtro">Ver en todos los productos</button>
+          </div>
+          <div class="tb-sugeridos" id="tb-sugeridos" hidden data-testid="sugerencias">
+            <h3 id="tb-sug-tit">Te puede servir</h3>
+            <ul class="tb-sug-lista" id="tb-sug-lista"></ul>
+          </div>
+          <div class="tb-vacio" id="tb-vacio" hidden data-testid="sin-resultados">
+            <p><strong>No encontramos productos con esa búsqueda.</strong> Probá con otra palabra, por ejemplo:</p>
+            <p class="tb-ejemplos" id="tb-ejemplos"></p>
+            <button type="button" class="tb-btn" id="tb-limpiar" data-testid="limpiar-busqueda">Limpiar búsqueda y filtros</button>
+          </div>
+        </section>
+
+        <section class="mt-8 p-4 rounded-lg border border-border bg-panel flex flex-wrap items-center justify-between gap-4" aria-label="Accesos rápidos">
+          <div class="flex flex-wrap items-center gap-3 text-sm">
+            <a href="colecciones.html" class="inline-flex items-center gap-2 min-h-[40px] px-3 py-2 rounded-md border border-border bg-input text-text font-semibold no-underline hover:border-primary-text hover:text-primary-text focus-ring" data-testid="tira-colecciones">
+              Mis Colecciones <span id="tb-col-resumen" class="font-mono text-xs text-text-muted tabular-nums" hidden></span>
+            </a>
+            <span class="text-xs text-text-muted">Uso personal · <a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" class="text-primary-text underline underline-offset-2 focus-ring rounded-sm" data-testid="uso-comercial">Consultar uso comercial<span class="tb-sr"> (abre Instagram en otra pestaña)</span></a> · <a href="licencia.html" class="text-primary-text underline underline-offset-2 focus-ring rounded-sm">Licencia</a></span>
+          </div>
+          <div class="solo-admin">
+            <a href="calidad/" class="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-md border border-border bg-input text-xs font-semibold text-primary-text no-underline hover:bg-hover focus-ring">Tablero de Calidad</a>
+          </div>
+        </section>
+      </main>
+
+      <footer class="tb-pie mt-auto border-t border-border bg-panel px-4 md:px-6 py-6 pb-24 md:pb-6" id="contacto">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-start justify-between gap-6">
+          <div class="grid gap-2 max-w-sm">
+            <a class="tb-marca inline-flex items-center gap-2.5 no-underline text-text focus-ring rounded-md" href="./" aria-label="El Motorcito, inicio">
+              <span class="tb-iso marca-iso" aria-hidden="true"></span>
+              <span class="tb-marca-txt font-bold text-base">El Motorcito</span>
+            </a>
+            <p class="text-xs text-text-muted m-0">Herramientas web gratis para diseñar, personalizar y crear proyectos de impresión 3D.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" data-abrir-modal="planes" class="min-h-[38px] px-3 py-2 rounded-md border border-border bg-input text-text font-medium cursor-pointer hover:border-primary-text focus-ring">Planes</button>
+            <button type="button" data-abrir-modal="ayuda" class="min-h-[38px] px-3 py-2 rounded-md border border-border bg-input text-text font-medium cursor-pointer hover:border-primary-text focus-ring">Ayuda</button>
+            <a href="licencia.html" class="inline-flex items-center min-h-[38px] px-3 py-2 rounded-md border border-border bg-input text-text font-medium no-underline hover:border-primary-text focus-ring">Licencia</a>
+          </div>
+          <div class="tb-redes flex flex-wrap gap-2" id="tb-redes" data-testid="redes"></div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-4 pt-4 border-t border-border text-xs text-text-muted">
+          <p class="m-0">© <span id="tb-anio">2026</span> El Motorcito — Yoel Almirón. Todos los derechos reservados. <a href="licencia.html" class="text-text underline">Licencia</a>.</p>
+        </div>
+      </footer>
     </div>
-  </header>
-
-  <main id="contenido">
-    <section class="tb-hero" id="inicio" aria-labelledby="home-titulo">
-      <div class="tb-hero-txt">
-        <h1 id="home-titulo" data-testid="home-titulo">Creá en 3D <span>sin saber diseñar.</span></h1>
-        <p class="tb-lead">Subí tu logo o escribí un nombre. Mirá cómo queda y descargá el archivo para imprimir en&nbsp;3D.</p>
-        <div class="tb-ctas">
-          <a class="tb-btn tb-btn-primario" href="logo.html" data-testid="cta-logo">
-            <svg class="tb-ico" aria-hidden="true"><use href="#i-subir"/></svg>Crear llavero con mi logo</a>
-          <a class="tb-btn tb-btn-link" href="#productos" data-testid="cta-productos">Ver productos<svg class="tb-ico tb-ico-abajo" aria-hidden="true"><use href="#i-flecha"/></svg></a>
-        </div>
-        <p class="tb-hero-nota" data-testid="hero-nota">Probá sin cuenta. Para descargar, ingresá gratis.</p>
-        <p class="tb-hero-nota tb-hero-uso" data-testid="hero-uso">Uso personal · <a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" data-testid="uso-comercial">Consultar uso comercial<span class="tb-sr"> (abre Instagram en otra pestaña)</span></a> · <a href="licencia.html">Licencia</a></p>
-      </div>
-      <figure class="tb-muestra" data-testid="muestra">
-        <div class="tb-muestra-plano">
-          <img src="assets/portada/logo-plano-200.webp" srcset="assets/portada/logo-plano-200.webp 200w, assets/portada/logo-plano-400.webp 400w"
-            sizes="(max-width: 760px) 26vw, 170px" width="200" height="200" alt="Logo plano de ejemplo: Costa Acuática, con un pulpo rojo" fetchpriority="high">
-          <span class="tb-muestra-tag">Tu logo</span>
-        </div>
-        <svg class="tb-muestra-flecha" viewBox="0 0 120 60" aria-hidden="true"><path d="M6 10c20 34 58 42 96 30"/><path d="M92 30l12 9-14 6"/></svg>
-        <div class="tb-muestra-pieza">
-          <img src="assets/portada/llavero-3d-480.webp" srcset="assets/portada/llavero-3d-480.webp 480w, assets/portada/llavero-3d-960.webp 960w"
-            sizes="(max-width: 760px) 62vw, 420px" width="480" height="435" alt="El mismo logo convertido en llavero 3D en relieve, armado con el generador" fetchpriority="high">
-          <span class="tb-muestra-tag tb-muestra-tag--pieza">Tu pieza en 3D</span>
-        </div>
-        <figcaption><a class="tb-btn tb-btn-link" href="logo.html?ejemplo=1" data-testid="cta-ejemplo"><svg class="tb-ico" aria-hidden="true"><use href="#i-play"/></svg>Probar ejemplo</a>
-          <span class="tb-muestra-pie">Vista del archivo generado. La argolla no viene en el archivo.</span></figcaption>
-      </figure>
-    </section>
-
-    <section class="tb-catalogo" id="productos" aria-labelledby="h-herr">
-      <span id="herramientas" class="tb-ancla"></span><span id="categorias" class="tb-ancla"></span>
-      <div class="tb-sec-cab">
-        <h2 id="h-herr">¿Qué querés crear?</h2>
-        <label class="tb-buscar">
-          <span class="tb-sr">Buscar productos</span>
-          <svg class="tb-ico" aria-hidden="true"><use href="#i-lupa"/></svg>
-          <input type="search" id="tb-q" placeholder="Buscar productos: llavero, maceta, topper…" autocomplete="off" data-testid="buscar" aria-describedby="tb-n-txt-largo">
-        </label>
-      </div>
-      <div class="tb-filtros" role="group" aria-label="Filtrar por lo que querés hacer" id="tb-filtros" data-testid="filtros"></div>
-      <p class="tb-cuenta-res" aria-live="polite" id="tb-n-txt-largo"><output id="tb-n" data-testid="contador">10</output> <span id="tb-n-txt">productos</span></p>
-      <ul class="tb-grilla" id="tb-grilla" data-testid="grilla"></ul>
-      <div class="tb-fuera" id="tb-fuera" hidden data-testid="fuera-de-filtro">
-        <p id="tb-fuera-txt"></p>
-        <button type="button" class="tb-btn" id="tb-ver-todos" data-testid="ver-fuera-de-filtro">Ver en todos los productos</button>
-      </div>
-      <div class="tb-sugeridos" id="tb-sugeridos" hidden data-testid="sugerencias">
-        <h3 id="tb-sug-tit">Te puede servir</h3>
-        <ul class="tb-sug-lista" id="tb-sug-lista"></ul>
-      </div>
-      <div class="tb-vacio" id="tb-vacio" hidden data-testid="sin-resultados">
-        <p><strong>No encontramos productos con esa búsqueda.</strong> Probá con otra palabra, por ejemplo:</p>
-        <p class="tb-ejemplos" id="tb-ejemplos"></p>
-        <button type="button" class="tb-btn" id="tb-limpiar" data-testid="limpiar-busqueda">Limpiar búsqueda y filtros</button>
-      </div>
-    </section>
-
-    <section class="tb-como" id="como-funciona" aria-labelledby="h-como">
-      <div class="tb-como-txt">
-        <h2 id="h-como">Cómo funciona</h2>
-        <ol class="tb-pasos">
-          <li><h3>Elegí qué crear</h3><p>Un llavero con tu logo, una maceta, un topper… Probá sin cuenta.</p></li>
-          <li><h3>Personalizalo</h3><p>Subí tu imagen o escribí el texto, elegí forma, tamaño y colores. Lo ves en 3D al instante, y todo se procesa en tu dispositivo.</p></li>
-          <li><h3>Descargá el archivo</h3><p>Bajás el 3MF o el STL para tu impresora 3D. Para descargar, ingresás gratis.</p></li>
-        </ol>
-        <a class="tb-btn" href="https://www.youtube.com/@TecnoBearARG/videos" target="_blank" rel="noopener noreferrer" data-testid="cta-tutoriales">
-          <svg class="tb-ico" aria-hidden="true"><use href="#i-play"/></svg>Ver tutoriales<span class="tb-sr"> en YouTube (abre en otra pestaña)</span></a>
-      </div>
-      <div class="tb-placa" aria-hidden="true">
-        <span class="tb-placa-esq tb-placa-esq--a"></span><span class="tb-placa-esq tb-placa-esq--b"></span>
-        <svg class="tb-dial" viewBox="0 0 400 400">
-          <defs><path id="tb-anillo" d="M200 200m-158 0a158 158 0 1 1 316 0a158 158 0 1 1-316 0"/></defs>
-          <circle class="tb-dial-borde" cx="200" cy="200" r="190"/>
-          <circle class="tb-dial-menor" cx="200" cy="200" r="182" pathLength="360"/>
-          <circle class="tb-dial-mayor" cx="200" cy="200" r="180" pathLength="360"/>
-          <circle class="tb-dial-borde" cx="200" cy="200" r="170"/>
-          <text class="tb-dial-txt"><textPath href="#tb-anillo" startOffset="0" textLength="985" lengthAdjust="spacing">EL MOTORCITO · EL MOTORCITO · EL MOTORCITO · EL MOTORCITO · EL MOTORCITO · EL MOTORCITO · EL MOTORCITO ·</textPath></text>
-          <circle class="tb-dial-borde tb-dial-fino" cx="200" cy="200" r="146"/>
-          <path class="tb-dial-cruz" d="M200 8v26M200 366v26M8 200h26M366 200h26"/>
-          <!-- la boquilla de una impresora 3D va trazando el anillo, como una pieza que se imprime -->
-          <path class="tb-dial-traza" data-testid="sello-traza" pathLength="360" d="M200 25a175 175 0 1 1 0 350a175 175 0 1 1 0-350"/>
-          <g class="tb-dial-boquilla" data-testid="sello-boquilla">
-            <rect class="tb-boq-cuerpo" x="189" y="-10" width="22" height="12" rx="2"/>
-            <rect class="tb-boq-bloque" x="183" y="2" width="34" height="13" rx="2.5"/>
-            <path class="tb-boq-punta" d="M191 15h18l-6 10h-6z"/>
-          </g>
-        </svg>
-        <span class="tb-iso tb-iso-hero marca-iso" aria-hidden="true" data-testid="logo-hero"></span>
-        <!-- opción D del dueño: el trazo es la barra de avance; al cerrar la vuelta el sello "exporta"
-             y salen volando las fichas de los archivos, por delante del logo -->
-        <svg class="tb-dial tb-dial-frente" viewBox="0 0 400 400" data-testid="sello-fichas">
-          <circle class="tb-dial-listo" data-testid="sello-listo" cx="200" cy="200" r="175"/>
-          <g class="tb-ficha tb-ficha--1"><rect x="-32" y="-16" width="64" height="32" rx="9"/><text x="0" y="6">3MF</text></g>
-          <g class="tb-ficha tb-ficha--2"><rect x="-32" y="-16" width="64" height="32" rx="9"/><text x="0" y="6">STL</text></g>
-          <g class="tb-ficha tb-ficha--3"><rect x="-32" y="-16" width="64" height="32" rx="9"/><text x="0" y="6">PDF</text></g>
-        </svg>
-        <span class="tb-placa-estado" data-testid="sello-estado"><span class="tb-est-gen">Generando archivos · <i></i></span><span class="tb-est-listo">¡Listo! · 3MF · STL · PDF</span></span>
-      </div>
-    </section>
-
-    <section class="tb-beneficios" id="beneficios" aria-labelledby="h-ben">
-      <h2 id="h-ben">Hechas para imprimir</h2>
-      <ul class="tb-ben">
-        <li><svg class="tb-ico" aria-hidden="true"><use href="#i-gratis"/></svg><h3>100% gratis</h3>
-          <p>Usás todas las herramientas sin pagar. Para bajar los archivos creás una cuenta gratis.</p></li>
-        <li><svg class="tb-ico" aria-hidden="true"><use href="#i-rayo"/></svg><h3>Simple y rápido</h3>
-          <p>Funciona desde el navegador, también en el celular. No hay nada que instalar.</p></li>
-        <li><svg class="tb-ico" aria-hidden="true"><use href="#i-capas"/></svg><h3>Listo para imprimir</h3>
-          <p>Archivos 3MF y STL con piezas cerradas y encastres con holgura, preparados para tu impresora.</p></li>
-        <li><svg class="tb-ico" aria-hidden="true"><use href="#i-comunidad"/></svg><h3>Para la comunidad</h3>
-          <p>Herramientas creadas por El Motorcito para la gente del canal.</p></li>
-      </ul>
-    </section>
-
-    <section class="tb-planes" id="planes" aria-labelledby="h-planes">
-      <div class="tb-sec-cab">
-        <h2 id="h-planes">Gratis o Premium</h2>
-        <p class="tb-planes-sub">Las herramientas son las mismas. Gratis bajás 5 archivos por día en cada una; Premium es para la gente de la comunidad que produce más.</p>
-      </div>
-      <div class="tb-planes-grilla">
-        <article class="tb-plan" data-testid="plan-gratis" aria-labelledby="h-plan-gratis">
-          <h3 id="h-plan-gratis">Gratis</h3>
-          <p class="tb-plan-txt">Para diseñar, ver en 3D y bajar tus archivos.</p>
-          <ul class="tb-plan-lista">
-            <li><svg class="tb-ico" aria-hidden="true"><use href="#i-check"/></svg>Todas las herramientas, con vista 3D, foto y vista capa por capa</li>
-            <li><svg class="tb-ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>5 descargas por día en cada herramienta</strong> (3MF o STL) con tu cuenta gratis; se renuevan a las 00:00</span></li>
-            <li class="tb-plan-no"><svg class="tb-ico" aria-hidden="true"><use href="#i-cerrar"/></svg>Sin colección: los diseños no se guardan en tu cuenta</li>
-            <li class="tb-plan-no"><svg class="tb-ico" aria-hidden="true"><use href="#i-cerrar"/></svg>Las piezas salen con la marca de agua</li>
-            <li class="tb-plan-no"><svg class="tb-ico" aria-hidden="true"><use href="#i-cerrar"/></svg>Sin render ni PDF con consideraciones para clientes</li>
-          </ul>
-          <a class="tb-btn" href="#herramientas" id="tb-plan-gratis-cta" data-testid="plan-gratis-cta">Empezar gratis<svg class="tb-ico" aria-hidden="true"><use href="#i-flecha"/></svg></a>
-        </article>
-        <article class="tb-plan tb-plan-premium" data-testid="plan-premium" aria-labelledby="h-plan-premium">
-          <h3 id="h-plan-premium">Premium <span class="tb-plan-tag">Comunidad</span></h3>
-          <p class="tb-plan-txt">Todo lo del plan gratis, y además:</p>
-          <ul class="tb-plan-lista">
-            <li><svg class="tb-ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Descargas sin límite</strong>: todos los archivos que necesites, todos los días, en todas las herramientas.</span></li>
-            <li><svg class="tb-ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Tu colección</strong>: guardás hasta 5 diseños por herramienta en tu cuenta (con su nombre y su foto) y los volvés a abrir cuando quieras.</span></li>
-            <li><svg class="tb-ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Sin marca de agua</strong>: sacás la marca de tus piezas o ponés la tuya.</span></li>
-            <li><svg class="tb-ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Render y PDF con consideraciones</strong>: en cada herramienta, la foto de tu pieza y un PDF con cómo imprimirla, para mandarle a tu cliente.</span></li>
-            <li><svg class="tb-ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Actualizaciones más directas</strong>: las novedades y mejoras de las herramientas te llegan primero.</span></li>
-          </ul>
-          <a class="tb-btn tb-btn-primario" href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" data-testid="plan-premium-cta">
-            Quiero Premium<svg class="tb-ico" aria-hidden="true"><use href="#i-flecha"/></svg><span class="tb-sr"> (abre Instagram en otra pestaña)</span></a>
-          <p class="tb-plan-nota">Escribinos por Instagram y te contamos cómo sumarte.</p>
-        </article>
-      </div>
-      <p class="tb-planes-uso" data-testid="planes-uso">Los dos planes son para <strong>uso personal</strong>: Premium no incluye permiso para vender piezas.
-        ¿Querés usarlo para tu negocio? <a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" data-testid="planes-uso-comercial">Consultar uso comercial<span class="tb-sr"> (abre Instagram en otra pestaña)</span></a> · <a href="licencia.html">Ver la licencia</a></p>
-    </section>
-
-    <section class="tb-ayuda" id="ayuda" aria-labelledby="h-ayuda">
-      <h2 id="h-ayuda">Ayuda</h2>
-      <div class="tb-faq" data-testid="faq">
-        <details><summary>¿Qué archivo me conviene descargar?</summary>
-          <p><strong>3MF</strong> si usás Bambu Studio u Orca: trae cada color como una parte, lista para asignar a tu AMS. <strong>STL</strong> si tu laminador no abre 3MF: sale un archivo por color. En los dos casos la impresión la preparás vos en el laminador.</p></details>
-        <details><summary>No tengo impresora 3D, ¿qué hago?</summary>
-          <p>Podés diseñar igual y llevar el archivo a un taller o a alguien con impresora 3D: pasale el 3MF o los STL. Antes de mandarlo, fijate que las <a href="licencia.html">condiciones de uso</a> permiten imprimirlo solo para uso personal.</p></details>
-        <details><summary>¿Puedo vender lo que imprimo?</summary>
-          <p>Las descargas son para uso personal. Para usarlas en tu negocio o vender piezas, <a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer">consultanos el uso comercial<span class="tb-sr"> (abre Instagram en otra pestaña)</span></a>.</p></details>
-        <details><summary>¿Mi logo se sube a algún lado?</summary>
-          <p>No. Las imágenes y los textos se procesan en tu dispositivo. Solo se guarda algo en tu cuenta si vos elegís guardarlo en tu colección.</p></details>
-        <details><summary>¿Cuántas descargas tengo?</summary>
-          <p>Con la cuenta gratis, <span data-limite>5</span> descargas por día en cada herramienta; con Premium, sin límite. Ver un diseño o abrir el resumen no gasta descargas.</p></details>
-      </div>
-      <p class="tb-ayuda-mas">¿Otra duda? Mirá los <a href="https://www.youtube.com/@TecnoBearARG/videos" target="_blank" rel="noopener noreferrer">tutoriales<span class="tb-sr"> (abre YouTube en otra pestaña)</span></a> o escribinos por las <a href="#contacto">redes</a>.</p>
-    </section>
-  </main>
+  </div>
+  <div id="shell-drawer"></div>
+  <nav id="shell-bottom" aria-label="Navegación móvil"></nav>
 
   <dialog class="modal" id="tool-modal" data-testid="popup-macetas" aria-labelledby="tm-title">
     <div class="modal-box wide">
@@ -445,35 +312,6 @@
       </div>
     </div>
   </dialog>
-
-
-  <footer class="tb-pie" id="contacto">
-    <div class="tb-pie-in">
-      <div class="tb-pie-marca">
-        <a class="tb-marca" href="./" aria-label="El Motorcito, inicio">
-          <span class="tb-iso-caja"><span class="tb-iso marca-iso" aria-hidden="true"></span></span>
-          <span class="tb-marca-txt">El Motorcito</span>
-        </a>
-        <p>Herramientas web gratis para diseñar, personalizar y crear proyectos de impresión 3D.</p>
-      </div>
-      <nav class="tb-pie-col" aria-label="Secciones">
-        <h2>Navegación</h2>
-        <a href="#inicio">Inicio</a><a href="#productos">Productos</a><a href="#como-funciona">Cómo funciona</a><a href="#planes">Planes</a><a href="#ayuda">Ayuda</a>
-      </nav>
-      <nav class="tb-pie-col" aria-label="Herramientas">
-        <h2>Herramientas</h2>
-        <div id="tb-pie-herr"></div>
-      </nav>
-      <div class="tb-pie-col">
-        <h2>Contacto</h2>
-        <p class="tb-pie-nota">Escribinos por las redes del canal.</p>
-        <div class="tb-redes" id="tb-redes" data-testid="redes"></div>
-      </div>
-    </div>
-    <div class="tb-pie-legal">
-      <p>© <span id="tb-anio">2026</span> El Motorcito — Yoel Almirón. Todos los derechos reservados. <a href="licencia.html">Licencia</a>.</p>
-    </div>
-  </footer>
 
   <script type="module" src="home.js"></script>
 </body>

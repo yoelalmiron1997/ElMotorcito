@@ -85,7 +85,7 @@ RECTAS = r"""() => {
   const out = new Set();
   for (const e of document.querySelectorAll('body *')) {
     if (e.closest('svg, [hidden], .tb-sr, option, canvas') || ['IMG', 'TR', 'TD', 'TH', 'THEAD', 'TBODY', 'TABLE', 'HR', 'SCRIPT', 'STYLE'].includes(e.tagName)) continue;
-    if (e.matches('input[type=range], progress, .marca-iso, .cara')) continue;
+    if (e.matches('input[type=range], progress, .marca-iso, .cara, .shell-rail, .shell-topbar, .shell-bottom, .shell-drawer aside, .tb-pie')) continue;
     const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
     if (r.width < 8 || r.height < 8 || !e.getClientRects().length || cs.visibility === 'hidden' || cs.display === 'none') continue;
     if (['TopLeft', 'TopRight', 'BottomLeft', 'BottomRight'].some((c) => parseFloat(cs['border' + c + 'Radius']) > 0)) continue;
@@ -152,26 +152,24 @@ def sin_recortes(page, donde, raiz="body"):
 
 @pytest.mark.spec("IDV-007")
 def test_portada_foco_entero_radios_y_nada_recortado(browser, base_url):
-    """Portada, sin sesión: el anillo de "Crear llavero con mi logo" y "Quiero Premium" y el del botón principal del
+    """Portada, sin sesión: el anillo de "Nuevo diseño", "Quiero Premium" y el botón principal del
     ingreso, en los dos temas; los radios de DESIGN.md; y el texto de cada botón, etiqueta, tarjeta y diálogo."""
     ctx, page, errores = abrir(browser, base_url, "index.html", "visitante")
     page.keyboard.press("Tab")                                           # el teclado activa :focus-visible
     for t in ("light", "dark"):
         tema(page, t)
-        for sel in ("[data-testid=cta-logo]", "[data-testid=plan-premium-cta]"):
-            info = anillo(page, sel, "index.html " + t)
-            assert info["radio"] == MD, (sel, "el botón principal de la portada tiene 8 px", info["radio"])
-            page.evaluate("document.activeElement.blur()")
+        info = anillo(page, "[data-testid=accion-logo]", "index.html " + t)
+        assert info["radio"] == MD, ("accion-logo", "el botón principal de la portada tiene 8 px", info["radio"])
+        page.evaluate("document.activeElement.blur()")
         anillo(page, ".tb-filtro", "index.html filtro " + t)                   # las píldoras del catálogo
         page.evaluate("document.activeElement.blur()")
         assert anillo(page, "a.tb-saltar", "index.html saltar al contenido " + t)["radio"] == MD
         page.evaluate("document.activeElement.blur()")
     sin_esquinas_rectas(page, "index.html")
-    # radios que calcula el navegador (la portada pone las tarjetas y la placa a 12 px, los controles a 8, los filtros en píldora)
-    r = page.evaluate(RADIOS, [".tb-card", ".tb-placa", ".tb-plan", ".tb-btn", ".tb-buscar input", ".tb-filtro", ".tb-card-accion", ".tb-red",
-                               ".tb .acc-btn", ".tb-plan-tag"])
-    esperado = {".tb-card": LG, ".tb-placa": LG, ".tb-plan": LG, ".tb-btn": MD, ".tb-buscar input": MD, ".tb-filtro": PILDORA,
-                ".tb-card-accion": MD, ".tb-red": MD, ".tb .acc-btn": MD, ".tb-plan-tag": 4}
+    r = page.evaluate(RADIOS, [".tb-card", ".tb-btn", "#tb-q", ".tb-filtro", ".tb-card-accion", ".tb-red",
+                               ".tb .acc-btn", "#tb-orden"])
+    esperado = {".tb-card": LG, ".tb-btn": MD, "#tb-q": MD, ".tb-filtro": PILDORA,
+                ".tb-card-accion": MD, ".tb-red": MD, ".tb .acc-btn": MD, "#tb-orden": MD}
     for sel, px in esperado.items():
         assert r[sel] and r[sel]["clip"] == "none", (sel, "tiene clip-path", r[sel])
         assert r[sel]["radio"] == "%dpx" % px and r[sel]["abajo"] == "%dpx" % px, (sel, r[sel], px)
@@ -180,6 +178,18 @@ def test_portada_foco_entero_radios_y_nada_recortado(browser, base_url):
         for t in ("light", "dark"):
             tema(page, t)
             sin_recortes(page, "index.html %d %s" % (ancho, t))
+    # modal-planes: radios y anillo de Quiero Premium
+    page.set_viewport_size({"width": 1360, "height": 900})
+    page.locator("[data-testid=nav-planes]").click()
+    page.wait_for_selector("[data-testid=modal-planes][open]")
+    page.keyboard.press("Tab")
+    for t in ("light", "dark"):
+        tema(page, t)
+        info = anillo(page, "[data-testid=plan-premium-cta]", "modal-planes " + t)
+        assert info["radio"] == MD, ("plan-premium-cta", info["radio"])
+        sin_recortes(page, "modal-planes " + t, "[data-testid=modal-planes]")
+    page.keyboard.press("Escape")
+    page.wait_for_function("() => !document.querySelector('dialog[open]')")
     # el diálogo de la herramienta (con su foto arriba, que sigue la curva) y el de ingreso (con su botón principal)
     page.locator(".tb-card-det").first.click()                          # "Ver detalles" abre el diálogo
     page.wait_for_selector("dialog[open]")

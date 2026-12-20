@@ -220,7 +220,7 @@ def test_cada_herramienta_directa_bajo_la_ruta_base(browser, base_pages, h):
 def test_crear_llavero_con_mi_logo_sin_ingresar(browser, base_url):
     """UX-01: la portada abre el editor sin pedir ingreso ni un diálogo de por medio."""
     ctx, pg, errores = pagina(browser, base_url, "", auth={"role": "visitante"})
-    pg.locator(T % "cta-logo").click()
+    pg.locator(T % "cta-nuevo").click()
     pg.wait_for_url("**/logo.html")
     pg.wait_for_function("window.__logo && window.__logo.builds >= 1", timeout=READY_MS)
     assert pg.locator("dialog[open]").count() == 0

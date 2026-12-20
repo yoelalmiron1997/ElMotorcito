@@ -127,15 +127,18 @@ specs:
   - id: IDV-008
     titulo: La portada usa la marca y no muestra el lema viejo
     descripcion: >
-      La portada usa los tokens y las tipografías de la marca en los dos temas y no muestra el lema viejo.
-      Lo implementa el PR 4 del diseño 044.
+      La portada (Explorar, App Shell) usa los tokens y las tipografías de la marca en los dos
+      temas y no muestra el lema viejo.
     criterio: >
       En la portada, por tema, fondo, texto, botón principal, acento y foco calculados coinciden con DESIGN.md, y
       la interfaz, los títulos y las cifras usan Plus Jakarta Sans y JetBrains Mono, sin mayúsculas forzadas. No
-      aparece el lema viejo ni en el texto ni en el anillo (que dice solo El Motorcito). A 1360 px la placa del
-      logo queda centrada junto al texto, sin hueco debajo; a 390 px va sobre el texto sin pisarlo y sin scroll
-      horizontal. Todo texto llega a 4,5:1 en reposo, con el mouse encima, apretado, en el menú del celular, en
-      el pop-up de herramienta y en el ingreso. Los CSS de web/ no definen ni usan alias con el nombre de la marca vieja (--tb-lima, --tb-lima-ink, --tb-acento, --lima, --green, --logo, --accent…): la portada usa --color-primary, --color-on-primary y --color-primary-text directo. Con movimiento reducido el logo no flota. En los diálogos, el botón principal deshabilitado se ve distinto del habilitado y también llega a 4,5:1.
+      aparece el lema viejo en el texto ni en los atributos. A 1360 px y 390 px el App Shell y el catálogo no
+      tienen solapamientos ni scroll horizontal. Todo texto llega a 4,5:1 en reposo, con el mouse encima,
+      apretado, en el drawer del celular, en el pop-up de herramienta, en el modal de planes y en el ingreso.
+      Los CSS de web/ no definen ni usan alias con el nombre de la marca vieja (--tb-lima, --tb-lima-ink,
+      --tb-acento, --lima, --green, --logo, --accent…): la portada usa --color-primary, --color-on-primary y
+      --color-primary-text directo. En los diálogos, el botón principal deshabilitado se ve distinto del
+      habilitado y también llega a 4,5:1.
     prioridad: alta
     nivel: web
     estado: activa
@@ -244,7 +247,7 @@ specs:
       el anillo con el nombre sigue igual.
     prioridad: media
     nivel: web
-    estado: activa
+    estado: obsoleta
   - id: IDV-016
     titulo: El Instagram de El Motorcito enlazado en toda la web
     descripcion: >
@@ -275,4 +278,4 @@ specs:
       la placa a 390 px y se lee (AA) en los dos temas.
     prioridad: media
     nivel: web
-    estado: activa
+    estado: obsoleta

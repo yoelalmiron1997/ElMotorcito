@@ -106,12 +106,12 @@ specs:
     nivel: web
     estado: activa
   - id: WEB-012
-    titulo: Home "Herramientas para crear en 3D"
+    titulo: Home "Catálogo de Generadores"
     descripcion: >
-      La portada presenta las herramientas de El Motorcito para la comunidad de YouTube;
+      La portada (Explorar) presenta los generadores de El Motorcito para la comunidad de YouTube;
       la tarjeta del generador de macetas abre su pop-up.
     criterio: >
-      La portada dice "Herramientas para crear en 3D" y tiene la tarjeta del generador de
+      La portada dice "Catálogo de Generadores" y tiene la tarjeta del generador de
       macetas con su imagen (render real de la maceta desarmada en el jardín); al entrar
       (también en el celular) no se abre ningún pop-up: el de cada herramienta aparece sólo
       al tocar su tarjeta, y "Abrir el generador" lleva a macetas.html.
@@ -219,20 +219,16 @@ specs:
     estado: activa
 
   - id: WEB-019
-    titulo: Portada que dice qué hacer
+    titulo: Portada Explorar directa y con acceso sin cuenta
     descripcion: >
-      La portada arranca con «Creá en 3D sin saber diseñar.», la bajada «Subí tu logo o escribí un
-      nombre. Mirá cómo queda y descargá el archivo para imprimir en 3D.» y tres acciones: «Crear
-      llavero con mi logo» (abre el editor en un toque, sin pedir cuenta), «Ver productos» (lleva al
-      catálogo) y «Probar ejemplo» (abre el llavero con el ejemplo). Aclara «Probá sin cuenta. Para
-      descargar, ingresá gratis.» y «Uso personal · Consultar uso comercial». A la derecha (arriba en
-      el celular) se ve el logo plano y la pieza 3D que arma el generador, con su espacio reservado.
-      El menú prioriza Productos, Cómo funciona, Planes y Ayuda (los enlaces viejos a #herramientas,
-      #categorias y #beneficios siguen llegando). La portada no inicia el motor 3D.
+      La portada entra directo al «Catálogo de Generadores» con acceso en un toque al «Llavero
+      desde tu logo» y a los 10 productos sin pedir cuenta, con la barra superior (cta-nuevo a
+      logo.html, buscador ⌘K), enlaces a Planes y Ayuda en modales, y manteniendo las anclas
+      #herramientas, #categorias, #productos y #contacto. La portada no inicia el motor 3D.
     criterio: >
-      Título, bajada, acciones y aclaraciones con esos textos y destinos; el menú tiene esos cuatro
-      enlaces; #herramientas lleva al catálogo; las imágenes de la muestra tienen ancho y alto; no se
-      crea ningún worker ni contexto WebGL en la portada; sin errores de consola.
+      Título «Catálogo de Generadores», acción «cta-nuevo» y tarjetas apuntando a cada generador
+      sin pedir cuenta; #herramientas, #categorias, #productos y #contacto presentes; no se crea
+      ningún worker ni contexto WebGL en la portada; sin errores de consola.
     prioridad: alta
     nivel: web
     estado: activa
@@ -438,7 +434,7 @@ specs:
       link-calidad lleva solo-admin y no hay doble btn-feedback.
     prioridad: alta
     nivel: web
-    estado: pendiente
+    estado: activa
 
   - id: WEB-034
     titulo: Explorar App-first con búsqueda, filtros y orden
@@ -454,7 +450,7 @@ specs:
       worker ni contexto WebGL en index.html.
     prioridad: alta
     nivel: web
-    estado: pendiente
+    estado: activa
 
   - id: WEB-035
     titulo: Planes y Ayuda accesibles desde modales y deep-links
@@ -469,7 +465,7 @@ specs:
       control disparador; PLN-003 e IDV-016 siguen cumpliéndose dentro de modal-planes.
     prioridad: media
     nivel: web
-    estado: pendiente
+    estado: activa
 
   - id: WEB-036
     titulo: Tailwind compilado en el build sin CDN y respetando tokens
