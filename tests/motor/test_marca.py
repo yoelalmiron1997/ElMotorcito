@@ -47,7 +47,7 @@ def test_la_web_rechaza_marcas_invalidas():
         eden_web.params({"design": "ROMBO", "size": "S", "brand": "Hola €"})
     p = eden_web.params({"design": "ROMBO", "size": "S", "brand": "  Tecno  Bear "})
     assert p["brand"] == "Tecno Bear"
-    assert eden_web.params({"design": "ROMBO", "size": "S"})["brand"] == "Eden3D"
+    assert eden_web.params({"design": "ROMBO", "size": "S"})["brand"] == "El Motorcito"
 
 
 def _build(code, texto, size="S", drain="leaf"):

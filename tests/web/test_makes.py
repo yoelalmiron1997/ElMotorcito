@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # © 2026 TecnoBear — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
-"""Makes de la comunidad en cada generador (MAK-001..003). La base está simulada con el modo de
+"""Makes y comentarios en cada generador (MAK-001..005). La base está simulada con el modo de
 prueba (window.__EDEN_AUTH_MOCK / __EDEN_MAKES_MOCK), que sigue las reglas de supabase/esquema.sql."""
 import base64
 import io
@@ -26,9 +26,10 @@ def foto_con_gps(ancho=3000, alto=2000):
     return buf.getvalue()
 
 
-def abrir(browser, base_url, mock, makes=(), pagina="medallas.html"):
+def abrir(browser, base_url, mock, makes=(), pagina="medallas.html", comentarios=()):
     ctx = browser.new_context(viewport={"width": 1280, "height": 900})
-    ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s; window.__EDEN_MAKES_MOCK = %s;" % (json.dumps(mock), json.dumps(list(makes))))
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s; window.__EDEN_MAKES_MOCK = %s; window.__EDEN_COMENTARIOS_MOCK = %s;"
+                        % (json.dumps(mock), json.dumps(list(makes)), json.dumps(list(comentarios))))
     pg = ctx.new_page()
     errores = []
     pg.on("pageerror", lambda e: errores.append(str(e)))
@@ -47,7 +48,7 @@ AJENAS = [{"herramienta": "medallas", "nombre": "Sofía Pérez", "foto": PIXEL, 
 def test_galeria_sin_cuenta_y_subir_pide_ingresar(browser, base_url):
     ctx, pg, errores = abrir(browser, base_url, {"role": "visitante"}, AJENAS)
     sec = pg.locator(T % "makes")
-    assert "Makes de la comunidad" in sec.text_content() and "las medallas" in sec.text_content()
+    assert "Makes y comentarios" in sec.text_content() and "las medallas" in sec.text_content()
     pg.wait_for_selector("[data-testid=make-1]")
     assert pg.locator(".make").count() == 2                       # sólo las de esta herramienta
     pg.locator(T % "make-0").click()
@@ -144,8 +145,10 @@ def test_ocultas_las_ve_el_admin_y_las_vuelve_a_mostrar(browser, base_url):
 def test_makes_en_cada_generador(browser, base_url, pagina):
     ctx, pg, errores = abrir(browser, base_url, {"role": "visitante"}, [], pagina)
     assert pg.locator(T % "makes-vacia").is_visible()
-    # va abajo, antes del pie de página
-    assert pg.evaluate("document.querySelector('[data-testid=makes]').nextElementSibling.matches('footer.foot')")
+    # va pegada al generador: dentro de la columna del visor, debajo del visor
+    assert pg.evaluate("""() => { const s = document.querySelector('[data-testid=makes]');
+      return s.parentElement.matches('main .column') && !!(s.compareDocumentPosition(document.querySelector('[data-testid=visor]'))
+        & Node.DOCUMENT_POSITION_PRECEDING); }""")
     assert not errores, errores
     ctx.close()
 
@@ -158,4 +161,89 @@ def test_sin_cuentas_no_aparece(browser, base_url):
     pg.goto(base_url + "chapita.html")
     pg.wait_for_function("window.__chapita && window.__chapita.builds >= 1", timeout=READY_MS)
     assert pg.locator(T % "makes").is_hidden()
+    ctx.close()
+
+
+# ----------------------------------------------------------------- MAK-005
+COMS = [{"herramienta": "medallas", "nombre": "Lucía", "texto": "Salieron perfectas en PLA seda", "estrellas": 5, "likes": 1},
+        {"herramienta": "medallas", "nombre": "Martín", "texto": "El texto de atrás quedó finito", "estrellas": 3, "likes": 4},
+        {"herramienta": "topper", "nombre": "De otra herramienta", "texto": "no va"}]
+CON_ESTRELLAS = [{"herramienta": "medallas", "nombre": "Sofía", "foto": PIXEL, "miniatura": PIXEL, "texto": "Para el club",
+                  "estrellas": 4, "likes": 2}]
+
+
+@pytest.mark.spec("MAK-005")
+def test_comentarios_sin_cuenta_piden_ingresar(browser, base_url):
+    ctx, pg, errores = abrir(browser, base_url, {"role": "visitante"}, CON_ESTRELLAS, comentarios=COMS)
+    pg.wait_for_selector("[data-testid=com-0]")
+    sec = pg.locator(T % "makes")
+    assert "(3)" in pg.locator(T % "makes-n").inner_text()            # 1 make + 2 comentarios de las medallas
+    assert "4,0" in pg.locator(T % "makes-promedio").inner_text() and "3 opiniones" in pg.locator(T % "makes-promedio").inner_text()
+    assert pg.locator(".com").count() == 3 and "no va" not in sec.inner_text()
+    assert "👍 2" in pg.locator(T % "make-0").inner_text()
+    pg.locator(T % "com-texto").fill("Hola")
+    pg.locator(T % "com-publicar").click()
+    pg.wait_for_selector("[data-testid=login][open]")
+    pg.keyboard.press("Escape")
+    pg.locator("[data-testid=com-0] [data-testid=voto-like]").click()
+    pg.wait_for_selector("[data-testid=login][open]")
+    assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("MAK-005")
+def test_comentar_votar_ordenar_y_filtrar(browser, base_url):
+    ctx, pg, errores = abrir(browser, base_url, {"role": "usuario"}, CON_ESTRELLAS, comentarios=COMS)
+    pg.wait_for_selector("[data-testid=com-0]")
+    # comentar con 4 estrellas: va primero, con sus estrellas, y el promedio se actualiza
+    pg.locator(T % "com-estrellas-4").click()
+    pg.locator(T % "com-texto").fill("Me encantó, la imprimí en dorado")
+    pg.locator(T % "com-publicar").click()
+    pg.wait_for_function("document.querySelectorAll('.com').length === 4")
+    primero = pg.locator(T % "com-0")
+    assert "dorado" in primero.inner_text() and primero.locator(".estrellas").get_attribute("aria-label") == "4 de 5 estrellas"
+    assert "4 opiniones" in pg.locator(T % "makes-promedio").inner_text()
+    assert primero.locator("[data-testid=voto-like]").is_disabled()   # lo propio no se vota
+    assert pg.locator(T % "com-texto").input_value() == ""
+    # 👍 a uno ajeno: suma y queda marcado; de nuevo lo saca; 👎 lo cambia
+    lucia = pg.locator(".com", has_text="Lucía")
+    like, dislike = lucia.locator("[data-testid=voto-like]"), lucia.locator("[data-testid=voto-dislike]")
+    like.click()
+    pg.wait_for_function("document.querySelector('.com[data-tipo=comentario] .voto.activo') !== null")
+    lucia = pg.locator(".com", has_text="Lucía")
+    assert lucia.locator("[data-testid=voto-like]").get_attribute("aria-pressed") == "true"
+    assert "2" in lucia.locator("[data-testid=voto-like]").inner_text()
+    lucia.locator("[data-testid=voto-dislike]").click()
+    pg.wait_for_function("""() => { const l = [...document.querySelectorAll('.com')].find((x) => x.innerText.includes('Lucía'));
+      return l.querySelector('[data-testid=voto-dislike]').getAttribute('aria-pressed') === 'true'; }""")
+    lucia = pg.locator(".com", has_text="Lucía")
+    assert "1" in lucia.locator("[data-testid=voto-like]").inner_text() and "1" in lucia.locator("[data-testid=voto-dislike]").inner_text()
+    lucia.locator("[data-testid=voto-dislike]").click()
+    pg.wait_for_function("""() => { const l = [...document.querySelectorAll('.com')].find((x) => x.innerText.includes('Lucía'));
+      return !l.querySelector('.voto.activo'); }""")
+    # 👍 al make en la vista grande
+    pg.locator(T % "make-0").click()
+    pg.locator("[data-testid=makes-ver] [data-testid=voto-like]").click()
+    pg.wait_for_function("document.querySelector('[data-testid=makes-ver] [data-testid=voto-like]').getAttribute('aria-pressed') === 'true'")
+    assert "3" in pg.locator("[data-testid=makes-ver] [data-testid=voto-like]").inner_text()
+    pg.keyboard.press("Escape")
+    # ordenar por más votados: Martín (4) primero; sólo makes: la foto
+    pg.locator(T % "com-orden").select_option("votados")
+    assert "Martín" in pg.locator(T % "com-0").inner_text()
+    pg.locator(T % "com-solo-makes").check()
+    assert pg.locator(".com").count() == 1 and pg.locator(".com .com-foto").count() == 1
+    assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("MAK-005")
+def test_mas_de_ocho_fotos_ver_mas(browser, base_url):
+    muchas = [{"herramienta": "medallas", "nombre": "N%d" % i, "foto": PIXEL, "miniatura": PIXEL} for i in range(11)]
+    ctx, pg, errores = abrir(browser, base_url, {"role": "visitante"}, muchas)
+    pg.wait_for_selector("[data-testid=make-7]")
+    assert pg.locator(".make").count() == 8 and pg.locator(T % "makes-mas").is_visible()
+    pg.locator(T % "makes-mas").click()
+    assert pg.locator(".make").count() == 11 and pg.locator(T % "makes-mas").is_hidden()
+    assert "(11 fotos)" in pg.locator(T % "makes-fotos-n").inner_text()
+    assert not errores, errores
     ctx.close()

@@ -163,6 +163,10 @@ jobs:
         run: |
           npm ci
           pip install -r requirements-dev.txt
+          # Algunas máquinas de GitHub traen el repositorio de paquetes de Microsoft con la firma vencida
+          # ("is no longer signed") y el apt-get update de Playwright corta la instalación de todo el shard.
+          # No usamos nada de ese repositorio: se saca antes de instalar.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
           python -m playwright install --with-deps chromium
 
       - name: Armar la web
@@ -282,6 +286,9 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+          # un nombre por intento: al relanzar los jobs fallidos, el intento nuevo sube su propio artefacto y
+          # deploy-pages ya no encuentra dos "github-pages" en la misma corrida
+          name: github-pages-${{ github.run_attempt }}
 
       - name: Resultado
         if: always() && (needs.cambios.result != 'success' || needs.motor.result != 'success' || needs.web.result != 'success' || steps.gate.outcome != 'success')
@@ -308,3 +315,5 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

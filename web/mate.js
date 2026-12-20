@@ -1,10 +1,13 @@
 // © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados.
 // "Mate con hueco": mate imperial para imprimir en 3D con el hueco exacto del inserto.
 import * as THREE from "three";
+import { montarMarcaRecibida, colorParecido } from "./marca-reuso.js";
 import { botonesPremium } from "./premium.js";
 import { exportar, pdfConsideracionesArchivo } from "./servidor.js";
 import { pantallaCarga } from "./cargando.js";
 import { tomarWorker } from "./motor-temprano.js";
+import { crearExportador } from "./exportador.js";
+import { galeria } from "./galeria.js";
 import { montarCotizador } from "./cotizador.js";
 import { montarHistorial } from "./historial.js";
 import { TransformControls } from "three/addons/controls/TransformControls.js";
@@ -27,9 +30,16 @@ window.__mate = state;
 
 // ------------------------------------------------------------------ worker
 const worker = tomarWorker("mate-worker.js");      // ya arrancó en el <head>
+const adelanto = crearExportador("mate-worker.js");    // el 3MF se arma en paralelo, ya listo al tocar
 pantallaCarga({ motor: "mate", worker, estado: state });   // la impresora imprimiendo mientras carga
 let seq = 0;
 const pending = new Map();
+// si el motor se cae (p. ej. el celular se quedó sin memoria), lo que estaba esperando falla
+// con un mensaje en vez de quedar esperando para siempre
+worker.onerror = () => {
+  for (const p of pending.values()) p.reject(new Error("El motor se detuvo (puede ser falta de memoria del equipo). Recargá la página y probá de nuevo."));
+  pending.clear();
+};
 worker.onmessage = (ev) => {
   const { id, ok, result, error } = ev.data;
   const p = pending.get(id);
@@ -79,7 +89,7 @@ function opts() {
     if (d.tipo === "texto" && d.fuente) o.deco.fuente = d.fuente;
     if (d.medallon) o.deco.medallon = { diam: d.diam, holgura: d.holgura };
   }
-  // marca debajo de la base: la de Eden3D salvo para Pro / admin
+  // marca debajo de la base: la de El Motorcito salvo para Pro / admin
   if (state.marca !== null && state.auth?.perms.brand) o.marca = state.marca;
   if (state.cuna) o.cuna = { angulo: +$("cuna-ang").value };
   return o;
@@ -156,7 +166,7 @@ async function build(refit = false) {
     state.triangles = viewer.triangles;
     state.meshes = viewer.meshNames();
     state.builds++;
-    if (r.summary.valid) state.builtOpts = o;
+    if (r.summary.valid) { state.builtOpts = o; adelanto.adelantar("3mf", o); }
     setStatus(r.summary.valid ? `Listo · ${r.summary.seconds} s` : (r.summary.errors || ["No se pudo armar el mate"])[0],
       r.summary.valid ? "ok" : "err");
   } catch (e) {
@@ -220,7 +230,7 @@ async function download(kind, pieza) {
   }
   setBusy(true, kind === "3mf" ? "Armando el 3MF (calidad de impresión)…" : "Armando el STL…");
   try {
-    const r = await exportar("mate", kind, { opts: state.builtOpts || opts(), pieza, archivos: state.archivos }, call);
+    const r = await exportar("mate", kind, { opts: state.builtOpts || opts(), pieza, archivos: state.archivos }, (k, p) => adelanto.pedir(k, p, call));
     state.lastDownload = { name: r.name, bytes: r.data.byteLength };
     save(r.name, r.data, kind === "3mf" ? "model/3mf" : "model/stl");
     setStatus(`Descargado ${r.name}`, "ok");
@@ -314,6 +324,7 @@ async function main() {
     const boot = await call("init");
     state.info = boot.info;
     fill($("tipo"), boot.info.tipos, (t) => t.id, (t) => t.nombre);
+    galeria($("tipo"), { carpeta: "mate", testid: "tipos-mate", etiqueta: "Modelos de mate" });
     fill($("inserto"), boot.info.insertos, (t) => t.id, (t) => t.nombre);
     $("engine-v").textContent = boot.info.motor;
     $("build-id").textContent = "web " + boot.version;
@@ -448,6 +459,7 @@ async function subirSvg(file) {
   }
   const buf = await file.arrayBuffer();
   state.archivos = { ...state.archivos, svg: buf.slice(0) };
+  adelanto.espejar("svg", { data: buf });       // el motor del 3MF adelantado también lo necesita
   await call("svg", { data: buf }, [buf]);
   state.deco.svg = file.name;
   $("deco-msg").textContent = "Proyectando " + file.name + "…";
@@ -710,7 +722,7 @@ function marcaUi() {
   $("brand-apply").disabled = !can || !state.ready;
   $("brand-lock").hidden = can;
   $("brand-lock").title = "Cambiar la marca es parte del paquete Pro";
-  if (!can) $("brand").value = state.info?.marca || "Eden3D";
+  if (!can) $("brand").value = state.info?.marca || "El Motorcito";
 }
 
 async function aplicarMarca() {
@@ -781,3 +793,9 @@ window.__historial = montarHistorial({
   ocupado: () => state.busy,
   viewer,
 });
+
+// «Usar mi marca en otro producto»: el texto en relieve y el color de la vista (la imagen no: pide SVG)
+montarMarcaRecibida("mate", { listo: () => state.ready, aplicar: {
+  texto: (t) => { $("deco-tipo").querySelector('[data-t="texto"]').click(); $("deco-txt").value = t; $("deco-aplicar").click(); },
+  color: (c) => { const s = $("color"), v = colorParecido(c, [...s.options].map((o) => o.value)); if (v) { s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); } },
+} });

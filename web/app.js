@@ -1,8 +1,11 @@
 // © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados.
 import { Viewer, LIGHTS, SCENES } from "./viewer.js";
+import { montarMarcaRecibida, colorParecido } from "./marca-reuso.js";
 import { botonesPremium } from "./premium.js";
 import { pantallaCarga } from "./cargando.js";
 import { tomarWorker } from "./motor-temprano.js";
+import { crearExportador } from "./exportador.js";
+import { galeria } from "./galeria.js";
 import { montarCotizador } from "./cotizador.js";
 import { montarHistorial } from "./historial.js";
 import { renderCare, renderCompat } from "./care.js";
@@ -36,9 +39,16 @@ window.__eden = state;
 // el worker lo arranca macetas.html apenas abre (así Pyodide baja mientras carga three.js);
 // los pasos que avisó antes de llegar acá se repiten para la pantalla de carga
 const worker = tomarWorker("worker.js");      // ya arrancó en el <head>
+const adelanto = crearExportador("worker.js");    // el 3MF se arma en paralelo, ya listo al tocar
 pantallaCarga({ motor: "macetas", worker, estado: state });   // la impresora imprimiendo mientras carga
 let seq = 0;
 const pending = new Map();
+// si el motor se cae (p. ej. el celular se quedó sin memoria), lo que estaba esperando falla
+// con un mensaje en vez de quedar esperando para siempre
+worker.onerror = () => {
+  for (const p of pending.values()) p.reject(new Error("El motor se detuvo (puede ser falta de memoria del equipo). Recargá la página y probá de nuevo."));
+  pending.clear();
+};
 worker.onmessage = (ev) => {
   const { id, ok, result, error } = ev.data;
   const p = pending.get(id);
@@ -86,7 +96,7 @@ function opts() {
     design: $("design").value, size: $("size").value, mode: $("mode").value,
     drain: $("drain").value, quality: $("hq").checked ? "normal" : "preview", overrides,
   };
-  // marca personalizada: sólo con permiso (Pro o admin); si no, la del motor (Eden3D)
+  // marca personalizada: sólo con permiso (Pro o admin); si no, la del motor (El Motorcito)
   if (state.brand !== null && state.auth?.perms.brand) o.brand = state.brand;
   if ($("patitas").value) {
     o.patitas = { tipo: $("patitas").value, pie: $("pies").value, eslabones: +$("eslabones").value,
@@ -163,7 +173,7 @@ async function build(refit = false) {
     state.triangles = viewer.triangles;
     state.meshes = viewer.meshNames();
     state.builds++;
-    if (r.summary.valid) state.builtOpts = o;
+    if (r.summary.valid) { state.builtOpts = o; adelanto.adelantar("3mf", o); }
     setStatus(r.summary.valid ? `Listo · ${r.summary.seconds} s` : "El diseño no es válido con esta combinación", r.summary.valid ? "ok" : "err");
     lastKey = key;
   } catch (e) {
@@ -310,7 +320,7 @@ async function download(kind, part) {
   }
   setBusy(true, kind === "3mf" ? "Armando el 3MF (calidad de impresión)…" : "Armando el STL…");
   try {
-    const r = await exportar("macetas", kind, { opts: opts(), pieza: part }, call);
+    const r = await exportar("macetas", kind, { opts: opts(), pieza: part }, (k, p) => adelanto.pedir(k, p, call));
     state.lastDownload = { name: r.name, bytes: r.data.byteLength };
     save(r.name, r.data, kind === "3mf" ? "model/3mf" : "model/stl");
     setStatus(`Descargado ${r.name}`, "ok");
@@ -365,6 +375,9 @@ async function main() {
     state.info = info;
     viewer.setPlantMaterials(info.materiales, info.decor_mats || []);
     fill($("design"), info.designs, (d) => d.code, (d) => `${d.code} · ${d.name}`);
+    // las 17 macetas con su foto, arriba del selector
+    galeria($("design"), { carpeta: "macetas", testid: "tipos-maceta", etiqueta: "Modelos de maceta",
+      nombre: (o) => o.text.split(" · ").slice(1).join(" · ").replace(/\s*\(.*\)$/, "") || o.text });
     fill($("size"), info.sizes, (s) => s, (s) => s);
     fill($("mode"), info.modes, (m) => m.code, (m) => m.label);
     fill($("drain"), info.drains, (d) => d.code, (d) => d.label);
@@ -450,7 +463,7 @@ function brandUi() {
   $("brand-lock").hidden = can;
   $("brand-lock").title = "Cambiar la marca es parte del paquete Pro";
   if (!can) {
-    $("brand").value = "Eden3D";
+    $("brand").value = "El Motorcito";
     if (!state.auth?.user && state.auth?.configured) $("brand-msg").textContent = "Con el paquete Pro grabás tu propio texto.";
   }
 }
@@ -476,7 +489,7 @@ onAuth((a) => {
   const before = state.auth;
   state.auth = a;
   brandUi();
-  // si perdió el permiso (salió de la cuenta) se vuelve a la marca de Eden3D
+  // si perdió el permiso (salió de la cuenta) se vuelve a la marca de El Motorcito
   if (state.brand !== null && !a.perms.brand) { state.brand = null; build(); }
   else if (before && before.role !== a.role && state.ready) build();
 });
@@ -670,3 +683,8 @@ window.__historial = montarHistorial({
   ocupado: () => state.busy,
   viewer,
 });
+
+// «Usar mi marca en otro producto»: el color de la vista de la maceta
+montarMarcaRecibida("macetas", { listo: () => state.ready, aplicar: {
+  color: (c) => { const s = $("color"), v = colorParecido(c, [...s.options].map((o) => o.value)); if (v) { s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); } },
+} });

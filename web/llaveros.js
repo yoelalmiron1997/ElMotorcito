@@ -2,9 +2,12 @@
 // "Llaveros con nombre": una lista de nombres (con su cantidad) y salen todos los
 // llaveros acomodados en las placas de la impresora. Letras en relieve (cambio de
 // filamento a mano) o al ras en la misma capa (AMS lite de la Bambu Lab A1 mini).
+import { leerNombres, escribirNombres, totales } from "./llaveros-lista.js";
+import { montarMarcaRecibida, colorParecido } from "./marca-reuso.js";
 import * as THREE from "three";
 import { pantallaCarga } from "./cargando.js";
 import { tomarWorker } from "./motor-temprano.js";
+import { crearExportador } from "./exportador.js";
 import { montarCotizador } from "./cotizador.js";
 import { montarHistorial } from "./historial.js";
 import { botonesPremium } from "./premium.js";
@@ -25,9 +28,16 @@ window.__llaveros = state;
 
 // ------------------------------------------------------------------ worker
 const worker = tomarWorker("llaveros-worker.js");      // ya arrancó en el <head>
+const adelanto = crearExportador("llaveros-worker.js");    // el 3MF se arma en paralelo, ya listo al tocar
 pantallaCarga({ motor: "llaveros", worker, estado: state });
 let seq = 0;
 const pending = new Map();
+// si el motor se cae (p. ej. el celular se quedó sin memoria), lo que estaba esperando falla
+// con un mensaje en vez de quedar esperando para siempre
+worker.onerror = () => {
+  for (const p of pending.values()) p.reject(new Error("El motor se detuvo (puede ser falta de memoria del equipo). Recargá la página y probá de nuevo."));
+  pending.clear();
+};
 worker.onmessage = (ev) => {
   const { id, ok, result, error } = ev.data;
   const p = pending.get(id);
@@ -155,6 +165,7 @@ function cambiarCantidad(k, delta) {
   const lista = state.cantidades || (state.cantidades = state.summary.nombres.map((n) => ({ ...n })));
   lista[k].cantidad = Math.max(1, Math.min(99, lista[k].cantidad + delta));
   $("nombres").value = lista.map((n) => n.cantidad > 1 ? `${n.nombre} x${n.cantidad}` : n.nombre).join("\n");
+  pintarLista();
   // se ve al instante; el motor recalcula un momento después (varios toques seguidos, un solo cálculo)
   const out = document.querySelector(`[data-testid=cant-${k}]`);
   if (out) out.textContent = lista[k].cantidad;
@@ -184,6 +195,7 @@ function showReport(s) {
   $("facts").innerHTML = facts.map(([k, v, t, c]) => `<div class="${c || ""}"><dt>${k}</dt><dd data-testid="${t}">${v}</dd></div>`).join("");
   $("placas").innerHTML = s.valid ? placasSvg(s) : "";
   $("disenos").innerHTML = s.valid ? disenosHtml(s) : "";
+  pintarLista();
   state.cantidades = null;
   $("warnings").innerHTML = [...(s.errors || []).map((e) => `<li class="err">${esc(e)}</li>`),
     ...(s.warnings || []).map((w) => `<li>${esc(w)}</li>`)].join("");
@@ -213,6 +225,7 @@ async function build() {
       const marco = r.summary.actual.nombre + "|" + o.alto + "|" + o.largo_max;
       if (state.modo === "llavero" && marco !== state.marco) { viewer.fit(); state.marco = marco; }
       state.builtOpts = o;
+      adelanto.adelantar("3mf", o);
     }
     state.builds++;
     setStatus(r.summary.valid ? `Listo · ${r.summary.seconds} s` : (r.summary.errors || ["No se pudo armar el llavero"])[0],
@@ -314,7 +327,7 @@ async function download(kind) {
   const n = state.summary.total;
   setBusy(true, kind === "3mf" ? `Armando ${n} llavero${n === 1 ? "" : "s"} para la impresora…` : "Armando los STL…");
   try {
-    const r = await exportar("llaveros", kind, { opts: state.builtOpts || opts() }, call);
+    const r = await exportar("llaveros", kind, { opts: state.builtOpts || opts() }, (k, p) => adelanto.pedir(k, p, call));
     state.lastDownload = { name: r.name, bytes: r.data.byteLength };
     save(r.name, r.data, r.name.endsWith(".zip") ? "application/zip" : (kind === "3mf" ? "model/3mf" : "model/stl"));
     setStatus(`Descargado ${r.name}`, "ok");
@@ -405,7 +418,51 @@ async function main() {
 }
 
 let tTexto = null;
-$("nombres").addEventListener("input", () => { state.cantidades = null; clearTimeout(tTexto); tTexto = setTimeout(build, 800); });
+$("nombres").addEventListener("input", () => { state.cantidades = null; pintarLista(); clearTimeout(tTexto); tTexto = setTimeout(build, 800); });
+
+// ---- la lista editable: cada nombre con su cantidad y el total, al instante (el motor recalcula después)
+function pintarLista() {
+  const lista = leerNombres($("nombres").value), t = totales(lista);
+  const ul = $("lista-nombres");
+  if (!ul.contains(document.activeElement)) {
+    ul.innerHTML = lista.map((n, k) => `<li><span class="ll-nombre">${esc(n.nombre)}</span>
+      <label class="ll-cant"><span class="visually-hidden">Cantidad de ${esc(n.nombre)}</span>
+      <input type="number" inputmode="numeric" min="1" max="99" value="${n.cantidad}" data-k="${k}" data-testid="cant-nombre-${k}"></label>
+      <button type="button" class="ll-quitar" data-k="${k}" data-testid="quitar-nombre-${k}" aria-label="Quitar ${esc(n.nombre)}">×</button></li>`).join("");
+  }
+  $("total-nombres").textContent = t.nombres
+    ? `${t.nombres} ${t.nombres === 1 ? "nombre" : "nombres"} · ${t.llaveros} ${t.llaveros === 1 ? "llavero" : "llaveros"}`
+    : "Todavía no hay nombres.";
+  state.lista = { ...t, items: lista };
+}
+function editarLista(fn) {
+  const lista = leerNombres($("nombres").value);
+  fn(lista);
+  $("nombres").value = escribirNombres(lista);
+  state.cantidades = null;
+  pintarLista();
+  clearTimeout(tTexto);
+  tTexto = setTimeout(build, 450);
+}
+$("lista-nombres").addEventListener("input", (e) => {
+  const inp = e.target.closest("input[data-k]");
+  if (!inp || inp.value === "") return;
+  const c = Math.max(1, Math.min(99, Math.round(+inp.value) || 1));
+  editarLista((l) => { if (l[+inp.dataset.k]) l[+inp.dataset.k].cantidad = c; });
+});
+$("lista-nombres").addEventListener("change", (e) => {        // al salir del campo, el número queda dentro del rango
+  const inp = e.target.closest("input[data-k]");
+  if (!inp) return;
+  const c = Math.max(1, Math.min(99, Math.round(+inp.value) || 1));
+  if (String(c) === inp.value) return;                       // ya se aplicó al escribir: no se redibuja la lista
+  inp.value = c;
+  editarLista((l) => { if (l[+inp.dataset.k]) l[+inp.dataset.k].cantidad = c; });
+});
+$("lista-nombres").addEventListener("click", (e) => {
+  const b = e.target.closest(".ll-quitar");
+  if (b) { const k = +b.dataset.k; $("lista-nombres").innerHTML = ""; editarLista((l) => l.splice(k, 1)); }
+});
+pintarLista();
 $("ver").addEventListener("change", () => build());
 for (const id of ["fuente", "colores", "impresora"]) $(id).addEventListener("change", () => { ui(); build(); });
 for (const k of Object.keys(SL)) {
@@ -464,3 +521,8 @@ window.__historial = montarHistorial({
   ocupado: () => state.busy,
   viewer,
 });
+
+// «Usar mi marca en otro producto»: el texto del llavero con logo, un nombre más de la lista
+montarMarcaRecibida("llaveros", { listo: () => state.ready, aplicar: {
+  texto: (t) => { const n = $("nombres"); n.value = (n.value.trim() ? n.value.trim() + "\n" : "") + t; n.dispatchEvent(new Event("input", { bubbles: true })); },
+} });

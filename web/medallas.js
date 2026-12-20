@@ -5,6 +5,8 @@
 import * as THREE from "three";
 import { pantallaCarga } from "./cargando.js";
 import { tomarWorker } from "./motor-temprano.js";
+import { crearExportador } from "./exportador.js";
+import { galeria } from "./galeria.js";
 import { montarCotizador } from "./cotizador.js";
 import { montarHistorial } from "./historial.js";
 import { botonesPremium } from "./premium.js";
@@ -25,9 +27,16 @@ window.__medallas = state;
 
 // ------------------------------------------------------------------ worker
 const worker = tomarWorker("medallas-worker.js");      // ya arrancó en el <head>
+const adelanto = crearExportador("medallas-worker.js");    // el 3MF se arma en paralelo, ya listo al tocar
 pantallaCarga({ motor: "medallas", worker, estado: state });
 let seq = 0;
 const pending = new Map();
+// si el motor se cae (p. ej. el celular se quedó sin memoria), lo que estaba esperando falla
+// con un mensaje en vez de quedar esperando para siempre
+worker.onerror = () => {
+  for (const p of pending.values()) p.reject(new Error("El motor se detuvo (puede ser falta de memoria del equipo). Recargá la página y probá de nuevo."));
+  pending.clear();
+};
 worker.onmessage = (ev) => {
   const { id, ok, result, error } = ev.data;
   const p = pending.get(id);
@@ -218,6 +227,7 @@ async function build() {
       const marco = o.diametro + "|" + o.cinta;
       if (state.modo === "medalla" && marco !== state.marco) { viewer.fit(); state.marco = marco; }
       state.builtOpts = o;
+      adelanto.adelantar("3mf", o);
     }
     state.builds++;
     setStatus(r.summary.valid ? `Listo · ${r.summary.seconds} s` : (r.summary.errors || ["No se pudo armar la medalla"])[0],
@@ -319,7 +329,7 @@ async function download(kind) {
   const n = state.summary.total;
   setBusy(true, kind === "3mf" ? `Armando ${n} medalla${n === 1 ? "" : "s"} para la impresora…` : "Armando los STL…");
   try {
-    const r = await exportar("medallas", kind, { opts: state.builtOpts || opts() }, call);
+    const r = await exportar("medallas", kind, { opts: state.builtOpts || opts() }, (k, p) => adelanto.pedir(k, p, call));
     state.lastDownload = { name: r.name, bytes: r.data.byteLength };
     save(r.name, r.data, r.name.endsWith(".zip") ? "application/zip" : (kind === "3mf" ? "model/3mf" : "model/stl"));
     setStatus(`Descargado ${r.name}`, "ok");
@@ -404,6 +414,8 @@ async function main() {
     $("impresora").value = I.defecto.impresora;
     $("modelo").innerHTML = opcion(I.modelos);
     $("modelo").value = I.defecto.modelo;
+    galeria($("modelo"), { carpeta: "medallas", testid: "tipos-medalla", etiqueta: "Modelos de medalla",
+      nombre: (o) => o.text.replace(/\s*\(.*\)$/, "").replace(/ o texto al centro$/, "").replace(/ \+ texto$/, "").replace(/ de fútbol$/, "") });
     for (const d of I.densidades || []) DENSIDAD[d.id] = d.nombre;
     for (const id of ["fuente", "colores", "impresora", "modelo"]) $(id).disabled = false;
     ui();

@@ -65,3 +65,83 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+  - id: LOG-006
+    titulo: Forma "Contorno del dibujo" (sin círculo)
+    descripcion: >
+      Además del disco, el llavero puede seguir el borde del dibujo: la silueta es todo lo que no
+      es el fondo que toca el borde de la imagen (los blancos de adentro de las letras quedan), con
+      un borde oscuro opcional alrededor. El agujero puede ser el que ya trae el dibujo (un círculo
+      del color de fondo, encerrado y pegado al borde de arriba, como la argolla de un sticker), una
+      argolla agregada arriba del dibujo, o ninguno. Un frente que no es redondo arranca en esta forma.
+    criterio: >
+      Con un sticker apaisado con argolla dibujada, la página elige "Contorno del dibujo" y usa el
+      agujero del dibujo; la pieza respeta la proporción del dibujo (±6 %) y el lado más largo es el
+      pedido (±1 mm); con "Una argolla arriba" la pieza crece hacia arriba y el agujero tiene el
+      diámetro elegido; sin agujero, el núcleo no tiene huecos; todas las partes son mallas
+      cerradas, los colores cubren el núcleo (±0,5 %) y el 3MF se llama ..._contorno.3mf. El
+      ejemplo redondo sigue arrancando en "Círculo".
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: LOG-007
+    titulo: Un dibujo que no es redondo entra en el círculo sin deformarse
+    descripcion: >
+      El dibujo se recorta por lo que no es fondo y se lleva a un cuadrado con la misma escala en
+      x y en y (antes se estiraba y un dibujo apaisado salía deformado y con el borde comido). Si
+      el dibujo no tiene un aro oscuro que toque el círculo en casi todo el contorno, en la forma
+      "Círculo" se encaja entero adentro del disco, sobre el color de fondo de la imagen. Los grises
+      del borde suavizado (mezcla de dos colores, poco uso) y los colores repetidos no cuentan
+      como filamentos.
+    criterio: >
+      Con el mismo sticker apaisado en "Círculo": el dibujo conserva su proporción (±6 %), entra
+      entero en el disco y no toca el aro; un dibujo en blanco y negro con antialias sale con 2
+      filamentos aunque se pidan 4; las partes son mallas cerradas.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: LOG-008
+    titulo: "Mi AMS: cada color del dibujo en su ranura, igual en el slicer"
+    descripcion: >
+      La persona carga una vez qué bobina tiene en cada ranura del AMS (A1 a A4, de la lista de
+      PLA Basic o un color propio) y queda guardado en el navegador. Cada color del dibujo se
+      asigna solo a la ranura más parecida, sin repetir, y se puede cambiar. La vista se pinta con
+      el color de la bobina y el 3MF pone cada parte en el filamento con el número de su ranura (A1 =
+      filamento 1…): al sincronizar el AMS en Bambu Studio u Orca, con "Sobrescribir" o con
+      "Cartografía", cada parte cae en su bobina. El 3MF trae un solo llavero.
+    criterio: >
+      Con el ejemplo y el AMS por defecto (blanco, negro, rojo, cian) cada color va a una ranura
+      distinta y el núcleo (negro) es el filamento 2; al pasar el fondo a A3 y poner Amarillo en A3,
+      la vista usa ese color, el 3MF pone esa parte en el extrusor 3 y el STL se llama ..._A3.stl;
+      el AMS elegido sigue al recargar la página; dos colores en la misma ranura dan un aviso; el
+      3MF tiene un solo objeto en la placa.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: LOG-009
+    titulo: Al entrar al generador ya hay un llavero de ejemplo armado
+    descripcion: >
+      Al abrir el Llavero desde tu logo se carga solo el ejemplo (frente y dorso) y se arma el llavero, así se
+      ven la vista 3D, las caras y el reporte, y se pueden probar los controles antes de subir nada. El estado
+      avisa que es el ejemplo. Subir un logo propio lo reemplaza; el botón "Probar con el ejemplo" lo vuelve a cargar.
+    criterio: >
+      Sin tocar nada, la página arma el llavero del ejemplo (60 mm, plano, 4 filamentos), con las dos imágenes en
+      los recuadros, el aviso de que es el ejemplo y las partes en la vista 3D; mover el diámetro lo rearma; al
+      subir un dibujo propio se reemplaza.
+    prioridad: media
+    nivel: web
+    estado: activa
+  - id: LOG-010
+    titulo: Letras chicas con sus huecos y sin halos de color
+    descripcion: >
+      El procesador trabaja a 1000 px y la vista y el archivo a 0,12 y 0,08 mm. Solo se sacan los píxeles
+      sueltos, sin un filtro de moda que cierre los huecos de 1 o 2 píxeles. La mancha mínima de color es
+      de 0,12 mm² (antes 0,6 mm², que se comía la panza de las "A" chicas). Lo que sí se limpia son las
+      astillas (zonas de 1 o 2 celdas de ancho sin cuerpo) y los "colores" que en toda la imagen no tienen
+      cuerpo, como el halo oscuro que deja un JPG alrededor de un color.
+    criterio: >
+      En el ejemplo, la cara del frente del archivo conserva los 4 huecos del fondo de "SANTA TERESITA" (las
+      "A" y la "R"), cada uno de 0,15 mm² o más; un corazón rojo sobre blanco guardado como JPG sale con 2
+      colores; las mallas siguen cerradas y los colores cubren el núcleo.
+    prioridad: alta
+    nivel: web
+    estado: activa

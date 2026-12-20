@@ -38,21 +38,65 @@
     </nav>
   </header>
 
-  <main class="layout">
+  <main class="layout lg-editor" data-paso="1">
+    <nav class="lg-cabecera" aria-label="Pasos del llavero">
+      <a class="lg-volver" href="./#productos" data-testid="volver-productos">← Productos</a>
+      <ol class="lg-pasos" id="pasos" data-testid="pasos">
+        <li><button type="button" data-ir="1" data-testid="paso-logo" aria-current="step"><span class="lg-n">1</span>Tu logo</button></li>
+        <li><button type="button" data-ir="2" data-testid="paso-personaliza"><span class="lg-n">2</span>Personalizá</button></li>
+        <li><button type="button" data-ir="3" data-testid="paso-descarga"><span class="lg-n">3</span>Descargá</button></li>
+      </ol>
+    </nav>
+
+    <div class="column">
+    <section class="stage" aria-label="Vista del llavero">
+      <div class="lg-vistas" role="tablist" aria-label="Qué cara ver" data-testid="vistas">
+        <button type="button" role="tab" data-vista="frente" data-testid="ver-frente" aria-selected="false">Frente</button>
+        <button type="button" role="tab" data-vista="dorso" data-testid="ver-dorso" aria-selected="false">Dorso</button>
+        <button type="button" role="tab" data-vista="3d" data-testid="ver-3d" aria-selected="true">3D</button>
+      </div>
+      <span class="lg-ejemplo-tag" id="tag-ejemplo" data-testid="marca-ejemplo" hidden>Ejemplo</span>
+      <div id="viewer" class="viewer" data-testid="visor"></div>
+      <div class="lg-plano" id="plano" data-testid="vista-2d" hidden><canvas id="cv-plano" width="720" height="720" aria-label="Vista 2D de la cara elegida" role="img"></canvas>
+        <p class="lg-plano-cara" id="plano-cara">Frente</p></div>
+      <div class="lg-visor-acc">
+        <button type="button" id="deshacer" data-testid="deshacer" disabled>↶ Deshacer</button>
+        <div class="lg-medida" id="medida" data-testid="medida" aria-live="polite"></div>
+        <button type="button" id="zoom-menos" data-testid="zoom-menos" aria-label="Alejar">−</button>
+        <button type="button" id="zoom-mas" data-testid="zoom-mas" aria-label="Acercar">+</button>
+        <button type="button" id="vista-reset" data-testid="vista-restablecer">Restablecer vista</button>
+      </div>
+      <div class="busy" id="busy" hidden><span class="spinner"></span><span id="busy-text">Calculando…</span></div>
+      <p class="lg-privado">🔒 Tu imagen se procesa en este dispositivo: no se sube a ningún lado.</p>
+    </section>
+    </div>
+
     <section class="panel" aria-label="Configuración">
       <div class="status" data-testid="estado" role="status" aria-live="polite">Subí el logo del frente o probá con el ejemplo.</div>
 
-      <fieldset class="sec" data-sec="imagenes">
-        <legend>Imágenes</legend>
-        <div class="lg-drops">
-          <label class="lg-drop" id="drop0" data-testid="drop-frente"><span class="lg-tag">Frente</span><span class="lg-ph">Tocá o arrastrá el logo</span>
+      <!-- 1 · Tu logo -->
+      <div class="lg-paso" data-paso-panel="1" data-testid="panel-logo">
+        <h2 class="lg-h">1. Tu logo</h2>
+        <fieldset class="sec lg-subir" data-sec="imagenes">
+          <legend class="tb-sr">Imagen del frente</legend>
+          <div class="lg-drops lg-drops-1">
+            <label class="lg-drop" id="drop0" data-testid="drop-frente"><span class="lg-tag">Frente</span><span class="lg-ph">Tocá o arrastrá el logo</span>
             <input type="file" accept="image/png,image/jpeg,image/webp" id="file0" data-testid="inp-frente"></label>
-          <label class="lg-drop" id="drop1" data-testid="drop-dorso"><span class="lg-tag">Dorso</span><span class="lg-ph">Opcional: Instagram, WhatsApp, web…</span>
-            <input type="file" accept="image/png,image/jpeg,image/webp" id="file1" data-testid="inp-dorso"></label>
-        </div>
-        <button type="button" id="ejemplo" data-testid="btn-ejemplo">Probar con el ejemplo</button>
-        <p class="hint small">Logos redondos con aro oscuro, tipo sticker, de hasta 4 colores planos. El aro se rehace fino y el dorso se espeja solo para que se lea al dar vuelta el llavero.</p>
-        <details class="lg-ia" data-testid="ayuda-chatgpt">
+          </div>
+          <div class="lg-acc-logo">
+            <label class="btn primary lg-btn-subir" for="file0" data-testid="btn-subir">Subir mi logo</label>
+            <button type="button" id="ejemplo" class="link" data-testid="btn-ejemplo">Usar el ejemplo</button>
+          </div>
+          <p class="hint small" id="formatos" data-testid="formatos">PNG, JPG o WEBP. Ideal: un logo de hasta 4 colores planos, sin degradados. Podés tocar, arrastrar y soltar, o usar el teclado.</p>
+          <p class="lg-error" id="lg-error" data-testid="error-imagen" role="alert" hidden></p>
+          <div class="lg-simplif" id="simplif" data-testid="simplificacion" hidden>
+            <p><strong>Tu imagen tiene degradados o más de <span id="simplif-k">4</span> colores.</strong> Así queda con los colores que se pueden imprimir:</p>
+            <div class="lg-simplif-cmp"><figure><canvas id="cv-orig" width="240" height="240"></canvas><figcaption>Original</figcaption></figure>
+              <figure><canvas id="cv-red" width="240" height="240"></canvas><figcaption>Para imprimir</figcaption></figure></div>
+            <div class="lg-simplif-acc"><button type="button" class="primary" id="simplif-ok" data-testid="simplif-aplicar">Usar esta versión</button>
+              <button type="button" id="simplif-no" data-testid="simplif-cancelar">Cancelar y volver al anterior</button></div>
+          </div>
+          <details class="lg-ia" data-testid="ayuda-chatgpt">
           <summary>¿No tenés el logo así? Pedíselo a ChatGPT</summary>
           <p>Pedile a ChatGPT (o a otro generador de imágenes) que te arme el logo con este estilo. Cambiá lo que está entre corchetes y subí la imagen que te dé.</p>
           <div class="lg-ejemplos">
@@ -66,34 +110,90 @@
             <textarea id="prompt-dorso" data-testid="prompt-dorso" rows="5" readonly>Ahora hacé el dorso con el mismo estilo exacto: el mismo aro negro y el mismo fondo [celeste] plano. En el centro el ícono de [Instagram] en negro, grueso, y debajo el usuario «[@miusuario]» en letras redondeadas blancas con contorno negro. Mismos colores que el frente, sin degradados ni sombras, fondo blanco fuera del círculo, imagen cuadrada.</textarea></label>
           <button type="button" class="lg-copiar" data-copiar="prompt-dorso" data-testid="copiar-dorso">Copiar el texto del dorso</button>
         </details>
-      </fieldset>
+        </fieldset>
+        <div class="lg-sig"><button type="button" class="primary" data-ir="2" data-testid="btn-continuar">Continuar: personalizá →</button></div>
+      </div>
 
-      <fieldset class="sec" data-sec="estilo">
-        <legend>Estilo</legend>
-        <div class="seg" id="modo" role="radiogroup" aria-label="Plano o en relieve" data-testid="sel-modo">
-          <button type="button" role="radio" data-modo="plano" data-testid="modo-plano" aria-pressed="true">Misma capa</button>
-          <button type="button" role="radio" data-modo="relieve" data-testid="modo-relieve" aria-pressed="false">En relieve</button>
+      <!-- 2 · Personalizá -->
+      <div class="lg-paso" data-paso-panel="2" data-testid="panel-personaliza" hidden>
+        <h2 class="lg-h">2. Dale tu estilo</h2>
+        <div class="lg-archivo" id="lg-archivo"><img id="lg-archivo-img" alt="" width="44" height="44"><span id="lg-archivo-nombre">—</span>
+          <button type="button" class="link" data-ir="1" data-testid="cambiar-logo">Cambiar</button></div>
+        <fieldset class="sec" data-sec="forma">
+          <legend>Forma</legend>
+        <div class="seg lg-variantes" id="forma" role="radiogroup" aria-label="Forma del llavero" data-testid="sel-forma">
+          <button type="button" role="radio" data-forma="circulo" data-testid="forma-circulo" aria-pressed="true">
+            <canvas class="lg-mini" id="mini-circulo" width="112" height="112" aria-hidden="true"></canvas><span>Circular</span></button>
+          <button type="button" role="radio" data-forma="contorno" data-testid="forma-contorno" aria-pressed="false">
+            <canvas class="lg-mini" id="mini-contorno" width="112" height="112" aria-hidden="true"></canvas><span>Silueta</span></button>
+        </div>
+        <p class="hint small" id="forma-hint" data-testid="forma-hint"></p>
+        </fieldset>
+        <fieldset class="sec" data-sec="tamano">
+          <legend>Tamaño</legend>
+          <div class="seg seg3" id="tamanos" role="radiogroup" aria-label="Tamaño" data-testid="tamanos">
+            <button type="button" role="radio" data-mm="40" data-testid="tam-40" aria-pressed="false">4 cm</button>
+            <button type="button" role="radio" data-mm="50" data-testid="tam-50" aria-pressed="false">5 cm</button>
+            <button type="button" role="radio" data-mm="60" data-testid="tam-60" aria-pressed="true">6 cm</button>
+          </div>
+          <p class="hint small" id="tam-hint" data-testid="tam-hint"></p>
+        </fieldset>
+        <fieldset class="sec" data-sec="estilo">
+          <legend>Acabado</legend>
+        <div class="seg lg-acabado" id="modo" role="radiogroup" aria-label="Acabado: plano o en relieve" data-testid="sel-modo">
+          <button type="button" role="radio" data-modo="plano" data-testid="modo-plano" aria-pressed="true">
+            <svg class="lg-perfil" viewBox="0 0 64 24" aria-hidden="true"><rect x="2" y="9" width="60" height="9" rx="2"/><rect class="d" x="16" y="9" width="32" height="2.2"/></svg>
+            <span><b>Plano</b><small>El dibujo queda al ras</small></span></button>
+          <button type="button" role="radio" data-modo="relieve" data-testid="modo-relieve" aria-pressed="false">
+            <svg class="lg-perfil" viewBox="0 0 64 24" aria-hidden="true"><rect x="2" y="11" width="60" height="9" rx="2"/><rect class="d" x="16" y="5" width="32" height="6"/></svg>
+            <span><b>En relieve</b><small>El dibujo sobresale</small></span></button>
         </div>
         <p class="hint small" id="modo-hint"></p>
-        <label class="slider" id="relieve-row" title="Cuánto sobresalen los textos y el dibujo sobre el fondo del frente" hidden><span>Relieve</span>
-          <input type="range" id="relieve" data-testid="sl-relieve" min="0.4" max="2" step="0.2" value="0.8">
-          <output id="o-relieve">0,8 mm</output></label>
-        <label class="check" id="escalonado-row" hidden><input type="checkbox" id="escalonado" data-testid="chk-escalonado" checked> Escalonado (los contornos a media altura)</label>
-      </fieldset>
-
+        <p class="lg-nota-archivo">Forma, tamaño, acabado, colores y dorso <strong>cambian el archivo</strong>. El escenario de la vista no.</p>
+        </fieldset>
+        <fieldset class="sec" data-sec="paleta">
+          <legend>Colores del logo</legend>
+          <div class="lg-colores" id="colores" data-testid="colores"></div>
+          <div class="lg-colores-picker" id="picker" data-testid="picker" hidden></div>
+          <button type="button" class="link" id="colores-restaurar" data-testid="colores-restaurar">Restaurar colores</button>
+        </fieldset>
+        <fieldset class="sec" data-sec="dorso">
+          <legend>Dorso</legend>
+          <div class="seg seg4" id="dorso-modos" role="radiogroup" aria-label="Qué va atrás" data-testid="dorso-modos">
+            <button type="button" role="radio" data-dorso="sin" data-testid="dorso-sin" aria-pressed="false">Sin dorso</button>
+            <button type="button" role="radio" data-dorso="instagram" data-testid="dorso-instagram" aria-pressed="false">Instagram</button>
+            <button type="button" role="radio" data-dorso="texto" data-testid="dorso-texto" aria-pressed="false">Texto</button>
+            <button type="button" role="radio" data-dorso="imagen" data-testid="dorso-imagen" aria-pressed="true">Imagen</button>
+          </div>
+          <label id="row-instagram" hidden>Tu usuario
+            <input type="text" id="inp-instagram" data-testid="inp-instagram" maxlength="40" autocomplete="off" spellcheck="false" placeholder="@tu.usuario" aria-describedby="dorso-aviso"></label>
+          <label id="row-texto" hidden>Tu texto <span class="hint">(hasta 2 renglones)</span>
+            <textarea id="inp-texto" data-testid="inp-texto" rows="2" maxlength="60" placeholder="Tu nombre, tu web, tu WhatsApp…" aria-describedby="dorso-aviso"></textarea></label>
+          <div class="lg-drops" id="row-imagen">
+            <label class="lg-drop" id="drop1" data-testid="drop-dorso"><span class="lg-tag">Dorso</span><span class="lg-ph">Opcional: Instagram, WhatsApp, web…</span>
+            <input type="file" accept="image/png,image/jpeg,image/webp" id="file1" data-testid="inp-dorso"></label>
+          </div>
+          <p class="lg-aviso" id="dorso-aviso" data-testid="dorso-aviso" aria-live="polite"></p>
+        </fieldset>
+        <details class="lg-ajustes" id="ajustes" data-testid="ajustes">
+          <summary>⚙ Ajustes de impresión</summary>
+          <p class="hint small">Lo técnico: colores y bobinas, medidas exactas, espesores, borde, agujero y el encuadre del dibujo. Cambiar algo acá no reinicia lo demás.</p>
       <fieldset class="sec" data-sec="colores">
         <legend>Colores</legend>
         <label>Cantidad de colores <span class="hint">(la A1 mini con AMS lite lleva hasta 4)</span>
           <select id="k" data-testid="sel-colores"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option></select></label>
+        <p class="lg-ams-t">Mi AMS <span class="hint">· qué bobina tenés en cada ranura (queda guardado)</span></p>
+        <div class="lg-ams" id="ams" data-testid="ams"></div>
+        <p class="lg-ams-t">Cada color del dibujo, con qué bobina</p>
         <div class="lg-pal" id="pal" data-testid="paleta"></div>
+        <p class="hint small">En Bambu Studio u Orca: sincronizá el AMS (con «Sobrescribir» o con «Cartografía») y cada parte ya cae en su ranura.</p>
       </fieldset>
-
       <fieldset class="sec" data-sec="medidas">
         <legend>Medidas</legend>
-        <label class="slider"><span>Diámetro</span>
+        <label class="slider"><span id="lbl-diam">Diámetro</span>
           <input type="range" id="diam" data-testid="sl-diametro" min="40" max="80" step="1" value="60">
           <output id="o-diam">60 mm</output></label>
-        <label class="slider" title="El aro oscuro de afuera"><span>Contorno</span>
+        <label class="slider" id="outline-row" title="El aro oscuro de afuera"><span id="lbl-outline">Contorno</span>
           <input type="range" id="outline" data-testid="sl-contorno" min="0.4" max="2" step="0.1" value="0.8">
           <output id="o-outline">0,8 mm</output></label>
         <label class="slider" title="Las capas de cada cara que llevan los colores"><span>Capa de color</span>
@@ -102,27 +202,35 @@
         <label class="slider" title="El relleno del medio, del color del contorno"><span>Núcleo</span>
           <input type="range" id="tCore" data-testid="sl-nucleo" min="0.8" max="3" step="0.2" value="1.8">
           <output id="o-tCore">1,8 mm</output></label>
+              <label class="slider" id="relieve-row" title="Cuánto sobresalen los textos y el dibujo sobre el fondo del frente" hidden><span>Relieve</span>
+          <input type="range" id="relieve" data-testid="sl-relieve" min="0.4" max="2" step="0.2" value="0.8">
+          <output id="o-relieve">0,8 mm</output></label>
+        <label class="check" id="escalonado-row" hidden><input type="checkbox" id="escalonado" data-testid="chk-escalonado" checked> Escalonado (los contornos a media altura)</label>
       </fieldset>
-
       <fieldset class="sec" data-sec="agujero">
         <legend>Agujero</legend>
         <label class="check"><input type="checkbox" id="holeOn" data-testid="chk-agujero" checked> Agujero para la argolla</label>
+        <label id="holeTipo-row" hidden>Dónde
+          <select id="holeTipo" data-testid="sel-agujero">
+            <option value="auto" selected>Automático</option>
+            <option value="dibujo">El que trae el dibujo</option>
+            <option value="argolla">Una argolla arriba</option>
+          </select></label>
         <label class="slider"><span>Diámetro</span>
           <input type="range" id="holeD" data-testid="sl-agujero" min="2.5" max="6" step="0.1" value="3">
           <output id="o-holeD">3,0 mm</output></label>
         <label class="slider" title="El aro oscuro alrededor del agujero"><span>Borde</span>
           <input type="range" id="holeRim" data-testid="sl-borde-agujero" min="0" max="1.2" step="0.1" value="0.5">
           <output id="o-holeRim">0,5 mm</output></label>
-        <label class="slider" title="Aire entre el agujero, el contorno y el dibujo"><span>Separación</span>
+        <label class="slider" id="holeGap-row" title="Aire entre el agujero, el contorno y el dibujo"><span>Separación</span>
           <input type="range" id="holeGap" data-testid="sl-separacion" min="0.3" max="2" step="0.1" value="0.5">
           <output id="o-holeGap">0,5 mm</output></label>
         <label class="slider"><span>Bajarlo</span>
           <input type="range" id="holeDown" data-testid="sl-bajar" min="0" max="8" step="0.1" value="0">
           <output id="o-holeDown">0,0 mm</output></label>
-        <p class="hint small">Va debajo del contorno. Si choca con el dibujo, el dibujo se achica lo justo para que no se toquen.</p>
+        <p class="hint small" id="agujero-hint">Va debajo del contorno. Si choca con el dibujo, el dibujo se achica lo justo para que no se toquen.</p>
       </fieldset>
-
-      <fieldset class="sec" data-sec="dibujo" data-closed-mobile>
+      <fieldset class="sec" data-sec="dibujo">
         <legend>Dibujo</legend>
         <label class="check"><input type="checkbox" id="auto" data-testid="chk-auto" checked> Tamaño automático (lo más grande posible)</label>
         <label class="slider"><span>Frente</span>
@@ -132,25 +240,19 @@
           <input type="range" id="s1" data-testid="sl-dorso" min="60" max="100" step="0.5" value="100" disabled>
           <output id="o-s1">100 %</output></label>
       </fieldset>
-
-      <fieldset class="sec" data-sec="vista" data-closed-mobile>
-        <legend>Vista</legend>
+      <fieldset class="sec" data-sec="vista">
+        <legend>Escenario <span class="hint">(solo cambia la vista, no el archivo)</span></legend>
         <div class="seg seg4" id="scenes" role="radiogroup" aria-label="Escenario" data-testid="escenarios"></div>
       </fieldset>
-
-      <div class="actions">
-        <div class="row3 even">
-          <button type="button" id="dl3mf" class="primary" data-testid="btn-3mf" disabled>3MF</button>
-          <button type="button" id="dlstl" data-testid="btn-stl" disabled>STL</button>
-          <button type="button" id="photo" data-testid="btn-foto" disabled>Foto</button>
-        </div>
+        </details>
+        <div class="lg-sig"><button type="button" class="primary" data-ir="3" data-testid="btn-revisar">Revisar y descargar →</button></div>
       </div>
-    </section>
 
-    <div class="column">
-    <section class="stage" aria-label="Vista 3D">
-      <div id="viewer" class="viewer" data-testid="visor"></div>
-      <div class="busy" id="busy" hidden><span class="spinner"></span><span id="busy-text">Calculando…</span></div>
+      <!-- 3 · Descargá -->
+      <div class="lg-paso" data-paso-panel="3" data-testid="panel-descarga" hidden>
+        <h2 class="lg-h">3. Descargá</h2>
+        <div class="lg-resumen" data-testid="resumen"><img id="res-img" alt="" width="64" height="64">
+          <div><strong>Llavero con logo</strong><span id="res-linea" data-testid="res-linea">—</span></div></div>
       <article class="report" data-testid="reporte" aria-live="polite">
         <h2 id="sku" data-testid="sku">—</h2>
         <dl id="facts"></dl>
@@ -162,20 +264,44 @@
         <details class="lg-guia">
           <summary>Cómo imprimirlo en la A1 mini</summary>
           <ol>
-            <li>Abrí el <strong>3MF</strong> en Bambu Studio: cada parte ya viene en su filamento (1, 2, 3, 4).</li>
-            <li>Cargá en el AMS lite los colores de la lista y asignalos a esos filamentos.</li>
+            <li>Abrí el <strong>3MF</strong> en Bambu Studio u Orca: cada parte ya viene en el filamento de su ranura (filamento 1 = A1, 2 = A2…).</li>
+            <li>Tocá «Sincronizar» el AMS: con «Sobrescribir» (o «Cartografía») cada parte toma la bobina que elegiste en <em>Mi AMS</em>, sin reasignar nada.</li>
             <li>Perfil <strong>0,20 mm Standard</strong>, boquilla 0,4. El dorso va contra la cama: con la placa texturizada sale con lindo acabado.</li>
             <li>Si el 3MF no te trae los colores, importá todos los <strong>STL</strong> juntos y aceptá cargarlos como un solo objeto con varias partes.</li>
           </ol>
         </details>
       </article>
+        <h3 class="lg-h3">Elegí el archivo</h3>
+        <div class="lg-archivos">
+          <button type="button" id="dl3mf" class="lg-arch primary" data-testid="btn-3mf" disabled><b>3MF</b><span>Para abrir en Bambu Studio u Orca: cada color es una parte, lista para tu AMS.</span></button>
+          <button type="button" id="dlstl" class="lg-arch" data-testid="btn-stl" disabled><b>STL por color</b><span>Un archivo por color, en un .zip, para cualquier laminador.</span></button>
+        </div>
+        <p class="hint small">El archivo es digital: la impresión la preparás vos en el laminador. La argolla no viene en el archivo.</p>
+        <div class="lg-cuenta" id="lg-cuenta" data-testid="cuenta-descarga"></div>
+        <details class="lg-sinimp" data-testid="no-tengo-impresora">
+          <summary>No tengo impresora</summary>
+          <p>Podés llevar el 3MF o los STL a un taller o a alguien con impresora 3D. Las descargas son para <strong>uso personal</strong>: para vender piezas o usarlas en tu negocio, <a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer">consultá el uso comercial</a>. Mirá las <a href="licencia.html">condiciones vigentes</a>.</p>
+        </details>
+        <details class="lg-sinimp lg-reuso" id="reuso" data-testid="reuso">
+          <summary>Usar mi marca en otro producto</summary>
+          <p>Elegí qué pasar. Queda solo en esta pestaña y el otro producto te pregunta antes de usarlo.</p>
+          <label>Producto
+            <select id="reuso-destino" data-testid="reuso-destino"></select></label>
+          <label class="check"><input type="checkbox" id="reuso-texto" data-testid="reuso-texto"> <span id="reuso-texto-lbl">Texto</span></label>
+          <label class="check"><input type="checkbox" id="reuso-color" data-testid="reuso-color" checked> <span id="reuso-color-lbl">Color principal</span></label>
+          <p class="hint small" id="reuso-plan" data-testid="reuso-plan" aria-live="polite"></p>
+          <button type="button" class="primary" id="reuso-ir" data-testid="reuso-ir">Abrir con mi marca</button>
+        </details>
+        <div class="actions"><button type="button" id="photo" data-testid="btn-foto" disabled>Foto</button>
+          <button type="button" class="link" data-ir="2" data-testid="volver-personaliza">← Volver a personalizar</button></div>
+      </div>
     </section>
-    </div>
   </main>
 
   <footer class="foot">
     <p data-testid="licencia">© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados.
       Descargas solo para <strong>uso personal</strong>: no se pueden vender ni compartir. <a href="licencia.html">Licencia</a>.</p>
+    <p class="foot-redes"><a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" data-testid="pie-instagram">Seguinos en Instagram · @elmotorcito3d</a></p>
     <p class="muted">Tus imágenes no se suben a ningún lado: todo corre en tu navegador · triangulación earcut (ISC, Mapbox) · <span id="build-id">web</span></p>
   </footer>
 

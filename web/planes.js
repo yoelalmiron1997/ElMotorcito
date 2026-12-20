@@ -44,13 +44,28 @@ export function conCupo() {
 }
 
 // ---------------------------------------------------------------- descargas del día
+// La base nunca deja colgada una descarga: si no contesta en ESPERA_BASE_MS, la consulta
+// del cupo sigue de largo (la anotación igual lo controla) y la anotación deja salir el
+// archivo que ya está armado. Así el modal de exportar no queda clavado esperando la red.
+export class SinRespuesta extends Error {
+  constructor() { super("La base no contestó a tiempo"); this.sinRespuesta = true; }
+}
+const esperaBase = () => window.__EDEN_ESPERA_BASE_MS || 8000;
+function aTiempo(promesa) {
+  let t;
+  const reloj = new Promise((_, rej) => { t = setTimeout(() => rej(new SinRespuesta()), esperaBase()); });
+  return Promise.race([promesa, reloj]).finally(() => clearTimeout(t));
+}
+// tests: __EDEN_AUTH_MOCK.colgar = "cupo" | "registrar" (la base no contesta nunca)
+const colgada = (que) => mock().colgar === que ? new Promise(() => {}) : null;
+
 export async function cupo(h) {
   const c = conexion();
   if (c.mock) {
     const lim = snapshot().perms.premium ? null : LIMITE_DIARIO;
-    return { usadas: hoyMock()[h] || 0, limite: lim };
+    return aTiempo(colgada("cupo") || Promise.resolve({ usadas: hoyMock()[h] || 0, limite: lim }));
   }
-  const { data, error } = await c.client.rpc("cupo_descarga", { h });
+  const { data, error } = await aTiempo(c.client.rpc("cupo_descarga", { h }));
   if (error) throw errorDe(error);
   return data;
 }
@@ -61,10 +76,13 @@ export async function registrarDescarga(h) {
     const lim = snapshot().perms.premium ? null : LIMITE_DIARIO;
     const n = hoyMock()[h] || 0;
     if (lim !== null && n >= lim) throw new LimiteError();
+    if (mock().fallar === "registrar") throw errorDe(new Error("Failed to fetch"));   // tests: error de red
+    const hang = colgada("registrar");
+    if (hang) return aTiempo(hang);
     hoyMock()[h] = n + 1;
     return { usadas: n + 1, limite: lim };
   }
-  const { data, error } = await c.client.rpc("registrar_descarga", { h });
+  const { data, error } = await aTiempo(c.client.rpc("registrar_descarga", { h }));
   if (error) throw errorDe(error);
   return data;
 }

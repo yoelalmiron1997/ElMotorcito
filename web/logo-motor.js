@@ -696,42 +696,57 @@ return earcut;
 
 /* ---------------- fin de earcut ---------------- */
 
-const SRC = 600; // resolución de trabajo del logo (px)
+const SRC = 1000; // resolución de trabajo del logo (px): a 60 mm, 0,06 mm por píxel (letras chicas con sus huecos)
 
-// ---------- 1. imagen -> cuadrado normalizado al círculo del logo ----------
+// ---------- 1. imagen -> cuadrado normalizado (sin deformar) ----------
 // img: {width,height,data(RGBA)}; devuelve {rgb:Uint8Array(SRC*SRC*3), valid:Uint8Array}
+// El dibujo se recorta por lo que no es fondo y se centra en un cuadrado con la MISMA escala en x
+// y en y (antes se estiraba al cuadrado y un dibujo apaisado salía deformado). Lo que queda fuera
+// de la imagen es blanco.
+function colorFondo(img) {
+  const { width: w, height: h, data } = img, acc = [0, 0, 0];
+  let n = 0;
+  const m = Math.max(1, Math.round(Math.min(w, h) * 0.01));
+  for (const [x0, y0] of [[0, 0], [w - m, 0], [0, h - m], [w - m, h - m]])
+    for (let y = y0; y < y0 + m; y++) for (let x = x0; x < x0 + m; x++) {
+      const i = (y * w + x) * 4, a = data[i + 3] / 255;
+      for (let c = 0; c < 3; c++) acc[c] += data[i + c] * a + 255 * (1 - a);
+      n++;
+    }
+  return acc.map((v) => v / n);
+}
 function normalizeLogo(img, resample) {
   const { width: w, height: h, data } = img;
+  const f = colorFondo(img);
   let x0 = w, x1 = -1, y0 = h, y1 = -1;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = (y * w + x) * 4;
-    if (data[i + 3] > 128 && data[i] + data[i + 1] + data[i + 2] < 200) {
-      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
-    }
+    const i = (y * w + x) * 4, a = data[i + 3] / 255;
+    const d = Math.abs(data[i] * a + 255 * (1 - a) - f[0]) + Math.abs(data[i + 1] * a + 255 * (1 - a) - f[1]) + Math.abs(data[i + 2] * a + 255 * (1 - a) - f[2]);
+    if (d > 90) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   }
-  if (x1 - x0 < w * 0.3 || y1 - y0 < h * 0.3) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
-  const box = { x0, y0, x1, y1 };
+  if (x1 - x0 < w * 0.1 || y1 - y0 < h * 0.1) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
+  // cuadrado del lado más largo, con un margen de 2 % para que el fondo rodee al dibujo
+  const lado = Math.max(x1 - x0 + 1, y1 - y0 + 1) * 1.04;
+  const cx = (x0 + x1 + 1) / 2, cy = (y0 + y1 + 1) / 2;
+  const box = { x0: cx - lado / 2, y0: cy - lado / 2, lado };
   // resample(box) -> RGBA SRC*SRC (en navegador lo hace un canvas con suavizado)
   const sq = resample ? resample(box) : nearestResample(img, box);
-  const rgb = new Uint8Array(SRC * SRC * 3), valid = new Uint8Array(SRC * SRC);
-  const c = (SRC - 1) / 2;
-  for (let y = 0; y < SRC; y++) for (let x = 0; x < SRC; x++) {
-    const k = y * SRC + x, i = k * 4;
-    const a = sq[i + 3] / 255;
+  const rgb = new Uint8Array(SRC * SRC * 3), valid = new Uint8Array(SRC * SRC).fill(1);
+  for (let k = 0; k < SRC * SRC; k++) {
+    const i = k * 4, a = sq[i + 3] / 255;
     rgb[k * 3] = sq[i] * a + 255 * (1 - a);
     rgb[k * 3 + 1] = sq[i + 1] * a + 255 * (1 - a);
     rgb[k * 3 + 2] = sq[i + 2] * a + 255 * (1 - a);
-    valid[k] = Math.hypot(x - c, y - c) <= c ? 1 : 0;
   }
   return { rgb, valid };
 }
 function nearestResample(img, b) {
   const out = new Uint8ClampedArray(SRC * SRC * 4);
-  const bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1;
   for (let y = 0; y < SRC; y++) for (let x = 0; x < SRC; x++) {
-    const sx = Math.min(img.width - 1, Math.floor(b.x0 + (x + 0.5) * bw / SRC));
-    const sy = Math.min(img.height - 1, Math.floor(b.y0 + (y + 0.5) * bh / SRC));
-    const si = (sy * img.width + sx) * 4, di = (y * SRC + x) * 4;
+    const sx = Math.floor(b.x0 + (x + 0.5) * b.lado / SRC), sy = Math.floor(b.y0 + (y + 0.5) * b.lado / SRC);
+    const di = (y * SRC + x) * 4;
+    if (sx < 0 || sy < 0 || sx >= img.width || sy >= img.height) { out[di] = out[di + 1] = out[di + 2] = out[di + 3] = 255; continue; }
+    const si = (sy * img.width + sx) * 4;
     for (let j = 0; j < 4; j++) out[di + j] = img.data[si + j];
   }
   return out;
@@ -760,6 +775,67 @@ function kmeans(logos, k) {
   return C.map(c => c.map(Math.round));
 }
 
+// Los colores que son la mezcla de otros dos (el gris del borde suavizado entre negro y blanco)
+// y ocupan poco no son colores del dibujo: se sacan, si no salen manchitas de otro filamento.
+function limpiarPaleta(logos, pal) {
+  pal = pal.slice();
+  for (;;) {
+    if (pal.length <= 2) return pal;
+    const cnt = pal.map(() => 0); let n = 0;
+    for (const L of logos) for (let i = 0; i < SRC * SRC; i += 5) {
+      let bj = 0, bd = 1e18;
+      for (let j = 0; j < pal.length; j++) { const a = L.rgb[i * 3] - pal[j][0], b = L.rgb[i * 3 + 1] - pal[j][1], c = L.rgb[i * 3 + 2] - pal[j][2]; const d = a * a + b * b + c * c; if (d < bd) { bd = d; bj = j; } }
+      cnt[bj]++; n++;
+    }
+    let peor = -1, ps = 1;
+    // repetidos (dos grupos casi del mismo color) o casi sin uso (ruido del JPG): afuera el menor
+    for (let a = 0; a < pal.length; a++) for (let c = 0; c < pal.length; c++) {
+      if (a === c) continue;
+      const share = cnt[c] / n, d = Math.hypot(pal[a][0] - pal[c][0], pal[a][1] - pal[c][1], pal[a][2] - pal[c][2]);
+      if (((d < 24 && cnt[c] <= cnt[a]) || share < 0.012) && share < ps) { peor = c; ps = share; }
+    }
+    if (peor >= 0) { pal.splice(peor, 1); continue; }
+    for (let c = 0; c < pal.length; c++) {
+      const share = cnt[c] / n;
+      if (share > 0.12 || share >= ps) continue;
+      for (let a = 0; a < pal.length && peor !== c; a++) for (let b = a + 1; b < pal.length; b++) {
+        if (a === c || b === c) continue;
+        const A = pal[a], B = pal[b], C = pal[c];
+        const ab = [0, 1, 2].map((q) => B[q] - A[q]), L2 = ab.reduce((s, v) => s + v * v, 0) || 1;
+        const t = [0, 1, 2].reduce((s, q) => s + (C[q] - A[q]) * ab[q], 0) / L2;
+        if (t < 0.08 || t > 0.92) continue;
+        const d = Math.hypot(...[0, 1, 2].map((q) => A[q] + t * ab[q] - C[q]));
+        if (d < 32) { peor = c; ps = share; break; }
+      }
+    }
+    if (peor < 0) return pal;
+    pal.splice(peor, 1);
+  }
+}
+
+// Un "color" que en toda la imagen no tiene cuerpo (casi ningún píxel rodeado por los de su color en un
+// radio de 2) es el halo del JPG o del suavizado alrededor de otro color, no un color del dibujo: se saca.
+// Cualquier zona imprimible (0,3 mm = 5 píxeles de ancho) tiene cuerpo y queda.
+function sinHalos(logos, pal) {
+  for (;;) {
+    if (pal.length <= 2) return pal;
+    const labs = logos.map((L) => labelize(L, pal));
+    const tot = pal.map(() => 0), cuerpo = pal.map(() => 0);
+    for (const lab of labs) for (let y = 2; y < SRC - 2; y++) for (let x = 2; x < SRC - 2; x++) {
+      const i = y * SRC + x, v = lab[i]; if (v < 0) continue;
+      tot[v]++;
+      let ok = true;
+      for (let dy = -2; dy <= 2 && ok; dy += 2) for (let dx = -2; dx <= 2; dx += 2) if (lab[i + dy * SRC + dx] !== v) { ok = false; break; }
+      if (ok) cuerpo[v]++;
+    }
+    const n = tot.reduce((a, b) => a + b, 0);
+    let peor = -1, pf = 1;
+    pal.forEach((_, c) => { const f = cuerpo[c] / Math.max(1, tot[c]); if (tot[c] / n < 0.08 && f < 0.1 && f < pf) { peor = c; pf = f; } });
+    if (peor < 0) return pal;
+    pal = pal.filter((_, c) => c !== peor);
+  }
+}
+
 function labelize(L, pal) {
   const lab = new Int8Array(SRC * SRC).fill(-1);
   for (let i = 0; i < SRC * SRC; i++) {
@@ -768,7 +844,27 @@ function labelize(L, pal) {
     for (let j = 0; j < pal.length; j++) { const a = L.rgb[i * 3] - pal[j][0], b = L.rgb[i * 3 + 1] - pal[j][1], c = L.rgb[i * 3 + 2] - pal[j][2]; const d = a * a + b * b + c * c; if (d < bd) { bd = d; bj = j; } }
     lab[i] = bj;
   }
-  return modeFilter(modeFilter(lab, SRC, SRC, pal.length), SRC, SRC, pal.length);
+  return sinPuntos(lab, SRC, SRC, pal.length);
+}
+// Saca solo los píxeles sueltos (ruido del JPG, antialias): un píxel cambia al color mayoritario
+// de sus 8 vecinos únicamente si casi ninguno es de su color. A diferencia de un filtro de moda,
+// no cierra los huecos de 1 o 2 píxeles entre letras ni adentro de una "A".
+function sinPuntos(lab, W, H, k) {
+  const out = new Int8Array(lab.length); const cnt = new Int32Array(k);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, v0 = lab[i]; if (v0 < 0) { out[i] = -1; continue; }
+    cnt.fill(0);
+    let n = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue;
+      const yy = y + dy, xx = x + dx; if (yy < 0 || xx < 0 || yy >= H || xx >= W) continue;
+      const v = lab[yy * W + xx]; if (v >= 0) { cnt[v]++; n++; }
+    }
+    let b = v0;
+    if (cnt[v0] <= 1 && n >= 5) { let bc = -1; for (let j = 0; j < k; j++) if (cnt[j] > bc) { bc = cnt[j]; b = j; } }
+    out[i] = b;
+  }
+  return out;
 }
 function modeFilter(lab, W, H, k) {
   const out = new Int8Array(lab.length); const cnt = new Int32Array(k);
@@ -812,7 +908,86 @@ function analyzeRing(lab, dark) {
     }
   }
   let bg = 0, bc = -1; for (const k in cnt) if (cnt[k] > bc) { bc = cnt[k]; bg = +k; }
-  return { table, bg };
+  // ¿es un sticker redondo? el color oscuro tiene que tocar el borde del círculo casi en todo el
+  // contorno. Si no (un dibujo apaisado, un sticker con otra forma), el dibujo entero se encaja
+  // adentro del disco, sin deformarlo y sin buscarle un aro que no tiene.
+  let conAro = 0;
+  for (let a = 0; a < A; a++) {
+    const ca = Math.cos(a * Math.PI / 180), sa = Math.sin(a * Math.PI / 180);
+    for (let r = 1; r > 0.9; r -= 0.004) {
+      const v = lab[Math.round(c - sa * r * R) * SRC + Math.round(c + ca * r * R)];
+      if (v === dark) { conAro++; break; }
+    }
+  }
+  const redondo = conAro >= 0.85 * A;
+  if (redondo) return { table, bg, redondo };
+  const borde = bordeMayoria(lab);
+  let rmax = 0.3;
+  for (let y = 0; y < SRC; y++) for (let x = 0; x < SRC; x++) {
+    const v = lab[y * SRC + x];
+    if (v >= 0 && v !== borde) { const r = Math.hypot(x - c, y - c) / c; if (r > rmax) rmax = r; }
+  }
+  return { table: new Float64Array(A).fill(rmax * 1.02), bg: borde, redondo };
+}
+// el color que más aparece en el borde del cuadrado (el fondo de afuera del dibujo)
+function bordeMayoria(lab) {
+  const cnt = new Map();
+  for (let i = 0; i < SRC; i++) for (const k of [i, (SRC - 1) * SRC + i, i * SRC, i * SRC + SRC - 1]) {
+    const v = lab[k]; if (v >= 0) cnt.set(v, (cnt.get(v) || 0) + 1);
+  }
+  let b = 0, bc = -1; for (const [v, n] of cnt) if (n > bc) { bc = n; b = v; }
+  return b;
+}
+
+// ---------- 3b. la silueta del dibujo (forma "contorno") ----------
+// Afuera es el fondo que toca el borde de la imagen (relleno desde el borde); todo lo demás es la
+// pieza, con los blancos de adentro de las letras incluidos. Además busca un agujero ya dibujado:
+// un círculo del color de fondo, encerrado, en la parte de arriba (la argolla de un sticker).
+function silueta(lab) {
+  const n = SRC * SRC, fondo = bordeMayoria(lab);
+  const fuera = new Uint8Array(n), pila = new Int32Array(n);
+  let top = 0;
+  const push = (k) => { if (!fuera[k] && lab[k] === fondo) { fuera[k] = 1; pila[top++] = k; } };
+  for (let i = 0; i < SRC; i++) { push(i); push((SRC - 1) * SRC + i); push(i * SRC); push(i * SRC + SRC - 1); }
+  while (top) {
+    const k = pila[--top], x = k % SRC;
+    if (x > 0) push(k - 1); if (x < SRC - 1) push(k + 1); if (k >= SRC) push(k - SRC); if (k < n - SRC) push(k + SRC);
+  }
+  let x0 = SRC, y0 = SRC, x1 = -1, y1 = -1;
+  for (let k = 0; k < n; k++) if (!fuera[k]) { const x = k % SRC, y = (k - x) / SRC; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) { x0 = y0 = 0; x1 = y1 = SRC - 1; }
+  const lado = Math.max(x1 - x0 + 1, y1 - y0 + 1);
+  // agujero dibujado: componentes del color de fondo que no tocan el afuera
+  const comp = new Uint8Array(n);
+  let hole = null;
+  for (let s0 = 0; s0 < n; s0++) {
+    if (fuera[s0] || comp[s0] || lab[s0] !== fondo) continue;
+    let a = 0, bx0 = SRC, by0 = SRC, bx1 = -1, by1 = -1, sx = 0, sy = 0;
+    top = 0; pila[top++] = s0; comp[s0] = 1;
+    while (top) {
+      const k = pila[--top], x = k % SRC, y = (k - x) / SRC;
+      a++; sx += x; sy += y;
+      if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y;
+      for (const q of [x > 0 ? k - 1 : -1, x < SRC - 1 ? k + 1 : -1, k - SRC, k + SRC])
+        if (q >= 0 && q < n && !comp[q] && !fuera[q] && lab[q] === fondo) { comp[q] = 1; pila[top++] = q; }
+    }
+    const w = bx1 - bx0 + 1, h = by1 - by0 + 1, d = (w + h) / 2;
+    const redondo = w / h > 0.75 && w / h < 1.33 && a / (Math.PI * w * h / 4) > 0.82;
+    const cx = sx / a, cy = sy / a;
+    if (!(redondo && d > 0.02 * lado && d < 0.2 * lado && cy < y0 + 0.4 * (y1 - y0 + 1)) || (hole && a <= hole.a)) continue;
+    // tiene que estar pegado al borde de afuera, como la argolla de un sticker (la panza de una
+    // "O" queda lejos del borde y no es un agujero)
+    let cerca = 1e9;
+    for (let t = 0; t < 32; t++) {
+      const ux = Math.cos(t * Math.PI / 16), uy = Math.sin(t * Math.PI / 16);
+      for (let r = d / 2; r < 3 * d; r += 0.5) {
+        const X = Math.round(cx + ux * r), Y = Math.round(cy + uy * r);
+        if (X < 0 || Y < 0 || X >= SRC || Y >= SRC || fuera[Y * SRC + X]) { cerca = Math.min(cerca, r - d / 2); break; }
+      }
+    }
+    if (cerca <= 1.2 * d) hole = { x: cx, y: cy, r: d / 2, a };
+  }
+  return { fuera, fondo, bb: [x0, y0, x1, y1], hole };
 }
 
 // muestreo del contenido: q normalizado (1 = borde interno del aro original, por ángulo)
@@ -825,6 +1000,7 @@ function sampler(lab, info) {
     const i0 = Math.floor(ang) % A, f = ang - Math.floor(ang);
     const rin = T[i0] * (1 - f) + T[(i0 + 1) % A] * f;
     const x = Math.round(c + qx * rin * c), y = Math.round(c - qy * rin * c);
+    if (x < 0 || y < 0 || x >= SRC || y >= SRC) return info.bg;
     const v = lab[y * SRC + x];
     return v < 0 ? info.bg : v;
   };
@@ -864,11 +1040,19 @@ function buildGrids(p, sides, dark) {
   const H = holeGeom(p);
   const grids = sides.map(() => new Int8Array(N * N).fill(-1));
   const solid = new Uint8Array(N * N);
+  // afueraD: distancia (mm) hacia afuera de la pieza (negativa adentro);
+  // bandaD: distancia (mm) hacia adentro de la franja que va siempre del color oscuro
+  const afueraD = new Float32Array(N * N), bandaD = new Float32Array(N * N);
+  const hro = p.hole.on ? H.r : 0, hrim = p.hole.on ? H.ro : 0;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const x = org + (i + 0.5) * cell, y = org + (j + 0.5) * cell, k = j * N + i;
     const r = Math.hypot(x, y);
-    if (r > R) continue;
     const dh = Math.hypot(x - H.x, y - H.y);
+    afueraD[k] = hro > 0 ? Math.max(r - R, hro - dh) : r - R;
+    let bd = Math.min(r - Rin, R - r);
+    if (hrim > 0) bd = Math.max(bd, Math.min(hrim - dh, dh - hro));
+    bandaD[k] = bd;
+    if (r > R) continue;
     if (p.hole.on && dh < H.r) continue;
     solid[k] = 1;
     const edge = r > Rin || (p.hole.on && dh < H.ro);
@@ -878,11 +1062,129 @@ function buildGrids(p, sides, dark) {
   }
   // suavizado de bordes entre colores (mayoría ponderada) y sin manchitas sueltas: cada isla de
   // color de menos de ~0,6 mm² pasa al color que la rodea (cada una es una retracción más)
-  const minCeldas = Math.max(4, Math.round(0.6 / (cell * cell)));
-  const smooth = grids.map(g => sinManchas(modeFilter(g, N, N, 8), N, minCeldas));
-  return { N, org, cell, grids: smooth, solid, hole: H, R, ro: p.hole.on ? H.r : 0, Rin, rim: p.hole.on ? H.ro : 0 };
+  const minCeldas = Math.max(3, Math.round(MANCHA_MM2 / (cell * cell)));
+  const smooth = grids.map(g => sinManchas(sinPuntos(g, N, N, 8), N, minCeldas));
+  return { N, org, cell, grids: smooth, solid, hole: H, R, ro: p.hole.on ? H.r : 0, Rin, rim: p.hole.on ? H.ro : 0,
+    afueraD, bandaD, forma: "circulo", ancho: 2 * R, alto: 2 * R };
 }
 
+// ---------- 4b. forma "contorno": la pieza sigue la silueta del dibujo ----------
+// distancia euclídea exacta (Felzenszwalb) al conjunto marcado, en celdas, sobre una grilla N×N
+function edt(marca, N) {
+  const INF = 1e20, f = new Float64Array(N), d = new Float64Array(N), v = new Int32Array(N), z = new Float64Array(N + 1);
+  const D = new Float64Array(N * N);
+  const linea = (n) => {
+    let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
+    for (let q = 1; q < n; q++) {
+      let s;
+      for (;;) { const r = v[k]; s = ((f[q] + q * q) - (f[r] + r * r)) / (2 * q - 2 * r); if (s <= z[k]) { k--; if (k < 0) { k = 0; break; } } else break; }
+      if (s <= z[k]) { v[0] = q; z[0] = -INF; z[1] = INF; k = 0; continue; }
+      k++; v[k] = q; z[k] = s; z[k + 1] = INF;
+    }
+    k = 0;
+    for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; const r = v[k]; d[q] = (q - r) * (q - r) + f[r]; }
+  };
+  for (let i = 0; i < N; i++) { for (let j = 0; j < N; j++) f[j] = marca[j * N + i] ? 0 : INF; linea(N); for (let j = 0; j < N; j++) D[j * N + i] = d[j]; }
+  for (let j = 0; j < N; j++) { for (let i = 0; i < N; i++) f[i] = D[j * N + i]; linea(N); for (let i = 0; i < N; i++) D[j * N + i] = Math.sqrt(d[i]); }
+  return D;
+}
+// unión suave (filete de radio ~k mm donde la argolla se pega al dibujo)
+const smax = (a, b, k) => { const h = Math.min(1, Math.max(0, 0.5 + 0.5 * (a - b) / k)); return a * h + b * (1 - h) + k * h * (1 - h); };
+
+// p.hole.tipo: "auto" (el agujero dibujado si hay, si no una argolla arriba), "dibujo", "argolla"
+function buildGridsLibre(p, sides, dark) {
+  const cell = p.cell, S0 = sides[0].sil;
+  const [bx0, by0, bx1, by1] = S0.bb, ladoPx = Math.max(bx1 - bx0 + 1, by1 - by0 + 1);
+  const mmpx = p.diam / ladoPx;                           // p.diam = el lado más largo del dibujo
+  const pcx = (bx0 + bx1 + 1) / 2, pcy = (by0 + by1 + 1) / 2;
+  const e = p.outline;                                    // borde oscuro extra alrededor del dibujo
+  const hr = p.hole.d / 2, anillo = 1.5 + p.hole.rim;      // la argolla agregada: agujero y aro
+  const ancho = (bx1 - bx0 + 1) * mmpx, altoD = (by1 - by0 + 1) * mmpx;
+  const N = Math.ceil((Math.max(ancho, altoD) + 2 * e + 4 * (hr + anillo) + 4) / cell) + 4;
+  const org = -N * cell / 2;
+  const n = N * N;
+  // adentro de la silueta, muestreado al centro de cada celda
+  const dentro = new Uint8Array(n);
+  const px = (x) => pcx + x / mmpx, py = (y) => pcy - y / mmpx;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const X = Math.floor(px(org + (i + 0.5) * cell)), Y = Math.floor(py(org + (j + 0.5) * cell));
+    if (X >= 0 && Y >= 0 && X < SRC && Y < SRC && !S0.fuera[Y * SRC + X]) dentro[j * N + i] = 1;
+  }
+  // distancia con signo al borde de la silueta (mm; negativa adentro), suavizada
+  const dOut = edt(dentro, N), fuera = new Uint8Array(n);
+  for (let k = 0; k < n; k++) fuera[k] = dentro[k] ? 0 : 1;
+  const dIn = edt(fuera, N);
+  const sd0 = new Float32Array(n);
+  for (let k = 0; k < n; k++) sd0[k] = (dentro[k] ? -(dIn[k] - 0.5) : dOut[k] - 0.5) * cell;
+  const sd = difuminar(sd0, N);
+  // la pieza: la silueta engordada e mm, más la argolla, menos el agujero
+  let tipo = p.hole.on ? p.hole.tipo || "auto" : "no";
+  if (tipo === "auto") tipo = S0.hole ? "dibujo" : "argolla";
+  if (tipo === "dibujo" && !S0.hole) tipo = "argolla";
+  let hole = null;
+  if (tipo === "dibujo") {
+    hole = { x: (S0.hole.x + 0.5 - pcx) * mmpx, y: (pcy - S0.hole.y - 0.5) * mmpx, r: S0.hole.r * mmpx, tipo };
+    hole.ro = hole.r;
+  } else if (tipo === "argolla") {
+    // arriba del punto más alto del dibujo cerca del centro
+    let xt = 0, yt = -1e9;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const x = org + (i + 0.5) * cell, y = org + (j + 0.5) * cell;
+      if (sd[j * N + i] < 0 && Math.abs(x) < 0.15 * ancho + cell && (y > yt + 1e-9 || (Math.abs(y - yt) < 1e-9 && Math.abs(x) < Math.abs(xt)))) { yt = y; xt = x; }
+    }
+    hole = { x: xt, y: yt + e + hr + 0.4 - p.hole.down, r: hr, ro: hr + anillo, tipo };
+  }
+  const forma = new Float32Array(n), banda = new Float32Array(n);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const k = j * N + i, x = org + (i + 0.5) * cell, y = org + (j + 0.5) * cell;
+    let S = e - sd[k];
+    let B = Math.min(sd[k], S);                                   // la franja del borde extra
+    if (hole) {
+      const dh = Math.hypot(x - hole.x, y - hole.y);
+      if (hole.tipo === "argolla") { const T = hole.ro - dh; S = smax(S, T, 1.2); B = Math.max(B, Math.min(T, sd[k])); }
+      S = Math.min(S, dh - hole.r);
+    }
+    forma[k] = S; banda[k] = Math.min(B, S);
+  }
+  // grillas de color
+  const grids = sides.map(() => new Int8Array(n).fill(-1)), solid = new Uint8Array(n);
+  const mapas = sides.map((sd_, si) => {
+    if (si === 0) return (x, y) => [px(x), py(y)];
+    // el dorso: su dibujo encajado en la caja del frente, espejado
+    const [cx0, cy0, cx1, cy1] = sd_.sil.bb, l2 = Math.max(cx1 - cx0 + 1, cy1 - cy0 + 1);
+    const k2 = l2 / Math.max(ancho, altoD), qx = (cx0 + cx1 + 1) / 2, qy = (cy0 + cy1 + 1) / 2;
+    return (x, y) => [qx - x * k2, qy - y * k2];
+  });
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const k = j * N + i;
+    if (forma[k] <= 0) continue;
+    solid[k] = 1;
+    const x = org + (i + 0.5) * cell, y = org + (j + 0.5) * cell;
+    sides.forEach((s, si) => {
+      if (banda[k] > 0 || (si === 0 && sd[k] > 0)) { grids[si][k] = dark; return; }
+      const [X, Y] = mapas[si](x, y), xi = Math.floor(X), yi = Math.floor(Y);
+      const v = xi < 0 || yi < 0 || xi >= SRC || yi >= SRC ? s.info.bg : s.lab[yi * SRC + xi];
+      grids[si][k] = v < 0 || (si > 0 && s.sil.fuera[yi * SRC + xi]) ? (si > 0 ? s.info.bg : dark) : v;
+    });
+  }
+  const minCeldas = Math.max(3, Math.round(MANCHA_MM2 / (cell * cell)));
+  const smooth = grids.map((g) => sinManchas(sinPuntos(g, N, N, 8), N, minCeldas));
+  const afueraD = new Float32Array(n);
+  for (let k = 0; k < n; k++) afueraD[k] = -forma[k];
+  // medidas reales de la pieza
+  let mx0 = 1e9, my0 = 1e9, mx1 = -1e9, my1 = -1e9;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (forma[j * N + i] > 0) {
+    const x = org + (i + 0.5) * cell, y = org + (j + 0.5) * cell;
+    if (x < mx0) mx0 = x; if (x > mx1) mx1 = x; if (y < my0) my0 = y; if (y > my1) my1 = y;
+  }
+  return { N, org, cell, grids: smooth, solid, forma: "contorno", campo: forma, afueraD, bandaD: banda,
+    hole: hole || { x: 0, y: 0, r: 0, ro: 0, tipo: "no" }, R: 0, ro: hole ? hole.r : 0,
+    ancho: mx1 - mx0 + cell, alto: my1 - my0 + cell };
+}
+
+// la mancha de color más chica que se imprime: 0,12 mm² (≈ 0,35 × 0,35 mm, lo que deja una boquilla
+// de 0,4 en la capa de arriba). Antes era 0,6 mm² y se comía la panza de las "A" chicas.
+const MANCHA_MM2 = 0.12;
 // islas de un mismo color más chicas que minCeldas → al color vecino más frecuente
 function sinManchas(g, N, minCeldas) {
   const comp = new Int32Array(g.length).fill(-1);
@@ -904,7 +1206,18 @@ function sinManchas(g, N, minCeldas) {
         if (comp[q] < 0 && g[q] === c) { comp[q] = id; pila[top++] = q; }
       }
     }
-    if (n < minCeldas) {
+    // además de las islas chicas, las "astillas": zonas finitas (ninguna celda con sus 4 vecinas del
+    // mismo color, o sea de 1 o 2 celdas de ancho) que deja el borde suavizado o el JPG entre dos colores.
+    // La panza de una letra chica tiene cuerpo y queda.
+    let astilla = false;
+    if (n >= minCeldas && n < 40 * minCeldas) {
+      astilla = true;
+      for (const k of celdas) {
+        const x = k % N;
+        if (x > 0 && x < N - 1 && k >= N && k < g.length - N && g[k + 1] === c && g[k - 1] === c && g[k + N] === c && g[k - N] === c) { astilla = false; break; }
+      }
+    }
+    if (n < minCeldas || astilla) {
       const cnt = new Map();
       for (const k of celdas) {
         const x = k % N;
@@ -944,36 +1257,25 @@ function difuminar(I, N) {
   }
   return b;
 }
-// campo de "afuera": 0,5 justo sobre el círculo del disco (y del agujero), con la misma pendiente
-// que un borde difuminado
+// campo de "afuera": 0,5 justo sobre el borde de la pieza (círculo, silueta o agujero), con la
+// misma pendiente que un borde difuminado
 function campoAfuera(G) {
-  const { N, org, cell, R, ro, hole } = G;
+  const { N, cell, afueraD } = G;
   const f = new Float32Array(N * N);
   const k = 0.5 / (cell * 1.0);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = org + (i + 0.5) * cell, y = org + (j + 0.5) * cell;
-    let d = Math.hypot(x, y) - R;
-    if (ro > 0) d = Math.max(d, ro - Math.hypot(x - hole.x, y - hole.y));
-    f[j * N + i] = Math.min(1, Math.max(0, 0.5 + d * k));
-  }
+  for (let q = 0; q < N * N; q++) f[q] = Math.min(1, Math.max(0, 0.5 + afueraD[q] * k));
   return f;
 }
 function camposColores(G, g, k, dark) {
-  const { N, org, cell, Rin, rim, hole } = G;
+  const { N, cell, bandaD } = G;
   const I = Array.from({ length: k }, () => new Float32Array(N * N));
   for (let i = 0; i < g.length; i++) if (g[i] >= 0) I[g[i]][i] = 1;
   const F = I.map(x => difuminar(x, N));
-  // el aro de afuera y el borde del agujero (color oscuro) salen de sus círculos exactos
+  // el aro de afuera, el borde extra y el borde del agujero (color oscuro) salen de su forma exacta
   const kk = 0.5 / cell;
   const D = F[dark];
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = org + (i + 0.5) * cell, y = org + (j + 0.5) * cell;
-    // el aro: entre Rin y R; el borde del agujero: entre su radio y el del borde
-    const r = Math.hypot(x, y);
-    let d = Math.min(r - Rin, G.R - r);
-    if (rim > 0) { const dh = Math.hypot(x - hole.x, y - hole.y); d = Math.max(d, Math.min(rim - dh, dh - G.ro)); }
-    const f = Math.min(1, Math.max(0, 0.5 + d * kk));
-    const q = j * N + i;
+  for (let q = 0; q < N * N; q++) {
+    const f = Math.min(1, Math.max(0, 0.5 + bandaD[q] * kk));
     if (f > D[q]) D[q] = f;
     if (f > 0.5) for (let c = 0; c < k; c++) if (c !== dark) F[c][q] = Math.min(F[c][q], 1 - f);
   }
@@ -1200,18 +1502,19 @@ async function zip(files) {
 // ---------- 8. orquestación ----------
 function prepare(imgs, k, resamplers) {
   const logos = imgs.map((im, i) => normalizeLogo(im, resamplers && resamplers[i]));
-  let pal = kmeans(logos, k);
+  let pal = sinHalos(logos, limpiarPaleta(logos, kmeans(logos, k)));
   // orden: oscuro primero para detectar aro
   const lum = c => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
   const dark = pal.reduce((b, c, i) => lum(c) < lum(pal[b]) ? i : b, 0);
   const labs = logos.map(L => labelize(L, pal));
-  const sides = labs.map((lab, i) => { const info = analyzeRing(lab, dark); return { lab, info, sample: sampler(lab, info), mirror: i === 1 }; });
+  const sides = labs.map((lab, i) => { const info = analyzeRing(lab, dark); return { lab, info, sample: sampler(lab, info), mirror: i === 1, sil: silueta(lab) }; });
   // filamentos: 1 = fondo del frente, 2 = oscuro, luego por área
   const area = pal.map(() => 0); for (const lab of labs) for (let i = 0; i < lab.length; i++) if (lab[i] >= 0) area[lab[i]]++;
   const bg = sides[0].info.bg;
   const order = [bg, ...(dark !== bg ? [dark] : []), ...pal.map((_, i) => i).filter(i => i !== bg && i !== dark).sort((a, b) => area[b] - area[a])];
   const ext = pal.map(() => 0); order.forEach((ci, n) => ext[ci] = n + 1);
-  return { pal, dark, sides, ext };
+  // forma sugerida: un sticker redondo va en círculo; cualquier otra forma sigue su contorno
+  return { pal, dark, sides, ext, redondo: sides[0].info.redondo, agujeroDibujado: !!sides[0].sil.hole };
 }
 
 // p.modo: "plano" (todo al ras, los colores en las últimas capas de cada cara) o
@@ -1219,7 +1522,8 @@ function prepare(imgs, k, resamplers) {
 // p.escalonado el color oscuro (contornos) sube la mitad, como un sticker en capas).
 // El dorso va contra la cama: siempre plano.
 function generate(prep, p) {
-  const G = buildGrids(p, prep.sides, prep.dark);
+  const libre = p.forma === "contorno";
+  const G = libre ? buildGridsLibre(p, prep.sides, prep.dark) : buildGrids(p, prep.sides, prep.dark);
   const { N, org, cell } = G;
   const dos = prep.sides.length > 1;
   const zb = dos ? p.tColor : 0;
@@ -1231,7 +1535,9 @@ function generate(prep, p) {
     for (let i = 0; i < n; i++) { const a = (horario ? -1 : 1) * 2 * Math.PI * i / n; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
     return out;
   };
-  const nucleo = [{ outer: circ(0, 0, G.R, false), holes: G.ro > 0 ? [circ(G.hole.x, G.hole.y, G.ro, true)] : [] }];
+  // en "contorno" el núcleo es la silueta (campo con signo, liso)
+  const nucleo = libre ? contours(G.campo, N, org, cell, tol)
+    : [{ outer: circ(0, 0, G.R, false), holes: G.ro > 0 ? [circ(G.hole.x, G.hole.y, G.ro, true)] : [] }];
   parts.push({ name: "nucleo", ext: prep.ext[prep.dark], ci: prep.dark, mesh: extrude(nucleo, zb, zb + p.tCore) });
   const fuera = campoAfuera(G);
   const zf = zb + p.tCore;

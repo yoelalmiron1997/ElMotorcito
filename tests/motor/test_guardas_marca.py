@@ -32,7 +32,9 @@ import build_site  # noqa: E402
 EXCEPCIONES = {
     # --- la pieza 3D, su vista previa y el visor: no son interfaz y no cambian con la marca (CA6)
     "sopa.js": ("#e8562a", "color de la palabra marcada en la pieza de la sopa"),
+    "ams.js": ("#000000 #0056b8 #0086d6 #00ae42 #00b1b7 #0a2989 #3f8e43 #482960 #545454 #5b6579 #5e43b7 #6f5034 #847d48 #8e9089 #9d2235 #9d432c #a6a9aa #becf00 #c12e1f #d1d3d5 #e4bd68 #ec008c #f4ee2a #f55a74 #f7e6de #fec600 #ff6a13 #ff9016 #ffffff", "colores de las bobinas PLA Basic de Bambu Lab para \"Mi AMS\" del llavero de logo: son de la pieza"),
     "logo.js": ("#fff", "fondo blanco del lienzo donde se dibuja el logo que sube la persona (solo esa línea)"),
+    "logo-dorso.js": ("#ffffff", "fondo blanco del lienzo del dorso armado con el contacto: es la misma imagen de entrada que una subida"),
     "makes.js": ("#fff", "fondo de la foto cuando trae transparencias (solo esa línea)"),
     "slicer.js": ("#2a2c30", "fondo de la escena de la vista capa por capa"),
     "impresora3d.js": ("#2a2723 rgba(196,160,96) rgba(220,200,160)", "textura de madera de la cama de la impresora 3D"),
@@ -227,8 +229,7 @@ PERMITIDO = [
     # la cabecera de copyright: la primera línea de un .js, y nada más (no vale como texto de una página)
     (re.compile(r"\A// © 2026 TecnoBear — Yoel Almirón\. Todos los derechos reservados\."), None),
     (re.compile(r"youtube\.com/@TecnoBearARG(?![A-Za-z0-9_])", re.I), {"index.html", "herramientas.js"}),   # canal de YouTube (D1, S1)
-    (re.compile(r"instagram\.com/tecnobearr/", re.I), {"index.html", "herramientas.js", "premium.js"}),   # Instagram (D1)
-    (re.compile(r"usuario: \"@(?:TecnoBearARG|tecnobearr)\""), {"herramientas.js"}),    # el nombre de usuario que se muestra
+    (re.compile(r"usuario: \"@TecnoBearARG\""), {"herramientas.js"}),    # el nombre de usuario que se muestra
     (re.compile(r"\"tecnobear\.cotizador\""), {"cotizador.js"}),   # clave de localStorage: renombrarla borra los precios de cada persona
 ]
 TEXTOS = (".css", ".html", ".js", ".json", ".svg", ".txt", ".md", ".xml", ".webmanifest")

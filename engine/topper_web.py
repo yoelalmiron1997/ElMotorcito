@@ -13,7 +13,7 @@ TOPPER PARA TORTAS — Puente entre el motor y la página web (topper.html)
 
 opts = {"lineas": [{"texto": "Feliz", "fuente": "great_vibes", "escala": 1}, ...],
         "ancho": 140, "contorno": 1.2, "grosor": 3, "letras": 1.2, "estilo": "simple",
-        "marco": "ninguno", "palitos": 2, "largo": 90, "calidad": "preview"}
+        "marco": "ninguno", "adorno": "ninguno", "palitos": 2, "largo": 90, "calidad": "preview"}
 """
 import array
 import os
@@ -25,6 +25,11 @@ import zipfile
 import mate_fuentes
 import topper_core as tc
 import cotizador
+from eden_core import recordar
+
+# la misma pieza no se arma dos veces (3MF, cada STL, el número): ver eden_core.recordar
+tc.construir = recordar(tc.construir)
+tc.construir_numero = recordar(tc.construir_numero)
 
 TOPPER_VERSION = "1.1.0"
 LICENSE_NOTE = ("© El Motorcito — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
@@ -35,6 +40,7 @@ def info():
     return {"motor": TOPPER_VERSION,
             "fuentes": [{"id": f, "nombre": n} for f, n in tc.FUENTES],
             "marcos": [{"id": k, "nombre": n} for k, n in tc.MARCOS],
+            "adornos": [{"id": k, "nombre": n} for k, n in tc.ADORNOS],
             "estilos": [{"id": k, "nombre": n} for k, n in tc.COLORES],
             "estilos_numero": [{"id": k, "nombre": n} for k, n in tc.ESTILOS_NUM],
             "defecto_numero": dict(tc.DEFECTO_NUM),
@@ -220,7 +226,7 @@ def export_3mf(opts):
             'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
     name = sku + ".3mf"
     path = os.path.join(os.environ.get("TMPDIR", "/tmp"), name)
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
         z.writestr("[Content_Types].xml", ctypes)
         z.writestr("_rels/.rels", rels)
         z.writestr("3D/3dmodel.model", model)

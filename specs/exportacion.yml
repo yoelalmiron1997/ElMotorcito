@@ -19,3 +19,82 @@ specs:
     prioridad: media
     nivel: motor
     estado: activa
+  - id: EXP-003
+    titulo: Modal "Generando tu archivo" con vista previa y barra de avance
+    descripcion: >
+      Al bajar el 3MF o el STL de cualquier generador se abre un modal con la vista previa de
+      lo generado (lo que muestra el visor), una barra de avance y mensajes de que falta poco
+      ("Empaquetando el archivo…", "Falta poco, ya está llegando…"). Al terminar llega al
+      100 %, dice "¡Listo!" con el nombre del archivo y se cierra solo; si falla, muestra el
+      error y un botón para cerrar. Mientras se arma no se cierra con Escape.
+    criterio: >
+      Al tocar 3MF el modal se abre con la vista previa (una imagen del visor), la barra
+      avanza, al bajar el archivo marca 100 % y "¡Listo!" con su nombre y se cierra solo; el
+      archivo baja igual; en el llavero desde tu logo también aparece; sin errores en la consola.
+    prioridad: media
+    nivel: web
+    estado: activa
+  - id: EXP-004
+    titulo: Exportaciones más rápidas, con el mismo archivo
+    descripcion: >
+      El 3MF y el STL salen más rápido sin cambiar una sola pieza: la compresión del zip es la
+      rápida (nivel 1) y las distancias de la grilla se calculan sólo hasta donde hacen falta
+      (cerca del borde del contorno), con el mismo resultado. La distancia se calcula por filas
+      y llenando tramos enteros, y las regiones de la grilla se etiquetan por tramos de fila.
+    criterio: >
+      Las mallas del topper (un color, AMS con marco, nombre en bloque, corazón sin contorno),
+      del trofeo, del llavero con nombre y de la chapita son idénticas a las del cálculo sin
+      tope de distancia; la distancia con tope es exacta hasta el tope y más lejos da más que
+      el tope; los 3MF se comprimen con nivel 1; la distancia y las regiones dan lo mismo que el
+      cálculo directo en grillas al azar.
+    prioridad: media
+    nivel: motor
+    estado: activa
+
+  - id: EXP-005
+    titulo: El 3MF ya armado mientras mirás la pieza
+    descripcion: >
+      En todos los generadores con motor en el navegador, cuando la vista previa queda armada y
+      quieta un momento, un segundo motor (otro worker, en paralelo, sin frenar la vista) arma
+      el 3MF de lo que está en pantalla. Al tocar "3MF", si nada cambió, se descarga ese
+      archivo al instante (el cupo se cuenta igual, al descargar). Si cambiaste algo, se arma
+      como siempre. No corre con servidor ni en equipos con poca memoria o con 2 núcleos o menos.
+    criterio: >
+      En el topper, el 3MF adelantado se descarga en menos de un segundo, es el mismo archivo
+      que arma el motor de la página (misma malla) y el modal muestra "¡Listo!"; si se cambia
+      el texto después, el archivo es el del texto nuevo. En las otras páginas el adelanto
+      queda listo y se usa al exportar.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: EXP-006
+    titulo: Exportar nunca queda clavado
+    descripcion: >
+      La barra del modal es estimada y se frena en 96 % hasta que el archivo está. Si tarda más
+      de lo estimado, el modal cuenta los segundos ("Sigue trabajando…") y a los 20 s ofrece
+      "Cancelar". Si la base no contesta (consulta del cupo o anotación de la descarga) en 8 s,
+      el archivo sale igual: la consulta sigue de largo y la anotación deja salir lo ya armado.
+      La sesión usa un candado propio de la pestaña (en Safari del iPhone el de navigator.locks
+      podía trabar todas las consultas). Si el motor de la página se cae, lo que esperaba falla
+      con un mensaje. El motor arranca en paralelo con la consulta del cupo.
+    criterio: >
+      Con la base simulada que no contesta (cupo o anotación), el 3MF baja igual y el modal
+      llega a 100 %. Con una exportación más larga que lo estimado aparece "Sigue trabajando" y
+      "Cancelar"; al cancelar se cierra el modal, el archivo no baja y se puede volver a exportar.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: EXP-007
+    titulo: Lo armado se reutiliza en cada exportación
+    descripcion: >
+      El motor guarda las últimas piezas armadas (por sus opciones) en topper (y su número),
+      llavero, medallas, trofeo, chapita, banda y macetas: el 3MF y después cada STL de la
+      misma pieza no la vuelven a armar.
+    criterio: >
+      Exportar 3MF, STL de cada parte y otra vez 3MF da los mismos bytes (sin la fecha) que
+      armando todo de cero cada vez, y el STL que sigue al 3MF tarda menos de un quinto.
+    prioridad: media
+    nivel: motor
+    estado: activa

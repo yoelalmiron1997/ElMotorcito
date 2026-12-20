@@ -151,3 +151,60 @@ specs:
     prioridad: media
     nivel: web
     estado: activa
+  - id: TOP-012
+    titulo: Adornos del topper que se pintan con las letras
+    descripcion: >
+      Además del marco, el topper puede llevar un adorno: estrellas (sobre el anillo si hay
+      marco), corazón, globo con su hilo, ramitas de hojas que abrazan el texto, rayitos o
+      un filete abajo con rulos y corazón. El adorno se pega al texto (o al marco) y en dos
+      colores sale del color de las letras, como en los llaveros.
+    criterio: >
+      Cada adorno, sin marco y con marco círculo, arma UNA sola región con mallas cerradas y
+      el palito adentro de la pieza; el ancho total no supera el pedido en más de 10 mm; en
+      dos colores (dos alturas y AMS) la parte de las letras crece con el adorno (lo trae);
+      con marco círculo las estrellas quedan montadas sobre el anillo; lo más fino de un
+      adorno mide al menos 2 mm; un adorno que no existe da un error en español; el 3MF
+      con adorno se exporta.
+    prioridad: media
+    nivel: motor
+    estado: activa
+  - id: TOP-013
+    titulo: Elegir el adorno en la página
+    descripcion: >
+      En "Forma" hay un selector de adorno con las 7 opciones; al cambiarlo se vuelve a
+      armar el topper y se ve en el visor pintado con el color de las letras.
+    criterio: >
+      El selector sel-adorno trae 7 opciones (sin adorno y los 6 adornos); elegir cada uno
+      rearma el topper válido y el resumen informa el adorno elegido; en dos colores el
+      visor muestra TOPPER y LETRAS; sin errores en la consola.
+    prioridad: media
+    nivel: web
+    estado: activa
+  - id: TOP-014
+    titulo: Tipos de topper para arrancar de un modelo
+    descripcion: >
+      Arriba de todo hay una galería de tipos con su miniatura (clásico, redondo con
+      estrellas, con globo, frase con corazón, con ramitas, con rayitos, felicidades y
+      nombre en bloque), inspirados en los toppers del dueño. Elegir uno carga su texto,
+      tipografías, marco, adorno y colores, y después se cambia como cualquier otro.
+    criterio: >
+      La galería trae 8 tipos, cada uno con su imagen en assets/toppers que carga; elegir
+      un tipo lo marca (aria-pressed), arma un topper válido con su adorno y marco, pone
+      su texto en las líneas y los colores de base y letras en el visor; sin errores de
+      consola.
+    prioridad: media
+    nivel: web
+    estado: activa
+  - id: TOP-015
+    titulo: Vista previa más fina y el topper luciendo en la torta
+    descripcion: >
+      La vista previa usa una malla más fina (0,24 mm) sin tardar mucho más, y las piezas
+      se muestran con normales con pliegue: paredes lisas y bordes filosos, sin triángulos
+      oscuros. En la torta el topper entra un 40 % del palito, así queda arriba de las velas.
+    criterio: >
+      En el motor la vista previa usa res 0,24 mm y el topper por defecto arma en menos de
+      3 s; en la web las mallas del visor traen normales (no indexadas) y el topper queda
+      clavado a la altura de la torta menos el 40 % del largo de los palitos.
+    prioridad: media
+    nivel: web
+    estado: activa

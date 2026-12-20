@@ -1,0 +1,187 @@
+{
+  "instruccion": "Adaptar a la suite que ya existe. Separar verificaciones automáticas y manuales. Registrar resultado y evidencia por ID. Emplear datos y cuentas de prueba.",
+  "casos": [
+    {
+      "id": "UX-01",
+      "area": "Portada",
+      "estadoInicial": "Sesión cerrada",
+      "accion": "Elegir Crear llavero con mi logo",
+      "resultadoEsperado": "Se abre el editor sin requerir ingreso ni un diálogo intermedio."
+    },
+    {
+      "id": "UX-02",
+      "area": "Portada",
+      "estadoInicial": "Sesión cerrada",
+      "accion": "Elegir Probar ejemplo y luego cambiar el frente",
+      "resultadoEsperado": "Se ve un ejemplo identificado. La imagen propia lo reemplaza y se retira la identificación."
+    },
+    {
+      "id": "UX-03",
+      "area": "Catálogo",
+      "estadoInicial": "Filtro activo, búsqueda y página desplazada",
+      "accion": "Abrir desde la foto y volver con Atrás",
+      "resultadoEsperado": "Se recuperan búsqueda, filtro y posición. La misma tarjeta sigue accesible."
+    },
+    {
+      "id": "UX-04",
+      "area": "Accesibilidad",
+      "estadoInicial": "Solo teclado",
+      "accion": "Abrir Ver detalles, cerrar con Escape y avanzar con Tab",
+      "resultadoEsperado": "Foco visible, contenido accesible y foco devuelto al botón de origen al cerrar."
+    },
+    {
+      "id": "UX-05",
+      "area": "Imagen",
+      "estadoInicial": "Logo válido ya cargado",
+      "accion": "Intentar reemplazar por una imagen dañada",
+      "resultadoEsperado": "Se conserva el diseño previo, aparece un aviso accionable y se puede elegir otro archivo."
+    },
+    {
+      "id": "UX-06",
+      "area": "Imagen",
+      "estadoInicial": "Logo rectangular transparente",
+      "accion": "Alternar Circular y Silueta. Comparar con fondo blanco",
+      "resultadoEsperado": "Sin recortar el logo ni invadir el agujero. Si una variante no es válida, se explica y permite corregirla."
+    },
+    {
+      "id": "UX-07",
+      "area": "Imagen",
+      "estadoInicial": "Imagen con degradados y más de cuatro colores",
+      "accion": "Ver simplificación, cancelarla y aplicarla después",
+      "resultadoEsperado": "El original permanece disponible. La paleta final respeta la capacidad del motor y la reducción se puede deshacer."
+    },
+    {
+      "id": "UX-08",
+      "area": "Dorso",
+      "estadoInicial": "Instagram seleccionado",
+      "accion": "Probar costa.acuatica, @costa.acuatica y espacios exteriores",
+      "resultadoEsperado": "En todos los casos aparece @costa.acuatica con una sola arroba."
+    },
+    {
+      "id": "UX-09",
+      "area": "Dorso",
+      "estadoInicial": "Frente válido e Instagram editado",
+      "accion": "Cambiar a Texto, escribir Sofía, elegir Sin dorso y volver a Instagram",
+      "resultadoEsperado": "Los borradores son independientes. Solo la opción activa se incluye en el resultado. Sin dorso excluye el texto."
+    },
+    {
+      "id": "UX-10",
+      "area": "Dorso",
+      "estadoInicial": "Contacto largo con poco margen",
+      "accion": "Reducir de 5 cm a 4 cm",
+      "resultadoEsperado": "Si el texto no entra, aparece advertencia. No se omiten letras ni se genera un contacto ilegible sin avisar."
+    },
+    {
+      "id": "UX-11",
+      "area": "Dorso",
+      "estadoInicial": "Segunda imagen original",
+      "accion": "Cargar un archivo de dorso y alternar modos",
+      "resultadoEsperado": "La segunda imagen sigue soportada y se puede recuperar sin cargarla otra vez."
+    },
+    {
+      "id": "UX-12",
+      "area": "Medidas",
+      "estadoInicial": "Diámetro personalizado válido distinto de un tamaño rápido",
+      "accion": "Alternar simple y avanzado y volver un paso",
+      "resultadoEsperado": "La medida exacta, los colores, el acabado y el dorso no cambian por la navegación."
+    },
+    {
+      "id": "UX-13",
+      "area": "Estado",
+      "estadoInicial": "Cálculo activo",
+      "accion": "Cambiar rápidamente tamaño y color, forzando respuestas en orden inverso en pruebas",
+      "resultadoEsperado": "La vista, el resumen y la exportación final corresponden al último diseño confirmado."
+    },
+    {
+      "id": "UX-14",
+      "area": "Visor",
+      "estadoInicial": "WebGL deshabilitado al cargar",
+      "accion": "Abrir el ejemplo",
+      "resultadoEsperado": "Termina la espera y se ofrece recuperación. Si hay 2D, usa el diseño propio. No se permite exportar una geometría inválida."
+    },
+    {
+      "id": "UX-15",
+      "area": "Visor",
+      "estadoInicial": "Vista 3D funcionando, logo y texto cargados",
+      "accion": "Simular pérdida de contexto y reintentar dos veces",
+      "resultadoEsperado": "Se preservan los datos. La recuperación no duplica canvas, eventos ni solicitudes de descarga."
+    },
+    {
+      "id": "UX-16",
+      "area": "Cuenta",
+      "estadoInicial": "Sesión de prueba cerrada, diseño terminado",
+      "accion": "Abrir resumen, cancelar el ingreso y después ingresar en entorno de prueba",
+      "resultadoEsperado": "El diseño sigue disponible. La mera apertura del resumen no consume descargas."
+    },
+    {
+      "id": "UX-17",
+      "area": "Cuenta",
+      "estadoInicial": "Simulación autorizada de cupo agotado o error de red",
+      "accion": "Solicitar descarga",
+      "resultadoEsperado": "Se explica el motivo, el borrador se conserva y la interfaz no anuncia éxito."
+    },
+    {
+      "id": "UX-18",
+      "area": "Cuenta",
+      "estadoInicial": "Entorno de pruebas con cupo disponible",
+      "accion": "Pulsar Descargar dos veces con rapidez",
+      "resultadoEsperado": "Una sola operación de descarga y consumo conforme a las reglas existentes."
+    },
+    {
+      "id": "UX-19",
+      "area": "Archivos",
+      "estadoInicial": "Logo circular de 5 cm con contacto, cuando el motor lo admite",
+      "accion": "Generar 3MF y STL por color, inspeccionar el contenido y abrir en laminador si está disponible",
+      "resultadoEsperado": "Medida conforme al diámetro solicitado, contacto legible al girar, geometría real en el dorso, colores, agujero y marca según la configuración. La argolla ilustrativa no aparece como malla adicional."
+    },
+    {
+      "id": "UX-20",
+      "area": "Celular",
+      "estadoInicial": "Ancho de 360 o 390 px",
+      "accion": "Abrir teclado al editar el contacto y revisar el error de desborde",
+      "resultadoEsperado": "Campo, mensaje y acción principal accesibles. El teclado y el botón de feedback no tapan contenido."
+    },
+    {
+      "id": "UX-21",
+      "area": "Accesibilidad",
+      "estadoInicial": "Temas claro y oscuro a 768 y 1366 px",
+      "accion": "Recorrer portada, editor y descarga con teclado y zoom al 200 %",
+      "resultadoEsperado": "Sin solapamientos ni desplazamiento horizontal de la página. Los cambios de selección se distinguen además del color."
+    },
+    {
+      "id": "UX-22",
+      "area": "Lotes",
+      "estadoInicial": "Editor de nombres",
+      "accion": "Pegar dos líneas con Lucas x3 y Sofía x1 y cambiar Lucas a dos unidades",
+      "resultadoEsperado": "Primero hay 2 nombres y 4 llaveros. Al modificar la cantidad hay 2 nombres y 3 llaveros."
+    },
+    {
+      "id": "UX-23",
+      "area": "Catálogo",
+      "estadoInicial": "Macetas y toppers",
+      "accion": "Cambiar solo ambiente o torta de la muestra",
+      "resultadoEsperado": "La vista cambia sin alterar el contenido imprimible. Los ajustes de fabricación previos se conservan."
+    },
+    {
+      "id": "UX-24",
+      "area": "Privacidad",
+      "estadoInicial": "Logo con texto de prueba",
+      "accion": "Inspeccionar las solicitudes de red al cargar y editar, sin guardar en colección",
+      "resultadoEsperado": "El procesamiento local no envía la imagen ni el contacto a terceros. No se guarda una copia permanente sin consentimiento."
+    },
+    {
+      "id": "UX-25",
+      "area": "Marca",
+      "estadoInicial": "Llavero con paleta e imagen y otro generador compatible",
+      "accion": "Optar por reutilizar marca y después iniciar un nuevo diseño sin reutilizarla",
+      "resultadoEsperado": "Se transfieren solo atributos admitidos y elegidos. El producto nuevo no recibe datos ajenos de forma automática."
+    },
+    {
+      "id": "UX-26",
+      "area": "Regresión",
+      "estadoInicial": "Entorno local con ruta base /ElMotorcito/",
+      "accion": "Abrir en forma directa todas las herramientas del catálogo y recargar",
+      "resultadoEsperado": "Cada herramienta funciona bajo la ruta base. Se mantienen las secciones antiguas, el selector de tema y la navegación de regreso."
+    }
+  ]
+}

@@ -18,6 +18,10 @@ import zipfile
 import chapita_core as cc
 import topper_core as tc
 import cotizador
+from eden_core import recordar
+
+# la misma pieza no se arma dos veces (3MF, cada STL, el número): ver eden_core.recordar
+cc.construir = recordar(cc.construir)
 
 VERSION = "1.0.0"
 LICENSE_NOTE = ("© El Motorcito — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
@@ -149,7 +153,7 @@ def export_3mf(opts):
             '</Relationships>')
     name = sku + ".3mf"
     path = _tmp(name)
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
         z.writestr("[Content_Types].xml", ctypes)
         z.writestr("_rels/.rels", rels)
         z.writestr("3D/3dmodel.model", model)

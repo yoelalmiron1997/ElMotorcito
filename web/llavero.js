@@ -189,6 +189,7 @@ export class Llavero {
 
   tick(dt) {
     this.hora += dt;
+    const moviendo = this.dir !== 0;      // el último paso (llega a 0 o a 1) también se dibuja
     if (this.dir) {
       this.tau = THREE.MathUtils.clamp(this.tau + (this.dir * dt) / DUR, 0, 1);
       if (this.tau === 0 || this.tau === 1) this.dir = 0;
@@ -201,7 +202,7 @@ export class Llavero {
       this.v.controls.target.lerpVectors(C.t0, C.t1, e);
       if (C.t >= 1) this.cam = null;
     }
-    if (this.listo && (this.dir || this.puesto)) this.pose();
+    if (this.listo && (moviendo || this.puesto)) this.pose();
   }
 
   // encuadre que entra la chapita colgada y también todo apoyado en la mesa

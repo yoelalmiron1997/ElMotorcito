@@ -5,6 +5,7 @@ import { botonesPremium } from "./premium.js";
 import { exportar, pdfConsideracionesArchivo } from "./servidor.js";
 import { pantallaCarga } from "./cargando.js";
 import { tomarWorker } from "./motor-temprano.js";
+import { crearExportador } from "./exportador.js";
 import { montarCotizador } from "./cotizador.js";
 import { montarHistorial } from "./historial.js";
 import { Viewer, SCENES } from "./viewer.js";
@@ -22,9 +23,16 @@ window.__sopa = state;
 
 // ------------------------------------------------------------------ worker
 const worker = tomarWorker("sopa-worker.js");      // ya arrancó en el <head>
+const adelanto = crearExportador("sopa-worker.js");    // el 3MF se arma en paralelo, ya listo al tocar
 pantallaCarga({ motor: "sopa", worker, estado: state });   // la impresora imprimiendo mientras carga
 let seq = 0;
 const pending = new Map();
+// si el motor se cae (p. ej. el celular se quedó sin memoria), lo que estaba esperando falla
+// con un mensaje en vez de quedar esperando para siempre
+worker.onerror = () => {
+  for (const p of pending.values()) p.reject(new Error("El motor se detuvo (puede ser falta de memoria del equipo). Recargá la página y probá de nuevo."));
+  pending.clear();
+};
 worker.onmessage = (ev) => {
   const { id, ok, result, error } = ev.data;
   const p = pending.get(id);
@@ -235,7 +243,7 @@ async function build(refit = false) {
       separar(+$("separar").value / 100);
     }
     state.builds++;
-    if (r.summary.valid) state.builtOpts = o;
+    if (r.summary.valid) { state.builtOpts = o; adelanto.adelantar("3mf", o); }
     setStatus(r.summary.valid ? `Listo · ${r.summary.seconds} s` : (r.summary.errors || ["No se pudo armar la sopa"])[0],
       r.summary.valid ? "ok" : "err");
   } catch (e) {
@@ -269,7 +277,7 @@ async function download(kind) {
   }
   setBusy(true, kind === "3mf" ? "Armando el 3MF…" : "Armando el STL…");
   try {
-    const r = await exportar("sopa", kind, { opts: state.builtOpts || opts() }, call);
+    const r = await exportar("sopa", kind, { opts: state.builtOpts || opts() }, (k, p) => adelanto.pedir(k, p, call));
     state.lastDownload = { name: r.name, bytes: r.data.byteLength };
     save(r.name, r.data, kind === "3mf" ? "model/3mf" : "model/stl");
     setStatus(`Descargado ${r.name}`, "ok");

@@ -66,20 +66,40 @@ function mockFromWindow() {
   return true;
 }
 
+// Candado de la sesión sólo dentro de esta pestaña (en vez de navigator.locks). Con el de
+// navigator.locks, en Safari del iPhone la sesión a veces queda trabada después de pasar a
+// otra app y volver: cada consulta a la base espera para siempre (el 3MF quedaba en 96 %).
+// Es el mismo candado en cola que trae la librería para entornos sin navigator.locks; si una
+// vuelta no suelta el candado en `espera` ms, la siguiente igual sigue.
+let colaSesion = Promise.resolve();
+export function lockDeLaPestana(_nombre, espera, fn) {
+  const previa = colaSesion;
+  const tope = espera > 0 ? espera : 10000;
+  const turno = Promise.race([previa, new Promise((r) => setTimeout(r, tope))]).then(() => fn());
+  colaSesion = turno.catch(() => {});
+  return turno;
+}
+
 export async function initAuth() {
   if (auth.ready) return snapshot();
   try {
     if (!mockFromWindow() && SUPABASE.url && SUPABASE.anonKey) {
       await loadScript(new URL("./vendor/supabase/supabase.js", import.meta.url).href);
-      auth.client = window.supabase.createClient(SUPABASE.url, SUPABASE.anonKey);
+      auth.client = window.supabase.createClient(SUPABASE.url, SUPABASE.anonKey, { auth: { lock: lockDeLaPestana } });
       auth.configured = true;
       const { data } = await auth.client.auth.getSession();
       auth.user = data.session ? data.session.user : null;
       await loadRole();
-      auth.client.auth.onAuthStateChange(async (_ev, session) => {
+      // ojo: la librería espera a este aviso con la sesión tomada. Si acá adentro se consulta la
+      // base (el rol, o lo que hacen los que escuchan emit(): el feedback, los makes…), esa
+      // consulta espera la sesión y la sesión espera al aviso: queda todo trabado ("Cargando…"
+      // para siempre). Por eso el trabajo va en la vuelta siguiente, ya sin la sesión tomada.
+      auth.client.auth.onAuthStateChange((_ev, session) => {
         auth.user = session ? session.user : null;
-        await loadRole();
-        emit();
+        setTimeout(async () => {
+          try { await loadRole(); } catch (e) { console.error(e); }
+          emit();
+        }, 0);
       });
     }
   } catch (e) {

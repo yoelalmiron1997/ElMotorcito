@@ -116,7 +116,7 @@ def test_marca_del_mate_solo_pro(browser, base_url):
     pg = open_mate(browser, base_url, role="usuario")
     assert pg.locator(T % "marca-texto").is_disabled()
     assert pg.locator(T % "marca-candado").is_visible()
-    assert pg.evaluate("window.__mate.summary.marca.texto") == "Eden3D"
+    assert pg.evaluate("window.__mate.summary.marca.texto") == "El Motorcito"
     pg.context.close()
     pg = open_mate(browser, base_url, role="pro")
     assert not pg.locator(T % "marca-texto").is_disabled()

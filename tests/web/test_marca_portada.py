@@ -56,9 +56,9 @@ def estilo(page, selector, prop):
 def test_colores_y_tipografias_de_la_marca(browser, base_url):
     """Fondo, texto, botón principal, foco y familias de la portada coinciden con DESIGN.md, en los dos temas."""
     ctx, page = abrir(browser, base_url, 1360)
-    page.locator("[data-testid=cta-explorar]").focus()
+    page.locator("[data-testid=cta-logo]").focus()
     page.keyboard.press("Tab")
-    page.locator("[data-testid=cta-explorar]").focus()
+    page.locator("[data-testid=cta-logo]").focus()
     for tema in ("light", "dark"):
         c = DESIGN[tema]
         poner_tema(page, tema)
@@ -66,9 +66,9 @@ def test_colores_y_tipografias_de_la_marca(browser, base_url):
         assert estilo(page, "html", "backgroundColor") == rgb(c["canvas"]), tema
         assert estilo(page, "body", "backgroundImage") == "none", "sin la cuadrícula de la marca vieja"
         assert estilo(page, "body", "color") == rgb(c["text"]), tema
-        assert estilo(page, "[data-testid=cta-explorar]", "backgroundColor") == rgb(c["primary"]), tema
-        assert estilo(page, "[data-testid=cta-explorar]", "color") == rgb(c["on-primary"]), tema
-        assert estilo(page, ".tb-lead", "color") == rgb(c["text-muted"]), tema
+        assert estilo(page, "[data-testid=cta-logo]", "backgroundColor") == rgb(c["primary"]), tema
+        assert estilo(page, "[data-testid=cta-logo]", "color") == rgb(c["on-primary"]), tema
+        assert estilo(page, ".tb-lead", "color") == rgb(c["text"]), tema        # la bajada se lee entera (rediseño)
         assert estilo(page, ".tb-hero h1 span", "color") == rgb(c["primary-text"]), tema
         assert estilo(page, ".tb-plan", "backgroundColor") == rgb(c["panel"]), tema
         foco = page.evaluate("() => { const s = getComputedStyle(document.activeElement); return [s.outlineStyle, s.outlineWidth, s.outlineColor] }")
@@ -85,8 +85,8 @@ def test_colores_y_tipografias_de_la_marca(browser, base_url):
 
 @pytest.mark.spec("IDV-008")
 def test_sin_lema_y_sin_hueco_en_el_hero(browser, base_url):
-    """CA7: no aparece el lema viejo (ni en el texto ni en el anillo) y a 1360 px la placa queda centrada
-    junto a la lista, sin dejar un hueco abajo."""
+    """CA7: no aparece el lema viejo (ni en el texto ni en el anillo). Rediseño (WEB-019): a 1360 px el texto va
+    a la izquierda y la muestra (logo plano → pieza 3D) a la derecha, centradas entre sí y sin solaparse."""
     ctx, page = abrir(browser, base_url, 1360)
     texto = page.evaluate("document.body.innerText + ' ' + document.documentElement.outerHTML")
     for viejo in ("Despertá", "despertá", "tu tecnología", "tb-lema", "tb-pie-lema"):
@@ -94,11 +94,9 @@ def test_sin_lema_y_sin_hueco_en_el_hero(browser, base_url):
     anillo = page.locator(".tb-dial-txt").first.text_content().strip()
     assert anillo == " · ".join(["EL MOTORCITO"] * 7) + " ·", anillo
     caja = page.evaluate("""() => { const t = document.querySelector('.tb-hero-txt').getBoundingClientRect(),
-        p = document.querySelector('.tb-placa').getBoundingClientRect();
-        return { arriba: p.top - t.top, abajo: t.bottom - p.bottom, alto: p.height, izq: p.left - t.right }; }""")
-    assert caja["arriba"] >= 0 and caja["abajo"] >= 0, caja
-    assert abs(caja["arriba"] - caja["abajo"]) <= 4, ("centrada junto al texto", caja)
-    assert caja["abajo"] < caja["alto"] * .4, ("sin hueco debajo de la placa", caja)
+        p = document.querySelector('.tb-muestra').getBoundingClientRect();
+        return { centroT: (t.top + t.bottom) / 2, centroM: (p.top + p.bottom) / 2, alto: p.height, izq: p.left - t.right }; }""")
+    assert abs(caja["centroT"] - caja["centroM"]) <= caja["alto"] * .2, ("centradas entre sí", caja)
     assert caja["izq"] >= 0, ("no se solapan", caja)
     ctx.close()
 
@@ -121,13 +119,13 @@ def test_contraste_aa_en_la_portada_a_1360(browser, base_url, tema):
     medir("pagina", "body")
     medir("buscador", ".tb-buscar")                                  # el texto de ejemplo del campo (placeholder)
     medir("anillo", ".tb-dial")                                      # el nombre en el anillo del logo (SVG)
-    page.locator("#tb-q").fill("zzzz")                               # sin resultados: "No hay herramientas con esa búsqueda"
+    page.locator("#tb-q").fill("zzzz")                               # sin resultados: "No encontramos productos con esa búsqueda"
     page.wait_for_selector("[data-testid=sin-resultados]", state="visible")
     medir("sin-resultados", "[data-testid=sin-resultados]")
     page.locator("#tb-q").fill("")
     # mouse encima y apretado
-    for nombre, sel in (("cta", "[data-testid=cta-explorar]"), ("tutoriales", "[data-testid=cta-tutoriales]"),
-                        ("indice", "[data-testid=indice-macetas]"), ("filtro", "[data-testid=filtro-impresion]"),
+    for nombre, sel in (("cta", "[data-testid=cta-logo]"), ("tutoriales", "[data-testid=cta-tutoriales]"),
+                        ("productos", "[data-testid=cta-productos]"), ("filtro", "[data-testid=filtro-todos]"),
                         ("premium", "[data-testid=plan-premium-cta]"),
                         ("gratis", "[data-testid=plan-gratis-cta]"), ("ir", "[data-testid=ir-macetas]")):
         zona = ".tb-card" if nombre == "ir" else sel                  # la flecha no tiene texto: se mide su tarjeta
@@ -169,26 +167,28 @@ def test_contraste_aa_en_la_portada_a_1360(browser, base_url, tema):
 
 @pytest.mark.spec("IDV-008")
 def test_celular_390_sin_desborde_ni_solapes_y_con_movimiento_reducido(browser, base_url):
-    """A 390 px: sin scroll horizontal, la placa va sobre el texto sin pisarlo, el menú abierto se lee
-    (AA) y con movimiento reducido el logo no flota."""
+    """A 390 px: sin scroll horizontal; primero el título y la acción principal, después la muestra, sin
+    pisarse (rediseño, WEB-019); el menú abierto se lee (AA) y con movimiento reducido nada flota."""
     ctx, page = abrir(browser, base_url, 390, reducido=True)
     for tema in ("light", "dark"):
         poner_tema(page, tema)
         d = page.evaluate("""() => { const h1 = document.querySelector('.tb-hero h1').getBoundingClientRect(),
-            p = document.querySelector('.tb-placa').getBoundingClientRect();
+            c = document.querySelector('[data-testid=cta-logo]').getBoundingClientRect(),
+            m = document.querySelector('.tb-muestra').getBoundingClientRect();
             return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
-                     placaAbajo: p.bottom, h1Arriba: h1.top, h1Der: h1.right }; }""")
+                     h1Abajo: h1.bottom, ctaAbajo: c.bottom, ctaArriba: c.top, muestraArriba: m.top, h1Der: h1.right, vh: innerHeight }; }""")
         assert d["sw"] <= d["cw"], (tema, d)
-        assert d["placaAbajo"] <= d["h1Arriba"], (tema, "el hero no se solapa", d)
+        assert d["h1Abajo"] <= d["ctaArriba"] and d["ctaAbajo"] <= d["muestraArriba"], (tema, "el hero no se solapa", d)
+        assert d["ctaAbajo"] <= d["vh"], (tema, "la acción principal se ve sin bajar", d)
         assert d["h1Der"] <= d["cw"], (tema, d)
         page.locator("[data-testid=btn-menu]").click()
         r = page.evaluate(CONTRASTE, ".tb-menu")
-        assert r["n"] >= 6 and r["min"] >= 4.5, (tema, "menú", r)
+        assert r["n"] >= 5 and r["min"] >= 4.5, (tema, "menú", r)
         page.locator("[data-testid=btn-menu]").click()
-    assert estilo(page, "[data-testid=logo-hero]", "animationName") == "none", "con movimiento reducido el logo no flota"
+    assert estilo(page, ".tb-muestra-pieza img", "animationName") == "none", "con movimiento reducido la pieza no flota"
     ctx.close()
     ctx, page = abrir(browser, base_url, 1360)
-    assert estilo(page, "[data-testid=logo-hero]", "animationName") != "none", "sin preferencia, el logo flota"
+    assert estilo(page, ".tb-muestra-pieza img", "animationName") != "none", "sin preferencia, la pieza flota"
     ctx.close()
 
 
@@ -241,4 +241,100 @@ def test_boton_principal_deshabilitado_se_distingue_en_el_ingreso(browser, base_
     assert habilitado != deshabilitado, (tema, habilitado, deshabilitado)
     r = page.evaluate(CONTRASTE, sel)
     assert r["min"] >= 4.5, (tema, r)
+    ctx.close()
+
+
+@pytest.mark.spec("IDV-015")
+def test_la_boquilla_traza_el_sello(browser, base_url):
+    """Opción 3 del dueño: una boquilla de impresora 3D recorre el anillo y deja el trazo de filamento."""
+    ctx, page = abrir(browser, base_url, 1360)
+    assert page.locator("[data-testid=sello-traza]").count() == 1
+    assert page.locator("[data-testid=sello-boquilla] rect, [data-testid=sello-boquilla] path").count() == 3
+    assert estilo(page, "[data-testid=sello-traza]", "animationName") == "tb-traza"
+    assert estilo(page, "[data-testid=sello-boquilla]", "animationName") == "tb-boquilla"
+    # la boquilla se mueve: dos fotos separadas por un rato dan ángulos distintos
+    giro = "getComputedStyle(document.querySelector('[data-testid=sello-boquilla]')).transform"
+    a = page.evaluate(giro)
+    page.wait_for_timeout(900)
+    assert page.evaluate(giro) != a
+    ctx.close()
+    ctx, page = abrir(browser, base_url, 1360, reducido=True)
+    assert estilo(page, "[data-testid=sello-traza]", "animationName") == "none"
+    assert estilo(page, "[data-testid=sello-boquilla]", "animationName") == "none"
+    assert estilo(page, "[data-testid=sello-traza]", "strokeDasharray").replace("px", "").split(",")[0].strip() == "300"
+    m = page.evaluate(giro)                                          # rotate(300deg) = matrix(cos, sin, ...)
+    cos_, sin_ = [float(x) for x in m[m.index("(") + 1:].split(",")[:2]]
+    assert abs(cos_ - 0.5) < 0.01 and abs(sin_ + 0.866) < 0.01, m
+    anillo = page.locator(".tb-dial-txt").first.text_content().strip()
+    assert anillo == " · ".join(["EL MOTORCITO"] * 7) + " ·"
+    ctx.close()
+
+
+IG = "https://www.instagram.com/elmotorcito3d/"
+GENERADORES = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo"]
+
+
+@pytest.mark.spec("IDV-016")
+def test_el_instagram_de_el_motorcito_en_toda_la_web(browser, base_url):
+    """El Instagram propio (@elmotorcito3d) en la portada y en el pie de cada generador."""
+    ctx, page = abrir(browser, base_url, 1360)
+    red = page.locator("[data-testid=red-instagram]")
+    assert red.get_attribute("href") == IG and "@elmotorcito3d" in red.text_content()
+    assert page.locator("[data-testid=plan-premium-cta]").get_attribute("href") == IG
+    for g in GENERADORES:
+        page.goto(base_url + g + ".html", wait_until="domcontentloaded")
+        a = page.locator("footer.foot [data-testid=pie-instagram]")
+        assert a.count() == 1, g
+        assert a.get_attribute("href") == IG and a.get_attribute("target") == "_blank", g
+        assert a.get_attribute("rel") == "noopener noreferrer" and "@elmotorcito3d" in a.text_content(), g
+    ctx.close()
+    for raiz, _, archivos in os.walk("web"):
+        for f in archivos:
+            if f.endswith((".html", ".js", ".css")):
+                assert "tecnobearr" not in open(os.path.join(raiz, f), encoding="utf-8").read().lower(), f
+
+
+def _en(page, ms):
+    page.evaluate("(t) => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = t; })", ms)
+    page.wait_for_timeout(80)
+
+
+def _cartel(page):
+    return page.evaluate("""() => [...document.querySelectorAll('[data-testid=sello-estado] > span')]
+        .filter((s) => getComputedStyle(s).visibility === 'visible').map((s) => s.textContent.trim()).join(' | ')""")
+
+
+def _fichas_visibles(page):
+    return page.evaluate("""() => [...document.querySelectorAll('.tb-ficha')].filter((g) => getComputedStyle(g).visibility === 'visible'
+        && g.getBoundingClientRect().width > 20).length""")
+
+
+@pytest.mark.spec("IDV-017")
+def test_el_sello_exporta_los_archivos(browser, base_url):
+    ctx, page = abrir(browser, base_url, 1360)
+    fichas = page.locator(".tb-ficha text").all_text_contents()
+    assert fichas == ["3MF", "STL", "PDF"]
+    assert estilo(page, ".tb-ficha--1", "animationName") == "tb-ficha-1"
+    _en(page, 3000)                                   # a mitad de la vuelta: generando, con porcentaje
+    txt = _cartel(page)
+    assert txt.startswith("Generando archivos"), txt
+    pct = int(page.evaluate("getComputedStyle(document.querySelector('[data-testid=sello-estado] i')).getPropertyValue('--tb-pct')"))
+    assert 1 <= pct <= 99, pct
+    assert _fichas_visibles(page) == 0
+    _en(page, 7900)                                   # cerró la vuelta: listo y salen las fichas
+    assert _cartel(page).startswith("¡Listo!"), _cartel(page)
+    assert _fichas_visibles(page) >= 2
+    for tema in ("light", "dark"):
+        poner_tema(page, tema)
+        r = page.evaluate(CONTRASTE, "[data-testid=sello-estado]")
+        assert r["min"] >= 4.5, (tema, r)
+    ctx.close()
+    ctx, page = abrir(browser, base_url, 390, reducido=True)
+    assert estilo(page, ".tb-ficha--1", "animationName") == "none"
+    assert _fichas_visibles(page) == 0
+    assert _cartel(page) == "¡Listo! · 3MF · STL · PDF"
+    d = page.evaluate("""() => { const c = document.querySelector('[data-testid=sello-estado]').getBoundingClientRect(),
+        p = document.querySelector('.tb-placa').getBoundingClientRect();
+        return [c.left >= p.left, c.right <= p.right, c.bottom <= p.bottom]; }""")
+    assert all(d), d
     ctx.close()

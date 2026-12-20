@@ -18,6 +18,10 @@ import unicodedata
 import zipfile
 
 import banda_core as bc
+from eden_core import recordar
+
+# la misma pieza no se arma dos veces (3MF, cada STL): ver eden_core.recordar
+bc.construir = recordar(bc.construir)
 import mate_fuentes
 import cotizador
 
@@ -271,7 +275,7 @@ def export_3mf(opts):
             '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>'
             '</Relationships>')
     buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
         z.writestr("[Content_Types].xml", ctypes)
         z.writestr("_rels/.rels", rels)
         z.writestr("3D/3dmodel.model", model)
@@ -305,7 +309,7 @@ def export_stl(opts):
     buf = io.BytesIO()
     leeme = ["Banda de recibida '%s' - %.0f cm" % (rep["texto"], rep["largo_cm"]), "",
              "Cuántas imprimir de cada pieza:"]
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
         for nombre, partes, cant in lista_impresion(r):
             for parte, V, F in partes:
                 fn = "%s.stl" % nombre if parte != "LETRAS" else "%s_letras.stl" % nombre

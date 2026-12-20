@@ -17,6 +17,10 @@ import zipfile
 import cotizador
 import llavero_web as lw
 import medalla_core as mc
+from eden_core import recordar
+
+# la misma pieza no se arma dos veces (3MF, cada STL, el número): ver eden_core.recordar
+mc.construir = recordar(mc.construir)
 
 VERSION = mc.VERSION
 LICENSE_NOTE = lw.LICENSE_NOTE
@@ -179,7 +183,7 @@ def export_stl(opts, pieza=None):
     if len(archivos) == 1:
         return archivos[0]
     buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
         for nombre, data in archivos:
             z.writestr(nombre, data)
     return _sku(oo) + "_stl.zip", buf.getvalue()

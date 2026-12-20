@@ -38,7 +38,7 @@ MARCOS = [("ninguno", "Sin marco"), ("circulo", "Círculo"), ("corazon", "Coraz�
 DEFECTO = {"lineas": [{"texto": "Feliz", "fuente": "great_vibes", "escala": 1.0},
                       {"texto": "Cumpleaños", "fuente": "great_vibes", "escala": 1.0}],
            "ancho": 140.0, "contorno": 0.4, "grosor": 3.0, "letras": 1.2, "estilo": "simple",
-           "marco": "ninguno", "palitos": 2, "largo": 90.0, "calidad": "preview"}
+           "marco": "ninguno", "adorno": "ninguno", "palitos": 2, "largo": 90.0, "calidad": "preview"}
 LIMITES = {"ancho": (60.0, 220.0), "contorno": (0.0, 6.0), "grosor": (2.0, 5.0),
            "letras": (0.6, 3.0), "palitos": (1, 2), "largo": (40.0, 140.0), "escala": (0.4, 1.6),
            "lineas": 3, "caracteres": 24}
@@ -49,6 +49,10 @@ ENCIMADO = 0.0          # fracción de las columnas comunes en las que las líne
 PENETRA = 1.0           # mm extra que se enciman donde se tocan
 CIERRE = 0.8            # mm: cierra las luces entre letras sin engordarlas
 MARCO_ANCHO = 3.2
+ADORNOS = [("ninguno", "Sin adorno"), ("estrellas", "Estrellas"), ("corazon", "Corazón"),
+           ("globo", "Globo"), ("hojas", "Ramitas de hojas"), ("rayitos", "Rayitos"),
+           ("filete", "Filete abajo")]
+TRAZO = 2.0             # mm: lo más fino de un adorno (tallos, hilo del globo, filete)
 
 
 def _f(v, d, lo, hi):
@@ -186,6 +190,173 @@ def marco(tipo, caja):
 
 
 # ===========================================================================
+# ADORNOS (van con las letras: en dos colores salen del color de las letras)
+# ===========================================================================
+def _banda(pts, ancho):
+    """Franja de `ancho` mm a lo largo de la polilínea pts (puntas redondeadas)."""
+    a = ancho / 2.0
+    izq, der = [], []
+    for k, (x, y) in enumerate(pts):
+        xa, ya = pts[max(0, k - 1)]
+        xb, yb = pts[min(len(pts) - 1, k + 1)]
+        dx, dy = xb - xa, yb - ya
+        d = math.hypot(dx, dy) or 1.0
+        nx, ny = -dy / d, dx / d
+        izq.append((x + nx * a, y + ny * a))
+        der.append((x - nx * a, y - ny * a))
+    return [izq + der[::-1], circulo(pts[0][0], pts[0][1], a, 16), circulo(pts[-1][0], pts[-1][1], a, 16)]
+
+
+def _hoja(cx, cy, ang, L, W, n=18):
+    """Hoja en punta (dos arcos) que nace en (cx, cy) y apunta hacia `ang`."""
+    ca, sa = math.cos(ang), math.sin(ang)
+    out = []
+    for k in range(n + 1):
+        t = k / n
+        out.append((t * L, 0.5 * W * math.sin(math.pi * t) ** 0.8))
+    for k in range(n - 1, 0, -1):
+        t = k / n
+        out.append((t * L, -0.5 * W * math.sin(math.pi * t) ** 0.8))
+    return [(cx + x * ca - y * sa, cy + x * sa + y * ca) for x, y in out]
+
+
+def _pegar(bordes, x, y, R):
+    """Corre el adorno hacia lo más cercano hasta que lo pise (no queda colgando)."""
+    q = min(bordes, key=lambda p: (p[0] - x) ** 2 + (p[1] - y) ** 2)
+    d = math.hypot(x - q[0], y - q[1])
+    if d <= 0.55 * R:
+        return x, y
+    k = 0.55 * R / d
+    return q[0] + (x - q[0]) * k, q[1] + (y - q[1]) * k
+
+
+def adornos(tipo, polys, caja, mpoly):
+    """Polígonos del adorno elegido, pegados al texto o al marco (en mm, como el texto)."""
+    if tipo == "ninguno":
+        return []
+    x0, y0, x1, y1 = caja
+    w, h = x1 - x0, y1 - y0
+    u = max(8.0, min(h, 0.55 * w))                 # tamaño de referencia del adorno
+    bordes = [p for P in polys for p in P]
+    if mpoly:
+        bordes = bordes + list(mpoly)
+    if tipo == "estrellas":
+        out = []
+        if mpoly:
+            # dos estrellas montadas sobre el anillo del marco (arriba a la derecha y abajo
+            # a la izquierda), como los toppers de marco redondo
+            R = max(math.hypot(px, py) for px, py in mpoly)
+            Rc = R + MARCO_ANCHO / 2.0
+            for ang, k, gi in ((math.radians(42), 0.19, 0.25), (math.radians(222), 0.17, -0.2)):
+                x, y = Rc * math.cos(ang), Rc * math.sin(ang)
+                if len(mpoly) < 10:                 # rombo: sobre el borde, no en la punta
+                    x, y = _pegar(list(mpoly), x, y, 0.1)
+                out.append(estrella(x, y, max(4.5, k * Rc), giro=gi))
+            return out
+        lugares = [(x1 + 0.06 * u, y1 - 0.05 * u, 0.30 * u, 0.15), (x0 - 0.05 * u, y1 - 0.3 * u, 0.2 * u, -0.2),
+                   (x1 + 0.1 * u, y0 + 0.25 * u, 0.16 * u, 0.3)]
+        for x, y, R, gi in lugares:
+            R = max(4.0, R)
+            x, y = _pegar(bordes, x, y, R)
+            out.append(estrella(x, y, R, giro=gi))
+        return out
+    if tipo == "corazon":
+        R = max(5.0, 0.28 * u)
+        x, y = _pegar(bordes, x1 + 0.6 * R, y1 - 0.2 * R, R)
+        return [corazoncito(x, y, R)]
+    if tipo == "globo":
+        rx, ry = max(6.0, 0.24 * u), max(7.5, 0.30 * u)
+        cx, cy = x1 + 0.9 * rx, y1 + 0.1 * ry
+        if mpoly:                                    # adentro del marco no entra: arriba a la derecha
+            R = max(math.hypot(px, py) for px, py in mpoly) + MARCO_ANCHO
+            cx, cy = 0.62 * R + 0.3 * rx, 0.62 * R + 0.3 * ry
+        globo = [(cx + rx * math.cos(TAU * k / 64), cy + ry * math.sin(TAU * k / 64)) for k in range(64)]
+        nudo = [(cx - 0.18 * rx, cy - ry + 0.05 * ry), (cx + 0.18 * rx, cy - ry + 0.05 * ry), (cx, cy - ry - 0.28 * rx)]
+        # el hilo baja ondulado hasta tocar el texto (o el marco)
+        tx, ty = min(bordes, key=lambda p: (p[0] - cx) ** 2 + (p[1] - (cy - ry)) ** 2 + 0.4 * (p[1] - cy + 2 * ry) ** 2)
+        hilo = []
+        sx, sy = cx, cy - ry - 0.25 * rx
+        for k in range(25):
+            t = k / 24.0
+            x = sx + (tx - sx) * t + 0.12 * rx * math.sin(t * TAU * 1.2)
+            y = sy + (ty - sy) * t
+            hilo.append((x, y))
+        return [globo, nudo] + _banda(hilo, TRAZO)
+    if tipo == "hojas":
+        # dos ramitas que abrazan el texto por abajo y se juntan al medio
+        a = w / 2.0 + 0.32 * u
+        b = h / 2.0 + 0.26 * u
+        cy = (y0 + y1) / 2.0
+        if mpoly:
+            R = max(math.hypot(px, py) for px, py in mpoly) + MARCO_ANCHO + 0.15 * u
+            a = b = R
+            cy = 0.0
+        L, W = max(5.0, 0.30 * u), max(2.6, 0.13 * u)
+        out = []
+        for lado in (1, -1):
+            angs = [math.radians(268 - lado * 0 - lado * (10 + 105 * k / 30.0)) for k in range(31)]
+            tallo = [(a * math.cos(t), cy + b * math.sin(t)) for t in angs]
+            out += _banda(tallo, TRAZO)
+            for k in range(3, 31, 4):
+                px, py = tallo[k]
+                qx, qy = tallo[k - 1]
+                tang = math.atan2(py - qy, px - qx)
+                for s in (1, -1):
+                    out.append(_hoja(px, py, tang + s * math.radians(40), L * (1.0 if s > 0 else 0.85), W))
+            ex, ey = tallo[-1]
+            fx, fy = tallo[-2]
+            out.append(_hoja(ex, ey, math.atan2(ey - fy, ex - fx), L * 0.9, W))
+        out.append(corazoncito(0.0, cy - b - 0.05 * u, max(4.0, 0.16 * u)))
+        return out
+    if tipo == "rayitos":
+        # tres rayitos que salen de la esquina de arriba a la izquierda (del anillo, si hay marco)
+        if mpoly:
+            R = max(math.hypot(px, py) for px, py in mpoly) + MARCO_ANCHO
+            cx, cy = R * math.cos(math.radians(135)), R * math.sin(math.radians(135))
+        else:
+            cx, cy = _pegar(bordes, x0, y1 - 0.1 * u, 0.2)
+        out = []
+        for ang in (100, 135, 170):
+            t = math.radians(ang)
+            r1, r2 = 0.12 * u, 0.40 * u
+            a1 = max(TRAZO + 0.6, 0.08 * u)
+            # rayito en gota: ancho afuera, finito adentro
+            px, py = -math.sin(t), math.cos(t)
+            ax, ay = cx + r1 * math.cos(t), cy + r1 * math.sin(t)
+            bx, by = cx + r2 * math.cos(t), cy + r2 * math.sin(t)
+            out.append([(ax + px * TRAZO / 2, ay + py * TRAZO / 2), (bx + px * a1 / 2, by + py * a1 / 2),
+                        (bx - px * a1 / 2, by - py * a1 / 2), (ax - px * TRAZO / 2, ay - py * TRAZO / 2)])
+            out.append(circulo(bx, by, a1 / 2, 16))
+            out += _banda([(cx, cy), (ax, ay)], TRAZO)      # cada rayito pegado a la esquina
+        return out
+    if tipo == "filete":
+        # un filete ondulado abajo del texto, con rulos en las puntas y un corazón al medio
+        yb = y0 - 0.16 * u
+        xa, xb = x0 + 0.04 * w, x1 - 0.04 * w
+        if mpoly:
+            R = max(math.hypot(px, py) for px, py in mpoly)
+            yb = -R - MARCO_ANCHO - 0.12 * u
+            xa, xb = -0.75 * R, 0.75 * R
+        pts = []
+        for k in range(61):
+            t = k / 60.0
+            pts.append((xa + (xb - xa) * t, yb + 0.07 * u * math.sin(t * TAU * 2.0)))
+        out = _banda(pts, TRAZO + 0.2)
+        for xc, sg in ((xa, -1), (xb, 1)):         # rulos
+            rr = 0.13 * u
+            rulo = [(xc + sg * rr * math.sin(TAU * 0.85 * k / 20.0), yb + rr - rr * math.cos(TAU * 0.85 * k / 20.0))
+                    for k in range(21)]
+            out += _banda(rulo, TRAZO)
+        out.append(corazoncito(0.5 * (xa + xb), yb - 0.04 * u, max(4.0, 0.2 * u)))
+        # dos apoyos que lo cuelgan del texto (o del marco), para que no dependa de un puente
+        for xr in (xa + 0.28 * (xb - xa), xb - 0.28 * (xb - xa)):
+            q = min(bordes, key=lambda p: (p[0] - xr) ** 2 + 6 * (p[1] - yb) ** 2)
+            out += _banda([(xr, yb), (q[0], q[1])], TRAZO)
+        return out
+    raise ValueError("adorno desconocido: %s" % tipo)
+
+
+# ===========================================================================
 # GRILLA
 # ===========================================================================
 class Grilla(object):
@@ -235,16 +406,19 @@ class Grilla(object):
 
 
 def _edt1(f, n):
-    """Transformada de distancia 1D (Felzenszwalb & Huttenlocher), cuadrados."""
+    """Transformada de distancia 1D (Felzenszwalb & Huttenlocher), cuadrados. Las celdas en
+    infinito no pueden ganar: la envolvente se arma sólo con las finitas (mismo resultado)."""
     INF = 1e20
-    d = [0.0] * n
-    v = [0] * n
-    z = [0.0] * (n + 1)
+    fuentes = [q for q in range(n) if f[q] < INF]
+    if not fuentes:
+        return [INF] * n
+    v = [0] * len(fuentes)
+    z = [0.0] * (len(fuentes) + 1)
     k = 0
-    v[0] = 0
+    v[0] = fuentes[0]
     z[0] = -INF
     z[1] = INF
-    for q in range(1, n):
+    for q in fuentes[1:]:
         fq = f[q] + q * q
         while True:
             p = v[k]
@@ -263,12 +437,34 @@ def _edt1(f, n):
             z[k] = s
             z[k + 1] = INF
             break
-    k = 0
-    for q in range(n):
-        while z[k + 1] < q:
-            k += 1
-        p = v[k]
-        d[q] = (q - p) * (q - p) + f[p]
+    if len(fuentes) * 6 > n:
+        # muchas parábolas (casi una por celda): el barrido celda por celda
+        d = [0.0] * n
+        k = 0
+        zk1 = z[1]
+        p = v[0]
+        fp = f[p]
+        for q in range(n):
+            while zk1 < q:
+                k += 1
+                zk1 = z[k + 1]
+                p = v[k]
+                fp = f[p]
+            d[q] = (q - p) * (q - p) + fp
+        return d
+    # pocas: cada parábola gana en un tramo [z[k], z[k+1]] y se llena el tramo de una vez
+    d = []
+    q = 0
+    for k in range(len(fuentes)):
+        hasta = z[k + 1]
+        b = n if hasta >= n else int(math.floor(hasta)) + 1
+        if b > q:
+            p = v[k]
+            fp = f[p]
+            d.extend([y * y + fp for y in range(q - p, b - p)])
+            q = b
+            if q >= n:
+                break
     return d
 
 
@@ -295,46 +491,94 @@ def _edt1_bin(es, n, INF):
     return d
 
 
-def edt(M, nx, ny, objetivo=1):
+def edt(M, nx, ny, objetivo=1, tope=None):
     """Distancia al cuadrado (en celdas) de cada celda a la celda más cercana con valor
-    `objetivo`."""
+    `objetivo`. Con `tope` (celdas) sólo es exacta hasta esa distancia: más lejos da un valor
+    mayor que tope² (infinito), y sale mucho más rápido (casi todas las filas quedan vacías)."""
     INF = 1e20
-    cols = [[0.0] * ny for _ in range(nx)]
-    for i in range(nx):
-        cols[i] = _edt1_bin([M[j][i] == objetivo for j in range(ny)], ny, INF)
-    D = []
-    for j in range(ny):
-        f = [cols[i][j] for i in range(nx)]
-        D.append(_edt1(f, nx))
+    # primera pasada (por columnas) hecha fila por fila: la distancia vertical al objetivo
+    # más cercano, con dos barridos (de arriba y de abajo). Mismos valores que _edt1_bin.
+    GRANDE = 1 << 40
+    arriba = []
+    prev = [GRANDE] * nx
+    for fila in M:
+        prev = [0 if x == objetivo else p + 1 for x, p in zip(fila, prev)]
+        arriba.append(prev)
+    lim = float(tope) * tope if tope is not None else None
+    D = [None] * ny
+    prev = [GRANDE] * nx
+    for j in range(ny - 1, -1, -1):
+        fila, up = M[j], arriba[j]
+        prev = [0 if x == objetivo else p + 1 for x, p in zip(fila, prev)]
+        if lim is None:
+            f = [INF if m >= GRANDE // 2 else float(m * m)
+                 for m in [u if u < p else p for u, p in zip(up, prev)]]
+        else:
+            f = [INF if m * m > lim else float(m * m)
+                 for m in [u if u < p else p for u, p in zip(up, prev)]]
+        D[j] = _edt1(f, nx)
     return D
 
 
+_UNO = bytes([0] + [1] * 255)
+
+
 def componentes(M, nx, ny):
-    """Etiquetas de las regiones conectadas (8 vecinos). -> (etiquetas, cantidad, tamaños)."""
-    L = [[0] * nx for _ in range(ny)]
-    n = 0
-    tam = [0]
+    """Etiquetas de las regiones conectadas (8 vecinos). -> (etiquetas, cantidad, tamaños).
+    Por tramos de cada fila (unión de tramos que se tocan con la fila de arriba): mismas
+    etiquetas, en el mismo orden (el de la primera celda de cada región), que el relleno."""
+    tramos = []                       # (fila, desde, hasta)
+    por_fila = []
     for j in range(ny):
-        for i in range(nx):
-            if M[j][i] and not L[j][i]:
-                n += 1
-                c = 0
-                pila = [(i, j)]
-                L[j][i] = n
-                while pila:
-                    a, b = pila.pop()
-                    c += 1
-                    for db in (-1, 0, 1):
-                        bb = b + db
-                        if 0 <= bb < ny:
-                            fila, Lf = M[bb], L[bb]
-                            for da in (-1, 0, 1):
-                                aa = a + da
-                                if 0 <= aa < nx and fila[aa] and not Lf[aa]:
-                                    Lf[aa] = n
-                                    pila.append((aa, bb))
-                tam.append(c)
-    return L, n, tam
+        fila = M[j]
+        b = bytes(fila).translate(_UNO) if isinstance(fila, (bytes, bytearray)) else \
+            bytes(1 if x else 0 for x in fila)
+        estos = []
+        i = b.find(1)
+        while i >= 0:
+            e = b.find(0, i)
+            if e < 0:
+                e = nx
+            estos.append(len(tramos))
+            tramos.append((j, i, e))
+            i = b.find(1, e)
+        por_fila.append(estos)
+    padre = list(range(len(tramos)))
+
+    def raiz(t):
+        while padre[t] != t:
+            padre[t] = padre[padre[t]]
+            t = padre[t]
+        return t
+
+    for j in range(1, ny):
+        arriba, estos = por_fila[j - 1], por_fila[j]
+        k = 0
+        for t in estos:
+            _, i0, i1 = tramos[t]
+            while k < len(arriba) and tramos[arriba[k]][2] < i0:     # termina antes (sin tocar)
+                k += 1
+            m = k
+            while m < len(arriba) and tramos[arriba[m]][1] <= i1:    # 8 vecinos: se tocan en diagonal
+                a, b = raiz(arriba[m]), raiz(t)
+                if a != b:
+                    if a < b:
+                        padre[b] = a
+                    else:
+                        padre[a] = b
+                m += 1
+    L = [[0] * nx for _ in range(ny)]
+    etiqueta = {}
+    tam = [0]
+    for t, (j, i0, i1) in enumerate(tramos):
+        r = raiz(t)
+        lab = etiqueta.get(r)
+        if lab is None:
+            lab = etiqueta[r] = len(tam)
+            tam.append(0)
+        tam[lab] += i1 - i0
+        L[j][i0:i1] = [lab] * (i1 - i0)
+    return L, len(tam) - 1, tam
 
 
 def capsula(M, g, a, b, ancho):
@@ -437,15 +681,26 @@ def unir(M, g):
     hechas = {principal}
     for _ in range(n - 1):
         # distancia de cada celda a lo ya unido (EDT con la celda más cercana)
-        Mu = [bytearray(1 if L[j][i] in hechas else 0 for i in range(g.nx)) for j in range(g.ny)]
-        D = edt(Mu, g.nx, g.ny, 1)
+        Mu = [bytearray(1 if k in hechas else 0 for k in Lj) for Lj in L]
+        # primero cerca (los puentes casi siempre son cortos: la distancia sólo hasta el tope,
+        # mucho más rápido); si no hay nada a esa distancia, la distancia entera. Da la misma
+        # celda: la más cercana está adentro del tope si alguna lo está.
         mejor = None
-        for j in range(g.ny):
-            Lj, Dj = L[j], D[j]
-            for i in range(g.nx):
-                k = Lj[i]
-                if k and k not in hechas and (mejor is None or Dj[i] < mejor[0]):
-                    mejor = (Dj[i], i, j, k)
+        for tope in (12.0 / g.res, None):
+            D = edt(Mu, g.nx, g.ny, 1, tope)
+            lim = tope * tope if tope else None
+            for j in range(g.ny):
+                # la primera celda (en orden de fila) con la menor distancia, como celda por celda
+                if lim is None:
+                    cand = [(d, i, k) for i, (k, d) in enumerate(zip(L[j], D[j])) if k and k not in hechas]
+                else:
+                    cand = [(d, i, k) for i, (k, d) in enumerate(zip(L[j], D[j])) if d <= lim and k and k not in hechas]
+                if cand:
+                    d, i, k = min(cand)
+                    if mejor is None or d < mejor[0]:
+                        mejor = (d, i, j, k)
+            if mejor is not None:
+                break
         if mejor is None:
             break
         _, i, j, k = mejor
@@ -468,7 +723,7 @@ def unir(M, g):
         capsula(M, g, a, b, PUENTE)
         puentes += 1
         # piezas de más de 6 mm: un segundo apoyo, lejos del primero
-        celdas = [(ii, jj) for jj in range(g.ny) for ii in range(g.nx) if L[jj][ii] == k]
+        celdas = [(ii, jj) for jj in range(g.ny) for ii, kk in enumerate(L[jj]) if kk == k]
         ext = max(max(c[0] for c in celdas) - min(c[0] for c in celdas),
                   max(c[1] for c in celdas) - min(c[1] for c in celdas)) * g.res
         if ext >= 6.0:
@@ -503,13 +758,20 @@ def unir(M, g):
 # ===========================================================================
 # CONTORNOS → sólidos
 # ===========================================================================
-def campo(M, g):
-    """Distancia firmada (mm) desde el borde de la región: + adentro."""
-    Din = edt(M, g.nx, g.ny, 0)       # adentro: distancia a lo de afuera
-    Dout = edt(M, g.nx, g.ny, 1)      # afuera: distancia a lo de adentro
+def campo(M, g, tope=None):
+    """Distancia firmada (mm) desde el borde de la región: + adentro. Con `tope` (celdas), la
+    distancia sólo es exacta cerca del borde y lejos queda en ±tope (alcanza para sacar el
+    contorno, que es donde vale cero), mucho más rápido."""
+    Din = edt(M, g.nx, g.ny, 0, tope)       # adentro: distancia a lo de afuera
+    Dout = edt(M, g.nx, g.ny, 1, tope)      # afuera: distancia a lo de adentro
     r = g.res
-    return [[(math.sqrt(Din[j][i]) - 0.5) * r if M[j][i] else -(math.sqrt(Dout[j][i]) - 0.5) * r
-             for i in range(g.nx)] for j in range(g.ny)]
+    raiz = math.sqrt
+    if tope is None:
+        return [[(raiz(a) - 0.5) * r if m else -(raiz(b) - 0.5) * r for m, a, b in zip(Mj, Ai, Bo)]
+                for Mj, Ai, Bo in zip(M, Din, Dout)]
+    t2 = float(tope) * tope
+    return [[(raiz(a if a < t2 else t2) - 0.5) * r if m else -(raiz(b if b < t2 else t2) - 0.5) * r
+             for m, a, b in zip(Mj, Ai, Bo)] for Mj, Ai, Bo in zip(M, Din, Dout)]
 
 
 def lazos(f, g):
@@ -685,26 +947,53 @@ def palito(x, y_arriba, largo, ancho, z0, z1, punta=12.0):
 # ===========================================================================
 def afuera(M, g):
     """1 en el fondo que llega al borde de la grilla (4 vecinos); el resto del fondo son
-    huecos encerrados por las letras."""
+    huecos encerrados por las letras. Por tramos vacíos de cada fila (unidos con los de la
+    fila de arriba que se tocan de costado): mismo resultado que rellenar celda por celda."""
     nx, ny = g.nx, g.ny
-    A = [bytearray(nx) for _ in range(ny)]
-    pila = []
-    for i in range(nx):
-        for j in (0, ny - 1):
-            if not M[j][i] and not A[j][i]:
-                A[j][i] = 1
-                pila.append((i, j))
+    tramos, por_fila = [], []
     for j in range(ny):
-        for i in (0, nx - 1):
-            if not M[j][i] and not A[j][i]:
-                A[j][i] = 1
-                pila.append((i, j))
-    while pila:
-        i, j = pila.pop()
-        for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
-            if 0 <= a < nx and 0 <= b < ny and not A[b][a] and not M[b][a]:
-                A[b][a] = 1
-                pila.append((a, b))
+        fila = M[j]
+        b = bytes(fila).translate(_UNO) if isinstance(fila, (bytes, bytearray)) else \
+            bytes(1 if x else 0 for x in fila)
+        estos = []
+        i = b.find(0)
+        while i >= 0:
+            e = b.find(1, i)
+            if e < 0:
+                e = nx
+            estos.append(len(tramos))
+            tramos.append((j, i, e))
+            i = b.find(0, e)
+        por_fila.append(estos)
+    padre = list(range(len(tramos)))
+
+    def raiz(t):
+        while padre[t] != t:
+            padre[t] = padre[padre[t]]
+            t = padre[t]
+        return t
+
+    for j in range(1, ny):
+        arriba, estos = por_fila[j - 1], por_fila[j]
+        k = 0
+        for t in estos:
+            _, i0, i1 = tramos[t]
+            while k < len(arriba) and tramos[arriba[k]][2] <= i0:
+                k += 1
+            m = k
+            while m < len(arriba) and tramos[arriba[m]][1] < i1:
+                a, c = raiz(arriba[m]), raiz(t)
+                if a != c:
+                    padre[c] = a
+                m += 1
+    borde = set()
+    for t, (j, i0, i1) in enumerate(tramos):
+        if j == 0 or j == ny - 1 or i0 == 0 or i1 == nx:
+            borde.add(raiz(t))
+    A = [bytearray(nx) for _ in range(ny)]
+    for t, (j, i0, i1) in enumerate(tramos):
+        if raiz(t) in borde:
+            A[j][i0:i1] = b"\x01" * (i1 - i0)
     return A
 
 
@@ -715,10 +1004,10 @@ def engordar(T, g, c, cierre=CIERRE, A=None):
     if c <= 0:
         return [bytearray(f) for f in T]
     r = g.res
-    D = edt(T, g.nx, g.ny, 1)
     lim = ((c + cierre) / r + 0.5) ** 2
+    D = edt(T, g.nx, g.ny, 1, math.sqrt(lim) + 2)
     G = [bytearray(1 if D[j][i] <= lim else 0 for i in range(g.nx)) for j in range(g.ny)]
-    E = edt(G, g.nx, g.ny, 0)                   # se le saca el cierre de vuelta
+    E = edt(G, g.nx, g.ny, 0, cierre / r + 2)   # se le saca el cierre de vuelta
     lim2 = (cierre / r) ** 2
     A = afuera(T, g) if A is None else A
     S = [bytearray(1 if (T[j][i] or (E[j][i] > lim2 and A[j][i])) else 0 for i in range(g.nx))
@@ -785,6 +1074,8 @@ def opciones(o):
     _comunes(o)
     if o.get("marco") not in [m for m, _ in MARCOS]:
         raise ValueError("marco desconocido: %s" % o.get("marco"))
+    if o.get("adorno") not in [a for a, _ in ADORNOS]:
+        raise ValueError("Adorno desconocido: %s" % o.get("adorno"))
     return o
 
 
@@ -824,19 +1115,21 @@ def opciones_numero(opts):
     return o
 
 
-def _pieza(polys, grupos, mpoly, o, ext, nombres=("TOPPER", "LETRAS")):
+def _pieza(polys, grupos, mpoly, o, ext, nombres=("TOPPER", "LETRAS"), extra=()):
     """Lo común del topper y del número: grilla, contorno (sin tapar los huecos), marco,
     apoyos entre líneas, puentes, contornos suaves, palitos y las partes de color."""
-    res = 0.26 if o["calidad"] == "preview" else 0.16
+    res = 0.24 if o["calidad"] == "preview" else 0.16
     pad = o["contorno"] + CIERRE + MARCO_ANCHO + 3.0
     g = Grilla(ext[0] - pad, ext[1] - pad, ext[2] + pad, ext[3] + pad, res)
     T = g.llenar(polys)
+    for P in extra:            # cada adorno se suma solo: encimado a una letra no le abre un hueco
+        g.llenar([P], T)
     fondo = afuera(T, g)
     S = engordar(T, g, o["contorno"], A=fondo)
     if mpoly:
         A = g.llenar([mpoly])
-        Da = edt(A, g.nx, g.ny, 1)
         lim = (MARCO_ANCHO / res + 0.5) ** 2
+        Da = edt(A, g.nx, g.ny, 1, math.sqrt(lim) + 2)
         for j in range(g.ny):
             Sj, Aj, Dj = S[j], A[j], Da[j]
             for i in range(g.nx):
@@ -848,14 +1141,14 @@ def _pieza(polys, grupos, mpoly, o, ext, nombres=("TOPPER", "LETRAS")):
         for G in grupos:
             Li = g.llenar(G)
             if o["contorno"] > 0:
-                Dl = edt(Li, g.nx, g.ny, 1)
                 lim = (o["contorno"] / res + 0.5) ** 2
+                Dl = edt(Li, g.nx, g.ny, 1, math.sqrt(lim) + 2)
                 Li = [bytearray(1 if Dl[j][i] <= lim else 0 for i in range(g.nx)) for j in range(g.ny)]
             lineas_m.append(Li)
     apoyos = reforzar_lineas(S, g, lineas_m)
     puentes = unir(S, g)
-    f = campo(S, g)
-    eps = 0.03 if o["calidad"] == "normal" else 0.06
+    f = campo(S, g, tope=8)                  # el contorno sale del cero: alcanza cerca del borde
+    eps = 0.03 if o["calidad"] == "normal" else 0.035
     lz = [_simplificar(_suave(P), eps) for P in lazos(f, g)]
     lz = [P for P in lz if abs(_area(P)) > 0.3]
     z1 = o["grosor"]
@@ -871,7 +1164,7 @@ def _pieza(polys, grupos, mpoly, o, ext, nombres=("TOPPER", "LETRAS")):
         Fb.extend((a + off, b + off, c + off) for a, b, c in F)
     piezas = []
     if o["estilo"] != "simple":
-        fl = campo(T, g)
+        fl = campo(T, g, tope=8)
         # al ras (AMS) las letras y el anillo que las rodea comparten el borde: sin suavizar,
         # así calzan justo (y el anillo, que puede ser finito entre letras, no se cruza)
         ll = [_simplificar(P if ams else _suave(P), eps) for P in lazos(fl, g)]
@@ -977,24 +1270,31 @@ def _palitos(S, g, o, ext):
 
 def construir(opts):
     o = opciones(opts)
-    polys, info_lineas, caja, grupos = maquetar(o["lineas"], o["ancho"], True)
-    mpoly = marco(o["marco"], caja)
+
+    def armar(ancho_txt):
+        polys, info_lineas, caja, grupos = maquetar(o["lineas"], ancho_txt, True)
+        mpoly = marco(o["marco"], caja)
+        deco = adornos(o["adorno"], polys, caja, mpoly)
+        pts = [p for P in polys + deco for p in P] + (list(mpoly) if mpoly else [])
+        ext = [min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)]
+        return polys, info_lineas, caja, grupos, mpoly, deco, ext
+
     ancho_txt = o["ancho"]
-    for _ in range(6):                         # con marco, el ancho pedido es el del marco
-        if not mpoly:
+    polys, info_lineas, caja, grupos, mpoly, deco, ext = armar(ancho_txt)
+    for _ in range(6):                         # con marco o adorno, el ancho pedido es el de todo
+        if not mpoly and not deco:
             break
-        wf = max(p[0] for p in mpoly) - min(p[0] for p in mpoly) + 2 * MARCO_ANCHO + 1.0
+        wf = ext[2] - ext[0] + (2 * MARCO_ANCHO if mpoly else 0.0) + 1.0
         if wf <= o["ancho"]:
             break
         ancho_txt *= o["ancho"] / wf
-        polys, info_lineas, caja, grupos = maquetar(o["lineas"], ancho_txt, True)
-        mpoly = marco(o["marco"], caja)
-    ext = list(caja)
-    if mpoly:
-        ext = [min(ext[0], min(p[0] for p in mpoly)), min(ext[1], min(p[1] for p in mpoly)),
-               max(ext[2], max(p[0] for p in mpoly)), max(ext[3], max(p[1] for p in mpoly))]
-    r = _pieza(polys, grupos, mpoly, o, ext)
-    r["reporte"].update({"lineas": info_lineas, "marco": o["marco"]})
+        polys, info_lineas, caja, grupos, mpoly, deco, ext = armar(ancho_txt)
+    # el adorno va con las letras (en dos colores sale de su color); si queda suelto, lo
+    # une un puente como a una tilde
+    r = _pieza(polys, grupos, mpoly, o, ext, extra=deco)
+    r["reporte"].update({"lineas": info_lineas, "marco": o["marco"], "adorno": o["adorno"],
+                         "adorno_polys": len(deco)})
+    r["adorno"] = deco
     return r
 
 

@@ -111,7 +111,7 @@
       <fieldset class="sec" data-sec="marca">
         <legend>Marca de agua <span class="badge-pro" id="brand-lock" data-testid="marca-candado">Pro</span></legend>
         <div class="brand-row">
-          <input type="text" id="brand" data-testid="marca-texto" maxlength="20" value="Eden3D"
+          <input type="text" id="brand" data-testid="marca-texto" maxlength="20" value="El Motorcito"
             autocomplete="off" spellcheck="false" aria-describedby="brand-msg" disabled>
           <button type="button" id="brand-apply" data-testid="marca-aplicar" disabled>Aplicar</button>
         </div>
@@ -136,26 +136,34 @@
         <p class="hint small" id="cob-desc" data-testid="tierra-desc"></p>
       </fieldset>
 
-      <fieldset class="sec" data-sec="ambiente" data-closed-mobile>
-        <legend>Ambiente</legend>
+      <fieldset class="sec" data-sec="ambiente" data-closed-mobile data-testid="ver-en-ambiente">
+        <legend>Ver en ambiente <span class="hint">solo cambia la vista, no el archivo</span></legend>
         <div class="seg seg4" id="scenes" role="radiogroup" aria-label="Escenario" data-testid="escenarios"></div>
         <div class="seg seg4" id="light-presets" role="radiogroup" aria-label="Luz" data-testid="luces"></div>
         <label class="slider"><span>Sol</span>
           <input type="range" id="sun-az" data-testid="sl-sol" min="0" max="360" step="1" value="35">
           <output id="o-sun">35°</output></label>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="water" data-testid="chk-agua" checked> Agua</label>
+          <label class="check"><input type="checkbox" id="wind" data-testid="chk-viento" checked> Viento</label>
+          <label class="check"><input type="checkbox" id="rain" data-testid="chk-lluvia"> Lluvia</label>
+        </div>
+        <div class="seg small" id="water-level" role="radiogroup" aria-label="Nivel de agua">
+          <button type="button" data-v="min" data-testid="agua-min">Agua mínima</button>
+          <button type="button" data-v="max" data-testid="agua-max" aria-pressed="true">Plato lleno</button>
+        </div>
+        <div class="row2" id="water-fx">
+          <button type="button" id="drop" data-testid="btn-gota">Gota</button>
+          <button type="button" id="waves" data-testid="btn-olas">Olas</button>
+        </div>
+        <p class="hint small">Tocá el agua para tirar una gota.</p>
       </fieldset>
 
       <fieldset class="sec" data-sec="vista" data-closed-mobile>
         <legend>Vista</legend>
         <div class="checks">
-          <label class="check"><input type="checkbox" id="water" data-testid="chk-agua" checked> Agua</label>
-          <label class="check"><input type="checkbox" id="wind" data-testid="chk-viento" checked> Viento</label>
           <label class="check"><input type="checkbox" id="cut" data-testid="chk-corte"> Corte</label>
           <label class="check"><input type="checkbox" id="hq" data-testid="chk-detalle"> HD</label>
-        </div>
-        <div class="seg small" id="water-level" role="radiogroup" aria-label="Nivel de agua">
-          <button type="button" data-v="min" data-testid="agua-min">Agua mínima</button>
-          <button type="button" data-v="max" data-testid="agua-max" aria-pressed="true">Plato lleno</button>
         </div>
         <div class="row-play">
           <label class="slider"><span>Separar</span>
@@ -163,12 +171,6 @@
             <output id="o-explode">0 %</output></label>
           <button type="button" id="explode-loop" data-testid="btn-despiece" aria-pressed="false">▶ Animar</button>
         </div>
-        <div class="row3" id="water-fx">
-          <button type="button" id="drop" data-testid="btn-gota">Gota</button>
-          <button type="button" id="waves" data-testid="btn-olas">Olas</button>
-          <label class="check"><input type="checkbox" id="rain" data-testid="chk-lluvia"> Lluvia</label>
-        </div>
-        <p class="hint small">Tocá el agua para tirar una gota.</p>
       </fieldset>
 
       <fieldset class="sec" data-sec="impresion" data-closed-mobile>
@@ -233,6 +235,7 @@
   <footer class="foot">
     <p data-testid="licencia">© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados.
       Descargas solo para <strong>uso personal</strong>: no se pueden vender ni compartir. <a href="licencia.html">Licencia</a>.</p>
+    <p class="foot-redes"><a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" data-testid="pie-instagram">Seguinos en Instagram · @elmotorcito3d</a></p>
     <p class="muted">Motor <span id="engine-v">—</span> · todo corre en tu navegador · <span id="build-id"></span></p>
   </footer>
 

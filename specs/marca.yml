@@ -27,11 +27,24 @@ specs:
     titulo: Cambiar la marca es del paquete Pro
     descripcion: >
       Pro y admin escriben su texto y se graba en las piezas; usuario y visitante ven la
-      marca Eden3D con candado "Pro".
+      marca El Motorcito con candado "Pro".
     criterio: >
       Para usuario el campo está bloqueado con el candado; para pro se aplica el texto,
       el motor lo graba y el aviso dice en qué pieza quedó; un texto inválido muestra el
-      error sin recalcular; al salir de la cuenta vuelve a Eden3D.
+      error sin recalcular; al salir de la cuenta vuelve a El Motorcito.
     prioridad: alta
     nivel: web
+    estado: activa
+  - id: MAR-004
+    titulo: La marca grabada es El Motorcito
+    descripcion: >
+      Lo que se graba debajo de la base de macetas y mates (si no se pide otra marca con Pro) es
+      "El Motorcito", no "Eden3D". En las macetas chicas, si no entra entera con letra de 3,5 mm,
+      se prueba con letra de 3 mm y, si tampoco, "Motorcito"; una marca personalizada no se toca.
+      El prefijo del SKU y de los archivos (Eden3D-…) sigue igual (issue #73).
+    criterio: >
+      Macetas y mate traen "El Motorcito" en el campo de marca y el motor la graba; en macetas S y
+      M (plato y autorriego) queda grabada en la maceta; el SKU sigue empezando con "Eden3D-".
+    prioridad: alta
+    nivel: motor
     estado: activa

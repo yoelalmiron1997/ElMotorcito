@@ -19,6 +19,10 @@ import zipfile
 
 import cotizador
 import llavero_core as lc
+from eden_core import recordar
+
+# la misma pieza no se arma dos veces (3MF, cada STL, el número): ver eden_core.recordar
+lc.construir = recordar(lc.construir)
 
 VERSION = "1.0.0"
 LICENSE_NOTE = ("© El Motorcito — Yoel Almirón. Diseño protegido: uso personal y no comercial. "
@@ -211,7 +215,7 @@ def _3mf(objetos, meta, cama):
             '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>'
             '</Relationships>')
     buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
         z.writestr("[Content_Types].xml", ctypes)
         z.writestr("_rels/.rels", rels)
         z.writestr("3D/3dmodel.model", model)
@@ -261,7 +265,7 @@ def export_stl(opts, pieza=None):
     if len(archivos) == 1:
         return archivos[0]
     buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
         for nombre, data in archivos:
             z.writestr(nombre, data)
     return _sku(oo) + "_stl.zip", buf.getvalue()

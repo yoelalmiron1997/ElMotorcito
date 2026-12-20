@@ -325,6 +325,10 @@ create table if not exists public.makes (
   creado timestamptz not null default now()
 );
 create index if not exists makes_herramienta on public.makes (herramienta, creado desc);
+-- cómo le salió (1 a 5 estrellas, opcional) y los votos de la comunidad (los cuenta la base)
+alter table public.makes add column if not exists estrellas smallint check (estrellas between 1 and 5);
+alter table public.makes add column if not exists likes int not null default 0;
+alter table public.makes add column if not exists dislikes int not null default 0;
 alter table public.makes enable row level security;
 
 drop policy if exists "makes: las ve cualquiera" on public.makes;
@@ -356,6 +360,8 @@ begin
   new.creado := now();
   new.denuncias := 0;
   new.oculto := false;
+  new.likes := 0;
+  new.dislikes := 0;
   if public.es_admin() then return new; end if;
   perform pg_advisory_xact_lock(hashtext('makes:' || auth.uid()::text));
   select count(*) into n from public.makes_envios where autor = auth.uid() and creado > now() - interval '24 hours';
@@ -411,3 +417,176 @@ create policy "makes: se ven" on storage.objects
 drop policy if exists "makes: borra el dueño o el admin" on storage.objects;
 create policy "makes: borra el dueño o el admin" on storage.objects
   for delete to authenticated using (bucket_id = 'makes' and ((storage.foldername(name))[1] = auth.uid()::text or public.es_admin()));
+
+-- ===========================================================================
+-- COMENTARIOS Y REACCIONES (como en Printables): en cada generador, debajo del visor
+-- Comentarios con estrellas (1 a 5, opcional): los ve cualquiera; cada cuenta escribe hasta
+-- 20 por día (borrar no saltea el límite); con 3 denuncias se ocultan solos, como los makes.
+-- Reacciones: un 👍 o un 👎 por cuenta a cada make o comentario (no a los propios); se cambia o
+-- se saca. Los contadores (likes, dislikes) los lleva la base: nadie los puede tocar a mano.
+-- ===========================================================================
+create table if not exists public.comentarios (
+  id bigint generated always as identity primary key,
+  autor uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  nombre text not null check (char_length(nombre) between 1 and 60),
+  avatar text not null default '' check (char_length(avatar) <= 40000),
+  herramienta text not null check (public.herramienta_valida(herramienta)),
+  texto text not null check (char_length(btrim(texto)) between 1 and 1000),
+  estrellas smallint check (estrellas between 1 and 5),
+  likes int not null default 0,
+  dislikes int not null default 0,
+  denuncias int not null default 0,
+  oculto boolean not null default false,
+  creado timestamptz not null default now()
+);
+create index if not exists comentarios_herramienta on public.comentarios (herramienta, creado desc);
+alter table public.comentarios enable row level security;
+drop policy if exists "comentarios: los ve cualquiera" on public.comentarios;
+create policy "comentarios: los ve cualquiera" on public.comentarios
+  for select to anon, authenticated using (not oculto or autor = auth.uid() or public.es_admin());
+drop policy if exists "comentarios: cada uno escribe el suyo" on public.comentarios;
+create policy "comentarios: cada uno escribe el suyo" on public.comentarios
+  for insert to authenticated with check (autor = auth.uid());
+drop policy if exists "comentarios: el admin los oculta o los muestra" on public.comentarios;
+create policy "comentarios: el admin los oculta o los muestra" on public.comentarios
+  for update to authenticated using (public.es_admin()) with check (public.es_admin());
+drop policy if exists "comentarios: borra el autor o el admin" on public.comentarios;
+create policy "comentarios: borra el autor o el admin" on public.comentarios
+  for delete to authenticated using (autor = auth.uid() or public.es_admin());
+
+create table if not exists public.comentarios_envios (
+  autor uuid not null references auth.users (id) on delete cascade,
+  creado timestamptz not null default now()
+);
+create index if not exists comentarios_envios_autor on public.comentarios_envios (autor, creado desc);
+alter table public.comentarios_envios enable row level security;
+
+create or replace function public.limite_comentarios()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  new.creado := now();
+  new.likes := 0;
+  new.dislikes := 0;
+  new.denuncias := 0;
+  new.oculto := false;
+  if public.es_admin() then return new; end if;
+  perform pg_advisory_xact_lock(hashtext('comentarios:' || auth.uid()::text));
+  select count(*) into n from public.comentarios_envios where autor = auth.uid() and creado > now() - interval '24 hours';
+  if n >= 20 then
+    raise exception 'limite_comentarios' using errcode = 'P0001';
+  end if;
+  insert into public.comentarios_envios (autor) values (auth.uid());
+  delete from public.comentarios_envios where creado < now() - interval '2 days';
+  return new;
+end $$;
+drop trigger if exists limite_comentarios on public.comentarios;
+create trigger limite_comentarios before insert on public.comentarios
+  for each row execute function public.limite_comentarios();
+
+create table if not exists public.comentarios_denuncias (
+  comentario_id bigint not null references public.comentarios (id) on delete cascade,
+  autor uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  creado timestamptz not null default now(),
+  primary key (comentario_id, autor)
+);
+alter table public.comentarios_denuncias enable row level security;
+drop policy if exists "denuncias de comentarios: cada uno la suya" on public.comentarios_denuncias;
+create policy "denuncias de comentarios: cada uno la suya" on public.comentarios_denuncias
+  for insert to authenticated with check (autor = auth.uid());
+drop policy if exists "denuncias de comentarios: el admin las ve" on public.comentarios_denuncias;
+create policy "denuncias de comentarios: el admin las ve" on public.comentarios_denuncias
+  for select to authenticated using (autor = auth.uid() or public.es_admin());
+create or replace function public.contar_denuncia_comentario()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  update public.comentarios set denuncias = denuncias + 1, oculto = oculto or denuncias + 1 >= 3
+    where id = new.comentario_id;
+  return new;
+end $$;
+drop trigger if exists contar_denuncia_comentario on public.comentarios_denuncias;
+create trigger contar_denuncia_comentario after insert on public.comentarios_denuncias
+  for each row execute function public.contar_denuncia_comentario();
+
+create table if not exists public.reacciones (
+  tipo text not null check (tipo in ('make', 'comentario')),
+  objeto bigint not null,
+  autor uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  valor smallint not null check (valor in (-1, 1)),
+  creado timestamptz not null default now(),
+  primary key (tipo, objeto, autor)
+);
+create index if not exists reacciones_objeto on public.reacciones (tipo, objeto);
+alter table public.reacciones enable row level security;
+drop policy if exists "reacciones: cada uno ve las suyas" on public.reacciones;
+create policy "reacciones: cada uno ve las suyas" on public.reacciones
+  for select to authenticated using (autor = auth.uid());
+drop policy if exists "reacciones: cada uno pone la suya" on public.reacciones;
+create policy "reacciones: cada uno pone la suya" on public.reacciones
+  for insert to authenticated with check (autor = auth.uid());
+drop policy if exists "reacciones: cada uno cambia la suya" on public.reacciones;
+create policy "reacciones: cada uno cambia la suya" on public.reacciones
+  for update to authenticated using (autor = auth.uid()) with check (autor = auth.uid());
+drop policy if exists "reacciones: cada uno saca la suya" on public.reacciones;
+create policy "reacciones: cada uno saca la suya" on public.reacciones
+  for delete to authenticated using (autor = auth.uid());
+
+-- antes de guardar: el make o comentario tiene que existir, verse y no ser propio
+create or replace function public.revisar_reaccion()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare duenio uuid;
+begin
+  if tg_op = 'UPDATE' and (new.tipo <> old.tipo or new.objeto <> old.objeto or new.autor <> old.autor) then
+    raise exception 'reaccion_fija' using errcode = 'P0001';
+  end if;
+  if new.tipo = 'make' then
+    select autor into duenio from public.makes where id = new.objeto and not oculto;
+  else
+    select autor into duenio from public.comentarios where id = new.objeto and not oculto;
+  end if;
+  if duenio is null then
+    raise exception 'reaccion_sin_objeto' using errcode = 'P0001';
+  end if;
+  if duenio = new.autor then
+    raise exception 'reaccion_propia' using errcode = 'P0001';
+  end if;
+  new.creado := now();
+  return new;
+end $$;
+drop trigger if exists revisar_reaccion on public.reacciones;
+create trigger revisar_reaccion before insert or update on public.reacciones
+  for each row execute function public.revisar_reaccion();
+
+-- después: se vuelven a contar los votos del make o comentario
+create or replace function public.contar_reacciones()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare t text; o bigint; l int; d int;
+begin
+  t := coalesce(new.tipo, old.tipo);
+  o := coalesce(new.objeto, old.objeto);
+  select count(*) filter (where valor = 1), count(*) filter (where valor = -1) into l, d
+    from public.reacciones where tipo = t and objeto = o;
+  if t = 'make' then
+    update public.makes set likes = l, dislikes = d where id = o;
+  else
+    update public.comentarios set likes = l, dislikes = d where id = o;
+  end if;
+  return null;
+end $$;
+drop trigger if exists contar_reacciones on public.reacciones;
+create trigger contar_reacciones after insert or update or delete on public.reacciones
+  for each row execute function public.contar_reacciones();
+
+-- al borrar un make o comentario se van sus reacciones
+create or replace function public.borrar_reacciones()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.reacciones where tipo = tg_argv[0] and objeto = old.id;
+  return old;
+end $$;
+drop trigger if exists borrar_reacciones on public.makes;
+create trigger borrar_reacciones after delete on public.makes
+  for each row execute function public.borrar_reacciones('make');
+drop trigger if exists borrar_reacciones on public.comentarios;
+create trigger borrar_reacciones after delete on public.comentarios
+  for each row execute function public.borrar_reacciones('comentario');

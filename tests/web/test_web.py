@@ -2,6 +2,7 @@
 # © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
 """Tests de punta a punta de Eden3D Studio (GitHub Pages)."""
 import json
+import os
 import io
 import math
 import zipfile
@@ -463,7 +464,8 @@ def test_celular_simple(browser, base_url):
     page.locator(T % "sec-vista").click()
     assert page.locator(T % "sec-vista").get_attribute("aria-expanded") == "true"
     assert page.locator(T % "sl-separar").is_visible()
-    largos = page.evaluate("""() => [...document.querySelectorAll('section.panel button:not(.chip)')]
+    # (las miniaturas de tipos llevan su nombre abajo, en dos renglones: no cuentan)
+    largos = page.evaluate("""() => [...document.querySelectorAll('section.panel button:not(.chip):not(.tipo)')]
         .map(b => b.textContent.trim()).filter(t => t.length > 14)""")
     assert not largos, largos
     # ficha: lo esencial visible y el resto plegado
@@ -497,7 +499,7 @@ def test_cambio_de_modelo_mientras_calcula(browser, base_url):
 @pytest.mark.spec("WEB-012")
 def test_home_tecnobear(browser, base_url):
     page = open_app(browser, base_url, path="")
-    assert " ".join(page.locator(T % "home-titulo").inner_text().lower().split()) == "herramientas para crear en 3d"
+    assert " ".join(page.locator(T % "home-titulo").inner_text().lower().split()) == "creá en 3d sin saber diseñar."
     page.wait_for_function("(() => { const e = document.querySelector('[data-testid=tool-imagen]');"
                            " return e.complete && e.naturalWidth > 0 && e.currentSrc.includes('miniaturas/macetas'); })()", timeout=15_000)
     pop = page.locator(T % "popup-macetas")
@@ -581,9 +583,9 @@ def test_marca_solo_para_pro(browser, base_url):
     assert b["text"] == "TecnoBear" and any(b["pieces"].values())
     assert "TecnoBear" in page.locator(T % "marca-msg").inner_text()
     page.locator(T % "btn-cuenta").click()
-    page.locator(T % "btn-salir").click()                       # sin cuenta vuelve a Eden3D
-    page.wait_for_function("window.__eden.summary.brand.text === 'Eden3D' && !window.__eden.busy", timeout=180_000)
-    assert page.locator(T % "marca-texto").input_value() == "Eden3D"
+    page.locator(T % "btn-salir").click()                       # sin cuenta vuelve a El Motorcito
+    page.wait_for_function("window.__eden.summary.brand.text === 'El Motorcito' && !window.__eden.busy", timeout=180_000)
+    assert page.locator(T % "marca-texto").input_value() == "El Motorcito"
     page.context.close()
 
 
@@ -706,16 +708,15 @@ def test_inicio_catalogo_buscador_y_filtros(browser, base_url):
     assert rutas == {"macetas": "macetas.html", "mate": "mate.html", "sopa": "sopa.html", "topper": "topper.html",
                      "chapita": "chapita.html", "trofeo": "trofeo.html", "banda": "banda.html",
                      "llaveros": "llaveros.html", "medallas": "medallas.html", "logo": "logo.html"}
-    assert page.locator(T % "indice" + " a").count() == 10
+    # el catálogo es el índice: una tarjeta por herramienta, filtros por necesidad (rediseño, WEB-021)
     visibles = lambda: page.locator(".tb-card:not([hidden])").count()
     assert visibles() == 10 and page.locator(T % "contador").inner_text() == "10"
-    page.locator(T % "filtro-impresion").click()
-    assert visibles() == 2 and page.locator(T % "filtro-impresion").get_attribute("aria-pressed") == "true"
-    page.locator(T % "buscar").fill("polimero")                  # sin tilde, con filtro: sólo el mate
-    assert visibles() == 1 and page.locator(T % "contador").inner_text() == "1"
-    page.locator(T % "filtro-entretenimiento").click()
+    page.locator(T % "filtro-mascotas").click()
+    assert 0 < visibles() < 10 and page.locator(T % "filtro-mascotas").get_attribute("aria-pressed") == "true"
+    page.locator(T % "filtro-todos").click()
+    page.locator(T % "buscar").fill("zzqx")
     assert visibles() == 0 and page.locator(T % "sin-resultados").is_visible()
-    page.locator("#tb-limpiar").click()
+    page.locator(T % "limpiar-busqueda").click()
     assert visibles() == 10 and not page.locator(T % "sin-resultados").is_visible()
     # logo original: no gira; el del navbar quieto y el del hero flota
     anim = lambda t: page.locator(T % t).evaluate("e => getComputedStyle(e).animationName")
@@ -733,7 +734,7 @@ def test_inicio_catalogo_buscador_y_filtros(browser, base_url):
     gratis = page.locator(T % "plan-gratis").inner_text().lower()
     assert "sin render ni pdf" in gratis and "5 descargas por día en cada herramienta" in gratis
     assert "sin colección" in gratis
-    assert page.locator(T % "plan-premium-cta").get_attribute("href") == "https://www.instagram.com/tecnobearr/"
+    assert page.locator(T % "plan-premium-cta").get_attribute("href") == "https://www.instagram.com/elmotorcito3d/"
     cta = page.locator(T % "plan-gratis-cta")
     assert "crear cuenta gratis" in cta.inner_text().lower()
     cta.click()
@@ -742,7 +743,7 @@ def test_inicio_catalogo_buscador_y_filtros(browser, base_url):
     page.keyboard.press("Escape")
     # redes reales
     assert page.locator(T % "red-youtube").get_attribute("href") == "https://www.youtube.com/@TecnoBearARG"
-    assert page.locator(T % "red-instagram").get_attribute("href") == "https://www.instagram.com/tecnobearr/"
+    assert page.locator(T % "red-instagram").get_attribute("href") == "https://www.instagram.com/elmotorcito3d/"
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator(T % "ir-topper").click()
     page.wait_for_url("**/topper.html")
@@ -845,7 +846,7 @@ def test_render_y_pdf_solo_premium(browser, base_url, path, st):
         b.click()
         dlg = page.locator(T % "premium")
         assert dlg.is_visible(), (path, btn)
-        assert page.locator(T % "premium-quiero").get_attribute("href") == "https://www.instagram.com/tecnobearr/"
+        assert page.locator(T % "premium-quiero").get_attribute("href") == "https://www.instagram.com/elmotorcito3d/"
         dlg.locator("[data-close]").click()
     page.wait_for_timeout(500)
     assert not bajadas, path
@@ -959,7 +960,7 @@ def test_perfil_con_imagen_y_datos(browser, base_url):
     page.locator(T % "perfil-instagram").fill("@tecno bear")               # inválido
     page.locator(T % "perfil-guardar").click()
     assert "instagram" in page.locator("#perfil-msg").inner_text().lower()
-    page.locator(T % "perfil-instagram").fill("@tecnobearr")
+    page.locator(T % "perfil-instagram").fill("@elmotorcito3d")
     page.locator(T % "perfil-guardar").click()
     assert not page.locator(T % "perfil").is_visible()
     src = page.locator(T % "btn-cuenta" + " img").get_attribute("src")
@@ -968,7 +969,7 @@ def test_perfil_con_imagen_y_datos(browser, base_url):
     page.locator(T % "btn-perfil").click()
     for k, v in datos.items():
         assert page.locator(T % ("perfil-" + k)).input_value() == v, k
-    assert page.locator(T % "perfil-instagram").input_value() == "@tecnobearr"
+    assert page.locator(T % "perfil-instagram").input_value() == "@elmotorcito3d"
     assert page.locator(T % "avatar-perro").get_attribute("aria-checked") == "true"
     assert not page.console_errors, page.console_errors
     page.context.close()
@@ -1134,3 +1135,31 @@ def test_theme_color_sale_del_tema_vigente_desde_la_carga(browser, base_url, pag
     esperado = "#041527" if tema == "dark" else "#F7F9FB"
     assert page.evaluate("[...document.querySelectorAll('meta[name=theme-color]')].map(m => m.content)") == [esperado, esperado], (pagina, equipo, guardado)
     ctx.close()
+
+
+@pytest.mark.spec("CUE-017")
+def test_feedback_no_queda_cargando(browser, base_url):
+    seed = [{"nombre": "Lucía", "tipo": "idea", "herramienta": "general", "texto": "Que el mate tenga más bordes."}]
+    page = _con_cuenta(browser, base_url, "usuario", seed=seed)
+    page.add_init_script("window.__EDEN_ESPERA_BASE_MS = 800; window.__EDEN_FEEDBACK_COLGADO = true;")
+    page.reload()
+    page.locator(T % "btn-feedback").click()
+    page.wait_for_selector(T % "fb-reintentar", timeout=10_000)
+    assert "no contesta" in page.locator(T % "fb-estado").inner_text()
+    page.locator(T % "fb-reintentar").click()
+    page.wait_for_function("document.querySelectorAll('[data-testid=fb-item]').length === 1", timeout=10_000)
+    assert page.locator(T % "fb-estado").inner_text().strip() == ""
+    assert not page.console_errors, page.console_errors
+    page.context.close()
+
+
+@pytest.mark.spec("CUE-017")
+def test_el_aviso_de_sesion_no_consulta_la_base_adentro():
+    import re
+    src = open(os.path.join(os.path.dirname(__file__), "..", "..", "web", "auth.js"), encoding="utf-8").read()
+    m = re.search(r"onAuthStateChange\(\((.*?)\n      \}\);", src, re.S)
+    assert m, "no está el aviso de sesión"
+    cuerpo = m.group(1)
+    assert "setTimeout(" in cuerpo
+    antes = cuerpo.split("setTimeout(")[0]
+    assert "await" not in antes and "async" not in antes.split("=>")[0]

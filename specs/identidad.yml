@@ -190,12 +190,12 @@ specs:
   - id: IDV-012
     titulo: El nombre TecnoBear solo queda en los enlaces a las redes
     descripcion: >
-      Una guarda en la batería falla si "TecnoBear" aparece fuera de los enlaces a Instagram y YouTube, la clave
+      Una guarda en la batería falla si "TecnoBear" aparece fuera del enlace al canal de YouTube, la clave
       del cotizador guardada en el navegador y las líneas de copyright. Los logos y las tipografías de la marca
       vieja ya no están en el repo.
     criterio: >
       Buscando sin distinguir mayúsculas en todos los archivos de texto de web/ (y en la plantilla de licencia.html),
-      "TecnoBear" aparece solo en youtube.com/@TecnoBearARG, instagram.com/tecnobearr/, el nombre de usuario que
+      "TecnoBear" aparece solo en youtube.com/@TecnoBearARG, el nombre de usuario del canal que
       muestra herramientas.js, la clave "tecnobear.cotizador" de cotizador.js y la línea "© 2026 TecnoBear — Yoel
       Almirón" de los fuentes; ni en un texto, ni en un atributo, ni en el nombre de un archivo. Cada excepción se
       usa al menos una vez. No existen web/assets/tecnobear.svg, web/assets/icon.svg ni los logo-tecnobear*.
@@ -227,6 +227,52 @@ specs:
       contraste de 3 o más, el fondo se separa del lienzo y del panel de los dos temas con 1,3 o más, y cada una
       de las cuatro se distingue de las otras 15 (60 o más de distancia de color en el fondo o en la figura). Dibujadas a 32 px, en el navegador, la figura se ve: entre 8 y 60 por ciento de los
       píxeles se separan del fondo, y los cuatro fondos que pinta el navegador son los de la paleta.
+    prioridad: media
+    nivel: web
+    estado: activa
+  - id: IDV-015
+    titulo: En la portada, una boquilla de impresora 3D traza el anillo del sello
+    descripcion: >
+      El sello de la portada suma una referencia a la impresión 3D: una boquilla (cuerpo, bloque calefactor y punta)
+      recorre el anillo y deja un trazo de filamento del color primario, como una pieza que se imprime capa a capa.
+      Da una vuelta, el trazo se desvanece y vuelve a empezar. Con movimiento reducido queda quieto, con el trazo
+      casi completo (300 de 360 grados) y la boquilla en la punta del trazo.
+    criterio: >
+      En la portada hay un trazo circular y una boquilla dentro del sello; sin preferencia de movimiento los dos
+      están animados (tb-traza y tb-boquilla) y la boquilla da la vuelta; con movimiento reducido no hay animación,
+      el trazo cubre 300 de 360 y la boquilla está girada 300 grados; los colores salen de los tokens de la marca y
+      el anillo con el nombre sigue igual.
+    prioridad: media
+    nivel: web
+    estado: activa
+  - id: IDV-016
+    titulo: El Instagram de El Motorcito enlazado en toda la web
+    descripcion: >
+      La cuenta propia @elmotorcito3d (https://www.instagram.com/elmotorcito3d/) reemplaza al Instagram de
+      TecnoBear: en "Contacto" de la portada, en el botón de Premium de la portada y de cada generador, y en el pie
+      de cada generador ("Seguinos en Instagram · @elmotorcito3d"). Se abre en otra pestaña, sin parámetros de rastreo.
+    criterio: >
+      Las 10 páginas de generador tienen en el pie un enlace a https://www.instagram.com/elmotorcito3d/ con
+      target="_blank" y rel="noopener noreferrer"; la portada muestra @elmotorcito3d en sus redes y el botón de
+      Premium apunta ahí; "tecnobearr" ya no aparece en web/.
+    prioridad: media
+    nivel: web
+    estado: activa
+
+  - id: IDV-017
+    titulo: El sello de la portada "exporta" los archivos
+    descripcion: >
+      Opción D del dueño. El trazo de la boquilla es la barra de avance de una exportación: un cartel abajo del
+      sello dice "Generando archivos · N %" mientras la boquilla da la vuelta. Al cerrarla, el anillo destella,
+      el cartel pasa a "¡Listo! · 3MF · STL · PDF" y salen volando del logo las fichas 3MF, STL y PDF, por
+      delante del isotipo. Todo en el mismo ciclo de 9 s. Con movimiento reducido no hay fichas y el cartel
+      queda quieto en "¡Listo! · 3MF · STL · PDF".
+    criterio: >
+      En la portada hay tres fichas (3MF, STL, PDF) y un cartel; sin preferencia de movimiento las fichas y el
+      porcentaje están animados y, a mitad de la vuelta, el cartel muestra "Generando archivos" con un
+      porcentaje entre 1 y 99, y al cerrar la vuelta "¡Listo!" con las fichas visibles; con movimiento reducido
+      no hay animación, las fichas no se ven y el cartel dice "¡Listo! · 3MF · STL · PDF"; el cartel entra en
+      la placa a 390 px y se lee (AA) en los dos temas.
     prioridad: media
     nivel: web
     estado: activa

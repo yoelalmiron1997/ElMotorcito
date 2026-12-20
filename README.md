@@ -8,11 +8,13 @@ la impresora. Todo corre en el navegador: no hay que instalar nada.
 
 🌐 **Web:** https://yoelalmiron1997.github.io/ElMotorcito/
 
+📸 **Instagram:** [@elmotorcito3d](https://www.instagram.com/elmotorcito3d/)
+
 > Antes se llamaba *TecnoBear / Eden3D Studio*. El repositorio pasó de `eden3d` a
 > `ElMotorcito`, y la web, de `/eden3d/` a `/ElMotorcito/`. Las páginas, los archivos que se descargan y los
 > PDF ya dicen El Motorcito. Conservan el nombre anterior, a propósito: los nombres internos (archivos `eden_*`,
 > la variable `EDEN3D_SITE`), la marca de agua "Eden3D" y el nombre de los archivos de macetas (issue #72), los
-> enlaces a las redes (`@tecnobearr` en Instagram y `@TecnoBearARG` en YouTube, hasta que haya cuentas nuevas) y
+> el canal de YouTube (`@TecnoBearARG`, hasta que haya uno nuevo) y
 > el dominio y el repositorio (issue #73).
 
 ## Generadores

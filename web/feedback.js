@@ -54,6 +54,7 @@ export const datos = {
     const c = conexion();
     let fb, resp, votos;
     if (c.mock) {
+      if (window.__EDEN_FEEDBACK_COLGADO) { window.__EDEN_FEEDBACK_COLGADO = false; await new Promise(() => {}); }   // tests: la base no contesta
       fb = [...mockLista()].sort((a, b) => b.creado.localeCompare(a.creado));
       resp = mock.resp;
       votos = mock.votos;
@@ -272,15 +273,32 @@ function pintar() {
   if (adentro) cargar();
 }
 
+// si la base no contesta, no queda "Cargando…" para siempre: a los ESPERA_MS avisa y ofrece reintentar
+const ESPERA_MS = () => window.__EDEN_ESPERA_BASE_MS || 10000;
+let pedido = 0;
 async function cargar() {
   const est = q("[data-testid=fb-estado]");
+  const mio = ++pedido;
   if (!ui.lista.length) est.textContent = "Cargando…";
+  let t;
   try {
-    ui.lista = await datos.listar();
+    const reloj = new Promise((_, rej) => { t = setTimeout(() => rej(new Error("tarde")), ESPERA_MS()); });
+    const lista = await Promise.race([datos.listar(), reloj]);
+    if (mio !== pedido) return;
+    ui.lista = lista;
     est.textContent = "";
   } catch (e) {
-    ui.lista = [];
-    est.textContent = e.message;
+    if (mio !== pedido) return;
+    if (e.message === "tarde") {
+      est.innerHTML = 'No pudimos traer el feedback (la conexión no contesta). <button type="button" class="link" data-testid="fb-reintentar">Reintentar</button>';
+      est.querySelector("button").addEventListener("click", cargar);
+      if (!ui.lista.length) { pintarLista(); return; }
+    } else {
+      ui.lista = [];
+      est.textContent = e.message;
+    }
+  } finally {
+    clearTimeout(t);
   }
   pintarLista();
 }

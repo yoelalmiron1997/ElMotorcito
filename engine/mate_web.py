@@ -16,7 +16,7 @@ opts = {"tipo": "cohete", "inserto": "polimero" | "adaptador" | "ambos" | "propi
         "stl_path": "/tmp/inserto.stl", "stl_nombre": "mi_vaso.stl", "holgura": 0.2,
         "pared": 3, "piso": 4, "autoajuste": True, "altura": 0, "diam_max": 0,
         "diam_boca": 0, "calidad": "preview",
-        "marca": "Eden3D",                         # grabada debajo de la base ("" = sin)
+        "marca": "El Motorcito",                         # grabada debajo de la base ("" = sin)
         "deco": {"tipo": "texto" | "svg", "texto": "...", "svg_path": "/tmp/deco.svg",
                  "fuente": "archivo_black", "grosor": 0,
                  "angulo": -90, "z": 66, "alto": 18, "rot": 0, "prof": 1.2,

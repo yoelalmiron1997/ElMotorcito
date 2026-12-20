@@ -2,8 +2,11 @@
 // "Chapitas para collares": el nombre de tu mascota en un hueso, un gato, un corazón…
 // con la argolla para el collar, lista para imprimir.
 import * as THREE from "three";
+import { montarMarcaRecibida, colorParecido } from "./marca-reuso.js";
 import { pantallaCarga } from "./cargando.js";
 import { tomarWorker } from "./motor-temprano.js";
+import { crearExportador } from "./exportador.js";
+import { miniatura } from "./galeria.js";
 import { montarCotizador } from "./cotizador.js";
 import { montarHistorial } from "./historial.js";
 import { botonesPremium } from "./premium.js";
@@ -24,9 +27,16 @@ window.__chapita = state;
 
 // ------------------------------------------------------------------ worker
 const worker = tomarWorker("chapita-worker.js");      // ya arrancó en el <head>
+const adelanto = crearExportador("chapita-worker.js");    // el 3MF se arma en paralelo, ya listo al tocar
 pantallaCarga({ motor: "chapita", worker, estado: state });   // la impresora imprimiendo mientras carga
 let seq = 0;
 const pending = new Map();
+// si el motor se cae (p. ej. el celular se quedó sin memoria), lo que estaba esperando falla
+// con un mensaje en vez de quedar esperando para siempre
+worker.onerror = () => {
+  for (const p of pending.values()) p.reject(new Error("El motor se detuvo (puede ser falta de memoria del equipo). Recargá la página y probá de nuevo."));
+  pending.clear();
+};
 worker.onmessage = (ev) => {
   const { id, ok, result, error } = ev.data;
   const p = pending.get(id);
@@ -160,6 +170,7 @@ async function build() {
       if (marco !== state.marco) { llavero.encuadrar(false); state.marco = marco; }
       $("dlletras").hidden = !r.parts.some((p) => p.name === "LETRAS");
       state.builtOpts = o;
+      adelanto.adelantar("3mf", o);
     }
     state.builds++;
     setStatus(r.summary.valid ? `Listo · ${r.summary.seconds} s` : (r.summary.errors || ["No se pudo armar la chapita"])[0],
@@ -190,7 +201,7 @@ async function download(kind, pieza) {
   }
   setBusy(true, kind === "3mf" ? "Armando el 3MF…" : "Armando el STL…");
   try {
-    const r = await exportar("chapita", kind, { opts: state.builtOpts || opts(), pieza }, call);
+    const r = await exportar("chapita", kind, { opts: state.builtOpts || opts(), pieza }, (k, p) => adelanto.pedir(k, p, call));
     state.lastDownload = { name: r.name, bytes: r.data.byteLength };
     save(r.name, r.data, kind === "3mf" ? "model/3mf" : "model/stl");
     setStatus(`Descargado ${r.name}`, "ok");
@@ -237,7 +248,7 @@ function sceneButtons() {
 
 function formaButtons() {
   $("formas").innerHTML = (state.info?.formas || []).map((f) => `
-    <button type="button" role="radio" data-forma="${f.id}" data-testid="forma-${f.id}" aria-pressed="${f.id === state.forma}">${esc(f.nombre)}</button>`).join("");
+    <button type="button" role="radio" class="tipo" data-forma="${f.id}" data-testid="forma-${f.id}" aria-pressed="${f.id === state.forma}">${miniatura("chapita", f.id, f.nombre)}</button>`).join("");
 }
 
 function sections() {
@@ -374,3 +385,8 @@ window.__historial = montarHistorial({
   ocupado: () => state.busy,
   viewer,
 });
+
+// «Usar mi marca en otro producto»: el texto del llavero con logo como nombre, si se confirma
+montarMarcaRecibida("chapita", { listo: () => state.ready, aplicar: {
+  texto: (t) => { $("nombre").value = t; $("nombre").dispatchEvent(new Event("input", { bubbles: true })); },
+} });
