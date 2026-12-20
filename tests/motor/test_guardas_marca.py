@@ -268,7 +268,7 @@ TECNOBEAR = re.compile(r"tecno(?:\s|<[^>]*>|&nbsp;|&shy;|[-_.\u00ad\u200b])*bear
 PERMITIDO = [
     # la cabecera de copyright: la primera línea de un .js, y nada más (no vale como texto de una página)
     (re.compile(r"\A// © 2026 TecnoBear — Yoel Almirón\. Todos los derechos reservados\."), None),
-    (re.compile(r"youtube\.com/@TecnoBearARG(?![A-Za-z0-9_])", re.I), {"index.html", "herramientas.js"}),   # canal de YouTube (D1, S1)
+    (re.compile(r"youtube\.com/@TecnoBearARG(?![A-Za-z0-9_])", re.I), {"index.html", "herramientas.js", "shell.js"}),   # canal de YouTube (D1, S1)
     (re.compile(r"usuario: \"@TecnoBearARG\""), {"herramientas.js"}),    # el nombre de usuario que se muestra
     (re.compile(r"\"tecnobear\.cotizador\""), {"cotizador.js"}),   # clave de localStorage: renombrarla borra los precios de cada persona
 ]
