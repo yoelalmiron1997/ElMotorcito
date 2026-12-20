@@ -18,29 +18,51 @@ export const LIGHTS = {
     fill: 0.05, exposure: 0.9, shadow: 0.45, lamp: 2600, stage: "radial-gradient(90% 70% at 50% 25%, #4a3c2c 0%, #231d17 55%, #0f0d0b 100%)" },
 };
 
+// ------------------------------------------------------------ cuando no hay vista 3D
+// Si el navegador no puede crear el contexto WebGL (o lo pierde mientras se edita), la página no
+// se cae: el visor sigue con un renderizador "falso" que no dibuja, el diseño, el motor y las
+// descargas siguen andando, y se muestra "No pudimos abrir la vista 3D" con Reintentar (y "Seguir
+// en 2D" si la página tiene una vista 2D real). Tests: window.__EDEN_SIN_WEBGL = true.
+function nuevoRenderer() {
+  if (window.__EDEN_SIN_WEBGL) throw new Error("WebGL deshabilitado");
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  if (!r.getContext()) throw new Error("sin contexto WebGL");
+  return r;
+}
+function rendererFalso() {
+  const el = document.createElement("canvas");
+  el.dataset.falso = "1";
+  return { falso: true, domElement: el, shadowMap: { enabled: false }, toneMappingExposure: 1, localClippingEnabled: false,
+    setPixelRatio() {}, getPixelRatio: () => 1, setSize() {}, getSize: (v) => v.set(0, 0), render() {}, getContext: () => null,
+    setClearAlpha() {}, getClearAlpha: () => 0, setClearColor() {}, dispose() {}, info: { render: { triangles: 0, calls: 0 } } };
+}
+function configurarRenderer(r) {
+  r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  r.shadowMap.enabled = true;
+  r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.localClippingEnabled = true;
+  r.outputColorSpace = THREE.SRGBColorSpace;
+  r.toneMapping = THREE.ACESFilmicToneMapping;
+}
+
 export class Viewer {
   constructor(host) {
     this.host = host;
-    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }));
-    r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
-    r.localClippingEnabled = true;
-    r.outputColorSpace = THREE.SRGBColorSpace;
-    r.toneMapping = THREE.ACESFilmicToneMapping;
+    let r;
+    try { r = nuevoRenderer(); } catch (e) { r = rendererFalso(); this.falla3D = String((e && e.message) || e); }
+    this.renderer = r;
+    configurarRenderer(r);
     host.appendChild(r.domElement);
+    this.vigilarContexto(r);
 
     this.scene = new THREE.Scene();
-    const pm = new THREE.PMREMGenerator(r);
-    this.envTex = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    const pm = r.falso ? null : new THREE.PMREMGenerator(r);
+    this.envTex = pm ? pm.fromScene(new RoomEnvironment(), 0.04).texture : null;
     this.scene.environment = this.envTex;
 
     this.camera = new THREE.PerspectiveCamera(32, 1, 2, 120000);
     this.camera.position.set(-180, 160, 320);
-    this.controls = new OrbitControls(this.camera, r.domElement);
-    this.controls.enableDamping = true;
-    this.controls.maxPolarAngle = Math.PI;              // todos los ángulos, también desde abajo
-    this.controls.addEventListener("start", () => { this.vuelo = null; this.vueloInicio = null; });
+    this.controls = this.nuevosControles(r.domElement);
     this.ocultarAbajo = [];                              // lo que cada página esconde al mirar desde abajo
 
     this.hemi = new THREE.HemisphereLight(0xfff6e8, 0x8a7a66, 0.6);
@@ -152,6 +174,78 @@ export class Viewer {
       if (this.slow > 4 && !this.lowPower) this.setLowPower();
     };
     requestAnimationFrame(loop);
+    if (r.falso) this.mostrarFalla();
+  }
+
+  nuevosControles(el) {
+    const c = new OrbitControls(this.camera, el);
+    c.enableDamping = true;
+    c.maxPolarAngle = Math.PI;                          // todos los ángulos, también desde abajo
+    c.addEventListener("start", () => { this.vuelo = null; this.vueloInicio = null; });
+    if (this.controls) { c.target.copy(this.controls.target); this.controls.dispose(); }
+    return c;
+  }
+
+  vigilarContexto(r) {
+    if (r.falso) return;
+    r.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.contextoPerdido = true; this.mostrarFalla(); });
+    r.domElement.addEventListener("webglcontextrestored", () => { this.contextoPerdido = false; this.ocultarFalla(); this.resize(); });
+  }
+
+  get sinVista3D() { return !!this.renderer.falso || !!this.contextoPerdido; }
+
+  mostrarFalla() {
+    let f = this.host.querySelector(".visor-falla");
+    if (!f) {
+      f = document.createElement("div");
+      f.className = "visor-falla";
+      f.setAttribute("role", "alert");
+      f.dataset.testid = "visor-falla";
+      f.innerHTML = `<strong>No pudimos abrir la vista 3D</strong>
+        <p>Tu diseño sigue acá y lo podés descargar igual. Puede ser el navegador o la placa de video: probá de nuevo o seguí sin la vista 3D.</p>
+        <div class="visor-falla-acc"><button type="button" class="primary" data-testid="visor-reintentar">Reintentar</button>
+        <button type="button" data-testid="visor-2d" hidden>Seguir en 2D</button></div>`;
+      f.querySelector("[data-testid=visor-reintentar]").addEventListener("click", () => this.reintentar3D());
+      f.querySelector("[data-testid=visor-2d]").addEventListener("click", () => { if (this.alternativa2D) this.alternativa2D(); });
+      this.host.appendChild(f);
+    }
+    f.querySelector("[data-testid=visor-2d]").hidden = !this.alternativa2D;
+    f.hidden = false;
+    this.host.classList.add("sin-3d");
+    document.dispatchEvent(new CustomEvent("visor-3d", { detail: { ok: false } }));
+  }
+
+  ocultarFalla() {
+    const f = this.host.querySelector(".visor-falla");
+    if (f) f.hidden = true;
+    this.host.classList.remove("sin-3d");
+    document.dispatchEvent(new CustomEvent("visor-3d", { detail: { ok: true } }));
+  }
+
+  // un renderizador nuevo en el mismo visor: un solo canvas, los mismos controles y la escena intacta
+  reintentar3D() {
+    this.intentos = (this.intentos || 0) + 1;
+    let r;
+    try { r = nuevoRenderer(); } catch (e) { this.falla3D = String((e && e.message) || e); this.mostrarFalla(); return false; }
+    const viejo = this.renderer;
+    viejo.domElement.remove();
+    try { if (!viejo.falso) viejo.dispose(); } catch {}
+    configurarRenderer(r);
+    this.renderer = r;
+    this.host.insertBefore(r.domElement, this.host.firstChild);
+    this.vigilarContexto(r);
+    try {
+      this.pmrem = new THREE.PMREMGenerator(r);
+      this.envTex = this.pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      if (!this.lowPower) this.scene.environment = this.envTex;
+    } catch {}
+    this.controls = this.nuevosControles(r.domElement);
+    this.setupPointer();
+    this.contextoPerdido = false;
+    this.falla3D = null;
+    this.resize();
+    this.ocultarFalla();
+    return true;
   }
 
   setLowPower() {

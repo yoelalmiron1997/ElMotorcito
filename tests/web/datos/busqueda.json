@@ -1,0 +1,116 @@
+{
+  "criterio": "Compará las rutas relativas del catálogo. Adaptá los identificadores a las rutas del repositorio si cambiaron. Cada caso comienza con Todos, salvo indicación. Las sugerencias visibles se cuentan aparte. Primero significa primera coincidencia. Evitá resultados duplicados.",
+  "casos": [
+    {
+      "id": "BUS-01",
+      "consulta": "",
+      "incluye": [
+        "macetas.html",
+        "mate.html",
+        "sopa.html",
+        "topper.html",
+        "chapita.html",
+        "trofeo.html",
+        "banda.html",
+        "llaveros.html",
+        "medallas.html",
+        "logo.html"
+      ]
+    },
+    {
+      "id": "BUS-02",
+      "consulta": "llavero",
+      "incluye": [
+        "logo.html",
+        "llaveros.html"
+      ]
+    },
+    {
+      "id": "BUS-03",
+      "consulta": "llaveros",
+      "incluye": [
+        "logo.html",
+        "llaveros.html"
+      ],
+      "mismoConjuntoQue": "BUS-02"
+    },
+    {
+      "id": "BUS-04",
+      "consulta": "llaveros con logo",
+      "primero": "logo.html"
+    },
+    {
+      "id": "BUS-05",
+      "consulta": " LLAVEROS  CON  LOGO ",
+      "primero": "logo.html",
+      "mismoConjuntoQue": "BUS-04"
+    },
+    {
+      "id": "BUS-06",
+      "consulta": "logo",
+      "primero": "logo.html"
+    },
+    {
+      "id": "BUS-07",
+      "consulta": "Llaveros con nombre",
+      "primero": "llaveros.html"
+    },
+    {
+      "id": "BUS-08",
+      "consulta": "empresa",
+      "resultadosOSugerenciasIncluyen": [
+        "logo.html"
+      ]
+    },
+    {
+      "id": "BUS-09",
+      "consulta": "negocio",
+      "resultadosOSugerenciasIncluyen": [
+        "logo.html"
+      ]
+    },
+    {
+      "id": "BUS-10",
+      "consulta": "souvenir",
+      "resultadosOSugerenciasIncluyen": [
+        "logo.html",
+        "llaveros.html"
+      ]
+    },
+    {
+      "id": "BUS-11",
+      "consulta": "sopa de letras",
+      "primero": "sopa.html"
+    },
+    {
+      "id": "BUS-12",
+      "consulta": "sOpA   DE   LeTrAs",
+      "primero": "sopa.html",
+      "mismoConjuntoQue": "BUS-11"
+    },
+    {
+      "id": "BUS-13",
+      "consulta": "  ",
+      "mismoConjuntoQue": "BUS-01"
+    },
+    {
+      "id": "BUS-14",
+      "consulta": "zzzxq8147",
+      "coincidencias": 0,
+      "mostrarLimpiar": true
+    },
+    {
+      "id": "BUS-15",
+      "consulta": "llaveros con logo",
+      "filtro": "Mascotas",
+      "coincidencias": 0,
+      "mostrarFueraDeFiltro": true,
+      "primeroAlQuitarFiltro": "logo.html"
+    },
+    {
+      "id": "BUS-16",
+      "consulta": "  maCETAS   ",
+      "primero": "macetas.html"
+    }
+  ]
+}

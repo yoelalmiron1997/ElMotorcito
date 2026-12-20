@@ -14,6 +14,19 @@ T = "[data-testid=%s]"
 W = "window.__logo"
 
 
+def ir(pg, n):
+    """Paso del editor guiado: 1 Tu logo · 2 Personalizá · 3 Descargá."""
+    pg.locator(T % ("paso-logo", "paso-personaliza", "paso-descarga")[n - 1]).click()
+    pg.wait_for_function("(n) => document.querySelector('.lg-editor').dataset.paso === String(n)", arg=n)
+
+
+def ajustes(pg):
+    """Paso 2 con "Ajustes de impresión" abierto: ahí siguen los controles finos de siempre."""
+    ir(pg, 2)
+    if not pg.locator(T % "ajustes").evaluate("d => d.open"):
+        pg.locator(T % "ajustes" + " > summary").click()
+
+
 def esperar(pg, n):
     pg.wait_for_function("(n) => window.__logo.builds > n && !window.__logo.busy", arg=n, timeout=READY_MS)
 
@@ -28,6 +41,7 @@ def abrir(browser, base_url, descargas=False):
     pg.goto(base_url + "logo.html")
     pg.wait_for_function(W + " && " + W + ".ready", timeout=READY_MS)
     esperar(pg, 0)                                   # el ejemplo se arma solo al entrar (LOG-009)
+    ajustes(pg)
     return ctx, pg, errores
 
 
@@ -62,6 +76,7 @@ def test_llavero_desde_el_ejemplo(browser, base_url):
     esperar(pg, b)
     assert pg.evaluate(W + ".summary.escalas[0]") <= s["escalas"][0]
     # descargas (sin cuentas configuradas, libres)
+    ir(pg, 3)
     with pg.expect_download(timeout=READY_MS) as dl:
         pg.locator(T % "btn-3mf").click()
     assert dl.value.suggested_filename == "llavero_logo_60mm_plano.3mf"
@@ -79,7 +94,8 @@ def test_llavero_desde_el_ejemplo(browser, base_url):
         pg.locator(T % "btn-stl").click()
     z = zipfile.ZipFile(dl.value.path())
     assert len(z.namelist()) == 4 and all(n.endswith(".stl") for n in z.namelist())
-    # la ayuda de ChatGPT con sus ejemplos
+    # la ayuda de ChatGPT con sus ejemplos (en "Tu logo")
+    ir(pg, 1)
     pg.locator(T % "ayuda-chatgpt" + " summary").click()
     assert "ChatGPT" in pg.locator(T % "ayuda-chatgpt").inner_text()
     assert "aro negro" in pg.locator(T % "prompt-frente").input_value()
@@ -115,7 +131,9 @@ def test_el_cartel_de_las_caras_se_lee_en_los_dos_temas(browser, base_url):
     pg.goto(base_url + "logo.html")
     pg.wait_for_function(W + " && " + W + ".ready", timeout=READY_MS)
     esperar(pg, 0)                                   # se arma el ejemplo (LOG-009): se quitan las dos imágenes
+    ir(pg, 2)
     pg.locator(T % "quitar-dorso").click()
+    ir(pg, 1)
     pg.locator(T % "quitar-frente").click()
     pg.wait_for_function(W + ".prep === null && !" + W + ".busy")
     for tema in ("light", "dark"):
@@ -136,7 +154,7 @@ def test_misma_capa_o_relieve(browser, base_url):
     esperar(pg, b)
     assert pg.locator("#relieve-row").is_visible()
     assert pg.evaluate(W + ".summary.alto") == pytest.approx(plano + 0.8, abs=1e-6)
-    assert "relieve" in pg.locator(T % "f-estilo").inner_text().lower()
+    assert "relieve" in pg.locator(T % "f-estilo").text_content().lower()
     b = pg.evaluate(W + ".builds")
     pg.locator(T % "sl-relieve").fill("1.4")
     esperar(pg, b)
@@ -153,6 +171,7 @@ def test_solo_frente(browser, base_url):
     esperar(pg, b)
     s = pg.evaluate(W + ".summary")
     assert not s["dos"] and len(s["escalas"]) == 1
+    ir(pg, 3)
     assert "Solo frente" in pg.locator(T % "f-caras").inner_text()
     assert not errores, errores
     ctx.close()
@@ -280,6 +299,7 @@ def subir(pg, ruta):
     n = pg.evaluate(W + ".builds")
     pg.set_input_files(T % "inp-frente", ruta)
     esperar(pg, n)
+    ajustes(pg)
 
 
 def abrir_vacio(browser, base_url, descargas=False):
@@ -292,6 +312,7 @@ def abrir_vacio(browser, base_url, descargas=False):
     pg.goto(base_url + "logo.html")
     pg.wait_for_function(W + " && " + W + ".ready", timeout=READY_MS)
     esperar(pg, 0)                                   # primero se arma el ejemplo; después se sube el dibujo
+    ajustes(pg)
     return ctx, pg, errores
 
 
@@ -355,7 +376,8 @@ def test_contorno_del_dibujo(browser, base_url, tmp_path):
     assert st["sku"] == "LLAVERO-LOGO-60-PLANO-CONTORNO"
     assert st["ancho"] == pytest.approx(60 + 2 * 0.8, abs=1.0)            # el lado pedido + el borde
     assert st["ancho"] / st["largo"] == pytest.approx(prop, rel=0.06)
-    assert "del dibujo" in pg.locator(T % "f-agujero").inner_text()
+    assert "del dibujo" in pg.locator(T % "f-agujero").text_content()
+    ajustes(pg)
     r = pg.evaluate(MALLAS)
     revisar_mallas(r)
     assert r["G"]["hole"]["tipo"] == "dibujo"
@@ -388,6 +410,7 @@ def test_contorno_del_dibujo(browser, base_url, tmp_path):
     esperar(pg, n)
     revisar_mallas(pg.evaluate(MALLAS))
 
+    ir(pg, 3)
     with pg.expect_download() as dl:
         pg.locator(T % "btn-3mf").click()
     assert dl.value.suggested_filename == "llavero_logo_60mm_relieve_contorno.3mf"
@@ -445,6 +468,7 @@ def test_mi_ams_cada_color_en_su_ranura(browser, base_url):
     pg.reload()
     pg.wait_for_function(W + " && " + W + ".ready", timeout=READY_MS)
     esperar(pg, 0)
+    ajustes(pg)
     st = pg.evaluate("({ams: __logo.ams, ranura: __logo.ranura, prep: {dark: __logo.prep.dark}, summary: {warnings: __logo.summary.warnings}})")
     assert [r["nombre"] for r in st["ams"]] == ["Blanco jade", "Negro", "Rojo", "Cian"]
     ranura = st["ranura"]
@@ -463,8 +487,9 @@ def test_mi_ams_cada_color_en_su_ranura(browser, base_url):
     assert pg.evaluate(W + ".ranura")[bg] == 3
     assert pg.evaluate("window.__logoViewer.mats.COLOR3.color.getHexString()") == "f4ee2a"
     assert any("misma bobina (A3)" in w for w in pg.evaluate(W + ".summary.warnings"))   # el rojo también estaba en A3
-    assert "AMS A3 · Amarillo" in pg.locator("#facts").inner_text()
+    assert "AMS A3 · Amarillo" in pg.locator("#facts").text_content()
 
+    ir(pg, 3)
     with pg.expect_download() as dl:
         pg.locator(T % "btn-3mf").click()
     data = open(dl.value.path(), "rb").read()

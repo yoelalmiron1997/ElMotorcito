@@ -2,6 +2,7 @@
 // "Chapitas para collares": el nombre de tu mascota en un hueso, un gato, un corazón…
 // con la argolla para el collar, lista para imprimir.
 import * as THREE from "three";
+import { montarMarcaRecibida, colorParecido } from "./marca-reuso.js";
 import { pantallaCarga } from "./cargando.js";
 import { tomarWorker } from "./motor-temprano.js";
 import { crearExportador } from "./exportador.js";
@@ -384,3 +385,8 @@ window.__historial = montarHistorial({
   ocupado: () => state.busy,
   viewer,
 });
+
+// «Usar mi marca en otro producto»: el texto del llavero con logo como nombre, si se confirma
+montarMarcaRecibida("chapita", { listo: () => state.ready, aplicar: {
+  texto: (t) => { $("nombre").value = t; $("nombre").dispatchEvent(new Event("input", { bubbles: true })); },
+} });

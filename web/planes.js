@@ -76,6 +76,7 @@ export async function registrarDescarga(h) {
     const lim = snapshot().perms.premium ? null : LIMITE_DIARIO;
     const n = hoyMock()[h] || 0;
     if (lim !== null && n >= lim) throw new LimiteError();
+    if (mock().fallar === "registrar") throw errorDe(new Error("Failed to fetch"));   // tests: error de red
     const hang = colgada("registrar");
     if (hang) return aTiempo(hang);
     hoyMock()[h] = n + 1;

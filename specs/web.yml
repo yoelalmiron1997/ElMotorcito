@@ -217,3 +217,208 @@ specs:
     prioridad: media
     nivel: web
     estado: activa
+
+  - id: WEB-019
+    titulo: Portada que dice qué hacer
+    descripcion: >
+      La portada arranca con «Creá en 3D sin saber diseñar.», la bajada «Subí tu logo o escribí un
+      nombre. Mirá cómo queda y descargá el archivo para imprimir en 3D.» y tres acciones: «Crear
+      llavero con mi logo» (abre el editor en un toque, sin pedir cuenta), «Ver productos» (lleva al
+      catálogo) y «Probar ejemplo» (abre el llavero con el ejemplo). Aclara «Probá sin cuenta. Para
+      descargar, ingresá gratis.» y «Uso personal · Consultar uso comercial». A la derecha (arriba en
+      el celular) se ve el logo plano y la pieza 3D que arma el generador, con su espacio reservado.
+      El menú prioriza Productos, Cómo funciona, Planes y Ayuda (los enlaces viejos a #herramientas,
+      #categorias y #beneficios siguen llegando). La portada no inicia el motor 3D.
+    criterio: >
+      Título, bajada, acciones y aclaraciones con esos textos y destinos; el menú tiene esos cuatro
+      enlaces; #herramientas lleva al catálogo; las imágenes de la muestra tienen ancho y alto; no se
+      crea ningún worker ni contexto WebGL en la portada; sin errores de consola.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-020
+    titulo: Buscador que entiende lo que la persona busca
+    descripcion: >
+      El buscador del catálogo ignora mayúsculas, espacios de más, tildes y conectores («con», «de»…),
+      reconoce singular y plural y los alias de cada producto. Ordena primero el título o alias exacto
+      y después los que tienen todas las palabras; aparte muestra sugerencias para lo que se busca
+      («empresa», «negocio», «souvenir»…). Sin coincidencias ofrece ejemplos y «Limpiar búsqueda y
+      filtros»; si el filtro tapa coincidencias, avisa y deja verlas.
+    criterio: >
+      Los 16 casos de tests/web/datos/busqueda.json (BUS-01…BUS-16) dan lo esperado, sin duplicados,
+      con el buscador de la página y con la interfaz.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-021
+    titulo: Catálogo por lo que querés crear
+    descripcion: >
+      «¿Qué querés crear?» muestra tarjetas de producto terminado con lo que se personaliza y una
+      acción concreta. La foto y el título abren el editor; «Ver detalles» abre la información en un
+      cuadro y al cerrarlo el foco vuelve al botón. Los filtros son por necesidad (Todos, Con mi logo,
+      Con nombres, Eventos, Hogar y plantas, Mascotas, Juegos y educación), con varias etiquetas por
+      herramienta y todas cubiertas. Al volver del editor se recuperan la búsqueda, el filtro y la
+      posición.
+    criterio: >
+      Hay una tarjeta por herramienta con acción y «Ver detalles»; cada herramienta tiene al menos una
+      necesidad; «Ver detalles» con teclado abre, Escape cierra y el foco vuelve; abrir un producto
+      con búsqueda, filtro y página desplazada y volver con Atrás recupera las tres cosas.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-022
+    titulo: Editor del llavero con logo en tres pasos
+    descripcion: >
+      El llavero con logo se arma en tres pasos (Tu logo · Personalizá · Descargá) sobre un solo
+      estado del diseño: la vista grande a la izquierda (arriba en el celular) y los controles a la
+      derecha. El ejemplo se identifica con la etiqueta «Ejemplo» y el logo propio la retira. Una
+      imagen dañada o que no es imagen no borra el diseño anterior y avisa qué hacer. Circular y
+      Silueta muestran miniaturas del logo. Con degradados o más colores de los que se imprimen se
+      compara original y simplificado, con Cancelar (vuelve al anterior) y Aplicar. Los tamaños
+      rápidos (4, 5, 6 cm) no pisan una medida exacta de «Ajustes de impresión», y navegar entre
+      pasos no cambia nada. Cada cambio sube la revisión: la vista, el resumen y el archivo son
+      siempre del último diseño, y «Deshacer» vuelve al anterior.
+    criterio: >
+      UX-02, UX-05, UX-06, UX-07, UX-12 y UX-13 de tests/web/datos/flujos.json pasan con el motor real.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-023
+    titulo: Dorso con Instagram, texto o imagen
+    descripcion: >
+      El dorso es Sin dorso, Instagram, Texto o Subir imagen, cada uno con su borrador; al archivo va
+      solo el activo. El usuario de Instagram se normaliza a una sola @ y se dibuja como imagen del
+      dorso, que pasa por el mismo motor que la imagen subida (se espeja una sola vez). Si las letras
+      quedan más chicas que lo que se lee y se imprime, avisa «El usuario no entra a este tamaño.
+      Probá una pieza más grande o acortá el texto.» sin cortar letras. La imagen subida vuelve al
+      elegir otra vez «Subir imagen».
+    criterio: >
+      UX-08, UX-09, UX-10, UX-11 y UX-19 pasan: una sola @ en las cuatro variantes, borradores
+      independientes, el aviso exacto a 4 cm, la imagen recuperada y un 3MF de 5 cm (±0,6 mm) con
+      frente, dorso y núcleo, sin argolla, y un STL por color.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-024
+    titulo: Resumen y descarga sin perder el diseño
+    descripcion: >
+      «Descargá» resume tamaño, colores, caras y acabado, las dos caras, los archivos («3MF para
+      abrir en Bambu Studio», «STL por color»), «No tengo impresora», el uso personal y la consulta
+      de uso comercial, y la cuenta (gratis: las descargas por día de planes.js; sin repetir datos).
+      Mirar el resumen no gasta descargas. Para descargar sin cuenta se pide ingresar y el diseño
+      queda guardado solo en esta pestaña hasta volver. Un doble toque es una sola descarga. Cupo
+      agotado o error de red explican el motivo, no anuncian éxito y dejan el diseño.
+    criterio: >
+      UX-16, UX-17 y UX-18 pasan con la cuenta simulada (__EDEN_AUTH_MOCK), sin cuentas, pagos ni
+      cupo reales.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-025
+    titulo: El visor se recupera si no hay vista 3D
+    descripcion: >
+      Si el navegador no abre WebGL o pierde el contexto, el visor muestra «No pudimos abrir la
+      vista 3D» con Reintentar y, donde hay vista 2D real (llavero con logo), «Seguir en 2D». La
+      página no queda esperando: el diseño se sigue armando y se descarga. Reintentar usa un solo
+      canvas, los mismos controles y la misma escena.
+    criterio: >
+      UX-14 y UX-15 pasan; un generador con motor Python sin WebGL también muestra el aviso.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-026
+    titulo: Editor usable con una mano, teclado y zoom
+    descripcion: >
+      En 360 y 390 px la pieza queda arriba y los controles abajo, con la acción del paso pegada
+      abajo y sin que el botón de feedback la tape; los botones miden al menos 44 px. En 768 y 1366
+      px, claro y oscuro, y al 200 % no hay desplazamiento horizontal; lo elegido se marca además
+      con un borde y el foco se ve.
+    criterio: >
+      UX-20 y UX-21 pasan en las medidas indicadas.
+    prioridad: media
+    nivel: web
+    estado: activa
+
+  - id: WEB-027
+    titulo: El logo y el contacto no salen del navegador
+    descripcion: >
+      Cargar y editar el llavero no manda la imagen, el contacto ni lo que se busca a ningún
+      servidor, y no deja una copia guardada salvo el borrador de la pestaña mientras se ingresa.
+    criterio: >
+      UX-24 pasa: sin pedidos a otros sitios ni pedidos que no sean GET o HEAD, y nada del logo o
+      el contacto en el almacenamiento.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-028
+    titulo: Todos los generadores se usan con una mano
+    descripcion: >
+      En pantallas chicas o táctiles, los botones, listas, campos, opciones y el logo de la cabecera
+      miden al menos 44 px de alto, y a 360 px ninguna página se desplaza de costado (los carruseles
+      de tipos se desplazan adentro suyo). El cubo de vistas queda fuera de la regla: es un control
+      único de 50 px.
+    criterio: >
+      A 360 px con pantalla táctil, en los diez generadores, no hay controles visibles de menos de
+      44 px ni desplazamiento horizontal de la página.
+    prioridad: media
+    nivel: web
+    estado: activa
+
+  - id: WEB-029
+    titulo: Llaveros con nombre con lista de cantidades y total
+    descripcion: >
+      Debajo del pegado masivo, cada nombre aparece en una lista con su cantidad editable y un botón
+      para quitarlo, y un total «N nombres · M llaveros» que se actualiza al instante, con la misma
+      lectura que el motor («Lucas x3», «3 x Lucas», «Lucas, 3», «Lucas (3)», varios por coma).
+    criterio: >
+      UX-22: «Lucas x3» y «Sofía x1» dan 2 nombres y 4 llaveros; Lucas a 2 da 2 nombres y 3
+      llaveros, el texto se reescribe y el motor arma 3.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-030
+    titulo: La vista no cambia la pieza en macetas y topper
+    descripcion: >
+      En macetas, modelo, tamaño, color y plato van primero, y escenario, luz, sol, agua, viento y
+      lluvia se agrupan en «Ver en ambiente» (solo la vista). En el topper el texto va primero, con
+      muestras de cada tipografía dibujadas con los contornos del motor, y la torta queda aparte
+      como presentación. Cambiar la vista no rearma ni toca los ajustes de fabricación.
+    criterio: >
+      UX-23 pasa en macetas y topper: cambiar ambiente o torta no suma armados ni cambia ajustes.
+    prioridad: media
+    nivel: web
+    estado: activa
+
+  - id: WEB-031
+    titulo: Usar mi marca en otro producto
+    descripcion: >
+      Desde «Descargá» del llavero con logo se elige el producto y qué pasar (el texto del dorso y
+      el color principal). Queda solo en la pestaña; el destino se abre con ?marca=1, dice qué se
+      usa y qué no, y aplica solo al confirmar. Un texto que no entra no se recorta en silencio; la
+      imagen del logo no se pasa (ningún destino usa pixeles y el mate pide SVG). Un producto
+      abierto de otra forma no recibe nada.
+    criterio: >
+      UX-25 pasa con topper y mate.
+    prioridad: media
+    nivel: web
+    estado: activa
+
+  - id: WEB-032
+    titulo: Acceso directo a todas las herramientas bajo /ElMotorcito/
+    descripcion: >
+      Cada herramienta abre directo y recarga bajo la ruta base de GitHub Pages, con el selector de
+      tema, la vuelta al inicio y las secciones de antes (#herramientas, #categorias) en la portada.
+    criterio: >
+      UX-26 pasa en las diez herramientas, sin recursos rotos bajo /ElMotorcito/.
+    prioridad: alta
+    nivel: web
+    estado: activa
