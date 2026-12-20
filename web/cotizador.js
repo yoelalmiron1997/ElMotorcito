@@ -108,6 +108,7 @@ function dinero(v, moneda) {
     return (v >= 100 ? Math.round(v) : v.toFixed(2)) + " " + moneda;
   }
 }
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const g1 = (g) => (g >= 100 ? Math.round(g) : g.toFixed(1)).toString().replace(".", ",");
 
 // ------------------------------------------------------------------ interfaz
@@ -154,13 +155,13 @@ export function montarCotizador({ dentro, pedir, version, nombre = "pieza" }) {
   dlg.className = "modal";
   dlg.dataset.testid = "cotizador";
   const c = leer();
-  const opcionesMat = MATERIALES.map((m) => `<option value="${m.id}">${m.nombre}</option>`).join("");
-  const opcionesMon = [...new Set([c.moneda, ...MONEDAS])].map((m) => `<option>${m}</option>`).join("") +
+  const opcionesMat = MATERIALES.map((m) => `<option value="${esc(m.id)}">${esc(m.nombre)}</option>`).join("");
+  const opcionesMon = [...new Set([c.moneda, ...MONEDAS])].map((m) => `<option>${esc(m)}</option>`).join("") +
     '<option value="__otra">Otra…</option>';
   dlg.innerHTML = `
     <div class="modal-box wide cot-box">
       <button class="modal-x cot-x" type="button" aria-label="Cerrar">×</button>
-      <h2>Cotizar ${nombre}</h2>
+      <h2>Cotizar ${esc(nombre)}</h2>
       <div class="cot-grid">
         <label>Material<select data-c="material" data-testid="cot-material">${opcionesMat}</select></label>
         <label data-densidad hidden>Densidad (g/cm³)<input data-c="densidad" type="number" min="0.5" max="3" step="0.01"></label>
@@ -190,22 +191,22 @@ export function montarCotizador({ dentro, pedir, version, nombre = "pieza" }) {
     $("[data-v=relleno]").textContent = c.relleno;
     $("[data-densidad]").hidden = c.material !== "OTRO";
     const res = $("[data-testid=cot-resultado]");
-    if (error) { res.innerHTML = `<div class="cot-cargando">${error}</div>`; return; }
+    if (error) { res.innerHTML = `<div class="cot-cargando">${esc(error)}</div>`; return; }
     if (!datos) { res.innerHTML = '<div class="cot-cargando">Midiendo las piezas…</div>'; return; }
     const r = cotizar(datos, c);
     estado.ultimo = { ...r, moneda: c.moneda, material: c.material };
     const colores = Object.keys(r.porColor).length > 1
       ? `<div class="cot-sub">Color 1: ${g1(r.porColor[1] || 0)} g · color 2: ${g1(r.porColor[2] || 0)} g</div>` : "";
     const costo = r.costo != null
-      ? `<span class="cot-costo" data-testid="cot-costo">${dinero(r.costo, c.moneda)}</span>`
+      ? `<span class="cot-costo" data-testid="cot-costo">${esc(dinero(r.costo, c.moneda))}</span>`
       : '<span class="cot-sub">Poné el precio del kilo para ver el costo</span>';
-    const porUnidad = r.costo != null && r.unidades > 1 ? `<div class="cot-sub">${dinero(r.costoUnidad, c.moneda)} cada una</div>` : "";
+    const porUnidad = r.costo != null && r.unidades > 1 ? `<div class="cot-sub">${esc(dinero(r.costoUnidad, c.moneda))} cada una</div>` : "";
     const filas = r.filas.length > 1 ? `<table class="cot-tabla">${r.filas.map((f) =>
-      `<tr><td>${f.nombre}${f.cantidad > 1 ? ` × ${f.cantidad}` : ""}</td><td>${g1(f.gramos)} g</td></tr>`).join("")}</table>` : "";
+      `<tr><td>${esc(f.nombre)}${f.cantidad > 1 ? ` × ${esc(f.cantidad)}` : ""}</td><td>${g1(f.gramos)} g</td></tr>`).join("")}</table>` : "";
     res.innerHTML = `<div class="cot-total"><span><b data-testid="cot-gramos">${g1(r.total)} g</b> de ${
-      (MATERIALES.find((m) => m.id === c.material) || {}).nombre || c.material}</span>${costo}</div>
+      esc((MATERIALES.find((m) => m.id === c.material) || {}).nombre || c.material)}</span>${costo}</div>
       <div class="cot-sub">≈ ${r.metros.toFixed(1).replace(".", ",")} m de filamento de 1,75 mm</div>${colores}${porUnidad}${filas}
-      ${(datos.notas || []).map((n) => `<p class="cot-nota">${n}</p>`).join("")}`;
+      ${(datos.notas || []).map((n) => `<p class="cot-nota">${esc(n)}</p>`).join("")}`;
   };
   const medir = async () => {
     const v = version();

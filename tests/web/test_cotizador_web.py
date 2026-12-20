@@ -75,3 +75,33 @@ def test_cotizar_banda_detalla_las_piezas(browser, base_url):
     assert "Corazon" in txt and "Pelotita" in txt and "color 2" in txt
     assert "m de filamento" in txt
     ctx.close()
+
+
+# texto libre con etiquetas HTML: tiene que verse tal cual, no crear elementos y no ejecutarse (los nombres
+# admiten 16 letras en los llaveros y 12 en las medallas)
+CASOS = [
+    ("llaveros.html", "__llaveros", "inp-nombres", "<b onclick=_x=1>"),     # un manejador: se dispararía al tocarlo
+    ("llaveros.html", "__llaveros", "inp-nombres", '<b id="zz">A</b>'),
+    ("medallas.html", "__medallas", "inp-centros", "<u id=zz>1"),
+]
+
+
+@pytest.mark.spec("COT-004")
+@pytest.mark.parametrize("pagina,estado,campo,texto", CASOS)
+def test_el_cotizador_muestra_el_texto_de_la_persona_como_texto(browser, base_url, pagina, estado, campo, texto):
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-AR")
+    pg = ctx.new_page()
+    pg.goto(base_url + pagina)
+    pg.wait_for_function("(e) => window[e] && window[e].builds >= 1 && !window[e].busy", arg=estado, timeout=READY_MS)
+    n = pg.evaluate("(e) => window[e].builds", estado)
+    pg.fill("[data-testid=%s]" % campo, texto + "\nOtro")
+    pg.wait_for_function("([e, n]) => window[e].builds > n && !window[e].busy", arg=[estado, n], timeout=READY_MS)
+    assert pg.evaluate("(e) => window[e].summary.valid", estado)
+    pg.click("[data-testid=btn-cotizar]")
+    res = "[data-testid=cot-resultado]"
+    pg.wait_for_selector(res + " .cot-tabla", timeout=READY_MS)
+    assert texto in pg.inner_text(res)                              # se ve como texto
+    assert pg.locator(res + " .cot-tabla b, " + res + " .cot-tabla u, " + res + " #zz").count() == 0
+    pg.evaluate("(s) => document.querySelectorAll(s + ' .cot-tabla *').forEach((e) => e.click())", res)   # tocar cada elemento
+    assert pg.evaluate("() => window._x") is None
+    ctx.close()
