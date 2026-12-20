@@ -6,12 +6,14 @@
   "description": "Eden3D Studio: configurador web de macetas paramétricas (motor en Pyodide + visor three.js)",
   "scripts": {
     "build": "python tools/build_site.py --out _site",
+    "css": "tailwindcss -c tailwind.config.js -i tools/tailwind/input.css -o _site/tailwind.css --minify",
     "serve": "python -m http.server 8000 --directory _site"
   },
   "devDependencies": {
     "@supabase/supabase-js": "2.58.0",
     "jspdf": "4.2.1",
     "pyodide": "0.27.7",
+    "tailwindcss": "3.4.17",
     "three": "0.170.0"
   }
 }

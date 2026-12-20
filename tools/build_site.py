@@ -5,6 +5,7 @@
     python tools/build_site.py --out _site [--node-modules node_modules]
 
   * copia web/ (configurador + página de calidad);
+  * compila tailwind.css desde tools/tailwind/input.css hacia la salida;
   * copia los módulos del motor que corren en el navegador a py/ con un
     manifest versionado (hash del contenido, para no quedar con caché vieja);
   * copia Pyodide y three.js desde node_modules a vendor/ con sus licencias;
@@ -18,6 +19,7 @@ import json
 import re
 import os
 import shutil
+import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENGINE = os.path.join(ROOT, "engine")
@@ -55,6 +57,21 @@ def licencia_html(texto):
 <span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub">Licencia</span></a></header>
 <main style="max-width:860px;width:100%%;min-width:0;box-sizing:border-box;margin:0 auto;padding:20px 16px"><pre data-testid="licencia-texto"
 style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 var(--font-mono)">%s</pre></main></body></html>""" % html.escape(texto)
+
+
+def compilar_tailwind(out, node_modules):
+    """Compila tools/tailwind/input.css con Tailwind v3 hacia <out>/tailwind.css (sin CDN)."""
+    cli = os.path.join(node_modules, "tailwindcss", "lib", "cli.js")
+    if not os.path.isfile(cli):
+        raise RuntimeError("Falta tailwindcss en node_modules; corré npm ci.")
+    config = os.path.join(ROOT, "tailwind.config.js")
+    inp = os.path.join(ROOT, "tools", "tailwind", "input.css")
+    os.makedirs(out, exist_ok=True)
+    subprocess.run(
+        ["node", cli, "-c", config, "-i", inp, "-o", os.path.join(out, "tailwind.css"), "--minify"],
+        cwd=ROOT,
+        check=True,
+    )
 
 
 def build(out, node_modules):
@@ -129,6 +146,7 @@ def build(out, node_modules):
         lic = fh.read()
     with open(os.path.join(out, "licencia.html"), "w", encoding="utf-8") as fh:
         fh.write(licencia_html(lic))
+    compilar_tailwind(out, node_modules)
     api = os.environ.get("EDEN3D_API", "").strip()
     if api:
         modo_servidor(out, api)

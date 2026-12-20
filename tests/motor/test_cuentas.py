@@ -49,7 +49,7 @@ def test_el_repo_no_guarda_claves_secretas():
     assert "service_role" not in cfg.replace("NUNCA poner acá la clave service_role", "")
 
 
-@pytest.mark.spec("CUE-001")
+@pytest.mark.spec("CUE-001", "WEB-036")
 def test_la_config_sale_de_las_variables(tmp_path):
     nm = os.path.join(REPO, "node_modules")
     if not os.path.isdir(nm):
@@ -65,8 +65,20 @@ def test_la_config_sale_de_las_variables(tmp_path):
         assert "export const %s = " % nombre in cfg
     assert data == {"url": "https://ejemplo.supabase.co", "anonKey": "clave-publica"}
     assert (out / "vendor" / "supabase" / "supabase.js").is_file()
+    tw = out / "tailwind.css"
+    assert tw.is_file() and tw.stat().st_size > 0
+    tw_txt = tw.read_text(encoding="utf-8")
+    assert not re.search(r"(?:https?:)?//|@import|cdn\.tailwindcss", tw_txt, re.I)
     for page in ("index.html", "macetas.html", "admin.html"):
         assert (out / page).is_file()
+
+
+@pytest.mark.spec("WEB-036")
+def test_compilar_tailwind_falla_si_falta_node_modules(tmp_path):
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import build_site
+    with pytest.raises(RuntimeError, match="tailwindcss"):
+        build_site.compilar_tailwind(str(tmp_path / "out"), str(tmp_path / "sin_nm"))
 
 
 @pytest.mark.spec("CUE-009")

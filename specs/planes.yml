@@ -41,3 +41,19 @@ specs:
     prioridad: media
     nivel: web
     estado: activa
+  - id: PLN-004
+    titulo: Vista unificada Mis Colecciones
+    descripcion: >
+      colecciones.html reúne los diseños guardados en disenos de las 9 herramientas con colección
+      (tope real n / 45), con KPIs reales, filtros por herramienta, orden, búsqueda, apertura en
+      el generador con ?diseno=1 y borrado con confirmación en dos toques. Muestra estados claros
+      para sin cuentas, visitante, cuenta gratis, ex-Pro (ve y borra lo guardado) y error de red.
+    criterio: >
+      Con cuenta Pro/Admin lista y filtra diseños de las 9 herramientas y muestra los 3 KPIs reales
+      (guardados n/45, herramientas usadas k/9, descargas hoy); abrir lleva a <h>.html?diseno=1 y
+      restaura parámetros permitiendo deshacer; borrar pide confirmación en dos toques; un ex-Pro
+      ve y borra lo guardado; visitante, gratis, sin cuentas y error con reintentar muestran su
+      estado correspondiente.
+    prioridad: alta
+    nivel: web
+    estado: pendiente
