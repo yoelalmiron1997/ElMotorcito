@@ -61,14 +61,15 @@ style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 var(--font-mono
 
 def compilar_tailwind(out, node_modules):
     """Compila tools/tailwind/input.css con Tailwind v3 hacia <out>/tailwind.css (sin CDN)."""
-    cli = os.path.join(node_modules, "tailwindcss", "lib", "cli.js")
+    cli = os.path.abspath(os.path.join(node_modules, "tailwindcss", "lib", "cli.js"))
     if not os.path.isfile(cli):
         raise RuntimeError("Falta tailwindcss en node_modules; corré npm ci.")
     config = os.path.join(ROOT, "tailwind.config.js")
     inp = os.path.join(ROOT, "tools", "tailwind", "input.css")
-    os.makedirs(out, exist_ok=True)
+    out_abs = os.path.abspath(out)
+    os.makedirs(out_abs, exist_ok=True)
     subprocess.run(
-        ["node", cli, "-c", config, "-i", inp, "-o", os.path.join(out, "tailwind.css"), "--minify"],
+        ["node", cli, "-c", config, "-i", inp, "-o", os.path.join(out_abs, "tailwind.css"), "--minify"],
         cwd=ROOT,
         check=True,
     )

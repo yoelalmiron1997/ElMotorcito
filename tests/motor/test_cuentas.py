@@ -81,6 +81,29 @@ def test_compilar_tailwind_falla_si_falta_node_modules(tmp_path):
         build_site.compilar_tailwind(str(tmp_path / "out"), str(tmp_path / "sin_nm"))
 
 
+@pytest.mark.spec("WEB-036")
+def test_build_site_con_out_relativo_desde_otro_cwd(tmp_path):
+    import shutil
+    nm = os.path.join(REPO, "node_modules")
+    if not os.path.isdir(nm):
+        pytest.skip("sin node_modules")
+    rel = "sitio_rel_%d" % os.getpid()
+    en_root = os.path.join(REPO, rel)
+    assert not os.path.exists(en_root)
+    try:
+        subprocess.check_call(
+            [sys.executable, os.path.join(REPO, "tools", "build_site.py"), "--out", rel],
+            cwd=str(tmp_path),
+            stdout=subprocess.DEVNULL,
+        )
+        assert (tmp_path / rel / "tailwind.css").is_file(), "falta tailwind.css en <cwd>/%s" % rel
+        assert (tmp_path / rel / "tailwind.css").stat().st_size > 0
+        assert not os.path.exists(en_root), "tailwind.css se escribió bajo REPO en vez de cwd"
+    finally:
+        if os.path.exists(en_root):
+            shutil.rmtree(en_root)
+
+
 @pytest.mark.spec("CUE-009")
 def test_feedback_con_rls():
     for t in ("feedback", "feedback_respuestas", "feedback_votos"):
