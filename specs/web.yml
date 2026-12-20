@@ -422,3 +422,67 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+
+  - id: WEB-033
+    titulo: App Shell compartido en Explorar y Mis Colecciones
+    descripcion: >
+      Explorar (index.html) y Mis Colecciones (colecciones.html) comparten un App Shell con rail
+      lateral izquierdo de 240 px desde 768 px, barra superior de 56 px con buscador (⌘K),
+      selector de impresora local, botón de feedback único (si hay cuentas), toggle claro/oscuro y
+      cuenta en el topbar; en celular muestra drawer y barra inferior fija. Calidad queda visible
+      solo para admin (solo-admin) y sin enlaces muertos ni deshabilitados.
+    criterio: >
+      En 390, 768 y 1366 px se renderiza el App Shell (rail en escritorio, drawer y barra inferior
+      en celular) sin solapamientos ni scroll horizontal; el selector de impresora persiste en
+      localStorage["tb-impresora"] y los últimos 3 generadores en localStorage["tb-recientes"];
+      link-calidad lleva solo-admin y no hay doble btn-feedback.
+    prioridad: alta
+    nivel: web
+    estado: pendiente
+
+  - id: WEB-034
+    titulo: Explorar App-first con búsqueda, filtros y orden
+    descripcion: >
+      La portada (index.html) entra directo al Catálogo de Generadores con las 10 herramientas
+      reales, sus miniaturas locales 16:9, buscador (⌘K), filtros por necesidad y selector de
+      orden, preservando las anclas #herramientas, #categorias y #productos y la recuperación del
+      estado al volver con Atrás. No inicia Pyodide ni WebGL en la portada.
+    criterio: >
+      Los 16 casos de tests/web/datos/busqueda.json (BUS-01..BUS-16), el atajo ⌘K, los filtros y el
+      ordenamiento funcionan en Explorar; las tarjetas usan miniaturas 16:9 y abren cada estudio
+      registrando recientes; volver con Atrás restaura búsqueda, filtro, orden y posición; sin
+      worker ni contexto WebGL en index.html.
+    prioridad: alta
+    nivel: web
+    estado: pendiente
+
+  - id: WEB-035
+    titulo: Planes y Ayuda accesibles desde modales y deep-links
+    descripcion: >
+      Los bloques secundarios de la portada anterior (Planes Free/Pro, Cómo funciona, preguntas
+      frecuentes, tutoriales, redes, licencia y uso comercial) pasan a los modales modal-planes y
+      modal-ayuda sin perder información ni enlaces legales o comerciales, y responden a los hashes
+      #planes, #ayuda y #como-funciona.
+    criterio: >
+      Desde el menú, el widget de plan, la barra inferior móvil o los hashes #planes, #ayuda y
+      #como-funciona se abren completos modal-planes y modal-ayuda; al cerrar, el foco vuelve al
+      control disparador; PLN-003 e IDV-016 siguen cumpliéndose dentro de modal-planes.
+    prioridad: media
+    nivel: web
+    estado: pendiente
+
+  - id: WEB-036
+    titulo: Tailwind compilado en el build sin CDN y respetando tokens
+    descripcion: >
+      tools/build_site.py compila tools/tailwind/input.css con tailwindcss@3.4.17 y
+      tailwind.config.js (sin preflight ni CDN) hacia _site/tailwind.css, consumiendo solo los
+      tokens de web/tokens.css y las esquinas de DESIGN.md, sin modificar los 10 generadores.
+    criterio: >
+      python tools/build_site.py --out _site genera _site/tailwind.css offline (sin @import ni
+      URLs absolutas) y falla explícito si falta tailwindcss en node_modules; tailwind.config.js,
+      tools/tailwind/input.css y _site/tailwind.css cumplen las guardas de colores, tokens y
+      esquinas (sin HEX, rgb() de color, oklch(), --color-*:/--font-*:, clip-path ni radios
+      sueltos), y web/tailwind.css no se commitea.
+    prioridad: alta
+    nivel: motor
+    estado: activa

@@ -49,7 +49,7 @@ def test_el_repo_no_guarda_claves_secretas():
     assert "service_role" not in cfg.replace("NUNCA poner acá la clave service_role", "")
 
 
-@pytest.mark.spec("CUE-001")
+@pytest.mark.spec("CUE-001", "WEB-036")
 def test_la_config_sale_de_las_variables(tmp_path):
     nm = os.path.join(REPO, "node_modules")
     if not os.path.isdir(nm):
@@ -65,8 +65,43 @@ def test_la_config_sale_de_las_variables(tmp_path):
         assert "export const %s = " % nombre in cfg
     assert data == {"url": "https://ejemplo.supabase.co", "anonKey": "clave-publica"}
     assert (out / "vendor" / "supabase" / "supabase.js").is_file()
+    tw = out / "tailwind.css"
+    assert tw.is_file() and tw.stat().st_size > 0
+    tw_txt = tw.read_text(encoding="utf-8")
+    assert not re.search(r"(?:https?:)?//|@import|cdn\.tailwindcss", tw_txt, re.I)
     for page in ("index.html", "macetas.html", "admin.html"):
         assert (out / page).is_file()
+
+
+@pytest.mark.spec("WEB-036")
+def test_compilar_tailwind_falla_si_falta_node_modules(tmp_path):
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import build_site
+    with pytest.raises(RuntimeError, match="tailwindcss"):
+        build_site.compilar_tailwind(str(tmp_path / "out"), str(tmp_path / "sin_nm"))
+
+
+@pytest.mark.spec("WEB-036")
+def test_build_site_con_out_relativo_desde_otro_cwd(tmp_path):
+    import shutil
+    nm = os.path.join(REPO, "node_modules")
+    if not os.path.isdir(nm):
+        pytest.skip("sin node_modules")
+    rel = "sitio_rel_%d" % os.getpid()
+    en_root = os.path.join(REPO, rel)
+    assert not os.path.exists(en_root)
+    try:
+        subprocess.check_call(
+            [sys.executable, os.path.join(REPO, "tools", "build_site.py"), "--out", rel],
+            cwd=str(tmp_path),
+            stdout=subprocess.DEVNULL,
+        )
+        assert (tmp_path / rel / "tailwind.css").is_file(), "falta tailwind.css en <cwd>/%s" % rel
+        assert (tmp_path / rel / "tailwind.css").stat().st_size > 0
+        assert not os.path.exists(en_root), "tailwind.css se escribió bajo REPO en vez de cwd"
+    finally:
+        if os.path.exists(en_root):
+            shutil.rmtree(en_root)
 
 
 @pytest.mark.spec("CUE-009")
