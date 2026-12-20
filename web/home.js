@@ -54,7 +54,7 @@ function tarjeta(h, i) {
         ${pers.length ? `<p class="tb-card-pers"><span class="tb-sr">${esc(t("home.personalize_sr"))}</span>${pers.map((x) => `<span>${esc(x)}</span>`).join("")}</p>` : ""}
         <div class="tb-card-pie">
           <a class="tb-btn tb-btn-primario tb-card-accion" href="${h.ruta}" data-testid="accion-${h.id}">${esc(accion)}${ico("flecha")}</a>
-          <button type="button" class="tb-btn tb-card-det" data-testid="tool-${h.id}" aria-haspopup="dialog" data-modal="${h.modal}">${esc(t("home.see_details"))}<span class="tb-sr">: ${esc(titulo)}</span></button>
+          <button type="button" class="tb-btn tb-card-det" data-testid="tool-${h.id}" aria-haspopup="dialog" data-modal="${h.modal}">${esc(t("home.see_details"))}<span class="tb-sr">: ${esc(t(`cat.${h.id}.name`))}</span></button>
         </div>
       </div>
     </li>`;
@@ -65,7 +65,7 @@ function armarCatalogo() {
   $("#tb-filtros").innerHTML = [{ id: "todos", nombre: t("common.all"), icono: "todas" },
     ...NECESIDADES.map((n) => ({ ...n, nombre: t("need." + n.id) }))].map((c) => `
     <button type="button" class="tb-filtro" data-cat="${c.id}" aria-pressed="${c.id === "todos"}" data-testid="filtro-${c.id}">${ico(c.icono)}${esc(c.nombre)}</button>`).join("");
-  $("#tb-pie-herr").innerHTML = HERRAMIENTAS.map((h) => `<a href="${h.ruta}">${esc(t(`cat.${h.id}.title`))}</a>`).join("");
+  $("#tb-pie-herr").innerHTML = HERRAMIENTAS.map((h) => `<a href="${h.ruta}">${esc(t(`cat.${h.id}.name`))}</a>`).join("");
   $("#tb-redes").innerHTML = REDES.map((r) => `
     <a class="tb-red" href="${r.url}" target="_blank" rel="noopener noreferrer" data-testid="red-${r.id}">${ico(r.id)}
       <span><strong>${esc(r.nombre)}</strong> ${esc(r.usuario)}</span><span class="tb-sr">${esc(t("common.open_new_tab"))}</span></a>`).join("");

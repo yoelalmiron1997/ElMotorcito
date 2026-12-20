@@ -201,6 +201,16 @@ export const DICT = {
     // --- makes ---
     "makes.title": "Makes y comentarios",
     "makes.subtitle": "Makes de la comunidad: cómo les salió impreso a otros con {tool}. ¿Imprimiste uno? Mostralo.",
+    "makes.tool_macetas": "las macetas",
+    "makes.tool_mate": "el mate",
+    "makes.tool_sopa": "la sopa de letras",
+    "makes.tool_topper": "el topper",
+    "makes.tool_chapita": "las chapitas",
+    "makes.tool_trofeo": "los trofeos",
+    "makes.tool_banda": "las bandas",
+    "makes.tool_llaveros": "los llaveros",
+    "makes.tool_medallas": "las medallas",
+    "makes.tool_logo": "el llavero desde tu logo",
     "makes.upload_btn": "Subir mi impresión",
     "makes.sub_makes": "Makes",
     "makes.see_more": "Ver más",
@@ -367,7 +377,11 @@ export const DICT = {
     "home.faq_4_a": "No. Las imágenes y los textos se procesan en tu dispositivo. Solo se guarda algo en tu cuenta si vos elegís guardarlo en tu colección.",
     "home.faq_5_q": "¿Cuántas descargas tengo?",
     "home.faq_5_a": "Con la cuenta gratis, <span data-limite>5</span> descargas por día en cada herramienta; con Premium, sin límite. Ver un diseño o abrir el resumen no gasta descargas.",
-    "home.help_more": "¿Otra duda? Mirá los <a href=\"https://www.youtube.com/@TecnoBearARG/videos\" target=\"_blank\" rel=\"noopener noreferrer\">tutoriales<span class=\"tb-sr\"> (abre YouTube en otra pestaña)</span></a> o escribinos por las <a href=\"#contacto\">redes</a>.",
+    "home.help_more_pre": "¿Otra duda? Mirá los",
+    "home.help_more_yt": "tutoriales",
+    "home.yt_sr": " (abre YouTube en otra pestaña)",
+    "home.help_more_mid": "o escribinos por las",
+    "home.help_more_social": "redes",
     "home.foot_desc": "Herramientas web gratis para diseñar, personalizar y crear proyectos de impresión 3D.",
     "home.foot_nav_aria": "Secciones",
     "home.foot_nav": "Navegación",
@@ -389,6 +403,7 @@ export const DICT = {
 
     // --- tarjetas y modales del catálogo ---
     "cat.logo.title": "Llavero con tu logo",
+    "cat.logo.name": "Llavero desde tu logo",
     "cat.logo.desc": "Subí el logo redondo de tu marca y el de atrás: sale el llavero de dos caras, plano o en relieve, para la A1 mini.",
     "cat.logo.cta": "Crear llavero con mi logo",
     "cat.logo.tag": "Nuevo",
@@ -403,6 +418,7 @@ export const DICT = {
     "cat.logo.m_open": "Abrir el llavero desde tu logo",
 
     "cat.llaveros.title": "Llaveros con nombre",
+    "cat.llaveros.name": "Llaveros con nombre",
     "cat.llaveros.desc": "Escribí la lista de nombres con su cantidad y bajá todos los llaveros acomodados en la cama.",
     "cat.llaveros.cta": "Crear llaveros",
     "cat.llaveros.tag": "Nuevo",
@@ -417,6 +433,7 @@ export const DICT = {
     "cat.llaveros.m_open": "Abrir los llaveros",
 
     "cat.mate.title": "Mates",
+    "cat.mate.name": "Mate con hueco",
     "cat.mate.desc": "Elegí el modelo de mate y generá el hueco exacto para tu polímero escalonado o polímero base.",
     "cat.mate.cta": "Diseñar mate",
     "cat.mate.tag": "Impresión 3D",
@@ -435,6 +452,7 @@ export const DICT = {
     "cat.mate.m_open": "Abrir el mate con hueco",
 
     "cat.macetas.title": "Macetas",
+    "cat.macetas.name": "Generador de macetas con autorriego",
     "cat.macetas.desc": "Diseñá macetas en 3D con autorriego, listas para imprimir y con su guía de cuidados.",
     "cat.macetas.cta": "Diseñar maceta",
     "cat.macetas.tag": "Impresión 3D",
@@ -451,6 +469,7 @@ export const DICT = {
     "cat.macetas.m_open": "Abrir el generador",
 
     "cat.topper.title": "Toppers",
+    "cat.topper.name": "Topper para tortas",
     "cat.topper.desc": "Escribí el texto, elegí la tipografía y generá tu topper listo para imprimir.",
     "cat.topper.cta": "Crear topper",
     "cat.topper.tag": "Personalización",
@@ -467,6 +486,7 @@ export const DICT = {
     "cat.topper.m_open": "Abrir el topper",
 
     "cat.chapita.title": "Chapitas para mascotas",
+    "cat.chapita.name": "Chapitas para collares",
     "cat.chapita.desc": "Creá la chapita de tu mascota con su nombre, patitas y la forma que quieras.",
     "cat.chapita.cta": "Crear chapita",
     "cat.chapita.tag": "Nuevo",
@@ -481,6 +501,7 @@ export const DICT = {
     "cat.chapita.m_open": "Abrir las chapitas",
 
     "cat.trofeo.title": "Trofeos",
+    "cat.trofeo.name": "Trofeos para eventos",
     "cat.trofeo.desc": "Diseñá trofeos con figura, texto y base, listos para imprimir en 3D.",
     "cat.trofeo.cta": "Diseñar trofeo",
     "cat.trofeo.tag": "Nuevo",
@@ -495,6 +516,7 @@ export const DICT = {
     "cat.trofeo.m_open": "Abrir los trofeos",
 
     "cat.medallas.title": "Medallas",
+    "cat.medallas.name": "Medallas",
     "cat.medallas.desc": "Texto arriba y abajo, el número o una pelota en el centro, y toda la tanda acomodada en la cama.",
     "cat.medallas.cta": "Diseñar medallas",
     "cat.medallas.tag": "Nuevo",
@@ -509,6 +531,7 @@ export const DICT = {
     "cat.medallas.m_open": "Abrir las medallas",
 
     "cat.banda.title": "Banda de recibida",
+    "cat.banda.name": "Banda de recibida",
     "cat.banda.desc": "Armá el collar de cuentas con ME RECIBÍ, el nombre o la carrera, listo para imprimir.",
     "cat.banda.cta": "Armar banda",
     "cat.banda.tag": "Nuevo",
@@ -523,6 +546,7 @@ export const DICT = {
     "cat.banda.m_open": "Abrir la banda",
 
     "cat.sopa.title": "Sopa de letras",
+    "cat.sopa.name": "Sopa de letras 3D",
     "cat.sopa.desc": "Escribí tus palabras, generá tu sopa de letras y bajá las piezas listas para imprimir.",
     "cat.sopa.cta": "Armar sopa de letras",
     "cat.sopa.tag": "Entretenimiento",
@@ -1456,6 +1480,16 @@ export const DICT = {
     // --- makes ---
     "makes.title": "Makes & comments",
     "makes.subtitle": "Community makes: how prints turned out for others using {tool}. Printed one? Show it off.",
+    "makes.tool_macetas": "planters",
+    "makes.tool_mate": "mate cup",
+    "makes.tool_sopa": "word search",
+    "makes.tool_topper": "cake topper",
+    "makes.tool_chapita": "pet tags",
+    "makes.tool_trofeo": "trophies",
+    "makes.tool_banda": "graduation sashes",
+    "makes.tool_llaveros": "name keychains",
+    "makes.tool_medallas": "medals",
+    "makes.tool_logo": "logo keychain",
     "makes.upload_btn": "Upload my print",
     "makes.sub_makes": "Makes",
     "makes.see_more": "See more",
@@ -1622,7 +1656,11 @@ export const DICT = {
     "home.faq_4_a": "No. Images and text are processed on your device. Nothing is stored in your account unless you choose to save it to your collection.",
     "home.faq_5_q": "How many downloads do I get?",
     "home.faq_5_a": "With a free account, <span data-limite>5</span> downloads per day per tool; with Premium, unlimited. Previewing a design or opening the summary does not use downloads.",
-    "home.help_more": "Another question? Watch the <a href=\"https://www.youtube.com/@TecnoBearARG/videos\" target=\"_blank\" rel=\"noopener noreferrer\">tutorials<span class=\"tb-sr\"> (opens YouTube in a new tab)</span></a> or reach out on <a href=\"#contacto\">social media</a>.",
+    "home.help_more_pre": "Another question? Watch the",
+    "home.help_more_yt": "tutorials",
+    "home.yt_sr": " (opens YouTube in a new tab)",
+    "home.help_more_mid": "or reach out on",
+    "home.help_more_social": "social media",
     "home.foot_desc": "Free web tools to design, customize, and prepare 3D printing projects.",
     "home.foot_nav_aria": "Sections",
     "home.foot_nav": "Navigation",
@@ -1644,6 +1682,7 @@ export const DICT = {
 
     // --- catalog cards & modals ---
     "cat.logo.title": "Keychain from your logo",
+    "cat.logo.name": "Keychain from your logo",
     "cat.logo.desc": "Upload your brand's round logo and back: get a two-sided keychain, flat or embossed, ready for the A1 mini.",
     "cat.logo.cta": "Create logo keychain",
     "cat.logo.tag": "New",
@@ -1658,6 +1697,7 @@ export const DICT = {
     "cat.logo.m_open": "Open logo keychain",
 
     "cat.llaveros.title": "Name keychains",
+    "cat.llaveros.name": "Name keychains",
     "cat.llaveros.desc": "Enter your list of names and quantities, and download all keychains arranged on the print bed.",
     "cat.llaveros.cta": "Create keychains",
     "cat.llaveros.tag": "New",
@@ -1672,6 +1712,7 @@ export const DICT = {
     "cat.llaveros.m_open": "Open name keychains",
 
     "cat.mate.title": "Mate cups",
+    "cat.mate.name": "Mate cup with cavity",
     "cat.mate.desc": "Choose the mate model and generate the exact cavity for your stepped or base polymer insert.",
     "cat.mate.cta": "Design mate cup",
     "cat.mate.tag": "3D Printing",
@@ -1690,6 +1731,7 @@ export const DICT = {
     "cat.mate.m_open": "Open mate generator",
 
     "cat.macetas.title": "Planters",
+    "cat.macetas.name": "Self-watering planter generator",
     "cat.macetas.desc": "Design 3D self-watering planters, ready to print and with a plant care guide.",
     "cat.macetas.cta": "Design planter",
     "cat.macetas.tag": "3D Printing",
@@ -1706,6 +1748,7 @@ export const DICT = {
     "cat.macetas.m_open": "Open generator",
 
     "cat.topper.title": "Cake toppers",
+    "cat.topper.name": "Cake toppers",
     "cat.topper.desc": "Type your text, choose the font, and generate your cake topper ready to print.",
     "cat.topper.cta": "Create topper",
     "cat.topper.tag": "Customization",
@@ -1722,6 +1765,7 @@ export const DICT = {
     "cat.topper.m_open": "Open topper",
 
     "cat.chapita.title": "Pet tags",
+    "cat.chapita.name": "Collar pet tags",
     "cat.chapita.desc": "Create your pet's collar tag with their name, paw prints, and the shape you want.",
     "cat.chapita.cta": "Create pet tag",
     "cat.chapita.tag": "New",
@@ -1736,6 +1780,7 @@ export const DICT = {
     "cat.chapita.m_open": "Open pet tags",
 
     "cat.trofeo.title": "Trophies",
+    "cat.trofeo.name": "Event trophies",
     "cat.trofeo.desc": "Design trophies with figure, text, and base, ready to 3D print.",
     "cat.trofeo.cta": "Design trophy",
     "cat.trofeo.tag": "New",
@@ -1750,6 +1795,7 @@ export const DICT = {
     "cat.trofeo.m_open": "Open trophies",
 
     "cat.medallas.title": "Medals",
+    "cat.medallas.name": "Medals",
     "cat.medallas.desc": "Top and bottom text, number or soccer ball in the center, and the whole batch arranged on the bed.",
     "cat.medallas.cta": "Design medals",
     "cat.medallas.tag": "New",
@@ -1764,6 +1810,7 @@ export const DICT = {
     "cat.medallas.m_open": "Open medals",
 
     "cat.banda.title": "Graduation sash",
+    "cat.banda.name": "Graduation sash",
     "cat.banda.desc": "Build a beaded sash necklace with custom text, name, or degree, ready to print.",
     "cat.banda.cta": "Build sash",
     "cat.banda.tag": "New",
@@ -1778,6 +1825,7 @@ export const DICT = {
     "cat.banda.m_open": "Open sash",
 
     "cat.sopa.title": "Word search",
+    "cat.sopa.name": "3D Word Search",
     "cat.sopa.desc": "Enter your words, generate your 3D word search, and download the parts ready to print.",
     "cat.sopa.cta": "Build word search",
     "cat.sopa.tag": "Entertainment",

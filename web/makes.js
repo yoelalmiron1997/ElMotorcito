@@ -279,7 +279,7 @@ export function montarMakes(herramienta, dentro = document.querySelector("main .
     <div class="makes-cab">
       <div>
         <h2 id="makes-titulo"><span data-i18n="makes.title">${esc(t("makes.title"))}</span> <span class="muted makes-n" data-testid="makes-n"></span></h2>
-        <p class="muted" id="makes-subtitulo">${esc(t("makes.subtitle", { tool: t("tool." + herramienta) }))}</p>
+        <p class="muted" id="makes-subtitulo">${esc(t("makes.subtitle", { tool: t("makes.tool_" + herramienta) }))}</p>
         <p class="makes-prom" data-testid="makes-promedio" hidden></p>
       </div>
       <button type="button" class="primary" data-testid="makes-subir" data-i18n="makes.upload_btn">${esc(t("makes.upload_btn"))}</button>
@@ -580,7 +580,7 @@ export function montarMakes(herramienta, dentro = document.querySelector("main .
     if (a.configured) cargar();
   });
   onLang(() => {
-    $("#makes-subtitulo").textContent = t("makes.subtitle", { tool: t("tool." + herramienta) });
+    $("#makes-subtitulo").textContent = t("makes.subtitle", { tool: t("makes.tool_" + herramienta) });
     if (!sec.hidden) pintar();
   });
   return { recargar: cargar, get lista() { return lista; }, get comentarios() { return coms; } };
