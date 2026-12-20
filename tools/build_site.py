@@ -58,7 +58,7 @@ def licencia_html(texto):
 <nav class="nav"><span id="account" class="account"></span></nav></header>
 <main style="max-width:860px;width:100%%;min-width:0;box-sizing:border-box;margin:0 auto;padding:20px 16px"><pre data-testid="licencia-texto"
 style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 var(--font-mono)">%s</pre></main>
-<script type="module">import { mountAccount } from "./auth-ui.js"; mountAccount(document.getElementById("account"));</script></body></html>""" % html.escape(texto)
+<script type="module">import { mountAccount } from "./auth-ui.js"; mountAccount(document.getElementById("account"), { sinBotonFeedbackFlotante: true });</script></body></html>""" % html.escape(texto)
 
 
 def compilar_tailwind(out, node_modules):
