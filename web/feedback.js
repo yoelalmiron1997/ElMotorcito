@@ -152,24 +152,27 @@ function hace(iso) {
 
 const ICONO = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10.5H9.5L5 20v-4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`;
 
-const ui = { dlg: null, btn: null, auth: null, filtro: "todos", abiertos: new Set(), lista: [], login: null, tipo: "idea" };
+const ui = { dlg: null, btn: null, montado: false, auth: null, filtro: "todos", abiertos: new Set(), lista: [], login: null, tipo: "idea" };
 
-export function mountFeedback(openLogin) {
-  if (ui.btn) return;
+export function mountFeedback(openLogin, { sinFlotante = false } = {}) {
+  if (ui.montado) return;
+  ui.montado = true;
   ui.login = openLogin;
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "fb-flotante";
-  b.dataset.testid = "btn-feedback";
-  b.hidden = true;
-  b.innerHTML = `${ICONO}<span>Feedback</span>`;
-  b.setAttribute("aria-label", "Dejar feedback");
-  b.addEventListener("click", () => abrirFeedback());
-  document.body.appendChild(b);
-  ui.btn = b;
+  if (!sinFlotante) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "fb-flotante";
+    b.dataset.testid = "btn-feedback";
+    b.hidden = true;
+    b.innerHTML = `${ICONO}<span>Feedback</span>`;
+    b.setAttribute("aria-label", "Dejar feedback");
+    b.addEventListener("click", () => abrirFeedback());
+    document.body.appendChild(b);
+    ui.btn = b;
+  }
   onAuth((a) => {
     ui.auth = a;
-    b.hidden = !a.configured;                      // sin cuentas no hay dónde guardarlo
+    if (ui.btn) ui.btn.hidden = !a.configured;       // sin cuentas no hay dónde guardarlo
     if (ui.dlg && ui.dlg.open) pintar();
   });
 }
