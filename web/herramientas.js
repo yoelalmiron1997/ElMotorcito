@@ -32,6 +32,7 @@ export const HERRAMIENTAS = [
     alt: "Dos llaveros redondos impresos en 3D: el frente celeste dice Santa Teresita, Costa Acuática, con un pulpo rojo, y el dorso tiene el ícono de Instagram y el usuario Costa.acuatica, sobre una mesa de madera",
     testImagen: "tool-imagen-logo", foco: "50% 50%",
     etiqueta: { icono: "destello", texto: "Nuevo" }, rubros: [{ icono: "lapiz", texto: "Personalización" }, { icono: "cubo", texto: "Multicolor" }],
+    tags: ["3MF", "STL", "Multicolor"],
     producto: "Llavero con tu logo", necesidades: ["logo"], accion: "Crear llavero con mi logo", personaliza: ["Logo", "Forma", "Tamaño", "Dorso"], alias: ["llavero con logo", "llavero de marca", "llavero con mi logo", "llavero", "logo", "marca", "sticker"], intenciones: ["empresa", "negocio", "emprendimiento", "emprendedor", "comercio", "souvenir", "merchandising", "merch", "regalo empresarial", "local", "pyme"],
   },
   {
@@ -42,6 +43,7 @@ export const HERRAMIENTAS = [
     alt: "Llaveros impresos en 3D con los nombres Lucas, Sofía, Mateo, Emma, Valentín, Roma y Olivia en letras blancas en relieve sobre bases de colores, con sus argollas, sobre una mesa de madera",
     testImagen: "tool-imagen-llaveros", foco: "50% 50%",
     etiqueta: { icono: "destello", texto: "Nuevo" }, rubros: [{ icono: "lapiz", texto: "Personalización" }, { icono: "cubo", texto: "Por cantidad" }],
+    tags: ["3MF", "STL", "Por cantidad"],
     producto: "Llaveros con nombre", necesidades: ["nombres"], accion: "Crear llaveros", personaliza: ["Nombres", "Cantidades", "Tipografía", "Colores"], alias: ["llavero", "llaveros con nombre", "llavero con nombre", "llaveros personalizados", "nombres", "nombre"], intenciones: ["souvenir", "regalo", "cumpleaños", "egresados", "evento", "fiesta"],
   },
   {
@@ -52,6 +54,7 @@ export const HERRAMIENTAS = [
     alt: "Mate impreso en 3D color terracota con su bombilla, sobre una mesa de madera en el jardín",
     testImagen: "tool-imagen-mate", foco: "50% 45%",
     etiqueta: { icono: "cubo", texto: "Impresión 3D" }, rubros: [{ icono: "cubo", texto: "Impresión 3D" }, { icono: "engranaje", texto: "Accesorios" }],
+    tags: ["3MF", "STL", "Guía PDF"],
     producto: "Mates", necesidades: ["hogar"], accion: "Diseñar mate", personaliza: ["Modelo", "Hueco", "Texto o SVG", "Color"], alias: ["mate", "mate con hueco", "mate imperial", "polimero", "yerba"], intenciones: ["regalo", "souvenir", "argentina"],
   },
   {
@@ -62,6 +65,7 @@ export const HERRAMIENTAS = [
     alt: "Maceta clara impresa en 3D con una suculenta, sobre su plato con agua, en una mesa de madera en el jardín",
     testImagen: "tool-imagen", foco: "50% 50%",
     etiqueta: { icono: "cubo", texto: "Impresión 3D" }, rubros: [{ icono: "cubo", texto: "Impresión 3D" }, { icono: "planta", texto: "Hogar y plantas" }],
+    tags: ["3MF", "STL", "Guía PDF"],
     producto: "Macetas", necesidades: ["hogar"], accion: "Diseñar maceta", personaliza: ["Modelo", "Tamaño", "Plato", "Color"], alias: ["maceta", "macetas con autorriego", "autorriego", "planta", "suculenta", "maceta autorriego", "plato"], intenciones: ["regalo", "hogar", "jardin", "deco", "decoracion", "vivero"],
   },
   {
@@ -72,6 +76,7 @@ export const HERRAMIENTAS = [
     alt: "Topper impreso en 3D que dice Feliz Cumpleaños y un número 1 con estrellas, clavado en una torta",
     testImagen: "tool-imagen-topper", foco: "50% 50%",
     etiqueta: { icono: "lapiz", texto: "Personalización" }, rubros: [{ icono: "lapiz", texto: "Personalización" }, { icono: "torta", texto: "Eventos" }],
+    tags: ["3MF", "STL", "Guía PDF"],
     producto: "Toppers", necesidades: ["eventos", "nombres"], accion: "Crear topper", personaliza: ["Texto", "Tipografía", "Número", "Marco"], alias: ["topper", "toppers para tortas", "torta", "cumpleaños", "adorno de torta", "feliz cumple"], intenciones: ["fiesta", "evento", "casamiento", "bautismo", "cumple", "regalo"],
   },
   {
@@ -82,6 +87,7 @@ export const HERRAMIENTAS = [
     alt: "Chapita impresa en 3D con forma de hueso, azul con el nombre Roma, borde y patitas en blanco, sobre una mesa de madera",
     testImagen: "tool-imagen-chapita", foco: "50% 50%",
     etiqueta: { icono: "destello", texto: "Nuevo" }, rubros: [{ icono: "lapiz", texto: "Personalización" }, { icono: "pata", texto: "Mascotas" }],
+    tags: ["3MF", "STL", "Guía PDF"],
     producto: "Chapitas para mascotas", necesidades: ["mascotas", "nombres"], accion: "Crear chapita", personaliza: ["Nombre", "Teléfono", "Forma", "Colores"], alias: ["chapita", "chapa", "collar", "mascota", "perro", "gato", "identificacion", "placa"], intenciones: ["regalo", "veterinaria", "petshop"],
   },
   {
@@ -92,6 +98,7 @@ export const HERRAMIENTAS = [
     alt: "Trofeo impreso en 3D: una estrella dorada sobre una base negra que dice Campeón, Torneo 2026, en una oficina",
     testImagen: "tool-imagen-trofeo", foco: "60% 50%",
     etiqueta: { icono: "destello", texto: "Nuevo" }, rubros: [{ icono: "lapiz", texto: "Personalización" }, { icono: "copa", texto: "Eventos" }],
+    tags: ["3MF", "STL", "Guía PDF"],
     producto: "Trofeos", necesidades: ["eventos"], accion: "Diseñar trofeo", personaliza: ["Figura", "Texto", "Base"], alias: ["trofeo", "copa", "premio", "trofeos para eventos"], intenciones: ["torneo", "competencia", "premiacion", "deporte", "evento"],
   },
   {
@@ -102,6 +109,7 @@ export const HERRAMIENTAS = [
     alt: "Medallas doradas impresas en 3D: una de la Escuela de Fútbol La Gloria con una pelota y la palabra Campeón, y otra con el número 1 entre laureles",
     testImagen: "tool-imagen-medallas", foco: "50% 40%",
     etiqueta: { icono: "destello", texto: "Nuevo" }, rubros: [{ icono: "lapiz", texto: "Personalización" }, { icono: "cubo", texto: "Por cantidad" }],
+    tags: ["3MF", "STL", "Por cantidad"],
     producto: "Medallas", necesidades: ["eventos"], accion: "Diseñar medallas", personaliza: ["Textos", "Centro", "Cantidad"], alias: ["medalla", "medallas", "premio"], intenciones: ["torneo", "deporte", "futbol", "evento", "escuela", "competencia"],
   },
   {
@@ -112,6 +120,7 @@ export const HERRAMIENTAS = [
     alt: "Collar de recibida impreso en 3D: discos blancos con letras negras que dicen ME RECIBÍ, corazones rosas y pelotitas fucsia",
     testImagen: "tool-imagen-banda", foco: "50% 40%",
     etiqueta: { icono: "destello", texto: "Nuevo" }, rubros: [{ icono: "lapiz", texto: "Personalización" }, { icono: "birrete", texto: "Egresados" }],
+    tags: ["3MF", "STL", "Guía PDF"],
     producto: "Banda de recibida", necesidades: ["eventos", "nombres"], accion: "Armar banda", personaliza: ["Texto", "Nombre", "Colores"], alias: ["banda", "recibida", "collar de recibida", "me recibi", "egreso"], intenciones: ["egresados", "graduacion", "universidad", "regalo"],
   },
   {
@@ -122,6 +131,7 @@ export const HERRAMIENTAS = [
     alt: "Sopa de letras impresa en 3D, blanca con letras rojas en relieve, con la lista de palabras",
     testImagen: "tool-imagen-sopa", foco: "50% 50%",
     etiqueta: { icono: "pieza", texto: "Entretenimiento" }, rubros: [{ icono: "pieza", texto: "Entretenimiento" }, { icono: "birrete", texto: "Educativo" }],
+    tags: ["3MF", "STL", "Guía PDF"],
     producto: "Sopa de letras", necesidades: ["juegos"], accion: "Armar sopa de letras", personaliza: ["Palabras", "Dificultad", "Piezas"], alias: ["sopa de letras", "sopa", "juego", "rompecabezas", "puzzle"], intenciones: ["educativo", "escuela", "docente", "chicos", "aula"],
   }
 ];
