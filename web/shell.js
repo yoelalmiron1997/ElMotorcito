@@ -10,7 +10,7 @@ import { IMPRESORAS, leerImpresoraLocal, guardarImpresoraLocal, leerRecientes } 
 import { LIMITE_DIARIO, cuposDeHoy } from "./planes.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const ico = (id, cls = "w-5 h-5") => `<svg class="tb-ico ${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const ico = (id, cls = "w-5 h-5") => `<svg class="shell-ico ${cls}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const POR_ID = Object.fromEntries(HERRAMIENTAS.map((h) => [h.id, h]));
 
 const SPRITE_SVG = `
@@ -54,7 +54,9 @@ function inyectarSprite() {
   if (document.getElementById("shell-sprite")) return;
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.id = "shell-sprite";
-  svg.setAttribute("class", "tb-sprite");
+  svg.setAttribute("class", "shell-sprite");
+  svg.setAttribute("width", "0");
+  svg.setAttribute("height", "0");
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("focusable", "false");
   svg.innerHTML = SPRITE_SVG;
@@ -82,9 +84,12 @@ export function mostrarToast(texto, tipo = "ok") {
   toastTimer = setTimeout(() => { el.hidden = true; }, 3500);
 }
 
-// ------------------------------------------------------------------ Modales Planes y Ayuda
-function crearModalPlanes() {
+// ------------------------------------------------------------------ Modales Planes y Ayuda (autocontenidos, sin depender de home.css)
+function crearModalPlanes(paginaActiva) {
   if (document.getElementById("modal-planes")) return document.getElementById("modal-planes");
+  const hrefGratis = paginaActiva === "explorar" && document.getElementById("herramientas")
+    ? "#herramientas"
+    : "./#herramientas";
   const d = document.createElement("dialog");
   d.className = "modal";
   d.id = "modal-planes";
@@ -96,33 +101,33 @@ function crearModalPlanes() {
       <h2 id="h-planes" class="text-2xl font-bold text-text m-0">Gratis o Premium</h2>
       <p class="text-sm text-text-muted mt-1 mb-5 max-w-2xl">Las herramientas son las mismas. Gratis bajás <span data-limite>${LIMITE_DIARIO}</span> archivos por día en cada una; Premium es para la gente de la comunidad que produce más.</p>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <article class="tb-plan flex flex-col gap-3 p-5 rounded-lg border border-border bg-input" data-testid="plan-gratis" aria-labelledby="h-plan-gratis">
+        <article class="flex flex-col gap-3 p-5 rounded-lg border border-border bg-input" data-testid="plan-gratis" aria-labelledby="h-plan-gratis">
           <h3 id="h-plan-gratis" class="text-xl font-bold text-text m-0">Gratis</h3>
-          <p class="tb-plan-txt text-sm text-text-muted m-0">Para diseñar, ver en 3D y bajar tus archivos.</p>
-          <ul class="tb-plan-lista text-sm">
-            <li>${ico("check", "w-4 h-4")}Todas las herramientas, con vista 3D, foto y vista capa por capa</li>
-            <li>${ico("check", "w-4 h-4")}<span><strong><span data-limite>${LIMITE_DIARIO}</span> descargas por día en cada herramienta</strong> (3MF o STL) con tu cuenta gratis; se renuevan a las 00:00</span></li>
-            <li class="tb-plan-no">${ico("cerrar", "w-4 h-4")}Sin colección: los diseños no se guardan en tu cuenta</li>
-            <li class="tb-plan-no">${ico("cerrar", "w-4 h-4")}Las piezas salen con la marca de agua</li>
-            <li class="tb-plan-no">${ico("cerrar", "w-4 h-4")}Sin render ni PDF con consideraciones para clientes</li>
+          <p class="text-sm text-text-muted m-0">Para diseñar, ver en 3D y bajar tus archivos.</p>
+          <ul class="list-none p-0 m-0 divide-y divide-border flex-1 text-sm text-text">
+            <li class="flex items-start gap-2.5 py-2.5">${ico("check", "w-4 h-4 shrink-0 mt-0.5 text-primary-text")}<span>Todas las herramientas, con vista 3D, foto y vista capa por capa</span></li>
+            <li class="flex items-start gap-2.5 py-2.5">${ico("check", "w-4 h-4 shrink-0 mt-0.5 text-primary-text")}<span><strong><span data-limite>${LIMITE_DIARIO}</span> descargas por día en cada herramienta</strong> (3MF o STL) con tu cuenta gratis; se renuevan a las 00:00</span></li>
+            <li class="flex items-start gap-2.5 py-2.5 text-text-muted">${ico("cerrar", "w-4 h-4 shrink-0 mt-0.5 text-text-muted")}<span>Sin colección: los diseños no se guardan en tu cuenta</span></li>
+            <li class="flex items-start gap-2.5 py-2.5 text-text-muted">${ico("cerrar", "w-4 h-4 shrink-0 mt-0.5 text-text-muted")}<span>Las piezas salen con la marca de agua</span></li>
+            <li class="flex items-start gap-2.5 py-2.5 text-text-muted">${ico("cerrar", "w-4 h-4 shrink-0 mt-0.5 text-text-muted")}<span>Sin render ni PDF con consideraciones para clientes</span></li>
           </ul>
-          <a class="tb-btn mt-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md border border-border bg-panel text-text font-semibold text-sm no-underline focus-ring" href="#herramientas" id="tb-plan-gratis-cta" data-testid="plan-gratis-cta">Empezar gratis${ico("flecha", "w-4 h-4")}</a>
+          <a class="mt-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-md border border-border bg-panel text-text font-semibold text-sm no-underline hover:bg-hover focus-ring" href="${hrefGratis}" id="tb-plan-gratis-cta" data-testid="plan-gratis-cta">Empezar gratis${ico("flecha", "w-4 h-4")}</a>
         </article>
-        <article class="tb-plan tb-plan-premium flex flex-col gap-3 p-5 rounded-lg border border-primary bg-primary-soft" data-testid="plan-premium" aria-labelledby="h-plan-premium">
-          <h3 id="h-plan-premium" class="text-xl font-bold text-text m-0 flex items-center gap-2">Premium <span class="tb-plan-tag">Comunidad</span></h3>
-          <p class="tb-plan-txt text-sm text-text-muted m-0">Todo lo del plan gratis, y además:</p>
-          <ul class="tb-plan-lista text-sm">
-            <li>${ico("check", "w-4 h-4")}<span><strong>Descargas sin límite</strong>: todos los archivos que necesites, todos los días, en todas las herramientas.</span></li>
-            <li>${ico("check", "w-4 h-4")}<span><strong>Tu colección</strong>: guardás hasta 5 diseños por herramienta en tu cuenta (con su nombre y su foto) y los volvés a abrir cuando quieras.</span></li>
-            <li>${ico("check", "w-4 h-4")}<span><strong>Sin marca de agua</strong>: sacás la marca de tus piezas o ponés la tuya.</span></li>
-            <li>${ico("check", "w-4 h-4")}<span><strong>Render y PDF con consideraciones</strong>: en cada herramienta, la foto de tu pieza y un PDF con cómo imprimirla, para mandarle a tu cliente.</span></li>
-            <li>${ico("check", "w-4 h-4")}<span><strong>Actualizaciones más directas</strong>: las novedades y mejoras de las herramientas te llegan primero.</span></li>
+        <article class="flex flex-col gap-3 p-5 rounded-lg border border-primary bg-primary-soft" data-testid="plan-premium" aria-labelledby="h-plan-premium">
+          <h3 id="h-plan-premium" class="text-xl font-bold text-text m-0 flex items-center gap-2">Premium <span class="font-semibold text-[11px] px-2 py-0.5 border border-border rounded-sm bg-panel text-text">Comunidad</span></h3>
+          <p class="text-sm text-text-muted m-0">Todo lo del plan gratis, y además:</p>
+          <ul class="list-none p-0 m-0 divide-y divide-border flex-1 text-sm text-text">
+            <li class="flex items-start gap-2.5 py-2.5">${ico("check", "w-4 h-4 shrink-0 mt-0.5 text-primary-text")}<span><strong>Descargas sin límite</strong>: todos los archivos que necesites, todos los días, en todas las herramientas.</span></li>
+            <li class="flex items-start gap-2.5 py-2.5">${ico("check", "w-4 h-4 shrink-0 mt-0.5 text-primary-text")}<span><strong>Tu colección</strong>: guardás hasta 5 diseños por herramienta en tu cuenta (con su nombre y su foto) y los volvés a abrir cuando quieras.</span></li>
+            <li class="flex items-start gap-2.5 py-2.5">${ico("check", "w-4 h-4 shrink-0 mt-0.5 text-primary-text")}<span><strong>Sin marca de agua</strong>: sacás la marca de tus piezas o ponés la tuya.</span></li>
+            <li class="flex items-start gap-2.5 py-2.5">${ico("check", "w-4 h-4 shrink-0 mt-0.5 text-primary-text")}<span><strong>Render y PDF con consideraciones</strong>: en cada herramienta, la foto de tu pieza y un PDF con cómo imprimirla, para mandarle a tu cliente.</span></li>
+            <li class="flex items-start gap-2.5 py-2.5">${ico("check", "w-4 h-4 shrink-0 mt-0.5 text-primary-text")}<span><strong>Actualizaciones más directas</strong>: las novedades y mejoras de las herramientas te llegan primero.</span></li>
           </ul>
-          <a class="tb-btn tb-btn-primario mt-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-primary text-on-primary font-semibold text-sm no-underline focus-ring" href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" data-testid="plan-premium-cta">Quiero Premium${ico("flecha", "w-4 h-4")}<span class="sr-only"> (abre Instagram en otra pestaña)</span></a>
-          <p class="tb-plan-nota text-xs text-text-muted m-0">Escribinos por Instagram y te contamos cómo sumarte.</p>
+          <a class="mt-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-md bg-primary text-on-primary font-semibold text-sm no-underline hover:bg-primary-hover focus-ring" href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" data-testid="plan-premium-cta">Quiero Premium${ico("flecha", "w-4 h-4")}<span class="sr-only"> (abre Instagram en otra pestaña)</span></a>
+          <p class="text-xs text-text-muted m-0">Escribinos por Instagram y te contamos cómo sumarte.</p>
         </article>
       </div>
-      <p class="tb-planes-uso text-sm text-text-muted mt-4 mb-0" data-testid="planes-uso">Los dos planes son para <strong>uso personal</strong>: Premium no incluye permiso para vender piezas.
+      <p class="text-sm text-text-muted mt-4 mb-0" data-testid="planes-uso">Los dos planes son para <strong>uso personal</strong>: Premium no incluye permiso para vender piezas.
         ¿Querés usarlo para tu negocio? <a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" data-testid="planes-uso-comercial" class="text-primary-text underline">Consultar uso comercial<span class="sr-only"> (abre Instagram en otra pestaña)</span></a> · <a href="licencia.html" class="text-primary-text underline">Ver la licencia</a></p>
     </div>`;
   document.body.appendChild(d);
@@ -140,7 +145,9 @@ function crearModalPlanes() {
       openLogin("Creá tu cuenta gratis para descargar los archivos.", "up");
       return;
     }
-    d.close();
+    if (document.getElementById("herramientas")) {
+      d.close();
+    }
   });
   return d;
 }
@@ -156,25 +163,44 @@ function crearModalAyuda() {
     <div class="modal-box max-w-3xl w-[94vw] max-h-[90vh] overflow-y-auto p-6">
       <button type="button" class="modal-x focus-ring" aria-label="Cerrar" data-close>×</button>
       <h2 id="h-ayuda" class="text-2xl font-bold text-text m-0">Ayuda y cómo funciona</h2>
-      <ol class="tb-pasos mt-4 mb-5 grid gap-3 list-none p-0">
-        <li class="p-3 rounded-md border border-border bg-input"><h3 class="text-sm font-semibold text-text m-0">1. Elegí qué crear</h3><p class="text-sm text-text-muted mt-1 mb-0">Un llavero con tu logo, una maceta, un topper… Probá sin cuenta.</p></li>
-        <li class="p-3 rounded-md border border-border bg-input"><h3 class="text-sm font-semibold text-text m-0">2. Personalizalo</h3><p class="text-sm text-text-muted mt-1 mb-0">Subí tu imagen o escribí el texto, elegí forma, tamaño y colores. Lo ves en 3D al instante, y todo se procesa en tu dispositivo.</p></li>
-        <li class="p-3 rounded-md border border-border bg-input"><h3 class="text-sm font-semibold text-text m-0">3. Descargá el archivo</h3><p class="text-sm text-text-muted mt-1 mb-0">Bajás el 3MF o el STL para tu impresora 3D. Para descargar, ingresás gratis.</p></li>
+      <ol class="mt-4 mb-5 grid gap-3 list-none p-0">
+        <li class="flex items-start gap-3 p-3 rounded-md border border-border bg-input">
+          <span class="w-8 h-8 rounded-md border border-border bg-panel font-mono font-bold text-sm flex items-center justify-center shrink-0 text-primary-text" aria-hidden="true">1</span>
+          <div><h3 class="text-sm font-semibold text-text m-0">Elegí qué crear</h3><p class="text-sm text-text-muted mt-1 mb-0">Un llavero con tu logo, una maceta, un topper… Probá sin cuenta.</p></div>
+        </li>
+        <li class="flex items-start gap-3 p-3 rounded-md border border-border bg-input">
+          <span class="w-8 h-8 rounded-md border border-border bg-panel font-mono font-bold text-sm flex items-center justify-center shrink-0 text-primary-text" aria-hidden="true">2</span>
+          <div><h3 class="text-sm font-semibold text-text m-0">Personalizalo</h3><p class="text-sm text-text-muted mt-1 mb-0">Subí tu imagen o escribí el texto, elegí forma, tamaño y colores. Lo ves en 3D al instante, y todo se procesa en tu dispositivo.</p></div>
+        </li>
+        <li class="flex items-start gap-3 p-3 rounded-md border border-border bg-input">
+          <span class="w-8 h-8 rounded-md border border-border bg-panel font-mono font-bold text-sm flex items-center justify-center shrink-0 text-primary-text" aria-hidden="true">3</span>
+          <div><h3 class="text-sm font-semibold text-text m-0">Descargá el archivo</h3><p class="text-sm text-text-muted mt-1 mb-0">Bajás el 3MF o el STL para tu impresora 3D. Para descargar, ingresás gratis.</p></div>
+        </li>
       </ol>
-      <div class="tb-faq grid gap-2" data-testid="faq">
-        <details><summary>¿Qué archivo me conviene descargar?</summary>
-          <p><strong>3MF</strong> si usás Bambu Studio u Orca: trae cada color como una parte, lista para asignar a tu AMS. <strong>STL</strong> si tu laminador no abre 3MF: sale un archivo por color. En los dos casos la impresión la preparás vos en el laminador.</p></details>
-        <details><summary>No tengo impresora 3D, ¿qué hago?</summary>
-          <p>Podés diseñar igual y llevar el archivo a un taller o a alguien con impresora 3D: pasale el 3MF o los STL. Antes de mandarlo, fijate que las <a href="licencia.html">condiciones de uso</a> permiten imprimirlo solo para uso personal.</p></details>
-        <details><summary>¿Puedo vender lo que imprimo?</summary>
-          <p>Las descargas son para uso personal. Para usarlas en tu negocio o vender piezas, <a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer">consultanos el uso comercial<span class="sr-only"> (abre Instagram en otra pestaña)</span></a>.</p></details>
-        <details><summary>¿Mi logo se sube a algún lado?</summary>
-          <p>No. Las imágenes y los textos se procesan en tu dispositivo. Solo se guarda algo en tu cuenta si vos elegís guardarlo en tu colección.</p></details>
-        <details><summary>¿Cuántas descargas tengo?</summary>
-          <p>Con la cuenta gratis, <span data-limite>${LIMITE_DIARIO}</span> descargas por día en cada herramienta; con Premium, sin límite. Ver un diseño o abrir el resumen no gasta descargas.</p></details>
+      <div class="grid gap-2" data-testid="faq">
+        <details class="rounded-md border border-border bg-input">
+          <summary class="min-h-[48px] px-4 py-3 flex items-center font-semibold text-sm text-text cursor-pointer">¿Qué archivo me conviene descargar?</summary>
+          <p class="m-0 px-4 pb-4 pt-2 text-sm text-text-muted border-t border-border"><strong>3MF</strong> si usás Bambu Studio u Orca: trae cada color como una parte, lista para asignar a tu AMS. <strong>STL</strong> si tu laminador no abre 3MF: sale un archivo por color. En los dos casos la impresión la preparás vos en el laminador.</p>
+        </details>
+        <details class="rounded-md border border-border bg-input">
+          <summary class="min-h-[48px] px-4 py-3 flex items-center font-semibold text-sm text-text cursor-pointer">No tengo impresora 3D, ¿qué hago?</summary>
+          <p class="m-0 px-4 pb-4 pt-2 text-sm text-text-muted border-t border-border">Podés diseñar igual y llevar el archivo a un taller o a alguien con impresora 3D: pasale el 3MF o los STL. Antes de mandarlo, fijate que las <a href="licencia.html" class="text-primary-text underline">condiciones de uso</a> permiten imprimirlo solo para uso personal.</p>
+        </details>
+        <details class="rounded-md border border-border bg-input">
+          <summary class="min-h-[48px] px-4 py-3 flex items-center font-semibold text-sm text-text cursor-pointer">¿Puedo vender lo que imprimo?</summary>
+          <p class="m-0 px-4 pb-4 pt-2 text-sm text-text-muted border-t border-border">Las descargas son para uso personal. Para usarlas en tu negocio o vender piezas, <a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" class="text-primary-text underline">consultanos el uso comercial<span class="sr-only"> (abre Instagram en otra pestaña)</span></a>.</p>
+        </details>
+        <details class="rounded-md border border-border bg-input">
+          <summary class="min-h-[48px] px-4 py-3 flex items-center font-semibold text-sm text-text cursor-pointer">¿Mi logo se sube a algún lado?</summary>
+          <p class="m-0 px-4 pb-4 pt-2 text-sm text-text-muted border-t border-border">No. Las imágenes y los textos se procesan en tu dispositivo. Solo se guarda algo en tu cuenta si vos elegís guardarlo en tu colección.</p>
+        </details>
+        <details class="rounded-md border border-border bg-input">
+          <summary class="min-h-[48px] px-4 py-3 flex items-center font-semibold text-sm text-text cursor-pointer">¿Cuántas descargas tengo?</summary>
+          <p class="m-0 px-4 pb-4 pt-2 text-sm text-text-muted border-t border-border">Con la cuenta gratis, <span data-limite>${LIMITE_DIARIO}</span> descargas por día en cada herramienta; con Premium, sin límite. Ver un diseño o abrir el resumen no gasta descargas.</p>
+        </details>
       </div>
       <div class="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border">
-        <a class="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-border bg-input text-text font-semibold text-sm no-underline hover:bg-hover focus-ring" href="https://www.youtube.com/@TecnoBearARG/videos" target="_blank" rel="noopener noreferrer" data-testid="cta-tutoriales">
+        <a class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-md border border-border bg-input text-text font-semibold text-sm no-underline hover:bg-hover focus-ring" href="https://www.youtube.com/@TecnoBearARG/videos" target="_blank" rel="noopener noreferrer" data-testid="cta-tutoriales">
           ${ico("play", "w-4 h-4")}Ver tutoriales<span class="sr-only"> en YouTube (abre en otra pestaña)</span></a>
         <p class="text-xs text-text-muted m-0">
           <a href="licencia.html" class="text-primary-text underline">Licencia</a> ·
@@ -266,7 +292,7 @@ function actualizarWidgetPlan(widget, auth) {
         <span class="block h-full rounded-full bg-primary" style="width:${pct}%"></span>
       </span>`;
   }).catch(() => {
-    if (detalle && detalle.isConnected) detalle.textContent = "0 usadas hoy";
+    if (detalle && detalle.isConnected) detalle.textContent = "Cupo de hoy no disponible";
   });
 }
 
@@ -296,14 +322,16 @@ export function montarShell({
     rail.className = "shell-rail hidden md:flex md:flex-col w-60 sticky top-0 h-screen shrink-0 border-r border-border bg-panel p-4 gap-5 overflow-y-auto";
     rail.innerHTML = `
       <a href="./" class="flex items-center gap-2.5 no-underline text-text focus-ring rounded-md px-1 py-0.5" aria-label="El Motorcito, inicio">
-        <span class="tb-iso marca-iso" aria-hidden="true"></span>
+        <span class="tb-iso marca-iso" aria-hidden="true" data-shell-logo="rail"></span>
         <span class="tb-marca-txt font-bold text-base tracking-tight">El Motorcito</span>
         <span class="ml-auto font-mono text-[11px] px-1.5 py-0.5 rounded-sm border border-border bg-input text-text-muted">App</span>
       </a>
       <nav class="grid gap-1" aria-label="Principal">
         <a href="./" data-testid="nav-explorar" class="${clsNav(paginaActiva === "explorar")}">${ico("brujula")}<span>Explorar</span></a>
         <a href="colecciones.html" data-testid="nav-colecciones" class="${clsNav(paginaActiva === "colecciones")}">${ico("coleccion")}<span>Mis Colecciones</span></a>
-        <a href="calidad/" data-testid="link-calidad" class="solo-admin ${clsNav(paginaActiva === "calidad")}">${ico("calidad")}<span>Calidad</span></a>
+        <div class="solo-admin">
+          <a href="calidad/" data-testid="link-calidad" class="${clsNav(paginaActiva === "calidad")}">${ico("calidad")}<span>Calidad</span></a>
+        </div>
       </nav>
       <div class="grid gap-1 pt-3 border-t border-border">
         <button type="button" data-testid="nav-planes" data-abrir-modal="planes"
@@ -331,40 +359,40 @@ export function montarShell({
 
   if (topbar) {
     topbar.dataset.testid = "shell-topbar";
-    topbar.className = "sticky top-0 z-30 border-b border-border bg-panel px-3 md:px-6 py-2 md:py-0 md:min-h-[56px] flex flex-wrap md:flex-nowrap items-center gap-2 md:gap-3";
+    topbar.className = "shell-topbar sticky top-0 z-30 w-full max-w-full min-w-0 border-b border-border bg-panel px-3 lg:px-6 py-2 md:py-0 md:min-h-[56px] flex flex-wrap md:flex-nowrap items-center gap-1.5 lg:gap-3";
     topbar.innerHTML = `
       <button type="button" data-testid="btn-menu" aria-expanded="false" aria-controls="shell-drawer" aria-label="Abrir menú"
-        class="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-md border border-border bg-input text-text cursor-pointer focus-ring">
+        class="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-md border border-border bg-input text-text cursor-pointer shrink-0 focus-ring">
         ${ico("menu")}
       </button>
-      <a href="./" class="md:hidden flex items-center gap-2 no-underline text-text mr-auto focus-ring rounded-md" aria-label="El Motorcito, inicio">
-        <span class="tb-iso marca-iso w-7 h-7" aria-hidden="true" data-testid="logo-nav"></span>
-        <span class="tb-marca-txt font-bold text-sm tracking-tight">El Motorcito</span>
+      <a href="./" class="md:hidden flex items-center gap-2 no-underline text-text mr-auto min-w-0 focus-ring rounded-md" aria-label="El Motorcito, inicio">
+        <span class="tb-iso marca-iso w-7 h-7 shrink-0" aria-hidden="true" data-shell-logo="topbar"></span>
+        <span class="tb-marca-txt font-bold text-sm tracking-tight truncate">El Motorcito</span>
       </a>
-      <label class="order-last w-full md:order-none md:w-auto md:flex-1 md:max-w-md relative flex items-center">
+      <label class="order-last w-full md:order-none md:w-auto md:flex-1 md:min-w-0 md:max-w-md relative flex items-center">
         <span class="sr-only">Buscar productos</span>
         <span class="absolute left-3 text-text-muted pointer-events-none">${ico("lupa", "w-4 h-4")}</span>
         <input type="search" id="tb-q" data-testid="buscar" autocomplete="off"
           placeholder="${esc(placeholderBuscar)}" value="${esc(valorBuscar)}"
           aria-describedby="tb-n-txt-largo"
-          class="w-full min-h-[40px] pl-9 pr-12 rounded-md border border-border bg-input text-text text-sm placeholder:text-text-muted focus-ring">
-        <kbd class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-sm border border-border bg-panel font-mono text-[11px] text-text-muted absolute right-2.5 pointer-events-none" aria-hidden="true">⌘K</kbd>
+          class="w-full min-w-0 min-h-[40px] pl-9 pr-3 lg:pr-12 rounded-md border border-border bg-input text-text text-sm placeholder:text-text-muted focus-ring">
+        <kbd class="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-sm border border-border bg-panel font-mono text-[11px] text-text-muted absolute right-2.5 pointer-events-none" aria-hidden="true">⌘K</kbd>
       </label>
-      <div class="hidden md:flex items-center gap-2 ml-auto">
+      <div class="hidden md:flex items-center gap-1.5 lg:gap-2 shrink-0 ml-auto">
         <label class="sr-only" for="shell-impresora">Tu impresora 3D</label>
         <select id="shell-impresora" data-testid="selector-impresora" aria-label="Tu impresora 3D"
-          class="min-h-[38px] max-w-[190px] px-2.5 rounded-md border border-border bg-input text-text text-xs font-medium focus-ring">
+          class="min-h-[38px] w-[118px] lg:w-[170px] xl:w-[190px] min-w-0 px-2 rounded-md border border-border bg-input text-text text-xs font-medium focus-ring">
           <option value="">Elegir impresora…</option>
           ${IMPRESORAS.map((imp) => `<option value="${esc(imp)}">${esc(imp)}</option>`).join("")}
         </select>
-        <a href="${esc(ctaHref)}" data-testid="cta-nuevo"
-          class="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-md bg-primary text-on-primary text-xs font-semibold no-underline hover:bg-primary-hover focus-ring">
-          ${ico("mas", "w-4 h-4")}<span>${esc(ctaTexto)}</span>
+        <a href="${esc(ctaHref)}" data-testid="cta-nuevo" aria-label="${esc(ctaTexto)}" title="${esc(ctaTexto)}"
+          class="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-2.5 lg:px-3.5 rounded-md bg-primary text-on-primary text-xs font-semibold no-underline hover:bg-primary-hover shrink-0 focus-ring">
+          ${ico("mas", "w-4 h-4")}<span class="hidden lg:inline">${esc(ctaTexto)}</span>
         </a>
       </div>
-      <div class="flex items-center gap-2 md:ml-0">
+      <div class="flex items-center gap-1.5 lg:gap-2 shrink-0">
         <button type="button" data-testid="btn-feedback" hidden aria-label="Enviar feedback" title="Enviar feedback"
-          class="inline-flex items-center justify-center min-w-[40px] min-h-[40px] px-2.5 rounded-md border border-border bg-input text-text cursor-pointer hover:border-primary-text hover:text-primary-text focus-ring">
+          class="inline-flex items-center justify-center min-w-[38px] min-h-[38px] px-2 rounded-md border border-border bg-input text-text cursor-pointer hover:border-primary-text hover:text-primary-text focus-ring">
           ${ico("feedback", "w-4 h-4")}
         </button>
         <span id="shell-tema" class="inline-flex items-center"></span>
@@ -372,10 +400,28 @@ export function montarShell({
       </div>`;
   }
 
+  // Sincroniza data-testid="logo-nav" en el único isotipo visible según breakpoint md (768px)
+  const mqDesktop = matchMedia("(min-width: 768px)");
+  const sincronizarLogoTestId = () => {
+    const logoRail = rail ? rail.querySelector('[data-shell-logo="rail"]') : null;
+    const logoTopbar = topbar ? topbar.querySelector('[data-shell-logo="topbar"]') : null;
+    if (mqDesktop.matches && logoRail) {
+      logoRail.dataset.testid = "logo-nav";
+      if (logoTopbar) delete logoTopbar.dataset.testid;
+    } else if (logoTopbar) {
+      logoTopbar.dataset.testid = "logo-nav";
+      if (logoRail) delete logoRail.dataset.testid;
+    } else if (logoRail) {
+      logoRail.dataset.testid = "logo-nav";
+    }
+  };
+  sincronizarLogoTestId();
+  mqDesktop.addEventListener("change", sincronizarLogoTestId);
+
   if (drawer) {
     drawer.dataset.testid = "shell-drawer";
     drawer.hidden = true;
-    drawer.className = "fixed inset-0 z-50 md:hidden";
+    drawer.className = "shell-drawer fixed inset-0 z-50 md:hidden";
     drawer.innerHTML = `
       <div data-drawer-fondo class="fixed inset-0 bg-canvas opacity-80"></div>
       <aside class="relative z-10 w-72 max-w-[85vw] h-full bg-panel border-r border-border p-4 flex flex-col gap-4 overflow-y-auto" aria-label="Menú móvil">
@@ -389,7 +435,9 @@ export function montarShell({
         <nav class="grid gap-1" aria-label="Menú móvil">
           <a href="./" data-testid="drawer-explorar" class="${clsNav(paginaActiva === "explorar")}">${ico("brujula")}<span>Explorar</span></a>
           <a href="colecciones.html" data-testid="drawer-colecciones" class="${clsNav(paginaActiva === "colecciones")}">${ico("coleccion")}<span>Mis Colecciones</span></a>
-          <a href="calidad/" data-testid="drawer-calidad" class="solo-admin ${clsNav(paginaActiva === "calidad")}">${ico("calidad")}<span>Calidad</span></a>
+          <div class="solo-admin">
+            <a href="calidad/" data-testid="drawer-calidad" class="${clsNav(paginaActiva === "calidad")}">${ico("calidad")}<span>Calidad</span></a>
+          </div>
           <button type="button" data-testid="drawer-planes" data-abrir-modal="planes"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] rounded-md text-sm font-medium text-text-muted hover:text-text hover:bg-hover bg-transparent border-0 text-left cursor-pointer focus-ring">
             ${ico("plan")}<span>Planes</span>
@@ -413,7 +461,7 @@ export function montarShell({
 
   if (bottom) {
     bottom.dataset.testid = "shell-bottom";
-    bottom.className = "md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-border bg-panel px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] grid grid-cols-4 gap-1";
+    bottom.className = "shell-bottom md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-border bg-panel px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] grid grid-cols-4 gap-1";
     const clsBot = (activo) => activo
       ? "flex flex-col items-center justify-center min-h-[48px] rounded-md text-[11px] font-semibold text-primary-text bg-primary-soft no-underline focus-ring"
       : "flex flex-col items-center justify-center min-h-[48px] rounded-md text-[11px] font-medium text-text-muted hover:text-text bg-transparent border-0 cursor-pointer no-underline focus-ring";
@@ -425,7 +473,7 @@ export function montarShell({
   }
 
   // Modales compartidos y deep-links
-  const modalPlanes = crearModalPlanes();
+  const modalPlanes = crearModalPlanes(paginaActiva);
   const modalAyuda = crearModalAyuda();
   enlazarDialogo(modalPlanes);
   enlazarDialogo(modalAyuda);
@@ -575,7 +623,7 @@ export function montarShell({
         btnMenu.focus();
       }
     });
-    matchMedia("(min-width: 768px)").addEventListener("change", (m) => { if (m.matches) setDrawer(false); });
+    mqDesktop.addEventListener("change", (m) => { if (m.matches) setDrawer(false); });
   }
 
   return {
