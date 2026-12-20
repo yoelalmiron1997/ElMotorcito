@@ -19,7 +19,7 @@
 //   });
 
 import { montarColecciones } from "./colecciones.js";
-import { montarCupo, herramientaDeLaPagina } from "./planes.js";
+import { montarCupo, herramientaDeLaPagina, consumirAperturaDiseno } from "./planes.js";
 import { montarMakes } from "./makes.js";
 import { t, onLang } from "./i18n.js";
 
@@ -104,6 +104,11 @@ export function montarHistorial({ controles, extra = null, refrescar = () => {},
   const vigilar = () => {
     if (restaurando && Date.now() - tAplicar > 60000) restaurando = false;
     registrar();
+    if (disenoPendiente && visto !== null && origen && !ocupado()) {
+      const pendiente = disenoPendiente;
+      disenoPendiente = null;
+      abrirDiseno(pendiente.datos);
+    }
   };
   setInterval(vigilar, 250);
 
@@ -180,6 +185,14 @@ export function montarHistorial({ controles, extra = null, refrescar = () => {},
     aplicar(paso);
   };
   const herramienta = herramientaDeLaPagina();
+  // handoff desde Mis Colecciones (?diseno=1): se lee y limpia una sola vez al cargar
+  let disenoPendiente = null;
+  const url = new URL(location.href);
+  if (url.searchParams.get("diseno") === "1") {
+    disenoPendiente = herramienta ? consumirAperturaDiseno(herramienta) : null;
+    url.searchParams.delete("diseno");
+    history.replaceState(null, "", url.pathname + (url.search || "") + url.hash);
+  }
   const coleccion = montarColecciones({ herramienta, viewer, barra: bar, abrir: abrirDiseno,
     capturar: () => { const p = capturar(); return { c: p.c, x: p.x }; } });
   montarCupo(herramienta);

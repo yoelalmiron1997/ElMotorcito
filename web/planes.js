@@ -11,6 +11,18 @@ import { t, onLang } from "./i18n.js";
 export const LIMITE_DIARIO = 5;
 export const MAX_DISENOS = 5;
 export const HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo"];
+export const HERRAMIENTAS_CON_COLECCION = HERRAMIENTAS.filter((h) => h !== "logo");
+export const MAX_DISENOS_TOTAL = MAX_DISENOS * HERRAMIENTAS_CON_COLECCION.length;
+const CLAVE_ABRIR_DISENO = "motorcito-abrir-diseno";
+const FMT_DIA_AR = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Argentina/Buenos_Aires",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const hoyArgentina = () => FMT_DIA_AR.format(new Date());
+export const MSG_LIMITE = `Llegaste a las ${LIMITE_DIARIO} descargas de hoy en esta herramienta. Con Premium descargás sin límite; con la cuenta gratis se renuevan a las 00:00.`;
+export const MSG_DISENOS = `Ya tenés ${MAX_DISENOS} diseños guardados en esta herramienta: borrá uno para guardar otro.`;
 
 export class LimiteError extends Error {
   constructor(msg = t("plans.limit_reached", { n: LIMITE_DIARIO })) { super(msg); this.limite = true; }
@@ -67,6 +79,26 @@ export async function cupo(h) {
   const { data, error } = await aTiempo(c.client.rpc("cupo_descarga", { h }));
   if (error) throw errorDe(error);
   return data;
+}
+
+// descargas del día por herramienta ({ [h]: count }), usando la fecha de Argentina
+export async function cuposDeHoy() {
+  const a = snapshot();
+  if (!a.configured || !a.user) return {};
+  const c = conexion();
+  if (c.mock) {
+    return aTiempo(colgada("cupo") || Promise.resolve({ ...hoyMock() }));
+  }
+  const { data, error } = await aTiempo(
+    c.client.from("descargas").select("herramienta").eq("dia", hoyArgentina())
+  );
+  if (error) throw errorDe(error);
+  const conteo = {};
+  for (const fila of data || []) {
+    if (!fila || !fila.herramienta) continue;
+    conteo[fila.herramienta] = (conteo[fila.herramienta] || 0) + 1;
+  }
+  return conteo;
 }
 
 export async function registrarDescarga(h) {
@@ -163,6 +195,50 @@ export async function guardarDiseno(h, nombre, datos, miniatura) {
     .select("id,nombre,datos,miniatura,creado").single();
   if (error) throw errorDe(error);
   return data;
+}
+
+export async function listarTodosLosDisenos() {
+  const a = snapshot();
+  if (!a.configured || !a.user) return [];
+  const c = conexion();
+  if (c.mock) {
+    return [...disenosMock()].sort((x, y) => String(y.creado || "").localeCompare(String(x.creado || "")));
+  }
+  const { data, error } = await aTiempo(
+    c.client.from("disenos").select("id,herramienta,nombre,datos,miniatura,creado").order("creado", { ascending: false })
+  );
+  if (error) throw errorDe(error);
+  return data || [];
+}
+
+export function prepararAperturaDiseno(herramienta, datos, nombre = "") {
+  if (!HERRAMIENTAS.includes(herramienta) || !datos || typeof datos !== "object") return false;
+  try {
+    sessionStorage.setItem(CLAVE_ABRIR_DISENO, JSON.stringify({
+      herramienta,
+      nombre: String(nombre || "").trim().slice(0, 60),
+      datos,
+    }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function consumirAperturaDiseno(herramienta) {
+  let payload = null;
+  try {
+    const raw = sessionStorage.getItem(CLAVE_ABRIR_DISENO);
+    sessionStorage.removeItem(CLAVE_ABRIR_DISENO);
+    if (!raw) return null;
+    payload = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!payload || typeof payload !== "object" || payload.herramienta !== herramienta || !payload.datos || typeof payload.datos !== "object") {
+    return null;
+  }
+  return payload;
 }
 
 export async function borrarDiseno(id) {

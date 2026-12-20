@@ -221,6 +221,46 @@ def test_los_colores_de_design_md_solo_se_escriben_en_tokens_css():
             assert not re.search(r"(?<![\w-])--(color|font)-[\w-]+\s*:", texto), "%s define un token" % nombre
 
 
+def _fuentes_tailwind():
+    """(nombre, texto) de la config, entrada y salida compilada (si existe) de Tailwind (D2)."""
+    rutas = [
+        ("tailwind.config.js", os.path.join(ROOT, "tailwind.config.js"), True),
+        ("tools/tailwind/input.css", os.path.join(ROOT, "tools", "tailwind", "input.css"), True),
+        ("_site/tailwind.css", os.path.join(ROOT, "_site", "tailwind.css"), False),
+    ]
+    for nombre, ruta, obligatoria in rutas:
+        if obligatoria or os.path.isfile(ruta):
+            with open(ruta, encoding="utf-8") as fh:
+                yield nombre, fh.read().replace("\r\n", "\n")
+
+
+@pytest.mark.spec("IDV-011", "IDV-001", "WEB-036")
+def test_tailwind_sin_colores_ni_tokens_propios():
+    """Ni tailwind.config.js, ni input.css ni _site/tailwind.css traen HEX, rgb() de color, oklch(),
+    color(), --color-*:/--font-*:, @tailwind base ni CDN."""
+    sueltos, tokens, cdn = {}, [], []
+    for nombre, texto in _fuentes_tailwind():
+        hallados = colores_de(nombre, texto)
+        if hallados:
+            sueltos[nombre] = sorted(hallados)
+        if re.search(r"(?<![\w-])--(color|font)-[\w-]+\s*:", texto):
+            tokens.append(nombre)
+        if nombre.endswith(".css") and re.search(r"(?:https?:)?//|@import|cdn\.tailwindcss", texto, re.I):
+            cdn.append(nombre)
+        if nombre == "tools/tailwind/input.css":
+            assert not re.search(r"@tailwind\s+base\b", texto), "input.css no debe incluir @tailwind base"
+            assert re.search(r"@tailwind\s+components\b", texto), "falta @tailwind components"
+            assert re.search(r"@tailwind\s+utilities\b", texto), "falta @tailwind utilities"
+        if nombre == "tailwind.config.js":
+            assert re.search(r'darkMode\s*:\s*\[\s*["\']selector["\']\s*,\s*[\'"]\[data-theme="dark"\][\'"]\s*\]', texto), \
+                "darkMode debe usar data-theme=\"dark\""
+            assert re.search(r"preflight\s*:\s*false", texto), "preflight debe estar desactivado"
+            assert not re.search(r"\bextend\s*:", texto), "sobrescribir colors/borderRadius/fontFamily sin extend"
+    assert not sueltos, "colores sueltos en archivos de Tailwind: %s" % sueltos
+    assert not tokens, "tokens --color-*/--font-* redefinidos en Tailwind: %s" % tokens
+    assert not cdn, "CDN, @import o URL absoluta en CSS de Tailwind: %s" % cdn
+
+
 # ---------------------------------------------------------------------------------------------- TecnoBear
 # también "Tecno Bear", "Tecno-Bear" y Tecno<b>Bear</b> (un nombre partido por un espacio o por una etiqueta)
 TECNOBEAR = re.compile(r"tecno(?:\s|<[^>]*>|&nbsp;|&shy;|[-_.\u00ad\u200b])*bear", re.I)

@@ -99,3 +99,44 @@ def test_las_diagonales_decorativas_de_las_placas_ya_no_estan():
     assert not re.search(r"\.tb-placa::(?:before|after)|\.tb-plan(?:-premium)?::after|rotate\(45deg\)|1\.4142", home)
     for nombre, texto in _fuentes((".css",)):
         assert not re.search(r"(?<![\w-])--c\s*:", texto), nombre + " todavía define --c (el tamaño del corte)"
+
+
+@pytest.mark.spec("IDV-007", "WEB-036")
+def test_tailwind_respeta_las_esquinas_de_la_marca():
+    """tailwind.config.js, tools/tailwind/input.css y _site/tailwind.css (si existe) no traen
+    clip-path, --radius* redefinidos, rounded-[...] ni radios fuera de web/tokens.css."""
+    rutas = [
+        ("tailwind.config.js", os.path.join(ROOT, "tailwind.config.js"), True),
+        ("tools/tailwind/input.css", os.path.join(ROOT, "tools", "tailwind", "input.css"), True),
+        ("_site/tailwind.css", os.path.join(ROOT, "_site", "tailwind.css"), False),
+    ]
+    recortes, sueltos, redefinidos, arbitrarios = [], [], [], []
+    for nombre, ruta, obligatoria in rutas:
+        if not obligatoria and not os.path.isfile(ruta):
+            continue
+        with open(ruta, encoding="utf-8") as fh:
+            crudo = fh.read()
+        texto = re.sub(r"/\*.*?\*/", "", crudo, flags=re.S)
+        if re.search(r"clip-path\s*:", texto):
+            recortes.append(nombre)
+        for m in re.finditer(r"(?<![\w-])(--radius[\w-]*)\s*:\s*([^;}]+)", texto):
+            redefinidos.append((nombre, m.group(1), m.group(2).strip()))
+        if nombre.endswith(".css"):
+            if re.search(r"\brounded-\[", crudo):
+                arbitrarios.append(nombre)
+            for valor in RADIO.findall(texto):
+                valor = valor.strip().rstrip("\\'\"`").replace(" !important", "")
+                if not PERMITIDO.match(valor):
+                    sueltos.append((nombre, valor))
+        else:
+            if re.search(r"\brounded-\[", texto):
+                arbitrarios.append(nombre)
+            m = re.search(r"borderRadius\s*:\s*\{([^{}]*)\}", texto)
+            assert m, "tailwind.config.js debe definir theme.borderRadius"
+            for clave, valor in re.findall(r'["\']?([\w-]+)["\']?\s*:\s*["\']([^"\']+)["\']', m.group(1)):
+                if not PERMITIDO.match(valor.strip()):
+                    sueltos.append((nombre, "%s=%s" % (clave, valor)))
+    assert not recortes, "clip-path en archivos de Tailwind: %s" % recortes
+    assert not redefinidos, "--radius redefinido en archivos de Tailwind: %s" % redefinidos
+    assert not arbitrarios, "utilidad de radio arbitrario rounded-[...] en Tailwind: %s" % arbitrarios
+    assert not sueltos, "radios fuera de los --radius-* de tokens.css en Tailwind: %s" % sueltos

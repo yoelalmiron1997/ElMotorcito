@@ -13,6 +13,8 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WEB = os.path.join(ROOT, "web")
+SITE = os.path.join(ROOT, "_site")
+GENERADOS = {"tailwind.css"}
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import build_site  # noqa: E402
 
@@ -93,7 +95,12 @@ def _enlaces(p, rel):
 
 
 def _existe(pagina, href):
-    """El archivo al que apunta href, relativo a la página."""
+    """El archivo al que apunta href, relativo a la página (o generado en _site/)."""
+    if href.rsplit("/", 1)[-1] in GENERADOS:
+        assert os.path.isfile(os.path.join(ROOT, "tools", "tailwind", "input.css"))
+        assert os.path.isfile(os.path.join(ROOT, "tailwind.config.js"))
+        en_site = os.path.normpath(os.path.join(SITE, os.path.dirname(pagina), href))
+        return os.path.isfile(en_site) if os.path.isdir(SITE) else True
     destino = os.path.normpath(os.path.join(WEB, os.path.dirname(pagina), href))
     return os.path.isfile(destino)
 
@@ -229,3 +236,13 @@ def test_los_ejemplos_y_el_resumen_dicen_el_motorcito():
     assert "## Calidad El Motorcito" in sm and "## Calidad Eden3D" not in sm
     # la marca grabada en la pieza es El Motorcito (issue #72, MAR-004)
     assert 'id="brand" data-testid="marca-texto" maxlength="20" value="El Motorcito"' in _fuente("macetas.html")
+
+
+@pytest.mark.spec("WEB-036")
+def test_tailwind_es_artefacto_de_build_y_no_vive_en_web():
+    """tailwind.css se compila desde tools/tailwind/input.css hacia _site/, nunca se commitea en web/."""
+    assert not os.path.exists(os.path.join(WEB, "tailwind.css")), "web/tailwind.css no debe existir en el repo"
+    assert _existe("index.html", "tailwind.css"), "falta _site/tailwind.css tras compilar"
+    if os.path.isdir(SITE):
+        salida = os.path.join(SITE, "tailwind.css")
+        assert os.path.getsize(salida) > 0, "_site/tailwind.css está vacío"

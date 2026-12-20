@@ -12,7 +12,7 @@ from web_helpers import open_app
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-@pytest.mark.spec("WEB-034")
+@pytest.mark.spec("WEB-038")
 def test_diccionarios_es_y_en_parejos():
     """Los diccionarios es y en en web/i18n.js tienen exactamente las mismas claves y sin vacíos."""
     script = """
@@ -34,7 +34,7 @@ def test_diccionarios_es_y_en_parejos():
     assert res["totalEs"] > 100
 
 
-@pytest.mark.spec("WEB-033")
+@pytest.mark.spec("WEB-037")
 def test_idioma_primera_visita_navegador(browser, base_url):
     """Primera visita: en-US arranca en EN; otro idioma (fr-FR) queda en ES."""
     page_en = open_app(browser, base_url, path="index.html", locale="en-US")
@@ -50,7 +50,7 @@ def test_idioma_primera_visita_navegador(browser, base_url):
     assert page_fr.console_errors == []
 
 
-@pytest.mark.spec("WEB-033")
+@pytest.mark.spec("WEB-037")
 def test_cambiar_idioma_y_recordar_en_todas_las_paginas(browser, base_url):
     """Cambiar a EN en la portada, recargar y recorrer generadores, admin, calidad y licencia."""
     page = open_app(browser, base_url, path="index.html", locale="es-AR")
@@ -114,7 +114,7 @@ def test_cambiar_idioma_y_recordar_en_todas_las_paginas(browser, base_url):
     assert page.get_by_test_id("inp-nombre").input_value() == "Roma"
 
 
-@pytest.mark.spec("WEB-033")
+@pytest.mark.spec("WEB-037")
 def test_idioma_se_guarda_en_perfil_con_cuenta(browser, base_url):
     """Con cuenta iniciada, el idioma elegido se guarda en user_metadata.idioma y se restaura."""
     ctx = browser.new_context(viewport={"width": 1360, "height": 900}, locale="es-AR")
