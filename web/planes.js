@@ -6,6 +6,7 @@
 // pide (auth.uid()) y corta la sexta descarga o el sexto diseño, así que no depende de esta página.
 // Con el servidor (VPS) es el servidor el que pide el cupo antes de armar el archivo.
 import { conexion, onAuth, snapshot } from "./auth.js";
+import { t, onLang } from "./i18n.js";
 
 export const LIMITE_DIARIO = 5;
 export const MAX_DISENOS = 5;
@@ -24,7 +25,7 @@ export const MSG_LIMITE = `Llegaste a las ${LIMITE_DIARIO} descargas de hoy en e
 export const MSG_DISENOS = `Ya tenés ${MAX_DISENOS} diseños guardados en esta herramienta: borrá uno para guardar otro.`;
 
 export class LimiteError extends Error {
-  constructor(msg = MSG_LIMITE) { super(msg); this.limite = true; }
+  constructor(msg = t("plans.limit_reached", { n: LIMITE_DIARIO })) { super(msg); this.limite = true; }
 }
 
 // herramienta de la página (macetas.html → "macetas")
@@ -42,9 +43,9 @@ const disenosMock = () => (mock().disenos || (mock().disenos = []));
 function errorDe(error) {
   const m = (error && error.message) || "";
   if (/limite_descargas/.test(m)) return new LimiteError();
-  if (/limite_disenos/.test(m)) return new Error(MSG_DISENOS);
-  if (/row-level security/i.test(m)) return new Error("Guardar diseños es parte del plan Premium.");
-  return new Error("No se pudo comprobar tu cuenta. Probá de nuevo en un rato.");
+  if (/limite_disenos/.test(m)) return new Error(t("plans.designs_limit", { n: MAX_DISENOS }));
+  if (/row-level security/i.test(m)) return new Error(t("plans.designs_premium"));
+  return new Error(t("plans.account_check_err"));
 }
 
 // ¿esta cuenta tiene que respetar el cupo? (sin cuentas configuradas, todo libre)
@@ -58,7 +59,7 @@ export function conCupo() {
 // del cupo sigue de largo (la anotación igual lo controla) y la anotación deja salir el
 // archivo que ya está armado. Así el modal de exportar no queda clavado esperando la red.
 export class SinRespuesta extends Error {
-  constructor() { super("La base no contestó a tiempo"); this.sinRespuesta = true; }
+  constructor() { super(t("plans.db_timeout")); this.sinRespuesta = true; }
 }
 const esperaBase = () => window.__EDEN_ESPERA_BASE_MS || 8000;
 function aTiempo(promesa) {
@@ -136,21 +137,23 @@ export function montarCupo(h = herramientaDeLaPagina()) {
   p.setAttribute("aria-live", "polite");
   p.hidden = true;
   caja.appendChild(p);
+  let ultimoC = null;
   const pintar = (c) => {
+    ultimoC = c;
     const a = snapshot();
     if (!a.configured) { p.hidden = true; return; }
     p.hidden = false;
     p.classList.toggle("agotado", false);
     if (!a.user) {
-      p.innerHTML = `Cuenta gratis: <strong>${LIMITE_DIARIO} descargas por día</strong> en cada herramienta · Premium: sin límite`;
+      p.innerHTML = t("plans.quota_guest", { n: LIMITE_DIARIO });
     } else if (a.perms.premium || (c && c.limite === null)) {
-      p.innerHTML = `<span class="badge-pro">Pro</span> Descargas sin límite`;
+      p.innerHTML = t("plans.quota_pro");
     } else if (c) {
       const quedan = Math.max(0, c.limite - c.usadas);
       p.classList.toggle("agotado", quedan === 0);
       p.innerHTML = quedan
-        ? `Hoy te quedan <strong>${quedan} de ${c.limite}</strong> descargas en esta herramienta · <a href="./#planes">Premium: sin límite</a>`
-        : `Usaste las <strong>${c.limite} descargas de hoy</strong> en esta herramienta (se renuevan a las 00:00) · <a href="./#planes">Premium: sin límite</a>`;
+        ? t("plans.quota_left", { quedan, limite: c.limite })
+        : t("plans.quota_used", { limite: c.limite });
     }
   };
   const refrescar = async () => {
@@ -159,6 +162,7 @@ export function montarCupo(h = herramientaDeLaPagina()) {
     try { pintar(await cupo(h)); } catch { pintar(null); }
   };
   onAuth(refrescar);
+  onLang(() => pintar(ultimoC));
   window.addEventListener("tb-cupo", (e) => { if (e.detail.h === h) pintar(e.detail); });
   return { refrescar };
 }
@@ -175,13 +179,13 @@ export async function listarDisenos(h) {
 
 export async function guardarDiseno(h, nombre, datos, miniatura) {
   nombre = String(nombre || "").trim().replace(/\s+/g, " ").slice(0, 60);
-  if (!nombre) throw new Error("Ponele un nombre al diseño.");
+  if (!nombre) throw new Error(t("plans.design_name_req"));
   if (miniatura && miniatura.length > 120000) miniatura = "";
   const c = conexion();
   if (c.mock) {
-    if (!snapshot().perms.premium) throw new Error("Guardar diseños es parte del plan Premium.");
+    if (!snapshot().perms.premium) throw new Error(t("plans.designs_premium"));
     const mios = disenosMock().filter((d) => d.herramienta === h);
-    if (mios.length >= MAX_DISENOS) throw new Error(MSG_DISENOS);
+    if (mios.length >= MAX_DISENOS) throw new Error(t("plans.designs_limit", { n: MAX_DISENOS }));
     const d = { id: Date.now() + Math.random(), herramienta: h, nombre, datos, miniatura: miniatura || "",
       creado: new Date(Date.now() + disenosMock().length).toISOString() };
     disenosMock().push(d);

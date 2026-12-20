@@ -384,12 +384,13 @@ html[data-theme="dark"] .marca-iso { background-image: url("assets/marca/elmotor
 .nav a { padding: 8px 10px; font-size: 14px; font-weight: 500; color: var(--muted); transition: color .2s; }
 .nav a:hover { color: var(--ink); }
 
-/* botón de tema (todas las páginas): cuadrado, un ícono */
-.tema-btn { width: 40px; height: 40px; min-height: 0; padding: 0; display: inline-grid; place-items: center;
+/* botón de tema e idioma (todas las páginas): cuadrados */
+.tema-btn, .idioma-btn { width: 40px; height: 40px; min-height: 0; padding: 0; display: inline-grid; place-items: center;
   border: 1px solid var(--line); border-radius: var(--radius-md); background: transparent; color: var(--ink); cursor: pointer;
   transition: border-color .2s, color .2s; }
 .tema-btn svg { width: 18px; height: 18px; }
-.tema-btn:hover { border-color: var(--color-primary-text); color: var(--color-primary-text); }
+.idioma-btn { font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.tema-btn:hover, .idioma-btn:hover { border-color: var(--color-primary-text); color: var(--color-primary-text); }
 @media (max-width: 640px) {
   /* en el celular queda la marca (que lleva al inicio) y la cuenta: los enlaces no entran en 390 px */
   .top { gap: 8px; }
@@ -1095,7 +1096,7 @@ body.visor-grande { overflow: hidden; }
   main [role=radio], main [role=tab] { min-height: 44px; }
   .modo-vista .seg-modo button { min-height: 44px; }
   .disenos .link, main button.link { min-height: 44px; }
-  .tema-btn { width: 44px; height: 44px; }
+  .tema-btn, .idioma-btn { width: 44px; height: 44px; }
   .vistas-botones button { height: 44px; min-width: 44px; }
   .chip { min-height: 44px; }
   .lg-x { width: 44px; height: 44px; }

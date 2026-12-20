@@ -13,6 +13,7 @@ import { DESTINOS, guardarMarca, planDeMarca } from "./marca-reuso.js";
 import { Viewer, SCENES } from "./viewer.js";
 import { mountAccount, openLogin } from "./auth-ui.js";
 import { onAuth, snapshot } from "./auth.js";
+import { t, onLang, fmtNum } from "./i18n.js";
 import { botonesPremium, avisarLimite } from "./premium.js";
 import { conCupo, cupo, registrarDescarga, avisarCupo, montarCupo, LimiteError, LIMITE_DIARIO } from "./planes.js";
 import { mostrarExportando } from "./exportando.js";
@@ -78,7 +79,7 @@ function setStatus(text, kind = "") {
   s.textContent = text;
   s.className = "status " + kind;
 }
-function setBusy(on, text = "Calculando…") {
+function setBusy(on, text = t("gen.calculating")) {
   state.busy = on;
   $("busy").hidden = !on;
   $("busy-text").textContent = text;
@@ -180,7 +181,7 @@ for (const i of [0, 1]) {
   d.addEventListener("drop", (e) => { e.preventDefault(); d.classList.remove("over"); desdeArchivo(i, e.dataTransfer.files[0]); });
 }
 async function cargarEjemplo() {
-  setBusy(true, "Cargando el ejemplo…");
+  setBusy(true, t("lg.loading_sample"));
   error(null);
   try {
     await cargarImagen(0, "assets/herramientas/logo/ejemplo-frente.webp", "ejemplo-frente");
@@ -236,10 +237,10 @@ async function analizar() {
     $("facts").innerHTML = ""; $("warnings").innerHTML = ""; $("sku").textContent = "—";
     pintarCaras(null);
     setBusy(false);
-    setStatus(state.imgs[1] ? "Falta el logo del frente." : "Subí el logo del frente o probá con el ejemplo.");
+    setStatus(state.imgs[1] ? t("lg.need_front") : t("lg.status_init"));
     return;
   }
-  setBusy(true, "Buscando los colores…");
+  setBusy(true, t("lg.finding_colors"));
   await espera();
   try {
     const lista = [state.imgs[0], await ladoDorso()].filter(Boolean);
@@ -251,7 +252,7 @@ async function analizar() {
     pintarPaleta();
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("No pude analizar la imagen: " + e.message, "err");
+    setStatus(t("lg.err_analyze", { msg: e.message }), "err");
     setBusy(false);
     return;
   }
@@ -388,7 +389,7 @@ let pendiente = false;
 async function build(refit = false) {
   if (!state.prep) return;
   if (state.busy) { pendiente = true; return; }
-  setBusy(true, "Armando el llavero…");
+  setBusy(true, t("llav.building"));
   state.revEnCurso = state.rev;                       // la revisión que se arma (si cambia algo mientras, se vuelve a armar)
   await espera();
   // mientras tanto se pudo quitar el frente: no hay nada que armar (y no se pisa el cartel)
@@ -409,12 +410,12 @@ async function build(refit = false) {
     state.ultimo = foto();                              // lo que se recupera con "Deshacer"
     mostrarReporte(state.summary);
     state.builds++;
-    setStatus(`Listo · ${num(state.summary.seconds, 2)} s`, "ok");
+    setStatus(t("gen.ready_s", { s: num(state.summary.seconds, 2) }), "ok");
   } catch (e) {
     state.errors.push(String(e));
     state.summary = null;
     state.builtRev = state.revEnCurso;
-    setStatus("Error: " + e.message, "err");
+    setStatus(t("gen.err_prefix", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -529,7 +530,7 @@ async function descargarAhora(kind) {
     pedirIngreso();
     return;
   }
-  setBusy(true, kind === "3mf" ? "Armando el 3MF para la impresora…" : "Armando los STL…");
+  setBusy(true, kind === "3mf" ? t("lg.building_3mf") : t("llav.building_stl"));
   const modal = mostrarExportando({ herramienta: HERRAMIENTA, formato: kind === "3mf" ? "3mf" : "zip" });
   await espera();
   await new Promise((r) => setTimeout(r, 60));      // que se dibuje el modal antes de armar el archivo
@@ -559,7 +560,7 @@ async function descargarAhora(kind) {
     state.lastDownload = { name, bytes: data.size };
     save(name, data, kind === "3mf" ? "model/3mf" : "application/zip");
     modal.listo(name);
-    setStatus(`Descargado ${name}`, "ok");
+    setStatus(t("gen.downloaded", { name }), "ok");
   } catch (e) {
     if (e && e.limite) modal.cerrar(); else modal.error(e && e.message);
     if (e && e.limite) {
@@ -567,7 +568,7 @@ async function descargarAhora(kind) {
       avisarLimite(snapshot());
     }
     state.errors.push(String(e));
-    setStatus(e && e.limite ? "Llegaste al límite de descargas de hoy. Tu diseño sigue acá." : `No se descargó: ${e.message} Tu diseño sigue acá.`, "err");
+    setStatus(e && e.limite ? t("lg.err_limit_kept") : t("lg.err_dl_kept", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -580,7 +581,7 @@ function takePhoto() {
   a.click();
   a.remove();
   state.lastPhoto = { width: r.width, height: r.height };
-  setStatus("Foto descargada (1080×1350)", "ok");
+  setStatus(t("gen.photo_downloaded"), "ok");
 }
 
 // ------------------------------------------------------------------ editor guiado (rediseño)
@@ -590,7 +591,7 @@ function takePhoto() {
 const pasoPanel = (n) => document.querySelector(`[data-paso-panel="${n}"]`);
 function irPaso(n, foco = true) {
   n = Math.max(1, Math.min(3, +n));
-  if (n > 1 && !state.imgs[0]) { error("Primero subí tu logo o usá el ejemplo."); n = 1; }
+  if (n > 1 && !state.imgs[0]) { error(t("lg.need_front_first")); n = 1; }
   state.paso = n;
   document.querySelector(".lg-editor").dataset.paso = String(n);
   for (const k of [1, 2, 3]) pasoPanel(k).hidden = k !== n;
@@ -635,7 +636,7 @@ async function deshacer() {
   state.rev++;
   ui(); uiDorso();
   await analizar();
-  setStatus("Deshiciste el último cambio.", "ok");
+  setStatus(t("lg.undid"), "ok");
 }
 
 // ---- vista: Frente, Dorso (2D, del mismo diseño) o 3D
@@ -761,7 +762,7 @@ function restaurarColores() {
     state.ams[(state.ranura[ci] || 1) - 1] = { color: mejor[1], nombre: mejor[0] };
   });
   cambioDeColores();
-  setStatus("Colores restaurados a los del logo.", "ok");
+  setStatus(t("lg.restored_colors"), "ok");
 }
 
 // ---- dorso: Sin dorso, Instagram, Texto o Imagen (cada uno con su borrador)
@@ -840,7 +841,7 @@ async function cancelarSimplificacion() {
   marcarEjemplo();
   cambio();
   await analizar();
-  setStatus("Volviste a la imagen anterior.", "ok");
+  setStatus(t("lg.back_prev_img"), "ok");
 }
 
 // ---- resumen y descarga
@@ -874,7 +875,7 @@ function pintarCuenta() {
 const BORRADOR = "lg-borrador";
 function pedirIngreso() {
   guardarBorrador();
-  openLogin("Ingresá o creá tu cuenta gratis para descargar los archivos para imprimir. Tu diseño queda como está.");
+  openLogin(t("lg.login_dl_kept"));
 }
 function guardarBorrador() {
   if (!state.imgs[0]) return;
@@ -897,7 +898,7 @@ async function recuperarBorrador() {
   ui(); uiDorso(); marcarEjemplo();
   await analizar();
   irPaso(b.paso || 3, false);
-  setStatus("Recuperamos tu diseño.", "ok");
+  setStatus(t("lg.recovered"), "ok");
   return true;
 }
 
@@ -931,9 +932,9 @@ function montarEditor() {
   $("inp-instagram").addEventListener("input", (e) => { state.dorsoIg = e.target.value; dorsoCambio(); });
   $("inp-instagram").addEventListener("blur", (e) => { const v = normalizarInstagram(e.target.value); e.target.value = state.dorsoIg = v; });
   $("inp-texto").addEventListener("input", (e) => { state.dorsoTexto = e.target.value; dorsoCambio(); });
-  $("simplif-ok").addEventListener("click", () => { $("simplif").hidden = true; state.previo = null; setStatus("Listo: se imprime con estos colores.", "ok"); irPaso(2); });
+  $("simplif-ok").addEventListener("click", () => { $("simplif").hidden = true; state.previo = null; setStatus(t("lg.simplif_ready"), "ok"); irPaso(2); });
   $("simplif-no").addEventListener("click", cancelarSimplificacion);
-  document.addEventListener("visor-3d", (e) => { if (!e.detail.ok && state.vista === "3d") setStatus("No pudimos abrir la vista 3D. Tu diseño sigue acá: podés seguir en 2D.", "err"); });
+  document.addEventListener("visor-3d", (e) => { if (!e.detail.ok && state.vista === "3d") setStatus(t("lg.err_webgl_2d"), "err"); });
   // teclado: la zona de carga se activa con Enter o Espacio
   const d0 = $("drop0");
   d0.tabIndex = 0;
@@ -1052,7 +1053,7 @@ recuperarBorrador().then((hay) => {
   if (hay || state.imgs[0] || state.imgs[1]) return;
   cargarEjemplo().then(() => {
     state.ejemploInicial = true;
-    if (state.summary) setStatus("Este es el ejemplo: subí tu logo para reemplazarlo.");
+    if (state.summary) setStatus(t("lg.sample_note"));
     if (new URLSearchParams(location.search).has("ejemplo")) irPaso(2, false);
   });
 });

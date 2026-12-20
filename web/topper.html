@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-i18n-title="top.seo_title" data-i18n-desc="top.seo_desc">
 <head>
   <meta charset="utf-8">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
@@ -37,23 +37,23 @@
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="./" aria-label="Herramientas de El Motorcito, inicio" data-testid="link-home">
-      <span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub">Topper para tortas</span>
+    <a class="brand" href="./" aria-label="Herramientas de El Motorcito, inicio" data-i18n-aria="nav.home_tools_aria" data-testid="link-home">
+      <span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub" data-i18n="top.sub">Topper para tortas</span>
     </a>
     <nav class="nav">
-      <a href="./" class="hide-sm">Inicio</a>
-      <a href="./#herramientas" class="hide-sm">Herramientas</a>
-      <a href="calidad/" data-testid="link-calidad" class="solo-admin">Calidad</a>
+      <a href="./" class="hide-sm" data-i18n="gen.nav_home">Inicio</a>
+      <a href="./#herramientas" class="hide-sm" data-i18n="gen.nav_tools">Herramientas</a>
+      <a href="calidad/" data-testid="link-calidad" class="solo-admin" data-i18n="nav.quality">Calidad</a>
       <span id="account" class="account"></span>
     </nav>
   </header>
 
   <main class="layout">
-    <section class="panel" aria-label="Configuración">
-      <div class="status" data-testid="estado" role="status" aria-live="polite">Cargando el motor…</div>
+    <section class="panel" aria-label="Configuración" data-i18n-aria="gen.settings_aria">
+      <div class="status" data-testid="estado" role="status" aria-live="polite" data-i18n="gen.loading_engine">Cargando el motor…</div>
 
       <fieldset class="sec" data-sec="texto">
-        <legend>Texto <span class="hint">hasta 3 líneas</span></legend>
+        <legend><span data-i18n="ban.text_legend">Texto</span> <span class="hint" data-i18n="top.text_hint_3">hasta 3 líneas</span></legend>
         <div class="topper-linea">
           <input type="text" id="linea-1" data-testid="linea-1" maxlength="24" value="Feliz" autocomplete="off" spellcheck="false" aria-label="Línea 1">
           <select id="fuente-1" data-testid="sel-fuente-1" aria-label="Tipografía de la línea 1" disabled></select>
@@ -65,143 +65,143 @@
           <input type="range" id="escala-2" data-testid="sl-escala-2" min="0.5" max="1.5" step="0.05" value="1" aria-label="Tamaño de la línea 2">
         </div>
         <div class="topper-linea">
-          <input type="text" id="linea-3" data-testid="linea-3" maxlength="24" value="" placeholder="Nombre (opcional)" autocomplete="off" spellcheck="false" aria-label="Línea 3">
+          <input type="text" id="linea-3" data-testid="linea-3" maxlength="24" value="" placeholder="Nombre (opcional)" data-i18n-placeholder="top.name_opt_ph" autocomplete="off" spellcheck="false" aria-label="Línea 3">
           <select id="fuente-3" data-testid="sel-fuente-3" aria-label="Tipografía de la línea 3" disabled></select>
           <input type="range" id="escala-3" data-testid="sl-escala-3" min="0.5" max="1.5" step="0.05" value="1.1" aria-label="Tamaño de la línea 3">
         </div>
-        <p class="hint small">Cada línea con su tipografía y su tamaño. Todo sale <strong>unido en una sola pieza</strong>.</p>
+        <p class="hint small" data-i18n-html="top.text_hint_1">Cada línea con su tipografía y su tamaño. Todo sale <strong>unido en una sola pieza</strong>.</p>
         <div class="tp-fuentes" id="fuentes-muestras" data-testid="fuentes-muestras" role="group" aria-label="Tipografía para todas las líneas"></div>
-        <p class="hint small">Tocá una muestra para usarla en todas las líneas; cada línea se puede cambiar aparte.</p>
+        <p class="hint small" data-i18n="top.text_hint_2">Tocá una muestra para usarla en todas las líneas; cada línea se puede cambiar aparte.</p>
       </fieldset>
 
       <fieldset class="sec" data-sec="tipo">
-        <legend>Modelos <span class="hint">empezá de uno y cambiale el texto</span></legend>
+        <legend><span data-i18n="top.models_legend">Modelos</span> <span class="hint" data-i18n="top.models_hint">empezá de uno y cambiale el texto</span></legend>
         <div class="tipos" id="tipos" data-testid="tipos" role="group" aria-label="Tipos de topper"></div>
       </fieldset>
 
       <fieldset class="sec" data-sec="anios">
-        <legend>Años <span class="badge-nuevo">nuevo</span></legend>
-        <label class="check"><input type="checkbox" id="numero-on" data-testid="chk-numero" checked> Agregar el número de años</label>
+        <legend><span data-i18n="top.years_legend">Años</span> <span class="badge-nuevo" data-i18n="top.new_badge">nuevo</span></legend>
+        <label class="check"><input type="checkbox" id="numero-on" data-testid="chk-numero" checked> <span data-i18n="top.add_years">Agregar el número de años</span></label>
         <div id="numero-opts">
           <div class="row2">
-            <label>Cumple
+            <label><span data-i18n="top.age">Cumple</span>
               <input type="text" id="numero" data-testid="inp-numero" inputmode="numeric" maxlength="3" value="1" autocomplete="off" aria-label="Años que cumple">
             </label>
-            <label>Estilo
+            <label><span data-i18n="top.style">Estilo</span>
               <select id="estilo-num" data-testid="sel-estilo-num" disabled></select>
             </label>
           </div>
           <div class="row2">
-            <label>Tipografía
+            <label><span data-i18n="gen.font">Tipografía</span>
               <select id="fuente-num" data-testid="sel-fuente-num" disabled></select>
             </label>
-            <label>Palitos
+            <label><span data-i18n="top.sticks">Palitos</span>
               <select id="palitos-num" data-testid="sel-palitos-num">
-                <option value="1">Uno</option>
-                <option value="2">Dos</option>
+                <option value="1" data-i18n="top.one">Uno</option>
+                <option value="2" data-i18n="top.two">Dos</option>
               </select>
             </label>
           </div>
-          <label class="slider"><span>Alto</span>
+          <label class="slider"><span data-i18n="gen.height">Alto</span>
             <input type="range" id="alto-num" data-testid="sl-alto-num" min="30" max="120" step="5" value="60">
             <output id="o-alto-num">60 mm</output></label>
-          <p class="hint small">Sale aparte, en una pieza, con los mismos colores y grosor que el topper.</p>
+          <p class="hint small" data-i18n="top.years_hint">Sale aparte, en una pieza, con los mismos colores y grosor que el topper.</p>
         </div>
       </fieldset>
 
       <fieldset class="sec" data-sec="forma">
-        <legend>Forma <span class="hint">cambia la pieza que se imprime</span></legend>
+        <legend><span data-i18n="gen.shape">Forma</span> <span class="hint" data-i18n="top.shape_hint">cambia la pieza que se imprime</span></legend>
         <div class="row2">
-          <label>Colores
+          <label><span data-i18n="gen.colors">Colores</span>
             <select id="estilo" data-testid="sel-estilo" disabled></select>
           </label>
-          <label>Marco
+          <label><span data-i18n="top.frame">Marco</span>
             <select id="marco" data-testid="sel-marco" disabled></select>
           </label>
         </div>
         <div class="row2">
-          <label>Palitos
+          <label><span data-i18n="top.sticks">Palitos</span>
             <select id="palitos" data-testid="sel-palitos">
-              <option value="2">Dos</option>
-              <option value="1">Uno</option>
+              <option value="2" data-i18n="top.two">Dos</option>
+              <option value="1" data-i18n="top.one">Uno</option>
             </select>
           </label>
-          <label>Adorno
+          <label><span data-i18n="top.ornament">Adorno</span>
             <select id="adorno" data-testid="sel-adorno" disabled></select>
           </label>
         </div>
-        <label class="slider"><span>Ancho</span>
+        <label class="slider"><span data-i18n="gen.width">Ancho</span>
           <input type="range" id="ancho" data-testid="sl-ancho" min="60" max="220" step="5" value="140">
           <output id="o-ancho">140 mm</output></label>
-        <label class="slider" title="Borde que une las letras"><span>Contorno</span>
+        <label class="slider" title="Borde que une las letras" data-i18n-title="top.outline_t"><span data-i18n="llav.outline">Contorno</span>
           <input type="range" id="contorno" data-testid="sl-contorno" min="0" max="6" step="0.1" value="0.4">
           <output id="o-contorno">0,4 mm</output></label>
-        <label class="slider"><span>Grosor</span>
+        <label class="slider"><span data-i18n="gen.thickness">Grosor</span>
           <input type="range" id="grosor" data-testid="sl-grosor" min="2" max="5" step="0.1" value="3">
           <output id="o-grosor">3,0 mm</output></label>
         <p class="hint small" id="colores-hint" hidden></p>
-        <label class="slider" id="letras-row" hidden><span id="letras-lbl">Letras</span>
+        <label class="slider" id="letras-row" hidden><span id="letras-lbl" data-i18n="gen.letters">Letras</span>
           <input type="range" id="letras" data-testid="sl-letras" min="0.6" max="3" step="0.1" value="1.2">
           <output id="o-letras">1,2 mm</output></label>
-        <label class="slider"><span>Palitos</span>
+        <label class="slider"><span data-i18n="top.sticks">Palitos</span>
           <input type="range" id="largo" data-testid="sl-largo" min="40" max="140" step="5" value="90">
           <output id="o-largo">90 mm</output></label>
       </fieldset>
 
       <fieldset class="sec" data-sec="vista" data-closed-mobile data-testid="presentacion-torta">
-        <legend>Sobre la torta <span class="hint">solo la vista: no cambia el archivo</span></legend>
-        <label>Torta
+        <legend><span data-i18n="top.on_cake_legend">Sobre la torta</span> <span class="hint" data-i18n="top.on_cake_hint">solo la vista: no cambia el archivo</span></legend>
+        <label><span data-i18n="top.cake">Torta</span>
           <select id="torta-tipo" data-testid="sel-torta-tipo"></select>
         </label>
         <div class="row2">
-          <label class="check"><input type="checkbox" id="torta" data-testid="chk-torta" checked> Ver en la torta</label>
+          <label class="check"><input type="checkbox" id="torta" data-testid="chk-torta" checked> <span data-i18n="top.see_on_cake">Ver en la torta</span></label>
           <button type="button" id="fiesta" data-testid="btn-fiesta" aria-pressed="false"
-            title="Modo cumpleaños: velitas, confeti y la torta girando">🎉 Cumpleaños</button>
+            title="Modo cumpleaños: velitas, confeti y la torta girando" data-i18n="top.bday_mode" data-i18n-title="top.bday_mode_t">🎉 Cumpleaños</button>
         </div>
         <div class="row2">
-          <label>Color
+          <label><span data-i18n="gen.color">Color</span>
             <select id="color" data-testid="sel-color">
-              <option value="#c9b6ec">Lila</option>
-              <option value="#f4f1ea">Blanco</option>
-              <option value="#d9a441">Dorado</option>
-              <option value="#f2a7c3">Rosa</option>
-              <option value="#7fc4e8">Celeste</option>
-              <option value="#2c2c2c">Negro</option>
+              <option value="#c9b6ec" data-i18n="color.lilac">Lila</option>
+              <option value="#f4f1ea" data-i18n="color.white">Blanco</option>
+              <option value="#d9a441" data-i18n="color.gold">Dorado</option>
+              <option value="#f2a7c3" data-i18n="color.pink">Rosa</option>
+              <option value="#7fc4e8" data-i18n="color.sky">Celeste</option>
+              <option value="#2c2c2c" data-i18n="color.black">Negro</option>
             </select>
           </label>
-          <label>Letras
+          <label><span data-i18n="gen.letters">Letras</span>
             <select id="color-letras" data-testid="sel-color-letras">
-              <option value="#f4f1ea">Blanco</option>
-              <option value="#d9a441">Dorado</option>
-              <option value="#2c2c2c">Negro</option>
-              <option value="#c0392b">Rojo</option>
-              <option value="#c9b6ec">Lila</option>
+              <option value="#f4f1ea" data-i18n="color.white">Blanco</option>
+              <option value="#d9a441" data-i18n="color.gold">Dorado</option>
+              <option value="#2c2c2c" data-i18n="color.black">Negro</option>
+              <option value="#c0392b" data-i18n="color.red">Rojo</option>
+              <option value="#c9b6ec" data-i18n="color.lilac">Lila</option>
             </select>
           </label>
         </div>
-        <div class="seg seg4" id="scenes" role="radiogroup" aria-label="Escenario" data-testid="escenarios"></div>
+        <div class="seg seg4" id="scenes" role="radiogroup" aria-label="Escenario" data-i18n-aria="gen.scene" data-testid="escenarios"></div>
       </fieldset>
 
       <div class="actions">
-        <button type="button" id="build" class="primary" data-testid="btn-generar" disabled>Generar</button>
+        <button type="button" id="build" class="primary" data-testid="btn-generar" disabled data-i18n="gen.btn_generate">Generar</button>
         <div class="row3 even">
-          <button type="button" id="dl3mf" data-testid="btn-3mf" disabled>3MF</button>
-          <button type="button" id="dlstl" data-testid="btn-stl" disabled>STL</button>
-          <button type="button" id="photo" data-testid="btn-foto" disabled>Foto</button>
+          <button type="button" id="dl3mf" data-testid="btn-3mf" disabled data-i18n="gen.btn_3mf">3MF</button>
+          <button type="button" id="dlstl" data-testid="btn-stl" disabled data-i18n="gen.btn_stl">STL</button>
+          <button type="button" id="photo" data-testid="btn-foto" disabled data-i18n="gen.btn_photo">Foto</button>
         </div>
-        <button type="button" id="pdf" data-testid="btn-pdf" disabled>Guía PDF</button>
+        <button type="button" id="pdf" data-testid="btn-pdf" disabled data-i18n="gen.btn_pdf">Guía PDF</button>
         <div class="row2 even">
-          <button type="button" id="dlletras" data-testid="btn-stl-letras" hidden disabled>STL letras</button>
-          <button type="button" id="dlnum" data-testid="btn-stl-numero" disabled>STL número</button>
-          <button type="button" id="dlnumletras" data-testid="btn-stl-numero-letras" hidden disabled>STL nº letras</button>
+          <button type="button" id="dlletras" data-testid="btn-stl-letras" hidden disabled data-i18n="gen.btn_stl_letters">STL letras</button>
+          <button type="button" id="dlnum" data-testid="btn-stl-numero" disabled data-i18n="top.stl_num">STL número</button>
+          <button type="button" id="dlnumletras" data-testid="btn-stl-numero-letras" hidden disabled data-i18n="top.stl_num_letters">STL nº letras</button>
         </div>
       </div>
     </section>
 
     <div class="column">
-    <section class="stage" aria-label="Vista 3D">
+    <section class="stage" aria-label="Vista 3D" data-i18n-aria="gen.stage_aria">
       <div id="viewer" class="viewer" data-testid="visor"></div>
-      <div class="busy" id="busy" hidden><span class="spinner"></span><span id="busy-text">Calculando…</span></div>
+      <div class="busy" id="busy" hidden><span class="spinner"></span><span id="busy-text" data-i18n="gen.calculating">Calculando…</span></div>
       <article class="report" data-testid="reporte" aria-live="polite">
         <h2 id="sku" data-testid="sku">—</h2>
         <dl id="facts"></dl>
@@ -212,10 +212,10 @@
   </main>
 
   <footer class="foot">
-    <p data-testid="licencia">© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados.
+    <p data-testid="licencia" data-i18n-html="gen.footer_license">© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados.
       Descargas solo para <strong>uso personal</strong>: no se pueden vender ni compartir. <a href="licencia.html">Licencia</a>.</p>
-    <p class="foot-redes"><a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" data-testid="pie-instagram">Seguinos en Instagram · @elmotorcito3d</a></p>
-    <p class="muted">Tipografías libres (OFL / Apache) de sus autores · motor de toppers <span id="engine-v">—</span> · todo corre en tu navegador · <span id="build-id"></span></p>
+    <p class="foot-redes"><a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" data-testid="pie-instagram" data-i18n="gen.footer_ig">Seguinos en Instagram · @elmotorcito3d</a></p>
+    <p class="muted"><span data-i18n="top.footer_engine">motor de toppers</span> <span id="engine-v">—</span> · <span data-i18n="gen.runs_browser">todo corre en tu navegador</span> · <span id="build-id"></span></p>
   </footer>
 
   <script type="module" src="topper.js"></script>

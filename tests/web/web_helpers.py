@@ -5,11 +5,13 @@ import json
 READY_MS = 180_000
 
 
-def open_app(browser, base_url, viewport=(1360, 900), role=None, path="macetas.html", users=None, color_scheme=None):
+def open_app(browser, base_url, viewport=(1360, 900), role=None, path="macetas.html", users=None, color_scheme=None, locale="es-AR"):
     """Abre el generador. role = None (simula la web sin cuentas configuradas, descarga
     libre) o "visitante" / "usuario" / "pro" / "admin" con un login simulado (sólo localhost).
     color_scheme ("light" / "dark") es el tema del dispositivo; sin él, el que traiga el navegador."""
     opciones = {"color_scheme": color_scheme} if color_scheme else {}
+    if locale:
+        opciones["locale"] = locale
     ctx = browser.new_context(viewport={"width": viewport[0], "height": viewport[1]},
                               accept_downloads=True, **opciones)
     if True:
@@ -33,10 +35,10 @@ def wait_build(page, before):
                            timeout=READY_MS)
 
 
-def open_mate(browser, base_url, viewport=(1360, 900), role="sin-cuentas"):
+def open_mate(browser, base_url, viewport=(1360, 900), role="sin-cuentas", locale="es-AR"):
     """Abre mate.html (Mate con hueco) y espera el primer mate."""
     ctx = browser.new_context(viewport={"width": viewport[0], "height": viewport[1]},
-                              accept_downloads=True)
+                              accept_downloads=True, locale=locale)
     ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s;" % json.dumps(
         {"role": role, "email": "%s@eden3d.test" % role}))
     page = ctx.new_page()
@@ -54,10 +56,10 @@ def wait_mate(page, before):
                            timeout=READY_MS)
 
 
-def open_sopa(browser, base_url, viewport=(1360, 900)):
+def open_sopa(browser, base_url, viewport=(1360, 900), locale="es-AR"):
     """Abre sopa.html (Sopa de letras 3D) y espera la primera sopa."""
     ctx = browser.new_context(viewport={"width": viewport[0], "height": viewport[1]},
-                              accept_downloads=True)
+                              accept_downloads=True, locale=locale)
     ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s;" % json.dumps({"role": "sin-cuentas"}))
     page = ctx.new_page()
     page.console_errors = []

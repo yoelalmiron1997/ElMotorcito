@@ -9,6 +9,8 @@
 //   montarCotizador({ dentro: filaDeBotones, pedir: () => call("cotizar", { opts }),
 //                     version: () => state.builds, nombre: "chapita" })
 
+import { t, onLang, fmtNum, locale } from "./i18n.js";
+
 export const MATERIALES = [
   { id: "PLA", nombre: "PLA", densidad: 1.24 },
   { id: "PETG", nombre: "PETG", densidad: 1.27 },
@@ -102,13 +104,18 @@ function guardar(c) {
 
 function dinero(v, moneda) {
   try {
-    return new Intl.NumberFormat(undefined, { style: "currency", currency: moneda,
+    return new Intl.NumberFormat(locale(), { style: "currency", currency: moneda,
       maximumFractionDigits: v >= 100 ? 0 : 2 }).format(v);
   } catch {
-    return (v >= 100 ? Math.round(v) : v.toFixed(2)) + " " + moneda;
+    return fmtNum(v, { maximumFractionDigits: v >= 100 ? 0 : 2 }) + " " + moneda;
   }
 }
-const g1 = (g) => (g >= 100 ? Math.round(g) : g.toFixed(1)).toString().replace(".", ",");
+const g1 = (g) => fmtNum(g, { minimumFractionDigits: g >= 100 ? 0 : 1, maximumFractionDigits: g >= 100 ? 0 : 1 });
+const matNombre = (m) => {
+  const k = "cot.mat_" + m.id;
+  const tr = t(k);
+  return tr !== k ? tr : m.nombre;
+};
 
 // ------------------------------------------------------------------ interfaz
 let estilos = false;
@@ -146,44 +153,46 @@ export function montarCotizador({ dentro, pedir, version, nombre = "pieza" }) {
   boton.type = "button";
   boton.className = "cot-boton";
   boton.dataset.testid = "btn-cotizar";
-  boton.textContent = "Cotizar";
-  boton.title = "Cuántos gramos lleva y cuánto sale, con tu precio del kilo de filamento";
+  boton.textContent = t("cot.btn");
+  boton.title = t("cot.btn_title");
   dentro.appendChild(boton);
 
   const dlg = document.createElement("dialog");
   dlg.className = "modal";
   dlg.dataset.testid = "cotizador";
   const c = leer();
-  const opcionesMat = MATERIALES.map((m) => `<option value="${m.id}">${m.nombre}</option>`).join("");
-  const opcionesMon = [...new Set([c.moneda, ...MONEDAS])].map((m) => `<option>${m}</option>`).join("") +
-    '<option value="__otra">Otra…</option>';
-  dlg.innerHTML = `
-    <div class="modal-box wide cot-box">
-      <button class="modal-x cot-x" type="button" aria-label="Cerrar">×</button>
-      <h2>Cotizar ${nombre}</h2>
-      <div class="cot-grid">
-        <label>Material<select data-c="material" data-testid="cot-material">${opcionesMat}</select></label>
-        <label data-densidad hidden>Densidad (g/cm³)<input data-c="densidad" type="number" min="0.5" max="3" step="0.01"></label>
-        <label>Precio del kilo
-          <span class="cot-precio"><input data-c="precioKg" data-testid="cot-precio" type="number" min="0" step="any" inputmode="decimal" placeholder="ej. 25000">
-          <select data-c="moneda" data-testid="cot-moneda">${opcionesMon}</select></span></label>
-        <label><span>Relleno: <span data-v="relleno"></span> %</span><input data-c="relleno" data-testid="cot-relleno" type="range" min="0" max="100" step="5"></label>
-        <label>Paredes (perímetros)<select data-c="perimetros"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
-        <label>Desperdicio y pruebas (%)<input data-c="desperdicio" type="number" min="0" max="100" step="1"></label>
-        <label>Unidades<input data-c="unidades" data-testid="cot-unidades" type="number" min="1" max="1000" step="1"></label>
-      </div>
-      <div class="cot-res" data-testid="cot-resultado"><div class="cot-cargando">Midiendo las piezas…</div></div>
-      <p class="cot-nota">Estimación del filamento (±15 %): el laminador da el número exacto. No incluye la purga
-      de los cambios de color (AMS), los soportes ni la luz y el tiempo de máquina.</p>
-    </div>`;
+  const buildHTML = () => {
+    const opcionesMat = MATERIALES.map((m) => `<option value="${m.id}">${matNombre(m)}</option>`).join("");
+    const opcionesMon = [...new Set([c.moneda, ...MONEDAS])].map((m) => `<option>${m}</option>`).join("") +
+      `<option value="__otra">${t("cot.other_cur")}</option>`;
+    dlg.innerHTML = `
+      <div class="modal-box wide cot-box">
+        <button class="modal-x cot-x" type="button" aria-label="${t("common.close")}">×</button>
+        <h2>${t("cot.dlg_title", { nombre })}</h2>
+        <div class="cot-grid">
+          <label>${t("cot.material")}<select data-c="material" data-testid="cot-material">${opcionesMat}</select></label>
+          <label data-densidad hidden>${t("cot.density")}<input data-c="densidad" type="number" min="0.5" max="3" step="0.01"></label>
+          <label>${t("cot.price_kg")}
+            <span class="cot-precio"><input data-c="precioKg" data-testid="cot-precio" type="number" min="0" step="any" inputmode="decimal" placeholder="${t("cot.price_ph")}">
+            <select data-c="moneda" data-testid="cot-moneda">${opcionesMon}</select></span></label>
+          <label><span>${t("cot.infill")}: <span data-v="relleno"></span> %</span><input data-c="relleno" data-testid="cot-relleno" type="range" min="0" max="100" step="5"></label>
+          <label>${t("cot.walls")}<select data-c="perimetros"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+          <label>${t("cot.waste")}<input data-c="desperdicio" type="number" min="0" max="100" step="1"></label>
+          <label>${t("cot.units")}<input data-c="unidades" data-testid="cot-unidades" type="number" min="1" max="1000" step="1"></label>
+        </div>
+        <div class="cot-res" data-testid="cot-resultado"><div class="cot-cargando">${t("cot.measuring")}</div></div>
+        <p class="cot-nota">${t("cot.note")}</p>
+      </div>`;
+    for (const el of dlg.querySelectorAll("[data-c]")) el.value = c[el.dataset.c];
+    dlg.querySelector(".cot-x").addEventListener("click", () => dlg.close());
+  };
+  buildHTML();
   document.body.appendChild(dlg);
   const $ = (s) => dlg.querySelector(s);
-  const campos = [...dlg.querySelectorAll("[data-c]")];
-  for (const el of campos) el.value = c[el.dataset.c];
   let datos = null, versionMedida = null, error = null, midiendo = false;
 
   const leerCampos = () => {
-    for (const el of campos) c[el.dataset.c] = el.value;
+    for (const el of dlg.querySelectorAll("[data-c]")) c[el.dataset.c] = el.value;
     return c;
   };
   const pintar = () => {
@@ -191,22 +200,29 @@ export function montarCotizador({ dentro, pedir, version, nombre = "pieza" }) {
     $("[data-densidad]").hidden = c.material !== "OTRO";
     const res = $("[data-testid=cot-resultado]");
     if (error) { res.innerHTML = `<div class="cot-cargando">${error}</div>`; return; }
-    if (!datos) { res.innerHTML = '<div class="cot-cargando">Midiendo las piezas…</div>'; return; }
+    if (!datos) { res.innerHTML = `<div class="cot-cargando">${t("cot.measuring")}</div>`; return; }
     const r = cotizar(datos, c);
     estado.ultimo = { ...r, moneda: c.moneda, material: c.material };
     const colores = Object.keys(r.porColor).length > 1
-      ? `<div class="cot-sub">Color 1: ${g1(r.porColor[1] || 0)} g · color 2: ${g1(r.porColor[2] || 0)} g</div>` : "";
+      ? `<div class="cot-sub">${t("cot.colors_line", { c1: g1(r.porColor[1] || 0), c2: g1(r.porColor[2] || 0) })}</div>` : "";
     const costo = r.costo != null
       ? `<span class="cot-costo" data-testid="cot-costo">${dinero(r.costo, c.moneda)}</span>`
-      : '<span class="cot-sub">Poné el precio del kilo para ver el costo</span>';
-    const porUnidad = r.costo != null && r.unidades > 1 ? `<div class="cot-sub">${dinero(r.costoUnidad, c.moneda)} cada una</div>` : "";
+      : `<span class="cot-sub">${t("cot.enter_price")}</span>`;
+    const porUnidad = r.costo != null && r.unidades > 1 ? `<div class="cot-sub">${t("cot.each", { precio: dinero(r.costoUnidad, c.moneda) })}</div>` : "";
     const filas = r.filas.length > 1 ? `<table class="cot-tabla">${r.filas.map((f) =>
       `<tr><td>${f.nombre}${f.cantidad > 1 ? ` × ${f.cantidad}` : ""}</td><td>${g1(f.gramos)} g</td></tr>`).join("")}</table>` : "";
-    res.innerHTML = `<div class="cot-total"><span><b data-testid="cot-gramos">${g1(r.total)} g</b> de ${
-      (MATERIALES.find((m) => m.id === c.material) || {}).nombre || c.material}</span>${costo}</div>
-      <div class="cot-sub">≈ ${r.metros.toFixed(1).replace(".", ",")} m de filamento de 1,75 mm</div>${colores}${porUnidad}${filas}
+    const mat = MATERIALES.find((m) => m.id === c.material);
+    const matTxt = mat ? matNombre(mat) : c.material;
+    res.innerHTML = `<div class="cot-total"><span><b data-testid="cot-gramos">${t("cot.of_mat", { g: g1(r.total), mat: matTxt })}</b></span>${costo}</div>
+      <div class="cot-sub">${t("cot.meters", { m: fmtNum(r.metros, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}</div>${colores}${porUnidad}${filas}
       ${(datos.notas || []).map((n) => `<p class="cot-nota">${n}</p>`).join("")}`;
   };
+  onLang(() => {
+    boton.textContent = t("cot.btn");
+    boton.title = t("cot.btn_title");
+    buildHTML();
+    pintar();
+  });
   const medir = async () => {
     const v = version();
     if (midiendo || (datos && v === versionMedida)) return;
@@ -217,7 +233,7 @@ export function montarCotizador({ dentro, pedir, version, nombre = "pieza" }) {
       datos = d;
       versionMedida = v;
     } catch (e) {
-      error = (e && e.message) || "No se pudo medir la pieza.";
+      error = (e && e.message) || t("cot.err_measure");
     } finally {
       midiendo = false;
     }
@@ -226,7 +242,7 @@ export function montarCotizador({ dentro, pedir, version, nombre = "pieza" }) {
   };
   dlg.addEventListener("input", (e) => {
     if (e.target.dataset.c === "moneda" && e.target.value === "__otra") {
-      const m = (prompt("Código de la moneda (3 letras, por ejemplo GTQ o DOP):") || "").trim().toUpperCase();
+      const m = (prompt(t("cot.prompt_cur")) || "").trim().toUpperCase();
       if (/^[A-Z]{3}$/.test(m)) {
         if (![...e.target.options].some((o) => o.value === m)) e.target.add(new Option(m, m), 0);
         e.target.value = m;
@@ -238,7 +254,6 @@ export function montarCotizador({ dentro, pedir, version, nombre = "pieza" }) {
     guardar(c);
     pintar();
   });
-  $(".cot-x").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   let reloj = null;
   boton.addEventListener("click", () => {

@@ -11,6 +11,7 @@ import { montarHistorial } from "./historial.js";
 import { Viewer, SCENES } from "./viewer.js";
 import { mountAccount, openLogin } from "./auth-ui.js";
 import { onAuth } from "./auth.js";
+import { t, onLang, fmtNum } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -30,7 +31,7 @@ const pending = new Map();
 // si el motor se cae (p. ej. el celular se quedó sin memoria), lo que estaba esperando falla
 // con un mensaje en vez de quedar esperando para siempre
 worker.onerror = () => {
-  for (const p of pending.values()) p.reject(new Error("El motor se detuvo (puede ser falta de memoria del equipo). Recargá la página y probá de nuevo."));
+  for (const p of pending.values()) p.reject(new Error(t("gen.err_worker_crash")));
   pending.clear();
 };
 worker.onmessage = (ev) => {
@@ -89,7 +90,7 @@ function setStatus(text, kind = "") {
   s.className = "status " + kind;
 }
 
-function setBusy(on, text = "Calculando…") {
+function setBusy(on, text = t("gen.calculating")) {
   state.busy = on;
   $("busy").hidden = !on;
   $("busy-text").textContent = text;
@@ -225,7 +226,7 @@ async function build(refit = false) {
   if (!state.ready) return;
   if (state.busy) { pendingBuild = { refit: refit || (pendingBuild && pendingBuild.refit) }; return; }
   const o = opts();
-  setBusy(true, "Armando la sopa…");
+  setBusy(true, t("sopa.building"));
   try {
     const r = await call("build", { opts: o });
     state.summary = r.summary;
@@ -244,11 +245,11 @@ async function build(refit = false) {
     }
     state.builds++;
     if (r.summary.valid) { state.builtOpts = o; adelanto.adelantar("3mf", o); }
-    setStatus(r.summary.valid ? `Listo · ${r.summary.seconds} s` : (r.summary.errors || ["No se pudo armar la sopa"])[0],
+    setStatus(r.summary.valid ? t("gen.ready_s", { s: r.summary.seconds }) : (r.summary.errors || [t("sopa.fail")])[0],
       r.summary.valid ? "ok" : "err");
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error: " + e.message, "err");
+    setStatus(t("gen.err_prefix", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -272,18 +273,18 @@ function save(name, buffer, mime) {
 async function download(kind) {
   if (!state.ready || state.busy || !state.summary?.valid) return;
   if (!state.auth?.perms.download) {
-    openLogin("Ingresá o creá tu cuenta gratis para descargar los archivos para imprimir.");
+    openLogin(t("gen.login_download"));
     return;
   }
-  setBusy(true, kind === "3mf" ? "Armando el 3MF…" : "Armando el STL…");
+  setBusy(true, kind === "3mf" ? t("tro.building_3mf") : t("tro.building_stl"));
   try {
     const r = await exportar("sopa", kind, { opts: state.builtOpts || opts() }, (k, p) => adelanto.pedir(k, p, call));
     state.lastDownload = { name: r.name, bytes: r.data.byteLength };
     save(r.name, r.data, kind === "3mf" ? "model/3mf" : "model/stl");
-    setStatus(`Descargado ${r.name}`, "ok");
+    setStatus(t("gen.downloaded", { name: r.name }), "ok");
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error: " + e.message, "err");
+    setStatus(t("gen.err_prefix", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -292,16 +293,16 @@ async function download(kind) {
 // PDF con las consideraciones de impresión (Premium)
 async function consideracionesPdf() {
   if (!state.ready || state.busy || !state.summary?.valid) return;
-  setBusy(true, "Armando el PDF…");
+  setBusy(true, t("tro.building_pdf"));
   try {
     const foto = viewer.photo(1200, 744, "image/jpeg").url;
     const pdf = await pdfConsideracionesArchivo("sopa", state.summary, { foto });
     save(pdf.name, pdf.data, "application/pdf");
     state.lastPdf = { name: pdf.name, bytes: pdf.data.byteLength, pages: pdf.pages };
-    setStatus("PDF descargado", "ok");
+    setStatus(t("gen.pdf_downloaded"), "ok");
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error en el PDF: " + e.message, "err");
+    setStatus(t("gen.err_pdf", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -314,13 +315,13 @@ function takePhoto() {
   a.click();
   a.remove();
   state.lastPhoto = { width: r.width, height: r.height };
-  setStatus("Foto descargada (1080×1350)", "ok");
+  setStatus(t("gen.photo_downloaded"), "ok");
 }
 
 // ------------------------------------------------------------------ armado de la UI
 function sceneButtons() {
   $("scenes").innerHTML = Object.entries(SCENES).map(([k, S]) => `
-    <button type="button" role="radio" data-k="${k}" data-testid="escena-${k}" aria-pressed="${k === state.scene}">${S.label}</button>`).join("");
+    <button type="button" role="radio" data-k="${k}" data-testid="escena-${k}" aria-pressed="${k === state.scene}">${esc(t("scene." + k) !== "scene." + k ? t("scene." + k) : S.label)}</button>`).join("");
 }
 
 function sections() {
@@ -356,13 +357,18 @@ async function main() {
     $("build-id").textContent = "web " + boot.version;
     state.ready = true;
     state.bootSeconds = boot.seconds;
-    setStatus(`Motor listo en ${boot.seconds.toFixed(1)} s`, "ok");
+    setStatus(t("gen.engine_ready_s", { s: boot.seconds.toFixed(1) }), "ok");
     await build(true);
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("No se pudo cargar el motor: " + e.message, "err");
+    setStatus(t("gen.err_load_engine", { msg: e.message }), "err");
   }
 }
+
+onLang(() => {
+  sceneButtons();
+  if (state.summary) showReport(state.summary);
+});
 
 let tPal = null;
 $("palabras").addEventListener("input", () => {
@@ -414,7 +420,7 @@ window.__cotizador = montarCotizador({
   dentro: document.getElementById("dl3mf").closest(".actions"),
   pedir: () => call("cotizar", { opts: state.builtOpts || opts() }),
   version: () => state.builds,
-  nombre: "la sopa de letras",
+  nombre: t("sopa.cot_name"),
 });
 
 // historial: deshacer / rehacer (Ctrl+Z), vista inicial y "Default"

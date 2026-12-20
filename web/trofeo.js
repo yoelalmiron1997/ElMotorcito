@@ -13,10 +13,11 @@ import { exportar, pdfConsideracionesArchivo } from "./servidor.js";
 import { Viewer, SCENES } from "./viewer.js";
 import { mountAccount, openLogin } from "./auth-ui.js";
 import { onAuth } from "./auth.js";
+import { t, onLang, fmtNum } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const num = (v, d = 1) => (+v).toFixed(d).replace(".", ",");
+const num = (v, d = 1) => fmtNum(+v, { minimumFractionDigits: d, maximumFractionDigits: d });
 
 // estado visible para los tests e2e (window.__trofeo)
 const state = { ready: false, busy: false, info: null, summary: null, parts: [], builds: 0, errors: [],
@@ -32,7 +33,7 @@ const pending = new Map();
 // si el motor se cae (p. ej. el celular se quedó sin memoria), lo que estaba esperando falla
 // con un mensaje en vez de quedar esperando para siempre
 worker.onerror = () => {
-  for (const p of pending.values()) p.reject(new Error("El motor se detuvo (puede ser falta de memoria del equipo). Recargá la página y probá de nuevo."));
+  for (const p of pending.values()) p.reject(new Error(t("gen.err_worker_crash")));
   pending.clear();
 };
 worker.onmessage = (ev) => {
@@ -127,7 +128,7 @@ function setStatus(text, kind = "") {
 }
 
 const DESCARGAS = ["dl3mf", "dlfigura", "dlbase", "dldetalle", "dltexto", "photo", "pdf"];
-function setBusy(on, text = "Calculando…") {
+function setBusy(on, text = t("gen.calculating")) {
   state.busy = on;
   $("busy").hidden = !on;
   $("busy-text").textContent = text;
@@ -175,7 +176,7 @@ async function build() {
   if (!state.ready) return;
   if (state.busy) { pendingBuild = true; return; }
   const o = opts();
-  setBusy(true, "Armando el trofeo…");
+  setBusy(true, t("tro.building"));
   try {
     const r = await call("build", { opts: o });
     state.summary = r.summary;
@@ -194,11 +195,11 @@ async function build() {
       adelanto.adelantar("3mf", o);
     }
     state.builds++;
-    setStatus(r.summary.valid ? `Listo · ${r.summary.seconds} s` : (r.summary.errors || ["No se pudo armar el trofeo"])[0],
+    setStatus(r.summary.valid ? t("gen.ready_s", { s: r.summary.seconds }) : (r.summary.errors || [t("tro.fail")])[0],
       r.summary.valid ? "ok" : "err");
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error: " + e.message, "err");
+    setStatus(t("gen.err_prefix", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -217,18 +218,18 @@ function save(name, buffer, mime) {
 async function download(kind, pieza) {
   if (!state.ready || state.busy || !state.summary?.valid) return;
   if (!state.auth?.perms.download) {
-    openLogin("Ingresá o creá tu cuenta gratis para descargar los archivos para imprimir.");
+    openLogin(t("gen.login_download"));
     return;
   }
-  setBusy(true, kind === "3mf" ? "Armando el 3MF…" : "Armando el STL…");
+  setBusy(true, kind === "3mf" ? t("tro.building_3mf") : t("tro.building_stl"));
   try {
     const r = await exportar("trofeo", kind, { opts: state.builtOpts || opts(), pieza }, (k, p) => adelanto.pedir(k, p, call));
     state.lastDownload = { name: r.name, bytes: r.data.byteLength };
     save(r.name, r.data, kind === "3mf" ? "model/3mf" : "model/stl");
-    setStatus(`Descargado ${r.name}`, "ok");
+    setStatus(t("gen.downloaded", { name: r.name }), "ok");
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error: " + e.message, "err");
+    setStatus(t("gen.err_prefix", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -236,16 +237,16 @@ async function download(kind, pieza) {
 
 async function consideracionesPdf() {
   if (!state.ready || state.busy || !state.summary?.valid) return;
-  setBusy(true, "Armando el PDF…");
+  setBusy(true, t("tro.building_pdf"));
   try {
     const foto = viewer.photo(1200, 744, "image/jpeg").url;
     const pdf = await pdfConsideracionesArchivo("trofeo", state.summary, { foto });
     save(pdf.name, pdf.data, "application/pdf");
     state.lastPdf = { name: pdf.name, bytes: pdf.data.byteLength, pages: pdf.pages };
-    setStatus("PDF descargado", "ok");
+    setStatus(t("gen.pdf_downloaded"), "ok");
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error en el PDF: " + e.message, "err");
+    setStatus(t("gen.err_pdf", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -258,12 +259,12 @@ function takePhoto() {
   a.click();
   a.remove();
   state.lastPhoto = { width: r.width, height: r.height };
-  setStatus("Foto descargada (1080×1350)", "ok");
+  setStatus(t("gen.photo_downloaded"), "ok");
 }
 
 function sceneButtons() {
   $("scenes").innerHTML = Object.entries(SCENES).map(([k, S]) => `
-    <button type="button" role="radio" data-k="${k}" data-testid="escena-${k}" aria-pressed="${k === state.scene}">${S.label}</button>`).join("");
+    <button type="button" role="radio" data-k="${k}" data-testid="escena-${k}" aria-pressed="${k === state.scene}">${esc(t("scene." + k) !== "scene." + k ? t("scene." + k) : S.label)}</button>`).join("");
 }
 
 function figuraButtons() {
@@ -325,13 +326,18 @@ async function main() {
     $("build-id").textContent = "web " + boot.version;
     state.ready = true;
     state.bootSeconds = boot.seconds;
-    setStatus(`Motor listo en ${boot.seconds.toFixed(1)} s`, "ok");
+    setStatus(t("gen.engine_ready_s", { s: boot.seconds.toFixed(1) }), "ok");
     await build();
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("No se pudo cargar el motor: " + e.message, "err");
+    setStatus(t("gen.err_load_engine", { msg: e.message }), "err");
   }
 }
+
+onLang(() => {
+  sceneButtons();
+  if (state.summary) showReport(state.summary);
+});
 
 let tTexto = null;
 for (const id of ["caracter", "texto_figura", "linea1", "linea2"]) {
@@ -379,7 +385,7 @@ window.__cotizador = montarCotizador({
   dentro: document.getElementById("dl3mf").closest(".actions"),
   pedir: () => call("cotizar", { opts: state.builtOpts || opts() }),
   version: () => state.builds,
-  nombre: "el trofeo",
+  nombre: t("tro.cot_name"),
 });
 
 // historial: deshacer / rehacer (Ctrl+Z), vista inicial y "Default"
