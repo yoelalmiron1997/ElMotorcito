@@ -6,6 +6,7 @@
 //   admin:     todo lo anterior + panel de administración (usuarios y cobertura)
 // Las reglas que importan (quién cambia roles) viven en la base (RLS), no acá.
 import { SUPABASE } from "./config.js";
+import { t, setLang } from "./i18n.js";
 
 export const ROLES = {
   // premium: render (foto) y PDF con consideraciones de impresión (plan Premium = Pro)
@@ -14,6 +15,10 @@ export const ROLES = {
   pro: { label: "Pro", download: true, brand: true, premium: true, admin: false },
   admin: { label: "Administrador", download: true, brand: true, premium: true, admin: true },
 };
+
+export function roleLabel(rol) {
+  return ROLES[rol] ? t("role." + rol) : rol;
+}
 
 const SITIO = new URL("./", import.meta.url).href;   // raíz de la web (para los links de los emails)
 const listeners = new Set();
@@ -41,7 +46,7 @@ function loadScript(src) {
     const s = document.createElement("script");
     s.src = src;
     s.onload = res;
-    s.onerror = () => rej(new Error("no se pudo cargar " + src));
+    s.onerror = () => rej(new Error(t("auth.err_load_script", { src })));
     document.head.appendChild(s);
   });
 }
@@ -52,6 +57,27 @@ async function loadRole() {
   auth.role = !error && data && ROLES[data.rol] ? data.rol : "usuario";
 }
 
+function syncIdiomaDeCuenta() {
+  const m = auth.user && auth.user.user_metadata;
+  if (m && (m.idioma === "es" || m.idioma === "en")) {
+    setLang(m.idioma, { save: true });
+  }
+}
+
+export async function guardarIdioma(lang) {
+  lang = lang === "en" ? "en" : "es";
+  if (!auth.user) return;
+  if (auth.mock) {
+    auth.user = { ...auth.user, user_metadata: { ...(auth.user.user_metadata || {}), idioma: lang } };
+    return;
+  }
+  if (!auth.client) return;
+  try {
+    const { data, error } = await auth.client.auth.updateUser({ data: { idioma: lang } });
+    if (!error && data && data.user) auth.user = data.user;
+  } catch (e) { /* silencioso */ }
+}
+
 // Para los tests e2e (sólo en localhost): window.__EDEN_AUTH_MOCK = {email, role}.
 function mockFromWindow() {
   const local = ["localhost", "127.0.0.1"].includes(location.hostname);
@@ -60,9 +86,10 @@ function mockFromWindow() {
   auth.mock = true;
   if (m.role === "sin-cuentas") { auth.configured = false; return true; }   // como antes del login
   auth.configured = true;
-  auth.user = m.role && m.role !== "visitante" ? { id: "mock", email: m.email || "test@eden3d.local" } : null;
+  auth.user = m.role && m.role !== "visitante" ? { id: "mock", email: m.email || "test@eden3d.local", user_metadata: m.user_metadata || {} } : null;
   auth.role = auth.user ? m.role : "visitante";
   auth.mockUsers = m.users || [{ id: "mock", email: auth.user ? auth.user.email : "", rol: auth.role, creado: new Date().toISOString() }];
+  syncIdiomaDeCuenta();
   return true;
 }
 
@@ -90,6 +117,7 @@ export async function initAuth() {
       const { data } = await auth.client.auth.getSession();
       auth.user = data.session ? data.session.user : null;
       await loadRole();
+      syncIdiomaDeCuenta();
       // ojo: la librería espera a este aviso con la sesión tomada. Si acá adentro se consulta la
       // base (el rol, o lo que hacen los que escuchan emit(): el feedback, los makes…), esa
       // consulta espera la sesión y la sesión espera al aviso: queda todo trabado ("Cargando…"
@@ -98,6 +126,7 @@ export async function initAuth() {
         auth.user = session ? session.user : null;
         setTimeout(async () => {
           try { await loadRole(); } catch (e) { console.error(e); }
+          syncIdiomaDeCuenta();
           emit();
         }, 0);
       });
@@ -113,21 +142,21 @@ export async function initAuth() {
 const fail = (error) => { if (error) throw new Error(traducir(error.message)); };
 
 function traducir(m) {
-  const t = {
-    "Invalid login credentials": "Email o contraseña incorrectos.",
-    "Email not confirmed": "Confirmá tu email: te mandamos un link.",
-    "User already registered": "Ese email ya tiene cuenta. Ingresá.",
-    "captcha protection: request disallowed (invalid-input-response)": "La verificación anti-robots venció. Probá de nuevo.",
+  const mapa = {
+    "Invalid login credentials": t("auth.err_bad_creds"),
+    "Email not confirmed": t("auth.err_unconfirmed"),
+    "User already registered": t("auth.err_already_reg"),
+    "captcha protection: request disallowed (invalid-input-response)": t("auth.err_captcha_exp"),
   };
-  if (/captcha/i.test(m) && !t[m]) return "Falta la verificación anti-robots. Probá de nuevo.";
+  if (/captcha/i.test(m) && !mapa[m]) return t("auth.err_captcha");
   if (/sending confirmation (email|mail)|email address not authorized|sending.*email/i.test(m))
-    return "No pudimos mandarte el mail de confirmación. Probá de nuevo en un rato o entrá con Google.";
-  if (/signups? not allowed/i.test(m)) return "Por ahora no se pueden crear cuentas nuevas.";
-  if (/provider is not enabled|unsupported provider/i.test(m)) return "Ese ingreso todavía no está activado. Usá tu email.";
-  if (/invalid format|validate email/i.test(m)) return "Revisá el email: no parece válido.";
-  if (/rate limit/i.test(m)) return "Demasiados intentos seguidos. Esperá unos minutos y probá de nuevo.";
-  if (/at least 6 characters/i.test(m)) return "La contraseña tiene que tener al menos 6 caracteres.";
-  return t[m] || m;
+    return t("auth.err_confirm_send");
+  if (/signups? not allowed/i.test(m)) return t("auth.err_signup_disabled");
+  if (/provider is not enabled|unsupported provider/i.test(m)) return t("auth.err_provider_disabled");
+  if (/invalid format|validate email/i.test(m)) return t("auth.err_invalid_email");
+  if (/rate limit/i.test(m)) return t("auth.err_rate_limit");
+  if (/at least 6 characters/i.test(m)) return t("auth.err_password");
+  return mapa[m] || m;
 }
 
 // captcha: token de Cloudflare Turnstile (lo pide Supabase si el captcha está activado)
@@ -136,9 +165,10 @@ const conCaptcha = (o, captcha) => (captcha ? { ...o, captchaToken: captcha } : 
 export async function signIn(email, password, captcha) {
   if (auth.mock) {
     const m = window.__EDEN_AUTH_MOCK;
-    if (m.password && password !== m.password) throw new Error("Email o contraseña incorrectos.");
-    auth.user = { id: "mock", email };
+    if (m.password && password !== m.password) throw new Error(t("auth.err_bad_creds"));
+    auth.user = { id: "mock", email, user_metadata: m.user_metadata || {} };
     auth.role = m.loginRole || (m.role !== "visitante" ? m.role : "usuario");
+    syncIdiomaDeCuenta();
     emit();
     return;
   }
@@ -150,13 +180,13 @@ export async function signIn(email, password, captcha) {
 export function datosRegistro(datos = {}) {
   const nombre = String(datos.nombre || "").trim().replace(/\s+/g, " ").slice(0, CAMPOS_PERFIL.nombre);
   const apellido = String(datos.apellido || "").trim().replace(/\s+/g, " ").slice(0, CAMPOS_PERFIL.apellido);
-  if (!nombre || !apellido) throw new Error("Escribí tu nombre y tu apellido.");
+  if (!nombre || !apellido) throw new Error(t("auth.err_names_req"));
   const d = { nombre, apellido, impresora: String(datos.impresora || "").trim().replace(/\s+/g, " ").slice(0, CAMPOS_PERFIL.impresora) };
   const n = String(datos.nacimiento || "");
   if (n) {
     const f = new Date(n + "T12:00:00");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(n) || isNaN(f) || f > new Date() || f.getFullYear() < 1900)
-      throw new Error("Revisá la fecha de tu cumpleaños.");
+      throw new Error(t("auth.err_birth_bad"));
     d.nacimiento = n;
   }
   return d;
@@ -174,7 +204,7 @@ export async function signUp(email, password, captcha, datos) {
   fail(r.error);
   // Supabase no dice "ya existe" (para no revelar cuentas): devuelve un usuario sin identidades
   if (r.data.user && Array.isArray(r.data.user.identities) && r.data.user.identities.length === 0)
-    throw new Error("Ese email ya tiene cuenta. Ingresá (o usá \"Olvidé la contraseña\").");
+    throw new Error(t("auth.err_existing_email"));
   return { confirm: !r.data.session };
 }
 
@@ -194,7 +224,7 @@ export async function proveedores() {
 }
 
 export async function ingresarCon(provider) {
-  if (provider !== "google") throw new Error("Ingreso desconocido.");
+  if (provider !== "google") throw new Error(t("auth.err_unknown_provider"));
   if (auth.mock) {
     auth.user = { id: "mock", email: "persona@gmail.com", app_metadata: { provider },
       user_metadata: { full_name: "Persona de Prueba", given_name: "Persona", family_name: "de Prueba" } };
@@ -243,13 +273,13 @@ export function proveedorDeLaCuenta() {
 }
 
 export async function guardarPerfil(datos) {
-  if (!auth.user) throw new Error("Ingresá con tu cuenta para guardar tu perfil.");
+  if (!auth.user) throw new Error(t("auth.err_login_profile"));
   const d = { nacimiento: /^\d{4}-\d{2}-\d{2}$/.test(datos.nacimiento || "") ? datos.nacimiento : "", foto: datos.foto || "" };
   for (const [k, n] of Object.entries(CAMPOS_PERFIL)) d[k] = String(datos[k] || "").trim().replace(/\s+/g, " ").slice(0, n);
   d.instagram = d.instagram.replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, "");
-  if (d.instagram && !/^[A-Za-z0-9._]{1,30}$/.test(d.instagram)) throw new Error("El usuario de Instagram sólo lleva letras, números, punto y guion bajo.");
+  if (d.instagram && !/^[A-Za-z0-9._]{1,30}$/.test(d.instagram)) throw new Error(t("auth.err_ig_format"));
   const prediseñada = /^av:[a-z]+$/.test(d.foto);
-  if (d.foto && !prediseñada && (!d.foto.startsWith("data:image/") || d.foto.length > 40000)) throw new Error("La foto es demasiado grande.");
+  if (d.foto && !prediseñada && (!d.foto.startsWith("data:image/") || d.foto.length > 40000)) throw new Error(t("auth.err_photo_big"));
   if (auth.mock) {
     auth.user = { ...auth.user, user_metadata: { ...(auth.user.user_metadata || {}), ...d } };
     emit();
@@ -283,7 +313,7 @@ export async function listUsers() {
 }
 
 export async function setRole(id, rol) {
-  if (!ROLES[rol] || rol === "visitante") throw new Error("rol inválido");
+  if (!ROLES[rol] || rol === "visitante") throw new Error(t("auth.err_invalid_role"));
   if (auth.mock) { const u = auth.mockUsers.find((x) => x.id === id); if (u) u.rol = rol; return; }
   const { error } = await auth.client.from("perfiles").update({ rol }).eq("id", id);
   fail(error);

@@ -1,37 +1,45 @@
 // © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados.
 // Tablero de calidad: lee data.json (generado en CI por tools/spec_matrix.py).
+import { t, onLang } from "../i18n.js";
+
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const STATUS = {
-  ok: ["✓", "OK"], falla: ["✕", "Falla"], "sin-tests": ["!", "Sin tests"], pendiente: ["◷", "Pendiente"],
-  obsoleta: ["–", "Obsoleta"], passed: ["✓", "Pasó"], failed: ["✕", "Falló"], error: ["✕", "Error"], skipped: ["↷", "Salteado"],
+  ok: ["✓", "qa.st_ok"], falla: ["✕", "qa.st_falla"], "sin-tests": ["!", "qa.st_sin_tests"], pendiente: ["◷", "qa.st_pendiente"],
+  obsoleta: ["–", "qa.st_obsoleta"], passed: ["✓", "qa.st_passed"], failed: ["✕", "qa.st_failed"], error: ["✕", "qa.st_error"], skipped: ["↷", "qa.st_skipped"],
 };
-const badge = (s) => `<span class="badge ${s}">${STATUS[s]?.[0] ?? ""} ${STATUS[s]?.[1] ?? s}</span>`;
+const badge = (s) => `<span class="badge ${s}">${STATUS[s]?.[0] ?? ""} ${esc(STATUS[s] ? t(STATUS[s][1]) : s)}</span>`;
 const short = (nodeid) => nodeid.replace(/^tests\//, "").replace(/\[chromium\]$/, "");
 
 let DATA = null;
 
 function kpis(d) {
-  const t = d.totales;
+  const tv = d.totales;
   const items = [
-    [`${t.cobertura_specs_pct}%`, "Specs activas cubiertas", "k-cobertura"],
-    [`${t.cubiertas}/${t.activas}`, "Specs en verde", "k-specs"],
-    [`${t.passed}/${t.tests}`, "Tests pasados", "k-tests"],
-    [t.failed, "Tests fallados", "k-fallas"],
-    [t.pendientes, "Specs pendientes", "k-pendientes"],
-    [`${Math.round(t.segundos)} s`, "Duración de la suite", "k-duracion"],
+    [`${tv.cobertura_specs_pct}%`, t("qa.kpi_cov"), "k-cobertura"],
+    [`${tv.cubiertas}/${tv.activas}`, t("qa.kpi_specs"), "k-specs"],
+    [`${tv.passed}/${tv.tests}`, t("qa.kpi_tests"), "k-tests"],
+    [tv.failed, t("qa.kpi_fail"), "k-fallas"],
+    [tv.pendientes, t("qa.kpi_pend"), "k-pendientes"],
+    [`${Math.round(tv.segundos)} s`, t("qa.kpi_dur"), "k-duracion"],
   ];
-  $("kpis").innerHTML = items.map(([v, l, id]) => `<div class="kpi"><div class="v" data-testid="${id}">${esc(v)}</div><div class="l">${l}</div></div>`).join("");
+  $("kpis").innerHTML = items.map(([v, l, id]) => `<div class="kpi"><div class="v" data-testid="${id}">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("");
 }
 
 function header(d) {
   const r = d.run;
-  const link = r.run_url ? ` · <a href="${esc(r.run_url)}">ver ejecución</a>` : "";
-  $("run").innerHTML = `Versión <code>${esc(r.commit || "local")}</code> (${esc(r.rama || "")}) · ${esc(r.fecha)}${r.mensaje ? " · " + esc(r.mensaje) : ""}${link}`;
+  const link = r.run_url ? ` · <a href="${esc(r.run_url)}">${esc(t("qa.view_run"))}</a>` : "";
+  $("run").innerHTML = t("qa.version_line", {
+    commit: esc(r.commit || "local"),
+    branch: esc(r.rama || ""),
+    date: esc(r.fecha),
+    msg: r.mensaje ? " · " + esc(r.mensaje) : "",
+    link,
+  });
   const g = $("gate");
   g.className = "gate " + (r.gate ? "ok" : "bad");
-  g.textContent = r.gate ? "✓ Gate de calidad OK" : "✕ Gate de calidad en falla";
-  const s = d.suites.map((x) => x.missing ? `${x.suite}: sin datos` : `${x.suite}: ${x.seconds} s`).join(" · ");
+  g.textContent = r.gate ? t("qa.gate_ok") : t("qa.gate_bad");
+  const s = d.suites.map((x) => x.missing ? t("qa.no_data", { suite: x.suite }) : `${x.suite}: ${x.seconds} s`).join(" · ");
   $("suites").textContent = s;
   if (d.problemas.length) {
     $("problemas").hidden = false;
@@ -47,14 +55,14 @@ function matrix() {
   $("rows").innerHTML = rows.map((s) => {
     const tests = s.tests.map((n) => byId[n]).filter(Boolean);
     const det = `<tr class="det" hidden data-for="${s.id}"><td colspan="6">
-      <p><b>Criterio de aceptación:</b> ${esc(s.criterio)}</p>
+      <p><b>${esc(t("qa.criteria"))}</b> ${esc(s.criterio)}</p>
       <p class="muted">${esc(s.descripcion)} · <code>${esc(s.archivo)}</code></p>
-      ${tests.length ? `<ul>${tests.map((t) => `<li>${badge(t.outcome)} <code>${esc(short(t.nodeid))}</code> · ${t.duration.toFixed(2)} s${t.message ? `<pre class="msg">${esc(t.message)}</pre>` : ""}</li>`).join("")}</ul>` : "<p><i>Sin tests todavía.</i></p>"}
+      ${tests.length ? `<ul>${tests.map((tm) => `<li>${badge(tm.outcome)} <code>${esc(short(tm.nodeid))}</code> · ${tm.duration.toFixed(2)} s${tm.message ? `<pre class="msg">${esc(tm.message)}</pre>` : ""}</li>`).join("")}</ul>` : `<p><i>${esc(t("qa.no_tests_yet"))}</i></p>`}
     </td></tr>`;
     return `<tr class="spec" data-id="${s.id}" data-testid="spec-${s.id}" tabindex="0" aria-expanded="false">
       <td class="id">${s.id}</td><td>${esc(s.titulo)}</td><td>${esc(s.nivel)}</td><td>${esc(s.prioridad)}</td>
       <td>${badge(s.status)}</td><td class="num">${s.passed}/${s.tests.length}</td></tr>${det}`;
-  }).join("") || `<tr><td colspan="6" class="muted">Ninguna spec con esos filtros.</td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="muted">${esc(t("qa.no_specs_match"))}</td></tr>`;
 }
 
 function testsTable() {
@@ -68,7 +76,7 @@ function testsTable() {
 // ---------- historial: una sola serie (cobertura %), con tooltip por punto
 function history(h) {
   const host = $("hist");
-  if (!h.length) { host.innerHTML = '<p class="muted">Todavía no hay historial.</p>'; return; }
+  if (!h.length) { host.innerHTML = `<p class="muted">${esc(t("qa.no_history"))}</p>`; return; }
   const W = host.clientWidth || 800, H = 190, L = 40, R = 12, T = 10, B = 26;
   const x = (i) => h.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (h.length - 1);
   const y = (v) => T + (1 - v / 100) * (H - T - B);
@@ -81,7 +89,7 @@ function history(h) {
   const dots = h.map((r, i) => `<circle class="dot ${r.gate ? "" : "bad"}" r="4.5" cx="${x(i)}" cy="${y(r.cobertura_specs_pct)}"/>`).join("");
   const hw = h.length > 1 ? (W - L - R) / (h.length - 1) : W;
   const hits = h.map((r, i) => `<rect class="hit" data-i="${i}" x="${x(i) - hw / 2}" y="${T}" width="${hw}" height="${H - T - B}"/>`).join("");
-  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cobertura de specs por versión">
+  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("qa.hist_aria"))}">
     <g class="grid">${grid}</g><g class="axis">${ylab}${xlab}</g>
     <line class="cross" id="cross" y1="${T}" y2="${H - B}" x1="-10" x2="-10"/>
     <path class="line" d="${path}"/>${dots}${hits}</svg>`;
@@ -92,7 +100,7 @@ function history(h) {
       const cx = x(+el.dataset.i);
       host.querySelector("#cross").setAttribute("x1", cx);
       host.querySelector("#cross").setAttribute("x2", cx);
-      tip.innerHTML = `<b>${esc(r.fecha)} · ${esc(r.commit || "")}</b>Cobertura: ${r.cobertura_specs_pct}%<br>Tests: ${r.passed}/${r.tests} pasados${r.failed ? ` · ${r.failed} fallados` : ""}<br>Gate: ${r.gate ? "✓ OK" : "✕ falla"}${r.mensaje ? `<br><span class="muted">${esc(r.mensaje)}</span>` : ""}`;
+      tip.innerHTML = `<b>${esc(r.fecha)} · ${esc(r.commit || "")}</b>${esc(t("qa.tip_cov", { pct: r.cobertura_specs_pct }))}<br>${esc(t("qa.tip_tests", { passed: r.passed, tests: r.tests }))}${r.failed ? esc(t("qa.tip_failed", { n: r.failed })) : ""}<br>${esc(t("qa.tip_gate", { st: r.gate ? "✓ OK" : t("qa.gate_fail_short") }))}${r.mensaje ? `<br><span class="muted">${esc(r.mensaje)}</span>` : ""}`;
       tip.hidden = false;
       tip.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px";
       tip.style.top = ev.clientY + 14 + "px";
@@ -105,7 +113,7 @@ async function main() {
   try {
     DATA = await (await fetch("data.json", { cache: "no-cache" })).json();
   } catch (e) {
-    $("run").textContent = "Todavía no hay resultados publicados (data.json).";
+    $("run").textContent = t("qa.no_json");
     return;
   }
   window.__calidad = DATA;
@@ -134,6 +142,10 @@ async function main() {
     if (tr) tr.click();
   });
   addEventListener("resize", () => history(DATA.historial || []));
+  onLang(() => {
+    if (!DATA) { $("run").textContent = t("qa.no_json"); return; }
+    header(DATA); kpis(DATA); matrix(); testsTable(); history(DATA.historial || []);
+  });
   if (location.hash === "#matriz") $("matriz").scrollIntoView();
 }
 main();

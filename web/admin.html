@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-i18n-title="admin.seo_title" data-i18n-desc="admin.seo_desc">
 <head>
   <meta charset="utf-8">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
@@ -18,35 +18,35 @@
 </head>
 <body class="admin">
   <header class="top">
-    <a class="brand" href="./" aria-label="Herramientas de El Motorcito">
-      <span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub">Administración</span><span class="role role-admin">Admin</span>
+    <a class="brand" href="./" aria-label="Herramientas de El Motorcito" data-i18n-aria="nav.home_tools_aria">
+      <span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub" data-i18n="admin.sub">Administración</span><span class="role role-admin" data-i18n="admin.badge">Admin</span>
     </a>
     <nav class="nav">
-      <a href="macetas.html">Generador</a>
-      <a href="calidad/" data-testid="link-calidad">Calidad</a>
+      <a href="macetas.html" data-i18n="nav.generator">Generador</a>
+      <a href="calidad/" data-testid="link-calidad" data-i18n="nav.quality">Calidad</a>
       <span id="account" class="account"></span>
     </nav>
   </header>
 
   <main class="admin-main">
     <section id="denied" class="card" data-testid="admin-denegado" hidden>
-      <h1>Sólo administradores</h1>
-      <p id="denied-msg" class="muted">Ingresá con una cuenta de administrador.</p>
+      <h1 data-i18n="admin.only_admins">Sólo administradores</h1>
+      <p id="denied-msg" class="muted" data-i18n="admin.denied_default">Ingresá con una cuenta de administrador.</p>
     </section>
 
     <div id="panel" hidden>
       <div class="tabs big" role="tablist">
-        <button type="button" role="tab" aria-selected="true" data-tab="usuarios" data-testid="tab-usuarios">Usuarios</button>
-        <button type="button" role="tab" aria-selected="false" data-tab="cobertura" data-testid="tab-cobertura">Cobertura</button>
+        <button type="button" role="tab" aria-selected="true" data-tab="usuarios" data-testid="tab-usuarios" data-i18n="admin.tab_users">Usuarios</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="cobertura" data-testid="tab-cobertura" data-i18n="admin.tab_cov">Cobertura</button>
       </div>
 
       <section class="card" data-pane="usuarios" data-testid="admin-usuarios">
-        <h2>Usuarios y paquetes</h2>
-        <p class="muted small"><b>Usuario</b>: descarga con la marca Eden3D. <b>Pro</b> (paquete extra): cambia el texto
+        <h2 data-i18n="admin.users_h2">Usuarios y paquetes</h2>
+        <p class="muted small" data-i18n-html="admin.users_desc"><b>Usuario</b>: descarga con la marca Eden3D. <b>Pro</b> (paquete extra): cambia el texto
           de la marca de agua. <b>Admin</b>: todo, más este panel.</p>
         <div class="table-wrap">
           <table class="grid-table">
-            <thead><tr><th>Email</th><th>Rol</th><th>Alta</th></tr></thead>
+            <thead><tr><th data-i18n="admin.th_email">Email</th><th data-i18n="admin.th_role">Rol</th><th data-i18n="admin.th_joined">Alta</th></tr></thead>
             <tbody id="users"></tbody>
           </table>
         </div>
@@ -54,23 +54,23 @@
       </section>
 
       <section class="card" data-pane="cobertura" data-testid="admin-cobertura" hidden>
-        <h2>Cobertura de la marca en cada maceta</h2>
-        <p class="muted small">Arma cada diseño con el texto elegido y revisa que las piezas queden cerradas
+        <h2 data-i18n="admin.cov_h2">Cobertura de la marca en cada maceta</h2>
+        <p class="muted small" data-i18n="admin.cov_desc">Arma cada diseño con el texto elegido y revisa que las piezas queden cerradas
           (sin agujeros en la malla) y dónde entra la marca. Corre en tu navegador.</p>
         <div class="cov-form">
-          <label>Texto de la marca <input type="text" id="cov-text" maxlength="20" value="El Motorcito" data-testid="cov-texto"></label>
-          <fieldset class="cov-sizes"><legend>Tamaños</legend><div id="cov-sizes"></div></fieldset>
-          <label>Diseños <select id="cov-designs" data-testid="cov-disenos"><option value="">Todos</option></select></label>
+          <label><span data-i18n="admin.cov_text_lbl">Texto de la marca</span> <input type="text" id="cov-text" maxlength="20" value="El Motorcito" data-testid="cov-texto"></label>
+          <fieldset class="cov-sizes"><legend data-i18n="admin.cov_sizes">Tamaños</legend><div id="cov-sizes"></div></fieldset>
+          <label><span data-i18n="admin.cov_designs">Diseños</span> <select id="cov-designs" data-testid="cov-disenos"><option value="" data-i18n="common.all">Todos</option></select></label>
           <div class="cov-actions">
-            <button type="button" class="primary" id="cov-run" data-testid="cov-correr" disabled>Probar</button>
-            <button type="button" id="cov-stop" disabled>Parar</button>
-            <button type="button" id="cov-csv" data-testid="cov-csv" disabled>Bajar CSV</button>
+            <button type="button" class="primary" id="cov-run" data-testid="cov-correr" disabled data-i18n="admin.cov_run">Probar</button>
+            <button type="button" id="cov-stop" disabled data-i18n="admin.cov_stop">Parar</button>
+            <button type="button" id="cov-csv" data-testid="cov-csv" disabled data-i18n="admin.cov_csv">Bajar CSV</button>
           </div>
         </div>
-        <div class="cov-progress"><progress id="cov-bar" max="1" value="0"></progress><span id="cov-status" data-testid="cov-estado">Cargando el motor…</span></div>
+        <div class="cov-progress"><progress id="cov-bar" max="1" value="0"></progress><span id="cov-status" data-testid="cov-estado" data-i18n="admin.cov_loading">Cargando el motor…</span></div>
         <div class="table-wrap">
           <table class="grid-table" data-testid="cov-tabla">
-            <thead><tr><th>Diseño</th><th>Tamaño</th><th>Resultado</th><th>Malla</th><th>Marca maceta</th><th>Marca plato</th><th>Avisos</th><th>s</th></tr></thead>
+            <thead><tr><th data-i18n="admin.cov_th_design">Diseño</th><th data-i18n="admin.cov_th_size">Tamaño</th><th data-i18n="admin.cov_th_result">Resultado</th><th data-i18n="admin.cov_th_mesh">Malla</th><th data-i18n="admin.cov_th_pot_brand">Marca maceta</th><th data-i18n="admin.cov_th_dish_brand">Marca plato</th><th data-i18n="admin.cov_th_warnings">Avisos</th><th>s</th></tr></thead>
             <tbody id="cov-rows"></tbody>
           </table>
         </div>

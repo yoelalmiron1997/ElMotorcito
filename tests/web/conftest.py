@@ -51,6 +51,11 @@ def base_url(site_dir):
 
 
 @pytest.fixture(scope="session")
+def browser_context_args(browser_context_args):
+    return {**browser_context_args, "locale": "es-AR"}
+
+
+@pytest.fixture(scope="session")
 def browser_type_launch_args(browser_type_launch_args):
     # WebGL por software en servidores sin GPU (CI)
     return {**browser_type_launch_args,
@@ -101,6 +106,17 @@ _SESSION_CONTEXTS = set()
 def _cerrar_paginas(request):
     """Si un test falla antes de cerrar su página, se cierra igual: una página con el
     visor andando en WebGL por software frena a todos los tests que siguen."""
+    if "browser" in request.fixturenames:
+        browser = request.getfixturevalue("browser")
+        if not getattr(browser, "_eden_locale_patched", False):
+            orig = browser.new_context
+
+            def _new_context(*args, **kwargs):
+                kwargs.setdefault("locale", "es-AR")
+                return orig(*args, **kwargs)
+
+            browser.new_context = _new_context
+            browser._eden_locale_patched = True
     yield
     if "browser" not in request.fixturenames:
         return

@@ -15,10 +15,11 @@ import { Viewer, SCENES } from "./viewer.js";
 import { Llavero } from "./llavero.js";
 import { mountAccount, openLogin } from "./auth-ui.js";
 import { onAuth } from "./auth.js";
+import { t, onLang, fmtNum } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const num = (v, d = 1) => (+v).toFixed(d).replace(".", ",");
+const num = (v, d = 1) => fmtNum(+v, { minimumFractionDigits: d, maximumFractionDigits: d });
 
 // estado visible para los tests e2e (window.__chapita)
 const state = { ready: false, busy: false, info: null, summary: null, parts: [], builds: 0, errors: [],
@@ -34,7 +35,7 @@ const pending = new Map();
 // si el motor se cae (p. ej. el celular se quedó sin memoria), lo que estaba esperando falla
 // con un mensaje en vez de quedar esperando para siempre
 worker.onerror = () => {
-  for (const p of pending.values()) p.reject(new Error("El motor se detuvo (puede ser falta de memoria del equipo). Recargá la página y probá de nuevo."));
+  for (const p of pending.values()) p.reject(new Error(t("gen.err_worker_crash")));
   pending.clear();
 };
 worker.onmessage = (ev) => {
@@ -96,7 +97,7 @@ btnLlavero.type = "button";
 btnLlavero.className = "llavero-btn";
 btnLlavero.dataset.testid = "btn-llavero";
 function pintarLlavero() {
-  btnLlavero.textContent = llavero.puesto ? "Sacar la argolla" : "Poner la argolla";
+  btnLlavero.textContent = llavero.puesto ? t("chapita.ring_remove") : t("chapita.ring_put");
   btnLlavero.setAttribute("aria-pressed", String(llavero.puesto));
 }
 btnLlavero.addEventListener("click", () => { llavero.poner(!llavero.puesto); pintarLlavero(); });
@@ -137,13 +138,13 @@ function colores(s) {
 function showReport(s) {
   $("sku").textContent = s.sku || "—";
   const facts = s.valid ? [
-    ["Medidas", `${Math.round(s.medidas_mm[0])} × ${Math.round(s.medidas_mm[1])} × ${num(s.medidas_mm[2])} mm`, "f-medidas"],
-    ["Letra", `${num(s.letra_mm)} mm de alto`, "f-letra"],
-    ["Letras", s.texto === "grabado" ? `grabadas ${num(s.relieve_mm)} mm`
-      : (s.capa_color_mm ? `al ras de la placa (de color ${num(s.relieve_mm)} mm)` : `en relieve ${num(s.relieve_mm)} mm`), "f-texto"],
-    ["Agujero", `Ø ${num(s.agujero_mm)} mm para la argollita`, "f-agujero", "minor"],
+    [t("gen.measures"), `${Math.round(s.medidas_mm[0])} × ${Math.round(s.medidas_mm[1])} × ${num(s.medidas_mm[2])} mm`, "f-medidas"],
+    [t("chapita.f_letter"), t("chapita.f_letter_val", { mm: num(s.letra_mm) }), "f-letra"],
+    [t("gen.letters"), s.texto === "grabado" ? t("chapita.f_engraved", { mm: num(s.relieve_mm) })
+      : (s.capa_color_mm ? t("chapita.f_flush", { mm: num(s.relieve_mm) }) : t("chapita.f_raised", { mm: num(s.relieve_mm) })), "f-texto"],
+    [t("gen.hole"), t("chapita.f_hole_val", { mm: num(s.agujero_mm) }), "f-agujero", "minor"],
     ...colores(s),
-    ["Cálculo", `${s.seconds} s`, "f-tiempo", "minor"],
+    [t("chapita.f_time"), `${s.seconds} s`, "f-tiempo", "minor"],
   ] : [];
   $("facts").innerHTML = facts.map(([k, v, t, c]) => `<div class="${c || ""}"><dt>${k}</dt><dd data-testid="${t}">${v}</dd></div>`).join("");
   $("warnings").innerHTML = [...(s.errors || []).map((e) => `<li class="err">${esc(e)}</li>`),
@@ -155,7 +156,7 @@ async function build() {
   if (!state.ready) return;
   if (state.busy) { pendingBuild = true; return; }
   const o = opts();
-  setBusy(true, "Armando la chapita…");
+  setBusy(true, t("chapita.building"));
   try {
     const r = await call("build", { opts: o });
     state.summary = r.summary;
@@ -173,11 +174,11 @@ async function build() {
       adelanto.adelantar("3mf", o);
     }
     state.builds++;
-    setStatus(r.summary.valid ? `Listo · ${r.summary.seconds} s` : (r.summary.errors || ["No se pudo armar la chapita"])[0],
+    setStatus(r.summary.valid ? t("gen.ready_s", { s: r.summary.seconds }) : (r.summary.errors || [t("chapita.fail")])[0],
       r.summary.valid ? "ok" : "err");
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error: " + e.message, "err");
+    setStatus(t("gen.err_prefix", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -196,7 +197,7 @@ function save(name, buffer, mime) {
 async function download(kind, pieza) {
   if (!state.ready || state.busy || !state.summary?.valid) return;
   if (!state.auth?.perms.download) {
-    openLogin("Ingresá o creá tu cuenta gratis para descargar los archivos para imprimir.");
+    openLogin(t("gen.login_download"));
     return;
   }
   setBusy(true, kind === "3mf" ? "Armando el 3MF…" : "Armando el STL…");
@@ -204,10 +205,10 @@ async function download(kind, pieza) {
     const r = await exportar("chapita", kind, { opts: state.builtOpts || opts(), pieza }, (k, p) => adelanto.pedir(k, p, call));
     state.lastDownload = { name: r.name, bytes: r.data.byteLength };
     save(r.name, r.data, kind === "3mf" ? "model/3mf" : "model/stl");
-    setStatus(`Descargado ${r.name}`, "ok");
+    setStatus(t("gen.downloaded", { name: r.name }), "ok");
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error: " + e.message, "err");
+    setStatus(t("gen.err_prefix", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -222,10 +223,10 @@ async function consideracionesPdf() {
     const pdf = await pdfConsideracionesArchivo("chapita", state.summary, { foto });
     save(pdf.name, pdf.data, "application/pdf");
     state.lastPdf = { name: pdf.name, bytes: pdf.data.byteLength, pages: pdf.pages };
-    setStatus("PDF descargado", "ok");
+    setStatus(t("gen.pdf_downloaded"), "ok");
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error en el PDF: " + e.message, "err");
+    setStatus(t("gen.err_pdf", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -238,17 +239,20 @@ function takePhoto() {
   a.click();
   a.remove();
   state.lastPhoto = { width: r.width, height: r.height };
-  setStatus("Foto descargada (1080×1350)", "ok");
+  setStatus(t("gen.photo_downloaded"), "ok");
 }
 
 function sceneButtons() {
   $("scenes").innerHTML = Object.entries(SCENES).map(([k, S]) => `
-    <button type="button" role="radio" data-k="${k}" data-testid="escena-${k}" aria-pressed="${k === state.scene}">${S.label}</button>`).join("");
+    <button type="button" role="radio" data-k="${k}" data-testid="escena-${k}" aria-pressed="${k === state.scene}">${esc(t("scene." + k) !== "scene." + k ? t("scene." + k) : S.label)}</button>`).join("");
 }
 
 function formaButtons() {
-  $("formas").innerHTML = (state.info?.formas || []).map((f) => `
-    <button type="button" role="radio" class="tipo" data-forma="${f.id}" data-testid="forma-${f.id}" aria-pressed="${f.id === state.forma}">${miniatura("chapita", f.id, f.nombre)}</button>`).join("");
+  $("formas").innerHTML = (state.info?.formas || []).map((f) => {
+    const k = "chapita.forma." + f.id;
+    const lbl = t(k) !== k ? t(k) : f.nombre;
+    return `<button type="button" role="radio" class="tipo" data-forma="${f.id}" data-testid="forma-${f.id}" aria-pressed="${f.id === state.forma}">${miniatura("chapita", f.id, lbl)}</button>`;
+  }).join("");
 }
 
 function sections() {
@@ -273,14 +277,13 @@ function ui() {
   if (dobleOpt) dobleOpt.disabled = grabado;
   if (grabado && $("colores").value === "doble") $("colores").value = "ams";
   $("borde-row").hidden = grabado;
-  $("relieve-lbl").textContent = grabado ? "Profundidad" : "Relieve";
+  $("relieve-lbl").textContent = grabado ? t("gen.depth") : t("gen.relief");
   $("patitas-row").hidden = !(state.info?.con_patitas || []).includes(state.forma);
   const c = $("colores").value, h = $("colores-hint");
   h.hidden = c === "uno";
   h.textContent = c === "doble"
-    ? "Letras, patitas y borde en relieve arriba de la placa: en cualquier impresora, pausá en esa capa y cambiá el filamento."
-    : (grabado ? "Las letras grabadas se rellenan de otro color al ras: para AMS / multicolor."
-      : "Todo plano: la placa y las letras terminan a la misma altura y las últimas capas llevan los dos colores. En Bambu Studio las letras son otra parte del mismo objeto y ya vienen en el filamento 2: le cambiás el color (o la pintás) ahí. Cada capa de color es un cambio de filamento: con 0,6 mm son 3 y se purga menos.");
+    ? t("chapita.hint_doble")
+    : (grabado ? t("chapita.hint_grabado") : t("chapita.hint_ams_full"));
 }
 
 function sliderText(k) {
@@ -310,13 +313,21 @@ async function main() {
     $("build-id").textContent = "web " + boot.version;
     state.ready = true;
     state.bootSeconds = boot.seconds;
-    setStatus(`Motor listo en ${boot.seconds.toFixed(1)} s`, "ok");
+    setStatus(t("gen.engine_ready_s", { s: boot.seconds.toFixed(1) }), "ok");
     await build();
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("No se pudo cargar el motor: " + e.message, "err");
+    setStatus(t("gen.err_load_engine", { msg: e.message }), "err");
   }
 }
+
+onLang(() => {
+  sceneButtons();
+  formaButtons();
+  ui();
+  btnLlavero.textContent = llavero.puesto ? t("chapita.ring_remove") : t("chapita.ring_put");
+  if (state.summary) showReport(state.summary);
+});
 
 let tTexto = null;
 for (const id of ["nombre", "linea2"]) $(id).addEventListener("input", () => { clearTimeout(tTexto); tTexto = setTimeout(build, 600); });
@@ -372,7 +383,7 @@ window.__cotizador = montarCotizador({
   dentro: document.getElementById("dl3mf").closest(".actions"),
   pedir: () => call("cotizar", { opts: state.builtOpts || opts() }),
   version: () => state.builds,
-  nombre: "la chapita",
+  nombre: t("chapita.cot_name"),
 });
 
 // historial: deshacer / rehacer (Ctrl+Z), vista inicial y "Default"

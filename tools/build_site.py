@@ -40,7 +40,7 @@ Estos archivos se distribuyen sin modificaciones. No forman parte de la Obra de 
 
 def licencia_html(texto):
     """licencia.html: el texto de LICENSE con el encabezado y la cabecera de las demás páginas."""
-    return """<!doctype html><html lang="es"><head><meta charset="utf-8">
+    return """<!doctype html><html lang="es" data-i18n-title="lic.seo_title" data-i18n-desc="lic.seo_desc"><head><meta charset="utf-8">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#041527">
 <script>var t;try{t=localStorage.getItem("tb-tema")}catch(e){}t=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;for(var m=document.querySelectorAll('meta[name=theme-color]'),i=0;i<m.length;i++)m[i].content=t==="dark"?"#041527":"#F7F9FB"</script>
@@ -52,9 +52,11 @@ def licencia_html(texto):
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="style.css"></head><body><header class="top"><a class="brand" href="./">
-<span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub">Licencia</span></a></header>
+<span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub" data-i18n="lic.sub">Licencia</span></a>
+<nav class="nav"><span id="account" class="account"></span></nav></header>
 <main style="max-width:860px;width:100%%;min-width:0;box-sizing:border-box;margin:0 auto;padding:20px 16px"><pre data-testid="licencia-texto"
-style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 var(--font-mono)">%s</pre></main></body></html>""" % html.escape(texto)
+style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 var(--font-mono)">%s</pre></main>
+<script type="module">import { mountAccount } from "./auth-ui.js"; mountAccount(document.getElementById("account"));</script></body></html>""" % html.escape(texto)
 
 
 def build(out, node_modules):
