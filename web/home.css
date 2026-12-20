@@ -55,7 +55,7 @@ html:has(body.tb) { scroll-padding-top: 72px; background: var(--color-canvas); }
 .tb-btn:active { transform: translateY(1px); }
 
 /* ------------------------------------------------------------------ cuenta en topbar */
-.tb .acc-btn { min-height: 38px; padding: 0 14px; border-radius: var(--radius-md); border: 1px solid var(--color-primary);
+.tb .acc-btn { min-height: 44px; padding: 0 14px; border-radius: var(--radius-md); border: 1px solid var(--color-primary);
   background: transparent; color: var(--tb-txt); font: 600 13px/1 var(--font-ui); cursor: pointer; }
 .tb .acc-btn:hover { background: var(--color-primary-hover); border-color: var(--color-primary-hover); color: var(--color-on-primary); }
 .tb .acc-btn:not(.ghost):active { background: var(--color-primary-pressed); border-color: var(--color-primary-pressed); color: var(--color-on-primary); }
@@ -128,7 +128,7 @@ html:has(body.tb) { scroll-padding-top: 72px; background: var(--color-canvas); }
 
 /* ------------------------------------------------------------------ redes en pie */
 .tb-pie .tb-iso { width: 32px; height: 32px; flex: none; }
-.tb-red { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--tb-line);
+.tb-red { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--tb-line);
   border-radius: var(--radius-md); color: var(--tb-txt); text-decoration: none; font-size: 13px; }
 .tb-red:hover { border-color: var(--color-primary-text); }
 .tb-red .tb-ico { width: 18px; height: 18px; color: var(--color-primary-text); }

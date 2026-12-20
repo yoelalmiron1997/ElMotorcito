@@ -93,8 +93,8 @@ specs:
       og:locale es_AR, og:title y og:description iguales al título y la descripción, y og:image con la dirección
       absoluta del isotipo de 512 px. El script del tema es idéntico en las 14, va antes de pintar y deja siempre
       data-theme en light o dark. El logo es un elemento marca-iso con el isotipo claro (y el oscuro con el tema
-      oscuro), no una imagen de TecnoBear. La portada no tiene el lema "Despertá tu tecnología" y el anillo dice
-      EL MOTORCITO. En el navegador, sin tema guardado se ve el del dispositivo, el guardado manda y el botón de
+      oscuro), no una imagen de TecnoBear. La portada no tiene el lema "Despertá tu tecnología" y presenta
+      "Catálogo de Generadores" dentro del App Shell de El Motorcito. En el navegador, sin tema guardado se ve el del dispositivo, el guardado manda y el botón de
       tema actualiza el theme-color; en 390 px las otras 13 no tienen scroll horizontal (administración,
       que ya desborda, lo arregla el PR 3 con IDV-007).
     prioridad: alta
@@ -117,9 +117,9 @@ specs:
       tiene scroll horizontal y "El Motorcito" entra en un renglón del encabezado. Esquinas: web/tokens.css define
       --radius-sm, -md, -lg y -full con los rounded de DESIGN.md (4, 8, 12 y 9999 px) y todo border-radius de los
       CSS y del JS de web/ sale de ahí (o es 0 o 50%); no hay clip-path ni radios de 2 px. Los botones y campos
-      tienen 8 px, las tarjetas, los paneles, los diálogos y la placa del hero 12 px, las etiquetas 4 px y los
-      filtros de la portada son píldoras. El anillo de foco se ve entero, en los dos temas, en "Explorar
-      herramientas", "Quiero Premium" y el botón principal de una herramienta (se mide sobre lo pintado), y ningún
+      tienen 8 px, las tarjetas, los paneles y los diálogos 12 px, las etiquetas 4 px y los
+      filtros de la portada son píldoras. El anillo de foco se ve entero, en los dos temas, en el botón principal
+      de las tarjetas ("Nuevo diseño"), "Quiero Premium" y el botón principal de una herramienta (se mide sobre lo pintado), y ningún
       texto queda recortado por una esquina.
     prioridad: alta
     nivel: web
