@@ -52,11 +52,6 @@
     <section class="panel" aria-label="Configuración">
       <div class="status" data-testid="estado" role="status" aria-live="polite">Cargando el motor…</div>
 
-      <fieldset class="sec" data-sec="tipo">
-        <legend>Tipo <span class="hint">elegí uno y cambiale el texto</span></legend>
-        <div class="tipos" id="tipos" data-testid="tipos" role="group" aria-label="Tipos de topper"></div>
-      </fieldset>
-
       <fieldset class="sec" data-sec="texto">
         <legend>Texto <span class="hint">hasta 3 líneas</span></legend>
         <div class="topper-linea">
@@ -75,6 +70,13 @@
           <input type="range" id="escala-3" data-testid="sl-escala-3" min="0.5" max="1.5" step="0.05" value="1.1" aria-label="Tamaño de la línea 3">
         </div>
         <p class="hint small">Cada línea con su tipografía y su tamaño. Todo sale <strong>unido en una sola pieza</strong>.</p>
+        <div class="tp-fuentes" id="fuentes-muestras" data-testid="fuentes-muestras" role="group" aria-label="Tipografía para todas las líneas"></div>
+        <p class="hint small">Tocá una muestra para usarla en todas las líneas; cada línea se puede cambiar aparte.</p>
+      </fieldset>
+
+      <fieldset class="sec" data-sec="tipo">
+        <legend>Modelos <span class="hint">empezá de uno y cambiale el texto</span></legend>
+        <div class="tipos" id="tipos" data-testid="tipos" role="group" aria-label="Tipos de topper"></div>
       </fieldset>
 
       <fieldset class="sec" data-sec="anios">
@@ -108,7 +110,7 @@
       </fieldset>
 
       <fieldset class="sec" data-sec="forma">
-        <legend>Forma</legend>
+        <legend>Forma <span class="hint">cambia la pieza que se imprime</span></legend>
         <div class="row2">
           <label>Colores
             <select id="estilo" data-testid="sel-estilo" disabled></select>
@@ -146,8 +148,8 @@
           <output id="o-largo">90 mm</output></label>
       </fieldset>
 
-      <fieldset class="sec" data-sec="vista" data-closed-mobile>
-        <legend>Vista</legend>
+      <fieldset class="sec" data-sec="vista" data-closed-mobile data-testid="presentacion-torta">
+        <legend>Sobre la torta <span class="hint">solo la vista: no cambia el archivo</span></legend>
         <label>Torta
           <select id="torta-tipo" data-testid="sel-torta-tipo"></select>
         </label>

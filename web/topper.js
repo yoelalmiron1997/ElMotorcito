@@ -2,6 +2,7 @@
 // "Topper para tortas": tu texto con la tipografía que quieras, todo unido en una pieza,
 // y el número de años aparte; los dos clavados en la torta que elijas.
 import * as THREE from "three";
+import { montarMarcaRecibida, colorParecido } from "./marca-reuso.js";
 import { botonesPremium } from "./premium.js";
 import { exportar, pdfConsideracionesArchivo } from "./servidor.js";
 import { pantallaCarga } from "./cargando.js";
@@ -315,6 +316,7 @@ function mostrar(animar = true) {
 // qué = "todo" (topper y número), "numero" (sólo el número)
 let pendingBuild = null;
 async function build(que = "todo") {
+  if (document.querySelector(".tp-fuente")) marcarMuestra();
   if (!state.ready) return;
   if (state.busy) { pendingBuild = pendingBuild === "todo" || que === "todo" ? "todo" : que; return; }
   const o = opts();
@@ -448,6 +450,20 @@ function letrasUi() {
   $("numero-opts").hidden = !numeroOn();
 }
 
+// ---- tipografías con muestra: una toca las tres líneas (cada línea sigue con su selector)
+function marcarMuestra() {
+  const usadas = new Set([1, 2, 3].map((n) => $("fuente-" + n).value));
+  for (const b of document.querySelectorAll(".tp-fuente")) b.setAttribute("aria-pressed", String(usadas.size === 1 && usadas.has(b.dataset.f)));
+}
+document.getElementById("fuentes-muestras").addEventListener("click", (e) => {
+  const b = e.target.closest(".tp-fuente");
+  if (!b) return;
+  for (const n of [1, 2, 3]) $("fuente-" + n).value = b.dataset.f;
+  $("fuente-1").dispatchEvent(new Event("change", { bubbles: true }));
+  marcarMuestra();
+});
+for (const n of [1, 2, 3]) document.getElementById("fuente-" + n).addEventListener("change", () => marcarMuestra());
+
 // ------------------------------------------------------------------ arranque
 async function main() {
   sections();
@@ -464,6 +480,10 @@ async function main() {
       $("fuente-" + n).value = def[n];
       $("fuente-" + n).disabled = false;
     }
+    $("fuentes-muestras").innerHTML = I.fuentes.map((f) => `<button type="button" class="tp-fuente" data-f="${f.id}"
+      data-testid="fuente-muestra-${f.id}" aria-pressed="false" title="${esc(f.nombre)}"><img src="assets/toppers/fuentes/${f.id}.svg"
+      alt="" loading="lazy" decoding="async"><span>${esc(f.nombre.replace(/ \(.*\)$/, ""))}</span></button>`).join("");
+    marcarMuestra();
     $("fuente-num").innerHTML = fuentes;
     $("fuente-num").value = I.defecto_numero.fuente;
     $("estilo-num").innerHTML = I.estilos_numero.map((e) => `<option value="${e.id}">${esc(e.nombre)}</option>`).join("");
@@ -558,3 +578,8 @@ window.__historial = montarHistorial({
   ocupado: () => state.busy,
   viewer,
 });
+
+// «Usar mi marca en otro producto»: el texto del llavero con logo en la línea 3
+montarMarcaRecibida("topper", { listo: () => state.ready, aplicar: {
+  texto: (t) => { $("linea-3").value = t; $("linea-3").dispatchEvent(new Event("input", { bubbles: true })); },
+} });
