@@ -314,8 +314,8 @@ export function montarShell({
   const bottom = document.getElementById("shell-bottom");
 
   const clsNav = (activo) => activo
-    ? "flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-semibold bg-primary-soft text-primary-text no-underline focus-ring"
-    : "flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium text-text-muted hover:text-text hover:bg-hover no-underline transition-colors focus-ring";
+    ? "flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] rounded-md text-sm font-semibold bg-primary-soft text-primary-text no-underline focus-ring"
+    : "flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] rounded-md text-sm font-medium text-text-muted hover:text-text hover:bg-hover no-underline transition-colors focus-ring";
 
   if (rail) {
     rail.dataset.testid = "shell-rail";
@@ -365,7 +365,7 @@ export function montarShell({
         class="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-md border border-border bg-input text-text cursor-pointer shrink-0 focus-ring">
         ${ico("menu")}
       </button>
-      <a href="./" class="md:hidden flex items-center gap-2 no-underline text-text mr-auto min-w-0 focus-ring rounded-md" aria-label="El Motorcito, inicio">
+      <a href="./" class="md:hidden flex items-center gap-2 min-h-[44px] no-underline text-text mr-auto min-w-0 focus-ring rounded-md" aria-label="El Motorcito, inicio">
         <span class="tb-iso marca-iso w-7 h-7 shrink-0" aria-hidden="true" data-shell-logo="topbar"></span>
         <span class="tb-marca-txt font-bold text-sm tracking-tight truncate">El Motorcito</span>
       </a>
@@ -375,7 +375,7 @@ export function montarShell({
         <input type="search" id="tb-q" data-testid="buscar" autocomplete="off"
           placeholder="${esc(placeholderBuscar)}" value="${esc(valorBuscar)}"
           aria-describedby="tb-n-txt-largo"
-          class="w-full min-w-0 min-h-[40px] pl-9 pr-3 lg:pr-12 rounded-md border border-border bg-input text-text text-sm placeholder:text-text-muted focus-ring">
+          class="w-full min-w-0 min-h-[44px] pl-9 pr-3 lg:pr-12 rounded-md border border-border bg-input text-text text-sm placeholder:text-text-muted focus-ring">
         <kbd class="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-sm border border-border bg-panel font-mono text-[11px] text-text-muted absolute right-2.5 pointer-events-none" aria-hidden="true">⌘K</kbd>
       </label>
       <div class="hidden md:flex items-center gap-1.5 lg:gap-2 shrink-0 ml-auto">
@@ -392,7 +392,7 @@ export function montarShell({
       </div>
       <div class="flex items-center gap-1.5 lg:gap-2 shrink-0">
         <button type="button" data-testid="btn-feedback" hidden aria-label="Enviar feedback" title="Enviar feedback"
-          class="inline-flex items-center justify-center min-w-[38px] min-h-[38px] px-2 rounded-md border border-border bg-input text-text cursor-pointer hover:border-primary-text hover:text-primary-text focus-ring">
+          class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2 rounded-md border border-border bg-input text-text cursor-pointer hover:border-primary-text hover:text-primary-text focus-ring">
           ${ico("feedback", "w-4 h-4")}
         </button>
         <span id="shell-tema" class="inline-flex items-center"></span>

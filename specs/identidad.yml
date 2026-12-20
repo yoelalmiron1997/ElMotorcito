@@ -119,7 +119,7 @@ specs:
       CSS y del JS de web/ sale de ahí (o es 0 o 50%); no hay clip-path ni radios de 2 px. Los botones y campos
       tienen 8 px, las tarjetas, los paneles y los diálogos 12 px, las etiquetas 4 px y los
       filtros de la portada son píldoras. El anillo de foco se ve entero, en los dos temas, en el botón principal
-      de las tarjetas ("Nuevo diseño"), "Quiero Premium" y el botón principal de una herramienta (se mide sobre lo pintado), y ningún
+      de las tarjetas ("Crear llavero con mi logo"), "Quiero Premium" y el botón principal de una herramienta (se mide sobre lo pintado), y ningún
       texto queda recortado por una esquina.
     prioridad: alta
     nivel: web

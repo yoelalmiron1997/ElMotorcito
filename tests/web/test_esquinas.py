@@ -152,7 +152,7 @@ def sin_recortes(page, donde, raiz="body"):
 
 @pytest.mark.spec("IDV-007")
 def test_portada_foco_entero_radios_y_nada_recortado(browser, base_url):
-    """Portada, sin sesión: el anillo de "Nuevo diseño", "Quiero Premium" y el botón principal del
+    """Portada, sin sesión: el anillo de "Crear llavero con mi logo", "Quiero Premium" y el botón principal del
     ingreso, en los dos temas; los radios de DESIGN.md; y el texto de cada botón, etiqueta, tarjeta y diálogo."""
     ctx, page, errores = abrir(browser, base_url, "index.html", "visitante")
     page.keyboard.press("Tab")                                           # el teclado activa :focus-visible
