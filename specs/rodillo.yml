@@ -1,0 +1,40 @@
+area: Sello de rodillo desde un logotipo
+prefijo: ROD
+specs:
+  - id: ROD-001
+    titulo: El logotipo se convierte en relieve continuo alrededor del rodillo
+    descripcion: >
+      La imagen se procesa localmente, se separa del fondo y se envuelve sobre una camisa
+      cilíndrica. El relieve va en espejo para que la marca impresa se lea.
+    criterio: >
+      El ejemplo y una imagen propia producen un rodillo con agujero pasante de 8,4 mm, relieve
+      entre 0,6 y 2 mm y de una a cuatro repeticiones. La malla es cerrada: cada arista pertenece
+      exactamente a dos triángulos en los dos diámetros disponibles. Una F sobre fondo blanco o
+      transparente se lee en Resultado estampado en cada repetición, sin un rectángulo de fondo.
+    prioridad: alta
+    nivel: motor
+    estado: activa
+  - id: ROD-002
+    titulo: El largo elegido adapta el mango estándar
+    descripcion: >
+      Entre 30 y 120 mm la separación de los brazos sigue el largo elegido.
+      Los dos pivotes y el puño se imprimen unidos a la horquilla.
+    criterio: >
+      En 30, 60 y 120 mm salen dos mallas cerradas. El mango plano mide 155 × 12 mm
+      de largo y espesor, y el ancho es el largo del rodillo más 9,1 mm. El rodillo
+      sale vertical. Fuera de la base los voladizos no superan 45 grados.
+    prioridad: alta
+    nivel: motor
+    estado: activa
+  - id: ROD-003
+    titulo: Editor, catálogo y archivos listos para imprimir
+    descripcion: >
+      La herramienta se abre desde el catálogo, muestra el conjunto en 3D y permite descargar el
+      conjunto, el rodillo o el mango reutilizable.
+    criterio: >
+      La tarjeta abre rodillo.html; el editor recalcula al cambiar largo, diámetro, repeticiones o
+      relieve; el 3MF se titula Sello de rodillo El Motorcito y contiene las piezas con sus nombres;
+      el STL contiene el rodillo y el mango se descarga en un único STL.
+    prioridad: alta
+    nivel: web
+    estado: activa

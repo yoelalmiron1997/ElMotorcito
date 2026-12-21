@@ -82,14 +82,14 @@ specs:
   - id: IDV-006
     titulo: "Cada página se presenta como El Motorcito: título, descripción, og:*, íconos, logo, pie y tema"
     descripcion: >
-      Las 14 páginas (la portada, las 10 herramientas, administración, el tablero de calidad y la licencia)
+      Las 15 páginas (la portada, las 11 herramientas, administración, el tablero de calidad y la licencia)
       dicen El Motorcito donde se las nombra: pestaña, vista previa al compartir, pie y logo. El logo es el
       isotipo claro u oscuro según el tema, y la primera visita toma el tema del dispositivo.
     criterio: >
       En cada página el título es "<Herramienta> · El Motorcito" (la portada, "Herramientas de El Motorcito"), la
       descripción y el copyright no nombran a TecnoBear ni a Eden3D, hay favicon.ico y el favicon SVG de la marca
       (archivos que existen), una precarga de Plus Jakarta Sans, tokens.css antes de style.css y dos theme-color
-      con el canvas claro y el oscuro de DESIGN.md. Las 10 herramientas y la portada traen og:site_name, og:type,
+      con el canvas claro y el oscuro de DESIGN.md. Las 11 herramientas y la portada traen og:site_name, og:type,
       og:locale es_AR, og:title y og:description iguales al título y la descripción, y og:image con la dirección
       absoluta del isotipo de 512 px. El script del tema es idéntico en las 14, va antes de pintar y deja siempre
       data-theme en light o dark. El logo es un elemento marca-iso con el isotipo claro (y el oscuro con el tema
@@ -103,7 +103,7 @@ specs:
   - id: IDV-007
     titulo: Los generadores, admin, calidad y licencia usan los colores, las tipografías y las esquinas de la marca
     descripcion: >
-      Las 10 herramientas, administración, el tablero de calidad y la licencia usan los tokens de la marca y sus
+      Las 11 herramientas, administración, el tablero de calidad y la licencia usan los tokens de la marca y sus
       tipografías, sin los colores ni las fuentes de TecnoBear. Todas las páginas (también la portada) usan las
       esquinas redondeadas de DESIGN.md, no las cortadas en diagonal del sistema anterior (PR 8 del diseño 044).
     criterio: >

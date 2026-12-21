@@ -704,20 +704,20 @@ def test_inicio_catalogo_buscador_y_filtros(browser, base_url):
     page = open_app(browser, base_url, path="", role="visitante")
     page.evaluate("try { localStorage.setItem('tb-popup-macetas', '1') } catch (e) {}")
     page.reload()
-    rutas = {h: page.locator(T % ("ir-" + h)).get_attribute("href") for h in ("macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo")}
+    rutas = {h: page.locator(T % ("ir-" + h)).get_attribute("href") for h in ("macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo", "rodillo")}
     assert rutas == {"macetas": "macetas.html", "mate": "mate.html", "sopa": "sopa.html", "topper": "topper.html",
                      "chapita": "chapita.html", "trofeo": "trofeo.html", "banda": "banda.html",
-                     "llaveros": "llaveros.html", "medallas": "medallas.html", "logo": "logo.html"}
+                     "llaveros": "llaveros.html", "medallas": "medallas.html", "logo": "logo.html", "rodillo": "rodillo.html"}
     # el catálogo es el índice: una tarjeta por herramienta, filtros por necesidad (rediseño, WEB-021)
     visibles = lambda: page.locator(".tb-card:not([hidden])").count()
-    assert visibles() == 10 and page.locator(T % "contador").inner_text() == "10"
+    assert visibles() == 11 and page.locator(T % "contador").inner_text() == "11"
     page.locator(T % "filtro-mascotas").click()
     assert 0 < visibles() < 10 and page.locator(T % "filtro-mascotas").get_attribute("aria-pressed") == "true"
     page.locator(T % "filtro-todos").click()
     page.locator(T % "buscar").fill("zzqx")
     assert visibles() == 0 and page.locator(T % "sin-resultados").is_visible()
     page.locator(T % "limpiar-busqueda").click()
-    assert visibles() == 10 and not page.locator(T % "sin-resultados").is_visible()
+    assert visibles() == 11 and not page.locator(T % "sin-resultados").is_visible()
     # logo original: no gira; en el App Shell está quieto
     anim = lambda t: page.locator(T % t).evaluate("e => getComputedStyle(e).animationName")
     assert page.locator(T % "logo-nav").evaluate("e => e.tagName") == "SPAN"
@@ -762,7 +762,7 @@ def test_inicio_celular_y_tablet(browser, base_url):
                             "try { localStorage.setItem('tb-popup-macetas', '1') } catch (e) {}")
         page = ctx.new_page()
         page.goto(base_url)
-        page.wait_for_function("document.querySelectorAll('.tb-card').length === 10")
+        page.wait_for_function("document.querySelectorAll('.tb-card').length === 11")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), w
         if w < 768:
             drawer = page.locator("#shell-drawer")
@@ -1086,7 +1086,7 @@ def test_feedback_viene_con_la_herramienta_del_generador(browser, base_url, pagi
 
 
 PAGINAS_MARCA = ["index.html", "macetas.html", "mate.html", "sopa.html", "topper.html", "chapita.html", "trofeo.html",
-                 "banda.html", "llaveros.html", "medallas.html", "logo.html", "admin.html", "calidad/", "licencia.html"]
+                 "banda.html", "llaveros.html", "medallas.html", "logo.html", "rodillo.html", "admin.html", "calidad/", "licencia.html"]
 
 
 @pytest.mark.spec("IDV-006", "WEB-014")

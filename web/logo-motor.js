@@ -1433,7 +1433,8 @@ function extrude(polys, z0, z1, mesh) {
 }
 
 // ---------- 7. salida: 3MF (Bambu Studio) y STL ----------
-function threeMF(parts, center) {
+function threeMF(parts, center, title = "Llavero El Motorcito", objectName = "Llavero") {
+  const xml = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const enc = (m, id) => {
     const v = m.v, t = m.t; const out = [`<object id="${id}" type="model"><mesh><vertices>`];
     for (let i = 0; i < v.length; i += 3) out.push(`<vertex x="${v[i].toFixed(3)}" y="${v[i + 1].toFixed(3)}" z="${v[i + 2].toFixed(3)}"/>`);
@@ -1446,9 +1447,10 @@ function threeMF(parts, center) {
   const sub = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" ${NS}><resources>` + parts.map((p, i) => enc(p.mesh, i + 1)).join("") + "</resources><build/></model>";
   const mid = parts.length + 1;
   const comps = parts.map((p, i) => `<component p:path="/3D/Objects/object_1.model" objectid="${i + 1}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>`).join("");
-  const main = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" ${NS} xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"><metadata name="Application">BambuStudio-01.09.00.00</metadata><metadata name="BambuStudio:3mfVersion">1</metadata><metadata name="Title">Llavero El Motorcito</metadata><resources><object id="${mid}" type="model"><components>${comps}</components></object></resources><build><item objectid="${mid}" transform="1 0 0 0 1 0 0 0 1 ${center} ${center} 0" printable="1"/></build></model>`;
+  const main = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" ${NS} xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"><metadata name="Application">BambuStudio-01.09.00.00</metadata><metadata name="BambuStudio:3mfVersion">1</metadata><metadata name="Title">${xml(title)}</metadata><metadata name="Designer">El Motorcito</metadata><metadata name="Copyright">© El Motorcito — Yoel Almirón.</metadata><metadata name="LicenseTerms">© El Motorcito — Yoel Almirón. Diseño protegido: uso personal y no comercial. Prohibida la venta o redistribución del archivo.</metadata><resources><object id="${mid}" type="model"><components>${comps}</components></object></resources><build><item objectid="${mid}" transform="1 0 0 0 1 0 0 0 1 ${center} ${center} 0" printable="1"/></build></model>`;
   let cfg = `<?xml version="1.0" encoding="UTF-8"?>\n<config>\n  <object id="${mid}">\n    <metadata key="name" value="Llavero"/>\n    <metadata key="extruder" value="${parts[0].ext}"/>\n`;
-  parts.forEach((p, i) => { cfg += `    <part id="${i + 1}" subtype="normal_part">\n      <metadata key="name" value="${p.name}"/>\n      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n      <metadata key="extruder" value="${p.ext}"/>\n    </part>\n`; });
+  cfg = cfg.replace('value="Llavero"', `value="${xml(objectName)}"`);
+  parts.forEach((p, i) => { cfg += `    <part id="${i + 1}" subtype="normal_part">\n      <metadata key="name" value="${xml(p.name)}"/>\n      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n      <metadata key="extruder" value="${p.ext}"/>\n    </part>\n`; });
   cfg += `  </object>\n  <plate>\n    <metadata key="plater_id" value="1"/>\n    <metadata key="plater_name" value=""/>\n    <metadata key="locked" value="false"/>\n    <model_instance>\n      <metadata key="object_id" value="${mid}"/>\n      <metadata key="instance_id" value="0"/>\n      <metadata key="identify_id" value="1"/>\n    </model_instance>\n  </plate>\n</config>\n`;
   return [
     ["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="png" ContentType="image/png"/></Types>'],
@@ -1461,6 +1463,8 @@ function threeMF(parts, center) {
 }
 function stl(mesh) {
   const nt = mesh.t.length / 3, buf = new ArrayBuffer(84 + nt * 50), dv = new DataView(buf);
+  const header = new TextEncoder().encode("El Motorcito | uso personal | Yoel Almiron".padEnd(80, " "));
+  new Uint8Array(buf, 0, 80).set(header.subarray(0, 80));
   dv.setUint32(80, nt, true);
   const v = mesh.v, t = mesh.t;
   for (let i = 0; i < nt; i++) {
@@ -1586,4 +1590,4 @@ function porFilamento(parts) {
   return [...by.values()].sort((a, b) => a.ext - b.ext);
 }
 
-export { SRC, prepare, generate, buildGrids, autoScale, collides, holeGeom, threeMF, stl, zip, volumen, porFilamento };
+export { SRC, prepare, generate, buildGrids, autoScale, collides, holeGeom, threeMF, stl, zip, volumen, porFilamento, earcut };

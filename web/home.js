@@ -17,6 +17,7 @@ const ico = (id) => `<svg class="tb-ico" aria-hidden="true"><use href="#i-${id}"
 const nec = Object.fromEntries(NECESIDADES.map((n) => [n.id, n]));
 const porId = Object.fromEntries(HERRAMIENTAS.map((h) => [h.id, h]));
 const EN_ALIAS = {
+  rodillo: ["roller stamp", "stamp", "logo", "packaging", "clay", "cookies"],
   logo: ["keychain", "logo", "brand", "business", "merch", "gift"],
   llaveros: ["keychain", "keychains", "name", "names", "party", "favor"],
   mate: ["mate", "cup", "gourd", "insert", "gift"],

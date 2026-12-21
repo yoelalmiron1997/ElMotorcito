@@ -239,7 +239,7 @@ def test_boton_principal_deshabilitado_se_distingue_en_el_ingreso(browser, base_
 
 
 IG = "https://www.instagram.com/elmotorcito3d/"
-GENERADORES = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo"]
+GENERADORES = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo", "rodillo"]
 
 
 @pytest.mark.spec("IDV-016")

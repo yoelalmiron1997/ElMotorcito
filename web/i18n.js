@@ -160,6 +160,7 @@ export const DICT = {
     "tool.llaveros": "Llaveros con nombre",
     "tool.medallas": "Medallas",
     "tool.logo": "Llavero desde tu logo",
+    "tool.rodillo": "Sello de rodillo",
 
     // --- feedback ---
     "fb.btn_aria": "Dejar feedback",
@@ -433,6 +434,20 @@ export const DICT = {
     "need.juegos": "Juegos y educación",
 
     // --- tarjetas y modales del catálogo ---
+    "cat.rodillo.title": "Sello de rodillo con tu logo",
+    "cat.rodillo.name": "Sello de rodillo desde tu logo",
+    "cat.rodillo.desc": "Subí tu logo y armá un rodillo del largo que necesites, con relieve espejado y mango adaptable.",
+    "cat.rodillo.cta": "Crear sello de rodillo",
+    "cat.rodillo.tag": "Nuevo",
+    "cat.rodillo.pers": "Logo|Largo|Relieve|Repeticiones",
+    "cat.rodillo.alt": "Sello de rodillo azul con un logotipo en relieve y mango claro adaptable",
+    "cat.rodillo.m_title": "Sello de rodillo desde tu logo",
+    "cat.rodillo.m_desc": "Subí un logotipo y el generador lo envuelve alrededor de un rodillo imprimible. Elegís el largo, el diámetro, la profundidad y cuántas veces se repite.",
+    "cat.rodillo.m_1": "Largo paramétrico de 30 a 120 mm con detalle constante",
+    "cat.rodillo.m_2": "Mango de forma estándar cuya horquilla se adapta al largo",
+    "cat.rodillo.m_3": "Diseño espejado para que la marca impresa quede legible",
+    "cat.rodillo.m_4": "Conjunto 3MF, rodillo STL y mango de una pieza en STL",
+    "cat.rodillo.m_open": "Abrir el generador de rodillos",
     "cat.logo.title": "Llavero con tu logo",
     "cat.logo.name": "Llavero desde tu logo",
     "cat.logo.desc": "Subí el logo redondo de tu marca y el de atrás: sale el llavero de dos caras, plano o en relieve, para la A1 mini.",
@@ -1470,6 +1485,7 @@ export const DICT = {
     "tool.llaveros": "Name keychains",
     "tool.medallas": "Medals",
     "tool.logo": "Logo keychain",
+    "tool.rodillo": "Roller stamp",
 
     // --- feedback ---
     "fb.btn_aria": "Leave feedback",
@@ -1743,6 +1759,20 @@ export const DICT = {
     "need.juegos": "Games & education",
 
     // --- catalog cards & modals ---
+    "cat.rodillo.title": "Roller stamp with your logo",
+    "cat.rodillo.name": "Roller stamp from your logo",
+    "cat.rodillo.desc": "Upload your logo and build a roller at the length you need, with mirrored relief and an adaptive handle.",
+    "cat.rodillo.cta": "Create roller stamp",
+    "cat.rodillo.tag": "New",
+    "cat.rodillo.pers": "Logo|Length|Relief|Repeats",
+    "cat.rodillo.alt": "Blue roller stamp with a raised logo and a light adaptive handle",
+    "cat.rodillo.m_title": "Roller stamp from your logo",
+    "cat.rodillo.m_desc": "Upload a logo and the generator wraps it around a printable roller. Choose its length, diameter, depth, and number of repeats.",
+    "cat.rodillo.m_1": "Parametric length from 30 to 120 mm with consistent detail",
+    "cat.rodillo.m_2": "Standard handle shape with a fork that adapts to the length",
+    "cat.rodillo.m_3": "Mirrored artwork so the printed mark reads correctly",
+    "cat.rodillo.m_4": "3MF assembly, roller STL, and one-piece handle STL",
+    "cat.rodillo.m_open": "Open roller generator",
     "cat.logo.title": "Keychain from your logo",
     "cat.logo.name": "Keychain from your logo",
     "cat.logo.desc": "Upload your brand's round logo and back: get a two-sided keychain, flat or embossed, ready for the A1 mini.",

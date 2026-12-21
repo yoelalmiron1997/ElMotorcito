@@ -8,7 +8,7 @@ import { caraHTML } from "./avatares.js";
 import { t, onLang, fmtFechaRel } from "./i18n.js";
 
 export const TIPOS = { idea: "Idea", error: "Algo no anda", comentario: "Comentario" };
-export const HERRAMIENTAS = { general: "General", macetas: "Macetas", mate: "Mate", sopa: "Sopa de letras", topper: "Topper", chapita: "Chapitas", trofeo: "Trofeos", banda: "Banda de recibida", llaveros: "Llaveros con nombre", medallas: "Medallas", logo: "Llavero desde tu logo" };
+export const HERRAMIENTAS = { general: "General", macetas: "Macetas", mate: "Mate", sopa: "Sopa de letras", topper: "Topper", chapita: "Chapitas", trofeo: "Trofeos", banda: "Banda de recibida", llaveros: "Llaveros con nombre", medallas: "Medallas", logo: "Llavero desde tu logo", rodillo: "Sello de rodillo" };
 const tipoLabel = (k) => TIPOS[k] ? t("fb.type." + k) : k;
 const herrLabel = (k) => HERRAMIENTAS[k] ? t("tool." + k) : k;
 const LARGO = 1000, LARGO_RESP = 600;

@@ -414,7 +414,7 @@ specs:
       Cada herramienta abre directo y recarga bajo la ruta base de GitHub Pages, con el selector de
       tema, la vuelta al inicio y las secciones de antes (#herramientas, #categorias) en la portada.
     criterio: >
-      UX-26 pasa en las diez herramientas, sin recursos rotos bajo /ElMotorcito/.
+      UX-26 pasa en las once herramientas, sin recursos rotos bajo /ElMotorcito/.
     prioridad: alta
     nivel: web
     estado: activa
@@ -439,7 +439,7 @@ specs:
   - id: WEB-034
     titulo: Explorar App-first con búsqueda, filtros y orden
     descripcion: >
-      La portada (index.html) entra directo al Catálogo de Generadores con las 10 herramientas
+      La portada (index.html) entra directo al Catálogo de Generadores con las 11 herramientas
       reales, sus miniaturas locales 16:9, buscador (⌘K), filtros por necesidad y selector de
       orden, preservando las anclas #herramientas, #categorias y #productos y la recuperación del
       estado al volver con Atrás. No inicia Pyodide ni WebGL en la portada.

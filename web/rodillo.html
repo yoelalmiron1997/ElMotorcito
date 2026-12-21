@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#041527">
+  <script>var t;try{t=localStorage.getItem("tb-tema")}catch(e){}t=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;for(var m=document.querySelectorAll('meta[name=theme-color]'),i=0;i<m.length;i++)m[i].content=t==="dark"?"#041527":"#F7F9FB"</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sello de rodillo desde tu logo · El Motorcito</title>
+  <meta name="description" content="Subí tu logo y generá un sello de rodillo con mango estándar, listo para imprimir en 3D.">
+  <meta name="copyright" content="© El Motorcito — Yoel Almirón. Todos los derechos reservados.">
+  <meta property="og:site_name" content="El Motorcito"><meta property="og:type" content="website"><meta property="og:locale" content="es_AR">
+  <meta property="og:title" content="Sello de rodillo desde tu logo · El Motorcito">
+  <meta property="og:description" content="Subí tu logo y generá un sello de rodillo con mango estándar, listo para imprimir en 3D.">
+  <meta property="og:image" content="https://yoelalmiron1997.github.io/ElMotorcito/assets/marca/elmotorcito-isotipo-claro-512.png">
+  <link rel="icon" href="assets/marca/favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/marca/elmotorcito-favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }</script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./#herramientas" aria-label="Volver a las herramientas"><span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub">Sello de rodillo</span></a>
+    <nav class="nav"><a href="./">Inicio</a><span id="account" class="account"></span></nav>
+  </header>
+  <main class="layout rd-layout">
+    <section class="stage rd-stage" aria-label="Vista del sello">
+      <div class="seg rd-tabs">
+        <button id="solid" type="button" aria-pressed="true">Rodillo 3D</button>
+        <button id="stamp" type="button" aria-pressed="false">Resultado estampado</button>
+      </div>
+      <div id="viewer" class="viewer" data-testid="visor"></div>
+      <div id="paper" hidden>
+        <svg id="print" role="img" aria-label="Marca sobre el papel durante una vuelta completa" preserveAspectRatio="xMidYMid meet">
+          <rect id="sheet" width="100%" height="100%"/>
+          <path id="ink" fill-rule="evenodd"/>
+        </svg>
+      </div>
+      <div class="rd-badge" id="caption">Relieve en espejo · Se lee al estampar</div>
+      <div class="busy" id="busy" hidden><span class="spinner"></span><span>Armando el rodillo…</span></div>
+    </section>
+    <section class="panel rd-panel" aria-label="Configuración del sello">
+      <div class="status" data-testid="estado" role="status">Usá el ejemplo o subí tu logo.</div>
+      <fieldset class="sec">
+        <legend>1. Tu logotipo</legend>
+        <label class="rd-upload" data-testid="drop-logo">
+          <canvas id="preview" width="1024" height="1024" aria-label="Vista previa del logo"></canvas>
+          <span><strong>Subir logo</strong><small>PNG, JPG, WEBP o SVG. Fondo liso o transparente.</small></span>
+          <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-testid="inp-logo">
+        </label>
+        <div class="rd-row"><button type="button" id="example" class="link" data-testid="btn-ejemplo">Volver al ejemplo</button><label class="check"><input id="invert" type="checkbox" data-testid="invertir"> Invertir zonas de tinta</label></div>
+        <label for="logo-size">Tamaño del logo</label>
+        <div class="rd-row" style="margin-top:0">
+          <input id="logo-size" data-testid="tamano-logo" type="range" min="10" max="100" value="100" step="1" style="flex:1;min-width:0">
+          <output id="logo-size-out" for="logo-size">100 %</output>
+          <button type="button" class="link" id="reset-size">Restablecer</button>
+        </div>
+        <small class="hint" id="size-hint"></small>
+        <p class="hint small">El archivo se procesa en este dispositivo. El dibujo se espeja automáticamente para que la impresión quede legible.</p>
+      </fieldset>
+      <fieldset class="sec">
+        <legend>2. Configurá el rodillo</legend>
+        <label>Diámetro
+          <select id="diameter" data-testid="diametro"><option value="56">Ø 56 mm · compacto</option><option value="68">Ø 68 mm · grande</option></select>
+        </label>
+        <label class="slider">Largo del rodillo <output id="width-out">60 mm</output>
+          <input id="width" type="range" min="30" max="120" step="5" value="60" data-testid="largo-rodillo">
+        </label>
+        <label class="slider">Repeticiones alrededor <output id="repeats-out">1</output>
+          <input id="repeats" type="range" min="1" max="4" step="1" value="1" data-testid="repeticiones">
+        </label>
+        <label class="slider">Relieve <output id="relief-out">1,2 mm</output>
+          <input id="relief" type="range" min="0.6" max="2" step="0.2" value="1.2" data-testid="relieve">
+        </label>
+        <label class="check"><input id="handle" type="checkbox" checked data-testid="incluir-mango"> Incluir el mango estándar</label>
+      </fieldset>
+      <section class="sec rd-summary" aria-labelledby="rd-summary-title">
+        <h2 id="rd-summary-title">Listo para imprimir</h2>
+        <dl id="summary" data-testid="resumen"></dl>
+        <p class="hint small">El mango se reutiliza con ambos diámetros del mismo largo.</p>
+        <details><summary>Cómo imprimir y encastrar</summary>
+          <p>El 3MF trae el rodillo de pie y el mango plano. Mantené esa orientación. Probá sin soportes, con capa de 0,16 mm y 4 paredes. Revisá los trazos finos en el laminador.</p>
+          <p>Para el mango usá PETG. Meté un pivote en el orificio, abrí suavemente el brazo opuesto y soltalo cuando coincida con el otro extremo. Verificá que gire libremente antes de entintar.</p>
+        </details>
+        <p class="hint small">Para usar materiales distintos, descargá los STL por separado.</p>
+        <div class="rd-actions">
+          <button id="download-3mf" type="button" class="primary" data-testid="btn-3mf">Descargar conjunto 3MF</button>
+          <button id="download-stl" type="button" data-testid="btn-stl">Sólo rodillo STL</button>
+          <button id="download-handle" type="button" data-testid="btn-mango">Mango de una pieza STL</button>
+        </div>
+      </section>
+    </section>
+  </main>
+  <footer class="foot"><span>© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados.</span><a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" data-testid="pie-instagram">Instagram @elmotorcito3d</a></footer>
+  <script type="module" src="rodillo.js"></script>
+</body>
+</html>

@@ -99,7 +99,7 @@ def test_buscador_en_la_interfaz(browser, base_url):
     assert visibles(pg) == [] and pg.locator(T % "sin-resultados").is_visible()
     assert pg.locator(T % "ejemplo-llavero").is_visible()
     pg.locator(T % "limpiar-busqueda").click()
-    assert len(visibles(pg)) == 10 and pg.locator(T % "buscar").input_value() == ""
+    assert len(visibles(pg)) == 11 and pg.locator(T % "buscar").input_value() == ""
     assert pg.locator(T % "filtro-todos").get_attribute("aria-pressed") == "true"
     pg.locator(T % "buscar").fill("zzzxq8147")
     pg.locator(T % "ejemplo-maceta").click()
@@ -140,7 +140,7 @@ def test_crear_llavero_abre_el_editor_sin_pedir_cuenta(browser, base_url):
 def test_tarjetas_y_detalles_con_teclado(browser, base_url):
     ctx, pg = abrir(browser, base_url)
     ids = pg.evaluate("Object.keys(window.__buscador.porId)")
-    assert len(ids) == 10
+    assert len(ids) == 11
     for i in ids:
         assert pg.locator(T % ("accion-" + i)).is_visible() and pg.locator(T % ("tool-" + i)).is_visible()
         assert pg.evaluate("(i) => (window.__buscador.porId[i].necesidades || []).length", i) >= 1, i

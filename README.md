@@ -31,6 +31,7 @@ la impresora. Todo corre en el navegador: no hay que instalar nada.
 | Llaveros con nombre | Tandas de llaveros por cantidad, acomodados en placas | [llaveros.html](https://yoelalmiron1997.github.io/ElMotorcito/llaveros.html) |
 | Medallas | Tandas de medallas con estrellas, texto adelante y atrás | [medallas.html](https://yoelalmiron1997.github.io/ElMotorcito/medallas.html) |
 | Llavero desde tu logo | Llavero de dos caras a partir de una imagen | [logo.html](https://yoelalmiron1997.github.io/ElMotorcito/logo.html) |
+| Sello de rodillo | Rodillo con tu logotipo y mango adaptable | [rodillo.html](https://yoelalmiron1997.github.io/ElMotorcito/rodillo.html) |
 
 Y además: el **[tablero de calidad](https://yoelalmiron1997.github.io/ElMotorcito/calidad/)**, con cada requisito y los tests que lo verifican.
 
@@ -287,6 +288,19 @@ motor `web/logo-motor.js`).
 * **Bordes lisos**: contornos suavizados, sin escalones de grilla, para menos retracciones.
 * Misma capa (AMS) o en relieve.
 * Trae un ejemplo y el texto para pedirle el logo a ChatGPT.
+
+### Sello de rodillo desde tu logo
+
+Undécima herramienta: **un sello de rodillo a partir de una imagen** (`web/rodillo.html`,
+motor `web/rodillo-motor.js`).
+
+* Convierte el logo en relieve, lo espeja para que la impresión quede legible y permite repetirlo
+  de una a cuatro veces alrededor del cilindro.
+* Rodillo de Ø 56 u Ø 68 mm, con largo ajustable de 30 a 120 mm y relieve de 0,6 a 2 mm.
+* El mango de una pieza lleva dos pivotes integrados y se adapta
+  al largo elegido.
+* Descarga el conjunto en 3MF, sólo el rodillo en STL o el mango en un único STL.
+* La imagen se procesa por completo en el navegador y no se sube.
 
 En todas las herramientas la vista 3D se mira **desde todos los ángulos**: la cámara gira
 libre (también por debajo; la mesa y el escenario se esconden para ver la base) y hay

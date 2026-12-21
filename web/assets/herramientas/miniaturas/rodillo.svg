@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="t d">
+  <title id="t">Sello de rodillo con mango adaptable</title><desc id="d">Ilustración de un rodillo azul con el isotipo EM en relieve y un mango claro.</desc>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#eef7ff"/><stop offset="1" stop-color="#cfe8f8"/></linearGradient><linearGradient id="r" x2="0" y2="1"><stop stop-color="#38bdf8"/><stop offset=".5" stop-color="#087fc2"/><stop offset="1" stop-color="#075985"/></linearGradient><filter id="s"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-opacity=".25"/></filter></defs>
+  <rect width="1200" height="675" fill="url(#bg)"/><ellipse cx="590" cy="555" rx="440" ry="55" fill="#082a4d" opacity=".13"/>
+  <g filter="url(#s)"><path d="M302 160v260M898 160v260M302 160h596" fill="none" stroke="#f7f1e6" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/><path d="M600 160V55" stroke="#f7f1e6" stroke-width="42" stroke-linecap="round"/><rect x="548" y="18" width="104" height="190" rx="52" fill="#e5dccb"/>
+  <rect x="250" y="300" width="700" height="235" rx="112" fill="url(#r)"/><ellipse cx="250" cy="417" rx="61" ry="117" fill="#075985"/><ellipse cx="950" cy="417" rx="61" ry="117" fill="#38bdf8"/><circle cx="950" cy="417" r="24" fill="#082a4d"/>
+  <g fill="none" stroke="#e9f7ff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><circle cx="600" cy="417" r="72"/><path d="M542 448V383l58 50 58-50v65"/></g><path d="M370 329v176M830 329v176" stroke="#7dd3fc" stroke-width="7" opacity=".55"/></g>
+  <rect x="40" y="35" width="248" height="58" rx="29" fill="#0095f6"/><text x="164" y="73" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#041527">NUEVA HERRAMIENTA</text>
+</svg>
