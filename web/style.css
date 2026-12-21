@@ -1175,7 +1175,7 @@ html[data-theme="dark"] .tp-fuente img { filter: invert(1); }
    Escritorio: herramientas a la izquierda, la mesa al centro y propiedades + piezas a la derecha.
    Celular: la mesa arriba y un panel inferior que cambia según lo elegido (una sola barra). */
 .historial .btn-taller { font-weight: 700; color: var(--color-primary-text); }
-.taller-pagina { min-height: 100dvh; display: flex; flex-direction: column; }
+.taller-pagina { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 .tl-top { gap: 12px; }
 .tl-top .brand { flex: none; }
 .tl-nombre { flex: 1 1 240px; max-width: 360px; margin: 0 auto; }
@@ -1184,8 +1184,9 @@ html[data-theme="dark"] .tp-fuente img { filter: invert(1); }
 .tl-guardado[data-tipo="ok"] { color: var(--color-success-text); }
 .tl-guardado[data-tipo="err"] { color: var(--color-error-text); font-weight: 600; white-space: normal; }
 .tl-exportar { min-height: 40px; padding: 0 18px; }
-.tl { flex: 1; display: grid; grid-template-columns: 84px auto minmax(0, 1fr) 320px; min-height: 0; height: calc(100dvh - 64px); }
-.tl { grid-template-areas: "rail cajon escena props"; }
+.tl { flex: 1 1 0; display: grid; grid-template-columns: 84px auto minmax(0, 1fr) 320px; min-height: 0; }
+.tl { grid-template-areas: "rail cajon escena props"; grid-template-rows: minmax(0, 1fr); }
+.tl > * { min-height: 0; }
 .tl-rail { grid-area: rail; } .tl-cajon { grid-area: cajon; } .tl-escena { grid-area: escena; } .tl-props { grid-area: props; }
 .tl-rail { display: flex; flex-direction: column; gap: 6px; padding: 10px 8px; border-right: 1px solid var(--line); background: var(--surface); }
 .tl-rail button { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; min-height: 60px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink); font-size: 12.5px; font-weight: 600; }
@@ -1322,7 +1323,8 @@ html[data-theme="dark"] .tp-fuente img { filter: invert(1); }
   .tl-top .tl-nombre { order: 5; flex-basis: 100%; max-width: none; }
   .tl-top .brand-sub { display: none; }
   .tl-guardado { max-width: 18ch; }
-  .tl { display: flex; flex-direction: column; height: auto; }
+  .taller-pagina { height: auto; min-height: 100dvh; overflow: visible; }
+  .tl { display: flex; flex-direction: column; height: auto; flex: 1 0 auto; }
   .tl-escena { height: 44dvh; min-height: 260px; order: 1; position: sticky; top: 0; z-index: 5; }   /* la pieza queda a la vista mientras se escriben medidas */
   .tl-props { order: 2; border-left: 0; border-top: 1px solid var(--line); border-radius: var(--radius-lg) var(--radius-lg) 0 0; margin-top: -12px; position: relative; z-index: 4; padding-bottom: 96px; }
   .tl-asa { display: block; width: 44px; height: 5px; border-radius: var(--radius-full); background: var(--line); margin: -4px auto 0; }
@@ -1347,3 +1349,6 @@ html[data-theme="dark"] .tp-fuente img { filter: invert(1); }
 .tl-props > *, .tl-lista, .tl-item { min-width: 0; }
 .tl-item { overflow: hidden; }
 .tl-lista { grid-template-columns: minmax(0, 1fr); }
+/* el botón de feedback no tapa las herramientas del taller */
+.taller-pagina .fb-flotante { right: 340px; bottom: 72px; }
+@media (max-width: 860px) { .taller-pagina .fb-flotante { right: 12px; bottom: calc(92px + env(safe-area-inset-bottom)); } }
