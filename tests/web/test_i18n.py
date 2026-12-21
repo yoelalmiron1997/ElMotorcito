@@ -149,6 +149,9 @@ def test_shell_traduce_modales_widget_recientes_y_drawer(browser, base_url):
     assert "RECENT" in rec_txt.upper() and "Planters" in rec_txt
     assert page.locator("[data-shell-ir-perfil]").inner_text().strip() == "My profile"
     assert page.get_by_test_id("drawer-explorar").text_content().strip() == "Explore"
+    assert page.get_by_test_id("nav-makes").inner_text().strip() == "Community Makes"
+    assert page.get_by_test_id("drawer-makes").text_content().strip() == "Community Makes"
+    assert page.get_by_test_id("bottom-makes").text_content().strip() == "Makes"
 
     page.get_by_test_id("nav-planes").click()
     assert page.locator("#h-planes").inner_text().strip() == "Free or Premium"
@@ -165,6 +168,9 @@ def test_shell_traduce_modales_widget_recientes_y_drawer(browser, base_url):
     assert "por herramienta" in page.get_by_test_id("widget-plan").inner_text()
     assert "RECIENTES" in page.get_by_test_id("shell-recientes").inner_text().upper()
     assert page.locator("[data-shell-ir-perfil]").inner_text().strip() == "Mi perfil"
+    assert page.get_by_test_id("nav-makes").inner_text().strip() == "Makes de la comunidad"
+    assert page.get_by_test_id("drawer-makes").text_content().strip() == "Makes de la comunidad"
+    assert page.get_by_test_id("bottom-makes").text_content().strip() == "Makes"
     page.get_by_test_id("nav-planes").click()
     assert page.locator("#h-planes").inner_text().strip() == "Gratis o Premium"
     ctx.close()

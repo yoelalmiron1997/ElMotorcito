@@ -273,3 +273,130 @@ def test_modales_planes_y_ayuda_y_deep_links(browser, base_url):
     pg.keyboard.press("Escape")
     pg.wait_for_function("!document.querySelector('[data-testid=modal-ayuda]').open")
     ctx.close()
+
+
+@pytest.mark.spec("WEB-039")
+def test_shell_makes_bottom_5_y_aria_current(browser, base_url):
+    # Desktop: nav-makes visible, aria-current="page" en vista activa, cta-nuevo conserva logo.html
+    ctx, pg = abrir(browser, base_url, ancho=1366, alto=900)
+    assert pg.locator(T % "cta-nuevo").get_attribute("href") == "logo.html"
+    assert pg.locator(T % "nav-makes").is_visible()
+    assert pg.locator(T % "nav-makes").get_attribute("href") == "makes.html"
+    assert pg.locator(T % "nav-explorar").get_attribute("aria-current") == "page"
+    assert pg.locator(T % "nav-makes").get_attribute("aria-current") is None
+    assert pg.locator(T % "buscar").get_attribute("aria-describedby") == "tb-n-txt-largo"
+    ctx.close()
+
+    # En colecciones.html no existe #tb-n-txt-largo: aria-describedby no debe quedar colgado
+    ctx, pg = abrir(browser, base_url, ancho=1366, alto=900)
+    pg.goto(base_url + "colecciones.html")
+    pg.wait_for_selector(T % "nav-makes")
+    assert pg.locator(T % "nav-colecciones").get_attribute("aria-current") == "page"
+    assert pg.locator(T % "buscar").get_attribute("aria-describedby") is None
+    ctx.close()
+
+    # Mobile 390x844 en ES y EN: 5 ítems en bottom bar >= 44px y sin overflow, más drawer-makes
+    for idioma in ("es", "en"):
+        ctx = browser.new_context(
+            viewport={"width": 390, "height": 844},
+            locale="en-US" if idioma == "en" else "es-AR",
+            reduced_motion="reduce",
+        )
+        ctx.add_init_script(f'localStorage.setItem("tb-idioma", "{idioma}");')
+        pg = ctx.new_page()
+        pg.goto(base_url)
+        pg.wait_for_selector(T % "bottom-makes")
+
+        med = pg.evaluate("""() => {
+            const ids = ["bottom-explorar", "bottom-colecciones", "bottom-makes", "bottom-planes", "bottom-ayuda"];
+            const items = ids.map((id) => {
+                const el = document.querySelector(`[data-testid=${id}]`);
+                const r = el.getBoundingClientRect();
+                return { id, w: Math.round(r.width), h: Math.round(r.height), left: r.left, right: r.right };
+            });
+            const bot = document.querySelector('[data-testid=shell-bottom]');
+            return {
+                items,
+                docScroll: document.documentElement.scrollWidth,
+                botScroll: bot.scrollWidth,
+                botClient: bot.clientWidth,
+            };
+        }""")
+        assert med["docScroll"] <= 390, (idioma, med)
+        assert med["botScroll"] <= med["botClient"], (idioma, med)
+        assert all(it["w"] >= 44 and it["h"] >= 44 and it["left"] >= 0 and it["right"] <= 390 for it in med["items"]), (idioma, med["items"])
+        assert pg.locator(T % "bottom-explorar").get_attribute("aria-current") == "page"
+        assert pg.locator(T % "bottom-makes").get_attribute("href") == "makes.html"
+
+        pg.locator(T % "btn-menu").click()
+        assert pg.locator(T % "drawer-makes").is_visible()
+        assert pg.locator(T % "drawer-makes").get_attribute("href") == "makes.html"
+        assert pg.locator(T % "drawer-explorar").get_attribute("aria-current") == "page"
+        ctx.close()
+
+
+@pytest.mark.spec("WEB-039")
+def test_shell_resuelve_rutas_desde_subcarpeta(browser, base_url):
+    ctx, pg = abrir(browser, base_url, ancho=1366, alto=900, rol="admin")
+    res = pg.evaluate("""async () => {
+        const mod = await import('/shell.js');
+        const casos = {
+            raizDot: mod.resolverHrefShell('./', ''),
+            raizLogo: mod.resolverHrefShell('logo.html', ''),
+            subDot: mod.resolverHrefShell('./', '../'),
+            subCol: mod.resolverHrefShell('colecciones.html', '../'),
+            subMakes: mod.resolverHrefShell('makes.html', '../'),
+            subCalidad: mod.resolverHrefShell('calidad/', '../'),
+            subLic: mod.resolverHrefShell('licencia.html', '../'),
+            subHashRoot: mod.resolverHrefShell('./#herramientas', '../'),
+            hashSolo: mod.resolverHrefShell('#subir', '../'),
+            ext: mod.resolverHrefShell('https://example.com', '../'),
+        };
+        document.getElementById('modal-planes')?.remove();
+        document.getElementById('modal-ayuda')?.remove();
+        mod.montarShell({ paginaActiva: 'calidad', base: '../' });
+        const links = {
+            explorar: document.querySelector('[data-testid=nav-explorar]').getAttribute('href'),
+            colecciones: document.querySelector('[data-testid=nav-colecciones]').getAttribute('href'),
+            makes: document.querySelector('[data-testid=nav-makes]').getAttribute('href'),
+            calidad: document.querySelector('[data-testid=link-calidad]').getAttribute('href'),
+            calidadCurrent: document.querySelector('[data-testid=link-calidad]').getAttribute('aria-current'),
+            cta: document.querySelector('[data-testid=cta-nuevo]').getAttribute('href'),
+            planGratis: document.querySelector('[data-testid=plan-gratis-cta]').getAttribute('href'),
+            licPlanes: [...document.querySelectorAll('#modal-planes a[href$="licencia.html"]')].map(a => a.getAttribute('href')),
+            licAyuda: [...document.querySelectorAll('#modal-ayuda a[href$="licencia.html"]')].map(a => a.getAttribute('href')),
+        };
+        return { casos, links };
+    }""")
+    c = res["casos"]
+    assert c["raizDot"] == "./"
+    assert c["raizLogo"] == "logo.html"
+    assert c["subDot"] == "../"
+    assert c["subCol"] == "../colecciones.html"
+    assert c["subMakes"] == "../makes.html"
+    assert c["subCalidad"] == "../calidad/"
+    assert c["subLic"] == "../licencia.html"
+    assert c["subHashRoot"] == "../#herramientas"
+    assert c["hashSolo"] == "#subir"
+    assert c["ext"] == "https://example.com"
+
+    l = res["links"]
+    assert l["explorar"] == "../"
+    assert l["colecciones"] == "../colecciones.html"
+    assert l["makes"] == "../makes.html"
+    assert l["calidad"] == "../calidad/"
+    assert l["calidadCurrent"] == "page"
+    assert l["cta"] == "../logo.html"
+    assert l["planGratis"] == "../#herramientas"
+    assert l["licPlanes"] == ["../licencia.html"]
+    assert l["licAyuda"] == ["../licencia.html", "../licencia.html"]
+
+    # Cambiar idioma en caliente (applyI18n + onLang) vuelve a reescribir licencia.html en los modales
+    pg.locator(T % "btn-idioma").click()
+    lic_post = pg.evaluate("""() => ({
+        licPlanes: [...document.querySelectorAll('#modal-planes a[href$="licencia.html"]')].map(a => a.getAttribute('href')),
+        licAyuda: [...document.querySelectorAll('#modal-ayuda a[href$="licencia.html"]')].map(a => a.getAttribute('href')),
+    })""")
+    assert lic_post["licPlanes"] == ["../licencia.html"]
+    assert lic_post["licAyuda"] == ["../licencia.html", "../licencia.html"]
+    ctx.close()
