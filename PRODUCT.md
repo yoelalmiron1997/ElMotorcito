@@ -28,15 +28,19 @@ pediste. Y es transparente: el tablero de calidad muestra cada requisito y los t
 verifican. La interfaz es App-first: se entra directo al catálogo, no a una landing.
 
 ## Operating Context
-Sitio estático en GitHub Pages (`web/`, armado con `tools/build_site.py`). Páginas de
-generadores: `macetas.html`, `mate.html`, `sopa.html`, `topper.html`, `chapita.html`,
-`trofeo.html`, `banda.html`, `llaveros.html`, `medallas.html` y `logo.html`; además
-`index.html`, `admin.html`, `calidad/` y `licencia.html`. Cuentas con Supabase
-(`auth.js`, `auth-ui.js`; esquema y permisos en `supabase/esquema.sql`): roles usuario,
-Pro/Premium y admin; si no hay cuentas configuradas, todo es libre. Modo claro y oscuro
-(`theme.js`). Tests: pytest para los motores, Playwright e2e para la web, y specs con ID en
-`specs/` (Spec-Driven Development); el gate de CI falla si una spec activa no tiene tests.
-Repositorio: `yoelalmiron1997/ElMotorcito`.
+Sitio estático en GitHub Pages (`web/`, armado con `tools/build_site.py`, que compila
+Tailwind CSS v3 en `_site/tailwind.css` sin CDN en runtime). Páginas de generadores:
+`macetas.html`, `mate.html`, `sopa.html`, `topper.html`, `chapita.html`, `trofeo.html`,
+`banda.html`, `llaveros.html`, `medallas.html` y `logo.html`; además `index.html` (Explorar),
+`colecciones.html` (Mis Colecciones), `admin.html`, `calidad/` y `licencia.html`. App Shell
+compartido (`web/shell.js`) para Explorar y Mis Colecciones con menú lateral en escritorio,
+barra superior (`⌘K`, impresora local, feedback, tema, idioma **ES / EN** y cuenta) y barra
+inferior fija en celular; modales para Planes (`#planes`) y Ayuda (`#ayuda` / `#como-funciona`).
+Cuentas con Supabase (`auth.js`, `auth-ui.js`; esquema y permisos en `supabase/esquema.sql`):
+roles usuario, Pro/Premium y admin; si no hay cuentas configuradas, todo es libre. Modo claro
+y oscuro (`theme.js`) e internacionalización ES/EN (`i18n.js`). Tests: pytest para los motores,
+Playwright e2e para la web, y specs con ID en `specs/` (Spec-Driven Development); el gate de
+CI falla si una spec activa no tiene tests. Repositorio: `yoelalmiron1997/ElMotorcito`.
 
 ## Capabilities and Constraints
 - Diez generadores: Macetas (autorriego, plantas y patitas), Mate con hueco, Sopa de letras
@@ -44,18 +48,31 @@ Repositorio: `yoelalmiron1997/ElMotorcito`.
   Banda de recibida (collar de cuentas), Llaveros con nombre (por cantidad), Medallas (por
   cantidad) y Llavero desde tu logo (a partir de una imagen). No se inventan ni se quitan
   generadores sin decisión del dueño.
+- Explorar App-first (`index.html`, `home.js`): buscador en tiempo real con `⌘K` / `Ctrl+K`,
+  filtros por necesidad, ordenamiento (relevancia, A–Z, Z–A, categoría) y acceso a los
+  últimos 3 generadores usados (`Recientes` en `localStorage`, `impresoras.js`).
 - Cuentas: registro con email o con Google. Plan gratis: 5 descargas por día en cada
   herramienta. Premium: sin límite y con colecciones de hasta 5 diseños guardados por
-  herramienta. Los límites los controla la base de datos, no la web. No hay precio ni pago
-  online definidos: no inventarlos.
+  herramienta en las 9 herramientas con colección (tope actual `n / 45`; `logo.html` aún no
+  tiene colección). En `colecciones.html` se ven los diseños guardados de todas las herramientas
+  con KPIs reales (guardados, herramientas usadas y descargas de hoy), filtros, orden,
+  reapertura directa en el estudio (`?diseno=1`) y borrado en dos toques; los ex-Pro conservan
+  acceso para ver, abrir y borrar lo ya guardado. Los límites los controla la base de datos, no
+  la web. No hay precio ni pago online definidos: no inventarlos.
+- Preferencias locales e idioma: selector de impresora 3D local (`localStorage`) en la barra
+  del App Shell y selector **ES / EN** (`i18n.js`) persistido localmente y en el perfil.
 - La marca de agua "Eden3D" en las piezas y en el panel de Pro es un nombre interno de la
   marca anterior; su cambio es una decisión pendiente.
 - Historial en cada generador (deshacer y rehacer).
 - Makes de la comunidad: fotos de piezas impresas; subir requiere cuenta, hasta 5 por día,
   se borran EXIF/GPS antes de subir y con 3 denuncias se oculta sola y decide el admin.
-- Feedback: botón en todas las páginas para dejar ideas, avisar errores, votar y responder.
-- Tablero de calidad público (`calidad/`) con la matriz specs → tests y su historial.
-- HTML/CSS/JS sin framework, módulos ES; sin dependencias nuevas en el inicio.
+- Feedback: botón en el topbar del App Shell y en las páginas de los generadores para dejar
+  ideas, avisar errores, votar y responder.
+- Tablero de calidad público (`calidad/`, enlazado en el menú solo para admins) con la matriz
+  specs → tests y su historial.
+- HTML/CSS/JS sin framework de interfaz, módulos ES; Tailwind CSS v3 se compila únicamente
+  durante el build (`tools/build_site.py` → `tailwind.css`) consumiendo `web/tokens.css`, sin
+  CDN ni dependencias nuevas en runtime.
 - Los `data-testid` existentes son contrato con los tests.
 
 ## Brand Commitments
