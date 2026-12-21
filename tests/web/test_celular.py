@@ -5,7 +5,7 @@ import pytest
 
 from web_helpers import READY_MS
 
-PAGINAS = ["logo.html", "llaveros.html", "mate.html", "macetas.html", "topper.html", "chapita.html",
+PAGINAS = ["logo.html", "rodillo.html", "llaveros.html", "mate.html", "macetas.html", "topper.html", "chapita.html",
            "trofeo.html", "medallas.html", "banda.html", "sopa.html"]
 
 CHICOS = """() => [...document.querySelectorAll('main button, main select, main summary, main [role=radio], header a.brand, header button,'
@@ -27,7 +27,7 @@ def test_objetivos_de_44_px_y_sin_desborde_a_360(browser, base_url, pagina):
     pg.wait_for_selector("[data-testid=visor] canvas", timeout=READY_MS)
     # con la pieza armada: también la tabla de diseños y las placas que llegan con el resultado
     pg.wait_for_function("""() => { const s = window.__logo || window.__llaveros || window.__mate || window.__eden || window.__topper
-      || window.__chapita || window.__trofeo || window.__medallas || window.__banda || window.__sopa;
+      || window.__chapita || window.__trofeo || window.__medallas || window.__banda || window.__sopa || window.__rodillo;
       return s && s.summary && !s.busy; }""", timeout=READY_MS)
     pg.wait_for_timeout(500)
     assert pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1"), pagina

@@ -36,6 +36,17 @@ export const HERRAMIENTAS = [
     producto: "Llavero con tu logo", necesidades: ["logo"], accion: "Crear llavero con mi logo", personaliza: ["Logo", "Forma", "Tamaño", "Dorso"], alias: ["llavero con logo", "llavero de marca", "llavero con mi logo", "llavero", "logo", "marca", "sticker"], intenciones: ["empresa", "negocio", "emprendimiento", "emprendedor", "comercio", "souvenir", "merchandising", "merch", "regalo empresarial", "local", "pyme"],
   },
   {
+    id: "rodillo", ruta: "rodillo.html", modal: "rodillo-modal", categoria: "personalizacion",
+    nombre: "Sello de rodillo desde tu logo", corto: "Sello de rodillo",
+    descripcion: "Subí tu logo y armá un rodillo del largo que necesites, con relieve espejado y mango adaptable.",
+    imagen: "assets/herramientas/miniaturas/rodillo.svg", imagen2x: "assets/herramientas/miniaturas/rodillo.svg",
+    alt: "Sello de rodillo azul con un logotipo en relieve y mango claro adaptable",
+    testImagen: "tool-imagen-rodillo", foco: "50% 50%",
+    etiqueta: { icono: "destello", texto: "Nuevo" }, rubros: [{ icono: "lapiz", texto: "Personalización" }, { icono: "engranaje", texto: "Herramientas" }],
+    tags: ["3MF", "STL", "Logo"],
+    producto: "Sellos de rodillo", necesidades: ["logo"], accion: "Crear sello de rodillo", personaliza: ["Logo", "Largo", "Relieve", "Repeticiones"], alias: ["sello", "rodillo", "sello de rodillo", "rodillo con logo", "tampón", "estampador"], intenciones: ["empresa", "negocio", "emprendimiento", "packaging", "cajas", "papel", "arcilla", "galletitas"],
+  },
+  {
     id: "llaveros", ruta: "llaveros.html", modal: "llaveros-modal", categoria: "personalizacion",
     nombre: "Llaveros con nombre", corto: "Llaveros con nombre",
     descripcion: "Escribí la lista de nombres con su cantidad y bajá todos los llaveros acomodados en la cama.",

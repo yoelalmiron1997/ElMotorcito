@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
 """Cada página se presenta como El Motorcito (IDV-006, diseño 044 parte 3.3): título, descripción,
-og:*, íconos, logo, pie, theme-color y el script del tema, en las 14 páginas (las 12 de web/, el
+og:*, íconos, logo, pie, theme-color y el script del tema, en las 15 páginas (las 13 de web/, el
 tablero de calidad y licencia.html, que arma tools/build_site.py). Sin el lema viejo en la portada."""
 import os
 import re
@@ -18,7 +18,7 @@ GENERADOS = {"tailwind.css"}
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import build_site  # noqa: E402
 
-HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo"]
+HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo", "rodillo"]
 PAGINAS = [p + ".html" for p in HERRAMIENTAS] + ["index.html", "admin.html", "calidad/index.html", "licencia.html"]
 CON_OG = [p + ".html" for p in HERRAMIENTAS] + ["index.html"]
 TITULOS = {"index.html": "Herramientas de El Motorcito", "admin.html": "Administración · El Motorcito",
@@ -173,7 +173,7 @@ def test_theme_color_es_el_canvas_de_cada_tema(pagina):
 
 
 @pytest.mark.spec("IDV-006", "WEB-013")
-def test_el_script_del_tema_es_el_mismo_en_las_14_y_va_antes_de_pintar():
+def test_el_script_del_tema_es_el_mismo_en_las_15_y_va_antes_de_pintar():
     for pagina in PAGINAS:
         html = _fuente(pagina).replace("\r\n", "\n")
         head = html[: html.index("</head>")]
