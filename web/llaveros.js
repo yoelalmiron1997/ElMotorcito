@@ -526,6 +526,8 @@ window.__historial = montarHistorial({
   version: () => state.builds,
   ocupado: () => state.busy,
   viewer,
+  // el taller puede volver a armar el llavero (cambiar el nombre sin perder la ubicación)
+  taller: () => ({ opts: state.builtOpts, titulo: (state.builtOpts?.nombres || "").split(/\n/)[0] }),
 });
 
 // «Usar mi marca en otro producto»: el texto del llavero con logo, un nombre más de la lista

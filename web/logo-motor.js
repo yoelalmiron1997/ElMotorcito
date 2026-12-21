@@ -1756,4 +1756,4 @@ function porFilamento(parts) {
   return [...by.values()].sort((a, b) => a.ext - b.ext);
 }
 
-export { SRC, ANCHO_RELIEVE, partirRelieve, prepare, generate, buildGrids, autoScale, collides, holeGeom, threeMF, stl, zip, volumen, porFilamento };
+export { SRC, ANCHO_RELIEVE, partirRelieve, prepare, generate, buildGrids, autoScale, collides, holeGeom, threeMF, stl, zip, volumen, porFilamento, earcut, extrude };

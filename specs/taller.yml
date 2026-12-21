@@ -1,0 +1,153 @@
+area: Taller 3D
+prefijo: TAL
+specs:
+  - id: TAL-001
+    titulo: Abrir una copia desde el generador y editarla
+    descripcion: >
+      «Taller 3D» en la barra de un generador (y «Abrir una copia en el Taller 3D» en el llavero
+      con logo) abre una copia: el generador queda como estaba y no se gasta ninguna descarga. Los
+      llaveros con nombre pasan la base y el texto como piezas separadas, con sus valores: el texto
+      se cambia en el taller y se vuelve a armar solo esa pieza (y la base que lo sostiene) sin
+      mover las demás. Cada pieza se mueve, eleva, gira y escala con su control, con medidas
+      escritas (candado para mantener proporciones), con el teclado y con ajuste a la grilla. Cada
+      acción confirmada es un paso de deshacer; Escape cancela el arrastre; en un campo, los
+      atajos son del texto.
+    criterio: >
+      LUNA → MORA deja el generador en LUNA y la copia reabierta en MORA, en el mismo lugar; el
+      zorro de 40 × 32 × 52 mm escalado a 50 de ancho con candado mide 50 × 40 × 65; deshacer y
+      rehacer lo confirman; un arrastre es un solo paso y Escape lo cancela.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: TAL-002
+    titulo: Mesa abierta, otra mesa o mesa vacía
+    descripcion: >
+      Si llega un diseño con una mesa abierta se ofrece «Agregar a esta mesa» o «Empezar otra
+      mesa»; la anterior queda guardada en Mesas. Se puede empezar una mesa vacía.
+    criterio: La segunda llegada pregunta, crea otra mesa y la primera se vuelve a abrir intacta.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: TAL-003
+    titulo: Piezas, conjuntos y colección con vista previa
+    descripcion: >
+      La colección del taller (en este dispositivo) guarda piezas 3D, conjuntos y proyectos, con
+      carpetas. Se eligen una o varias; antes de agregarlas se ven en celeste dónde quedarían, con
+      cantidad, origen y miniaturas. «Mantener las piezas separadas» las deja editables una por
+      una; si no, quedan en un grupo que se puede desarmar. Cancelar no cambia la mesa.
+    criterio: >
+      Con base y texto, el zorro solo deja 3 objetos (una copia, elegida) y el conjunto de dos,
+      4, que se mueven por separado; cancelar deja los 2 originales.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: TAL-004
+    titulo: Importar STL y 3MF con revisión previa
+    descripcion: >
+      Antes de agregar un archivo se muestra tipo, tamaño, unidades y piezas. Un STL no trae
+      unidades: se confirman. Un 3MF trae sus objetos, posiciones y colores del laminador. Un
+      archivo dañado se explica y la mesa no cambia. Una malla importada se mueve, gira, escala y
+      perfora, y se le suma texto nuevo, pero no ofrece editar sus letras como texto.
+    criterio: >
+      Un 3MF dañado y un STL cortado no tocan el proyecto; un STL en centímetros se confirma y
+      mide 40 × 32 × 52 mm; se indica «Malla importada» y sigue disponible Agregar texto.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: TAL-005
+    titulo: Vista liviana sin cambiar el resultado
+    descripcion: >
+      Liviano muestra una copia con menos triángulos para manipular, con las mismas medidas. Los
+      objetos simples no se tocan. El archivo y los cortes usan siempre la geometría original.
+    criterio: >
+      Una esfera de 60 mm baja más de 25 % de triángulos en pantalla con la misma caja; el 3MF
+      exportado desde Liviano y desde Original es idéntico.
+    prioridad: media
+    nivel: web
+    estado: activa
+  - id: TAL-006
+    titulo: Apoyar en la mesa y apoyar encima con contacto
+    descripcion: >
+      «Apoyar en la mesa» baja la pieza a z = 0. «Apoyar encima de…» deja elegir la pieza de abajo,
+      mide su superficie bajo la huella y comprueba el contacto; si no está encima, avisa y no la
+      mueve. Si la pieza de abajo cambia (otro nombre), se vuelve a apoyar o se marca para revisar.
+    criterio: >
+      La estrella sobre el texto LUNA queda en contacto (±0,05 mm); fuera de la huella avisa.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: TAL-007
+    titulo: Agrupar, desagrupar y unir son distintos y reversibles
+    descripcion: >
+      Agrupar mueve las piezas juntas y se puede desagrupar; Unir las suelda en una malla y pide
+      revisar la unión; todo se deshace.
+    criterio: Dos piezas agrupadas se mueven juntas; unidas quedan en una; deshacer las devuelve.
+    prioridad: media
+    nivel: web
+    estado: activa
+  - id: TAL-008
+    titulo: Hueco con forma convexa y Aplicar corte
+    descripcion: >
+      Cubo, cilindro, cono y esfera pueden ser Hueco; se elige la pieza o el grupo a perforar y se
+      ve el volumen que se sacará. «Aplicar corte» modifica solo el destino, con la geometría
+      original, y el corte queda guardado con su forma, medidas y ubicación (se puede editar). Si
+      no toca, avisa; si no atraviesa, avisa que quedaría un hueco ciego.
+    criterio: >
+      En el llavero con logo, un cilindro que no cruza avisa; uno de 4 mm que lo atraviesa deja
+      un orificio pasante (sin material en su eje) solo en el llavero; deshacer recupera la pieza.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: TAL-009
+    titulo: Exportar revisado, con colores y cuenta
+    descripcion: >
+      «Exportar» lista objetos, medidas y colores, revisa apoyos, piezas en el aire, huecos sin
+      aplicar y tamaño de cama con la geometría original, y ofrece 3MF (un objeto por pieza con su
+      número de filamento) o STL (uno por color). Si hay más colores que bobinas, sugiere usar el
+      color más parecido con antes y después y pide confirmación. Descargar sigue las reglas de
+      la cuenta: ingresar (la mesa queda guardada) y el cupo del día; un fallo no pierde la mesa.
+    criterio: >
+      Cuatro objetos y cinco colores con cuatro bobinas sugieren el cambio; confirmado, el 3MF
+      lleva 5 objetos con 4 filamentos y el zorro mide 40 × 52 mm adentro; el STL trae 4 archivos.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: TAL-010
+    titulo: Guardar una copia en una carpeta de la colección
+    descripcion: >
+      «Proyecto editable» guarda la mesa con sus cortes y valores; «Pieza 3D» guarda el resultado
+      para usarlo en otra mesa. Ambas en la carpeta elegida, en este dispositivo.
+    criterio: >
+      En «Clientes», el proyecto conserva el corte de 4 mm editable y la pieza llega a otra mesa
+      con el corte hecho.
+    prioridad: media
+    nivel: web
+    estado: activa
+  - id: TAL-011
+    titulo: Celular, teclado y pérdida del visor
+    descripcion: >
+      En celular hay una sola barra de herramientas, en el panel de abajo, que cambia según lo
+      elegido; la pieza sigue visible mientras se escribe; botones de 44 px. Sin vista 3D (o si se
+      pierde) se avisa con Reintentar y la mesa sigue.
+    criterio: >
+      A 360, 390, 768 y 1366 px no hay desplazamiento horizontal, la barra es una y los campos
+      escalan la pieza; perder el contexto y reintentar deja un solo canvas con las mismas piezas.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: TAL-012
+    titulo: Guardado confirmado en el dispositivo
+    descripcion: >
+      «Guardado en este dispositivo» aparece solo cuando la escritura terminó; si falla se avisa
+      con Reintentar y la mesa sigue en pantalla.
+    criterio: Un guardado que falla muestra el error y Reintentar lo completa.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: TAL-013
+    titulo: Los archivos no salen del equipo
+    descripcion: Importar, editar y guardar no hace pedidos a otros sitios ni sube archivos.
+    criterio: Al importar un STL no hay pedidos fuera del sitio ni pedidos que no sean GET o HEAD.
+    prioridad: alta
+    nivel: web
+    estado: activa

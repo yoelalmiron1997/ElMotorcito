@@ -14,7 +14,7 @@ const esc = (tStr) => String(tStr ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&am
  * herramienta: id ("llaveros"); capturar(): {c, x} del generador; abrir(datos): los vuelve a poner
  * (y arma el modelo); viewer: para la miniatura; barra: dónde va el botón.
  */
-export function montarColecciones({ herramienta, capturar, abrir, viewer, barra }) {
+export function montarColecciones({ herramienta, capturar, abrir, viewer, barra, alTaller = null }) {
   if (!herramienta || !barra) return null;
   const btn = document.createElement("button");
   btn.type = "button";
@@ -67,6 +67,7 @@ export function montarColecciones({ herramienta, capturar, abrir, viewer, barra 
         <div class="col-txt"><strong>${esc(d.nombre)}</strong><span class="muted small">${fecha(d.creado)}</span></div>
         <div class="col-acc">
           <button type="button" class="primary" data-abrir="${i}" data-testid="col-abrir-${i}">${esc(t("col.open"))}</button>
+          ${alTaller ? `<button type="button" data-taller="${i}" data-testid="col-taller-${i}">${esc(t("col.to_taller"))}</button>` : ""}
           <button type="button" data-borrar="${i}" data-testid="col-borrar-${i}" aria-label="${esc(t("col.delete_aria", { nombre: d.nombre }))}">${esc(t("common.delete"))}</button>
         </div>
       </li>`).join("") : `<li class="col-vacia muted">${esc(t("col.empty"))}</li>`;
@@ -113,6 +114,13 @@ export function montarColecciones({ herramienta, capturar, abrir, viewer, barra 
   $("[data-testid=col-lista]").addEventListener("click", async (ev) => {
     const a = ev.target.closest("[data-abrir]");
     const x = ev.target.closest("[data-borrar]");
+    const tl = ev.target.closest("[data-taller]");
+    if (tl && alTaller) {
+      tl.disabled = true;
+      error("");
+      try { await alTaller(lista[+tl.dataset.taller].datos); dlg.close(); } catch (e) { error(e.message); tl.disabled = false; }
+      return;
+    }
     if (a) {
       dlg.close();
       abrir(lista[+a.dataset.abrir].datos);
