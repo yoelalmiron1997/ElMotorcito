@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-i18n-title="home.seo_title" data-i18n-desc="home.seo_desc">
 <head>
   <meta charset="utf-8">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="home.css">
 </head>
 <body class="home tb bg-canvas text-text">
-  <a class="tb-saltar" href="#productos">Ir a los productos</a>
+  <a class="tb-saltar" href="#productos" data-i18n="home.skip">Ir a los productos</a>
 
   <div class="shell-layout">
     <aside id="shell-rail"></aside>
@@ -36,8 +36,8 @@
           <span id="herramientas" class="tb-ancla"></span><span id="categorias" class="tb-ancla"></span>
           <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
             <div>
-              <h1 id="home-titulo" data-testid="home-titulo" class="text-2xl md:text-3xl font-bold tracking-tight text-text m-0">Catálogo de Generadores</h1>
-              <p class="text-sm text-text-muted mt-1 mb-0">Elegí un producto, personalizalo en 3D desde el navegador y descargá el 3MF o STL listo para imprimir.</p>
+              <h1 id="home-titulo" data-testid="home-titulo" data-i18n="home.explorar_h1" class="text-2xl md:text-3xl font-bold tracking-tight text-text m-0">Catálogo de Generadores</h1>
+              <p data-i18n="home.explorar_sub" class="text-sm text-text-muted mt-1 mb-0">Elegí un producto, personalizalo en 3D desde el navegador y descargá el 3MF o STL listo para imprimir.</p>
             </div>
             <p class="tb-cuenta-res m-0" aria-live="polite" id="tb-n-txt-largo">
               <output id="tb-n" data-testid="contador" class="font-mono font-semibold text-xl text-text tabular-nums">10</output>
@@ -46,15 +46,15 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <div class="tb-filtros" role="group" aria-label="Filtrar por lo que querés hacer" id="tb-filtros" data-testid="filtros"></div>
+            <div class="tb-filtros" role="group" aria-label="Filtrar por lo que querés hacer" data-i18n-aria="home.filters_aria" id="tb-filtros" data-testid="filtros"></div>
             <label class="inline-flex items-center gap-2 text-xs text-text-muted shrink-0">
-              <span>Ordenar:</span>
-              <select id="tb-orden" data-testid="orden-catalogo" aria-label="Ordenar catálogo"
+              <span data-i18n="home.sort_label">Ordenar:</span>
+              <select id="tb-orden" data-testid="orden-catalogo" aria-label="Ordenar catálogo" data-i18n-aria="home.sort_aria"
                 class="min-h-[44px] px-2.5 rounded-md border border-border bg-input text-text text-xs font-medium focus-ring">
-                <option value="relevancia">Relevancia</option>
-                <option value="az">Nombre A–Z</option>
-                <option value="za">Nombre Z–A</option>
-                <option value="categoria">Categoría</option>
+                <option value="relevancia" data-i18n="home.sort_rel">Relevancia</option>
+                <option value="az" data-i18n="home.sort_az">Nombre A–Z</option>
+                <option value="za" data-i18n="home.sort_za">Nombre Z–A</option>
+                <option value="categoria" data-i18n="home.sort_cat">Categoría</option>
               </select>
             </label>
           </div>
@@ -63,28 +63,28 @@
 
           <div class="tb-fuera" id="tb-fuera" hidden data-testid="fuera-de-filtro">
             <p id="tb-fuera-txt"></p>
-            <button type="button" class="tb-btn" id="tb-ver-todos" data-testid="ver-fuera-de-filtro">Ver en todos los productos</button>
+            <button type="button" class="tb-btn" id="tb-ver-todos" data-testid="ver-fuera-de-filtro" data-i18n="home.see_all_products">Ver en todos los productos</button>
           </div>
           <div class="tb-sugeridos" id="tb-sugeridos" hidden data-testid="sugerencias">
             <h3 id="tb-sug-tit">Te puede servir</h3>
             <ul class="tb-sug-lista" id="tb-sug-lista"></ul>
           </div>
           <div class="tb-vacio" id="tb-vacio" hidden data-testid="sin-resultados">
-            <p><strong>No encontramos productos con esa búsqueda.</strong> Probá con otra palabra, por ejemplo:</p>
+            <p data-i18n-html="home.empty_html"><strong>No encontramos productos con esa búsqueda.</strong> Probá con otra palabra, por ejemplo:</p>
             <p class="tb-ejemplos" id="tb-ejemplos"></p>
-            <button type="button" class="tb-btn" id="tb-limpiar" data-testid="limpiar-busqueda">Limpiar búsqueda y filtros</button>
+            <button type="button" class="tb-btn" id="tb-limpiar" data-testid="limpiar-busqueda" data-i18n="home.clear_search">Limpiar búsqueda y filtros</button>
           </div>
         </section>
 
-        <section class="mt-8 p-4 rounded-lg border border-border bg-panel flex flex-wrap items-center justify-between gap-4" aria-label="Accesos rápidos">
+        <section class="mt-8 p-4 rounded-lg border border-border bg-panel flex flex-wrap items-center justify-between gap-4" aria-label="Accesos rápidos" data-i18n-aria="home.quick_aria">
           <div class="flex flex-wrap items-center gap-3 text-sm">
             <a href="colecciones.html" class="inline-flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-md border border-border bg-input text-text font-semibold no-underline hover:border-primary-text hover:text-primary-text focus-ring" data-testid="tira-colecciones">
-              Mis Colecciones <span id="tb-col-resumen" class="font-mono text-xs text-text-muted tabular-nums" hidden></span>
+              <span data-i18n="nav.collections">Mis Colecciones</span> <span id="tb-col-resumen" class="font-mono text-xs text-text-muted tabular-nums" hidden></span>
             </a>
-            <span class="text-xs text-text-muted">Uso personal · <a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" class="text-primary-text underline underline-offset-2 focus-ring rounded-sm" data-testid="uso-comercial">Consultar uso comercial<span class="tb-sr"> (abre Instagram en otra pestaña)</span></a> · <a href="licencia.html" class="text-primary-text underline underline-offset-2 focus-ring rounded-sm">Licencia</a></span>
+            <span class="text-xs text-text-muted" data-i18n-html="home.explorar_use">Uso personal · <a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" class="text-primary-text underline underline-offset-2 focus-ring rounded-sm" data-testid="uso-comercial">Consultar uso comercial<span class="tb-sr"> (abre Instagram en otra pestaña)</span></a> · <a href="licencia.html" class="text-primary-text underline underline-offset-2 focus-ring rounded-sm">Licencia</a></span>
           </div>
           <div class="solo-admin">
-            <a href="calidad/" class="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-md border border-border bg-input text-xs font-semibold text-primary-text no-underline hover:bg-hover focus-ring">Tablero de Calidad</a>
+            <a href="calidad/" data-i18n="home.quality_board" class="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-md border border-border bg-input text-xs font-semibold text-primary-text no-underline hover:bg-hover focus-ring">Tablero de Calidad</a>
           </div>
         </section>
       </main>
@@ -92,45 +92,45 @@
       <footer class="tb-pie mt-auto border-t border-border bg-panel px-4 md:px-6 py-6 pb-24 md:pb-6" id="contacto">
         <div class="max-w-7xl mx-auto flex flex-wrap items-start justify-between gap-6">
           <div class="grid gap-2 max-w-sm">
-            <a class="tb-marca inline-flex items-center gap-2.5 min-h-[44px] no-underline text-text focus-ring rounded-md" href="./" aria-label="El Motorcito, inicio">
+            <a class="tb-marca inline-flex items-center gap-2.5 min-h-[44px] no-underline text-text focus-ring rounded-md" href="./" aria-label="El Motorcito, inicio" data-i18n-aria="nav.home_aria">
               <span class="tb-iso marca-iso" aria-hidden="true"></span>
               <span class="tb-marca-txt font-bold text-base">El Motorcito</span>
             </a>
-            <p class="text-xs text-text-muted m-0">Herramientas web gratis para diseñar, personalizar y crear proyectos de impresión 3D.</p>
+            <p class="text-xs text-text-muted m-0" data-i18n="home.foot_desc">Herramientas web gratis para diseñar, personalizar y crear proyectos de impresión 3D.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
-            <button type="button" data-abrir-modal="planes" class="min-h-[44px] px-3 py-2 rounded-md border border-border bg-input text-text font-medium cursor-pointer hover:border-primary-text focus-ring">Planes</button>
-            <button type="button" data-abrir-modal="ayuda" class="min-h-[44px] px-3 py-2 rounded-md border border-border bg-input text-text font-medium cursor-pointer hover:border-primary-text focus-ring">Ayuda</button>
-            <a href="licencia.html" class="inline-flex items-center min-h-[44px] px-3 py-2 rounded-md border border-border bg-input text-text font-medium no-underline hover:border-primary-text focus-ring">Licencia</a>
+            <button type="button" data-abrir-modal="planes" data-i18n="home.nav_plans" class="min-h-[44px] px-3 py-2 rounded-md border border-border bg-input text-text font-medium cursor-pointer hover:border-primary-text focus-ring">Planes</button>
+            <button type="button" data-abrir-modal="ayuda" data-i18n="home.nav_help" class="min-h-[44px] px-3 py-2 rounded-md border border-border bg-input text-text font-medium cursor-pointer hover:border-primary-text focus-ring">Ayuda</button>
+            <a href="licencia.html" data-i18n="home.license" class="inline-flex items-center min-h-[44px] px-3 py-2 rounded-md border border-border bg-input text-text font-medium no-underline hover:border-primary-text focus-ring">Licencia</a>
           </div>
           <div class="tb-redes flex flex-wrap gap-2" id="tb-redes" data-testid="redes"></div>
         </div>
         <div class="max-w-7xl mx-auto mt-4 pt-4 border-t border-border text-xs text-text-muted">
-          <p class="m-0">© <span id="tb-anio">2026</span> El Motorcito — Yoel Almirón. Todos los derechos reservados. <a href="licencia.html" class="text-text underline">Licencia</a>.</p>
+          <p class="m-0" data-i18n-html="home.foot_legal">© <span id="tb-anio">2026</span> El Motorcito — Yoel Almirón. Todos los derechos reservados. <a href="licencia.html" class="text-text underline">Licencia</a>.</p>
         </div>
       </footer>
     </div>
   </div>
   <div id="shell-drawer"></div>
-  <nav id="shell-bottom" aria-label="Navegación móvil"></nav>
+  <nav id="shell-bottom" aria-label="Navegación móvil" data-i18n-aria="home.mobile_nav_aria"></nav>
 
   <dialog class="modal" id="tool-modal" data-testid="popup-macetas" aria-labelledby="tm-title">
     <div class="modal-box wide">
       <div class="modal-hero"><img loading="lazy" src="assets/herramientas/miniaturas/macetas.webp" alt="" width="1200" height="675"></div>
-      <button type="button" class="modal-x" aria-label="Cerrar" data-close>×</button>
-      <h2 id="tm-title">Generador de macetas</h2>
-      <p>Elegí un diseño, el tamaño y el plato con autorriego. Lo ves en 3D y bajás el archivo listo para imprimir.</p>
+      <button type="button" class="modal-x" aria-label="Cerrar" data-i18n-aria="common.close" data-close>×</button>
+      <h2 id="tm-title" data-i18n="cat.macetas.m_title">Generador de macetas</h2>
+      <p data-i18n="cat.macetas.m_desc">Elegí un diseño, el tamaño y el plato con autorriego. Lo ves en 3D y bajás el archivo listo para imprimir.</p>
       <ul class="tm-list">
-        <li>17 diseños, del tamaño Mini al XL</li>
-        <li>Plato con autorriego a rosca y agua que se ve en 3D</li>
-        <li>Patitas y bracitos articulados que se imprimen ya armados</li>
-        <li>20 plantas, nativas argentinas incluidas, con su guía de cuidados</li>
-        <li>Vista capa por capa, como en la impresora</li>
-        <li>Descarga en 3MF o STL y guía de uso en PDF</li>
+        <li data-i18n="cat.macetas.m_1">17 diseños, del tamaño Mini al XL</li>
+        <li data-i18n="cat.macetas.m_2">Plato con autorriego a rosca y agua que se ve en 3D</li>
+        <li data-i18n="cat.macetas.m_3">Patitas y bracitos articulados que se imprimen ya armados</li>
+        <li data-i18n="cat.macetas.m_4">20 plantas, nativas argentinas incluidas, con su guía de cuidados</li>
+        <li data-i18n="cat.macetas.m_5">Vista capa por capa, como en la impresora</li>
+        <li data-i18n="cat.macetas.m_6">Descarga en 3MF o STL y guía de uso en PDF</li>
       </ul>
       <div class="tm-actions">
-        <a class="btn primary" href="macetas.html" data-testid="abrir-macetas">Abrir el generador</a>
-        <button type="button" class="btn" data-close>Ahora no</button>
+        <a class="btn primary" href="macetas.html" data-testid="abrir-macetas" data-i18n="cat.macetas.m_open">Abrir el generador</a>
+        <button type="button" class="btn" data-close data-i18n="home.modal_later">Ahora no</button>
       </div>
     </div>
   </dialog>
@@ -138,22 +138,22 @@
   <dialog class="modal" id="mate-modal" data-testid="popup-mate" aria-labelledby="mm-title">
     <div class="modal-box wide">
       <div class="modal-hero"><img loading="lazy" src="assets/herramientas/miniaturas/mate.webp" alt="" width="1200" height="675"></div>
-      <button type="button" class="modal-x" aria-label="Cerrar" data-close>×</button>
-      <h2 id="mm-title">Mate con hueco</h2>
-      <p>Elegí un modelo de mate imperial y el inserto. El motor calcula el hueco exacto, agranda el mate si hace falta y lo bajás listo para imprimir.</p>
+      <button type="button" class="modal-x" aria-label="Cerrar" data-i18n-aria="common.close" data-close>×</button>
+      <h2 id="mm-title" data-i18n="cat.mate.m_title">Mate con hueco</h2>
+      <p data-i18n="cat.mate.m_desc">Elegí un modelo de mate imperial y el inserto. El motor calcula el hueco exacto, agranda el mate si hace falta y lo bajás listo para imprimir.</p>
       <ul class="tm-list">
-        <li>17 modelos: imperial, camionero, cohete, facetado, triangular, con patitas, low poly, cubos 3D y más</li>
-        <li>Hueco exacto para el polímero escalonado, el polímero base o los dos</li>
-        <li>Subí el STL de tu propio inserto</li>
-        <li>Texto (9 tipografías) o SVG en relieve, que acomodás con el gumball, o en un medallón encastrable</li>
-        <li>Cebalo en 3D: yerba, montañita, agua y bombilla animadas</li>
-        <li>Marca de agua debajo de la base (Pro) y cuña a 45° de regalo</li>
-        <li>Pared y fondo mínimos controlados, con holgura para que entre justo</li>
-        <li>Descarga en STL o 3MF</li>
+        <li data-i18n="cat.mate.m_1">17 modelos: imperial, camionero, cohete, facetado, triangular, con patitas, low poly, cubos 3D y más</li>
+        <li data-i18n="cat.mate.m_2">Hueco exacto para el polímero escalonado, el polímero base o los dos</li>
+        <li data-i18n="cat.mate.m_3">Subí el STL de tu propio inserto</li>
+        <li data-i18n="cat.mate.m_4">Texto (9 tipografías) o SVG en relieve, que acomodás con el gumball, o en un medallón encastrable</li>
+        <li data-i18n="cat.mate.m_5">Cebalo en 3D: yerba, montañita, agua y bombilla animadas</li>
+        <li data-i18n="cat.mate.m_6">Marca de agua debajo de la base (Pro) y cuña a 45° de regalo</li>
+        <li data-i18n="cat.mate.m_7">Pared y fondo mínimos controlados, con holgura para que entre justo</li>
+        <li data-i18n="cat.mate.m_8">Descarga en STL o 3MF</li>
       </ul>
       <div class="tm-actions">
-        <a class="btn primary" href="mate.html" data-testid="abrir-mate">Abrir el mate con hueco</a>
-        <button type="button" class="btn" data-close>Ahora no</button>
+        <a class="btn primary" href="mate.html" data-testid="abrir-mate" data-i18n="cat.mate.m_open">Abrir el mate con hueco</a>
+        <button type="button" class="btn" data-close data-i18n="home.modal_later">Ahora no</button>
       </div>
     </div>
   </dialog>
@@ -161,19 +161,19 @@
   <dialog class="modal" id="sopa-modal" data-testid="popup-sopa" aria-labelledby="sm-title">
     <div class="modal-box wide">
       <div class="modal-hero"><img loading="lazy" src="assets/herramientas/miniaturas/sopa.webp" alt="" width="1200" height="675"></div>
-      <button type="button" class="modal-x" aria-label="Cerrar" data-close>×</button>
-      <h2 id="sm-title">Sopa de letras 3D</h2>
-      <p>Escribí tus palabras: el motor arma la sopa, la corta en piezas que encastran para que entre en tu impresora y la bajás lista para imprimir.</p>
+      <button type="button" class="modal-x" aria-label="Cerrar" data-i18n-aria="common.close" data-close>×</button>
+      <h2 id="sm-title" data-i18n="cat.sopa.m_title">Sopa de letras 3D</h2>
+      <p data-i18n="cat.sopa.m_desc">Escribí tus palabras: el motor arma la sopa, la corta en piezas que encastran para que entre en tu impresora y la bajás lista para imprimir.</p>
       <ul class="tm-list">
-        <li>Tus palabras, con Ñ, en fácil, media o difícil (diagonales y al revés)</li>
-        <li>Piezas de rompecabezas que encastran, con holgura ajustable</li>
-        <li>Se corta solo según el tamaño de tu cama</li>
-        <li>Placa con la lista de palabras y vista de la solución</li>
-        <li>Descarga en 3MF o STL</li>
+        <li data-i18n="cat.sopa.m_1">Tus palabras, con Ñ, en fácil, media o difícil (diagonales y al revés)</li>
+        <li data-i18n="cat.sopa.m_2">Piezas de rompecabezas que encastran, con holgura ajustable</li>
+        <li data-i18n="cat.sopa.m_3">Se corta solo según el tamaño de tu cama</li>
+        <li data-i18n="cat.sopa.m_4">Placa con la lista de palabras y vista de la solución</li>
+        <li data-i18n="cat.sopa.m_5">Descarga en 3MF o STL</li>
       </ul>
       <div class="tm-actions">
-        <a class="btn primary" href="sopa.html" data-testid="abrir-sopa">Abrir la sopa de letras</a>
-        <button type="button" class="btn" data-close>Ahora no</button>
+        <a class="btn primary" href="sopa.html" data-testid="abrir-sopa" data-i18n="cat.sopa.m_open">Abrir la sopa de letras</a>
+        <button type="button" class="btn" data-close data-i18n="home.modal_later">Ahora no</button>
       </div>
     </div>
   </dialog>
@@ -181,20 +181,20 @@
   <dialog class="modal" id="topper-modal" data-testid="popup-topper" aria-labelledby="tp-title">
     <div class="modal-box wide">
       <div class="modal-hero"><img loading="lazy" src="assets/herramientas/miniaturas/topper.webp" alt="" width="1200" height="675"></div>
-      <button type="button" class="modal-x" aria-label="Cerrar" data-close>×</button>
-      <h2 id="tp-title">Topper para tortas</h2>
-      <p>Escribí hasta tres líneas (por ejemplo Feliz / Cumpleaños / el nombre), elegí la tipografía de cada una y el motor arma el topper en una sola pieza, con los palitos para clavarlo en la torta.</p>
+      <button type="button" class="modal-x" aria-label="Cerrar" data-i18n-aria="common.close" data-close>×</button>
+      <h2 id="tp-title" data-i18n="cat.topper.m_title">Topper para tortas</h2>
+      <p data-i18n="cat.topper.m_desc">Escribí hasta tres líneas (por ejemplo Feliz / Cumpleaños / el nombre), elegí la tipografía de cada una y el motor arma el topper en una sola pieza, con los palitos para clavarlo en la torta.</p>
       <ul class="tm-list">
-        <li>16 tipografías: 11 cursivas y 5 gruesas</li>
-        <li>Todo unido: las letras sueltas se unen solas al resto</li>
-        <li>Un color o dos: en dos alturas (cambio a mano) o a la misma altura (AMS)</li>
-        <li>El número de años con estrellas, corazones, corona o «años»</li>
-        <li>Marcos: círculo, corazón, flor, rombo o sol</li>
-        <li>Lo ves en 8 tortas (chocotorta, Oreo, pasta frola…) y lo bajás en 3MF o STL</li>
+        <li data-i18n="cat.topper.m_1">16 tipografías: 11 cursivas y 5 gruesas</li>
+        <li data-i18n="cat.topper.m_2">Todo unido: las letras sueltas se unen solas al resto</li>
+        <li data-i18n="cat.topper.m_3">Un color o dos: en dos alturas (cambio a mano) o a la misma altura (AMS)</li>
+        <li data-i18n="cat.topper.m_4">El número de años con estrellas, corazones, corona o «años»</li>
+        <li data-i18n="cat.topper.m_5">Marcos: círculo, corazón, flor, rombo o sol</li>
+        <li data-i18n="cat.topper.m_6">Lo ves en 8 tortas (chocotorta, Oreo, pasta frola…) y lo bajás en 3MF o STL</li>
       </ul>
       <div class="tm-actions">
-        <a class="btn primary" href="topper.html" data-testid="abrir-topper">Abrir el topper</a>
-        <button type="button" class="btn" data-close>Ahora no</button>
+        <a class="btn primary" href="topper.html" data-testid="abrir-topper" data-i18n="cat.topper.m_open">Abrir el topper</a>
+        <button type="button" class="btn" data-close data-i18n="home.modal_later">Ahora no</button>
       </div>
     </div>
   </dialog>
@@ -202,18 +202,18 @@
   <dialog class="modal" id="chapita-modal" data-testid="popup-chapita" aria-labelledby="ch-title">
     <div class="modal-box wide">
       <div class="modal-hero"><img loading="lazy" src="assets/herramientas/miniaturas/chapita.webp" alt="" width="1200" height="675"></div>
-      <button type="button" class="modal-x" aria-label="Cerrar" data-close>×</button>
-      <h2 id="ch-title">Chapitas para collares</h2>
-      <p>Escribí el nombre de tu mascota (y si querés un teléfono abajo), elegí la forma y el motor pone las letras lo más grandes que entran, con el agujero para la argolla del collar.</p>
+      <button type="button" class="modal-x" aria-label="Cerrar" data-i18n-aria="common.close" data-close>×</button>
+      <h2 id="ch-title" data-i18n="cat.chapita.m_title">Chapitas para collares</h2>
+      <p data-i18n="cat.chapita.m_desc">Escribí el nombre de tu mascota (y si querés un teléfono abajo), elegí la forma y el motor pone las letras lo más grandes que entran, con el agujero para la argolla del collar.</p>
       <ul class="tm-list">
-        <li>Hueso, gato, corazón, círculo, óvalo o pescado</li>
-        <li>Letras en relieve o grabadas, con borde y patitas</li>
-        <li>Un color, dos con cambio a mano o al ras con AMS</li>
-        <li>Lo bajás en 3MF o STL, todo en una pieza</li>
+        <li data-i18n="cat.chapita.m_1">Hueso, gato, corazón, círculo, óvalo o pescado</li>
+        <li data-i18n="cat.chapita.m_2">Letras en relieve o grabadas, con borde y patitas</li>
+        <li data-i18n="cat.chapita.m_3">Un color, dos con cambio a mano o al ras con AMS</li>
+        <li data-i18n="cat.chapita.m_4">Lo bajás en 3MF o STL, todo en una pieza</li>
       </ul>
       <div class="tm-actions">
-        <a class="btn primary" href="chapita.html" data-testid="abrir-chapita">Abrir las chapitas</a>
-        <button type="button" class="btn" data-close>Ahora no</button>
+        <a class="btn primary" href="chapita.html" data-testid="abrir-chapita" data-i18n="cat.chapita.m_open">Abrir las chapitas</a>
+        <button type="button" class="btn" data-close data-i18n="home.modal_later">Ahora no</button>
       </div>
     </div>
   </dialog>
@@ -221,18 +221,18 @@
   <dialog class="modal" id="llaveros-modal" data-testid="popup-llaveros" aria-labelledby="ll-title">
     <div class="modal-box wide">
       <div class="modal-hero"><img loading="lazy" src="assets/herramientas/miniaturas/llaveros.webp" alt="" width="1200" height="675"></div>
-      <button type="button" class="modal-x" aria-label="Cerrar" data-close>×</button>
-      <h2 id="ll-title">Llaveros con nombre</h2>
-      <p>Escribí los nombres (uno por renglón, con la cantidad: «Lucas x3») y el motor arma cada llavero con la base siguiendo el contorno de las letras y el ojal para la argolla, y los acomoda en la cama de tu impresora.</p>
+      <button type="button" class="modal-x" aria-label="Cerrar" data-i18n-aria="common.close" data-close>×</button>
+      <h2 id="ll-title" data-i18n="cat.llaveros.m_title">Llaveros con nombre</h2>
+      <p data-i18n="cat.llaveros.m_desc">Escribí los nombres (uno por renglón, con la cantidad: «Lucas x3») y el motor arma cada llavero con la base siguiendo el contorno de las letras y el ojal para la argolla, y los acomoda en la cama de tu impresora.</p>
       <ul class="tm-list">
-        <li>Letras en relieve, como los clásicos de dos colores</li>
-        <li>O todo plano, en la misma capa, para la Bambu Lab A1 mini con AMS lite</li>
-        <li>Tipografías gruesas: Ultra, Alfa Slab, Bree, Lilita y más</li>
-        <li>Un 3MF por placa con todos los llaveros, o los STL</li>
+        <li data-i18n="cat.llaveros.m_1">Letras en relieve, como los clásicos de dos colores</li>
+        <li data-i18n="cat.llaveros.m_2">O todo plano, en la misma capa, para la Bambu Lab A1 mini con AMS lite</li>
+        <li data-i18n="cat.llaveros.m_3">Tipografías gruesas: Ultra, Alfa Slab, Bree, Lilita y más</li>
+        <li data-i18n="cat.llaveros.m_4">Un 3MF por placa con todos los llaveros, o los STL</li>
       </ul>
       <div class="tm-actions">
-        <a class="btn primary" href="llaveros.html" data-testid="abrir-llaveros">Abrir los llaveros</a>
-        <button type="button" class="btn" data-close>Ahora no</button>
+        <a class="btn primary" href="llaveros.html" data-testid="abrir-llaveros" data-i18n="cat.llaveros.m_open">Abrir los llaveros</a>
+        <button type="button" class="btn" data-close data-i18n="home.modal_later">Ahora no</button>
       </div>
     </div>
   </dialog>
@@ -240,18 +240,18 @@
   <dialog class="modal" id="medallas-modal" data-testid="popup-medallas" aria-labelledby="me-title">
     <div class="modal-box wide">
       <div class="modal-hero"><img loading="lazy" src="assets/herramientas/miniaturas/medallas.webp" alt="" width="1200" height="675"></div>
-      <button type="button" class="modal-x" aria-label="Cerrar" data-close>×</button>
-      <h2 id="me-title">Medallas</h2>
-      <p>Escribí el texto de arriba (hasta dos líneas) y el de abajo, elegí qué va en el centro y cuántas de cada una («1 x10», «2 x10», «3 x10»): el motor arma las medallas con la oreja para la cinta y las acomoda en la cama de tu impresora.</p>
+      <button type="button" class="modal-x" aria-label="Cerrar" data-i18n-aria="common.close" data-close>×</button>
+      <h2 id="me-title" data-i18n="cat.medallas.m_title">Medallas</h2>
+      <p data-i18n="cat.medallas.m_desc">Escribí el texto de arriba (hasta dos líneas) y el de abajo, elegí qué va en el centro y cuántas de cada una («1 x10», «2 x10», «3 x10»): el motor arma las medallas con la oreja para la cinta y las acomoda en la cama de tu impresora.</p>
       <ul class="tm-list">
-        <li>En el centro: el número o un texto, una pelota de fútbol o una estrella</li>
-        <li>Textos curvos, laureles y estrellitas en relieve</li>
-        <li>De un color (PLA seda dorado, plateado, bronce) o con el relieve de otro color</li>
-        <li>Un 3MF por placa con todas las medallas, o los STL</li>
+        <li data-i18n="cat.medallas.m_1">En el centro: el número o un texto, una pelota de fútbol o una estrella</li>
+        <li data-i18n="cat.medallas.m_2">Textos curvos, laureles y estrellitas en relieve</li>
+        <li data-i18n="cat.medallas.m_3">De un color (PLA seda dorado, plateado, bronce) o con el relieve de otro color</li>
+        <li data-i18n="cat.medallas.m_4">Un 3MF por placa con todas las medallas, o los STL</li>
       </ul>
       <div class="tm-actions">
-        <a class="btn primary" href="medallas.html" data-testid="abrir-medallas">Abrir las medallas</a>
-        <button type="button" class="btn" data-close>Ahora no</button>
+        <a class="btn primary" href="medallas.html" data-testid="abrir-medallas" data-i18n="cat.medallas.m_open">Abrir las medallas</a>
+        <button type="button" class="btn" data-close data-i18n="home.modal_later">Ahora no</button>
       </div>
     </div>
   </dialog>
@@ -259,18 +259,18 @@
   <dialog class="modal" id="logo-modal" data-testid="popup-logo" aria-labelledby="lg-title">
     <div class="modal-box wide">
       <div class="modal-hero"><img loading="lazy" src="assets/herramientas/miniaturas/logo.webp" alt="" width="1200" height="675"></div>
-      <button type="button" class="modal-x" aria-label="Cerrar" data-close>×</button>
-      <h2 id="lg-title">Llavero desde tu logo</h2>
-      <p>Subí el logo redondo de tu marca para el frente y, si querés, otro para el dorso (tu Instagram, WhatsApp o web): el generador toma los colores, rehace el contorno fino, deja el agujero para la argolla sin tocar el dibujo y arma el llavero de dos caras.</p>
+      <button type="button" class="modal-x" aria-label="Cerrar" data-i18n-aria="common.close" data-close>×</button>
+      <h2 id="lg-title" data-i18n="cat.logo.m_title">Llavero desde tu logo</h2>
+      <p data-i18n="cat.logo.m_desc">Subí el logo redondo de tu marca para el frente y, si querés, otro para el dorso (tu Instagram, WhatsApp o web): el generador toma los colores, rehace el contorno fino, deja el agujero para la argolla sin tocar el dibujo y arma el llavero de dos caras.</p>
       <ul class="tm-list">
-        <li>Misma capa (todo al ras) o en relieve, con el dibujo del frente sobresaliendo</li>
-        <li>Hasta 4 colores, ya asignados a los filamentos del AMS lite</li>
-        <li>¿No tenés el logo así? Te damos el texto para pedírselo a ChatGPT</li>
-        <li>3MF para Bambu Studio o los STL por color · tus imágenes no se suben a ningún lado</li>
+        <li data-i18n="cat.logo.m_1">Misma capa (todo al ras) o en relieve, con el dibujo del frente sobresaliendo</li>
+        <li data-i18n="cat.logo.m_2">Hasta 4 colores, ya asignados a los filamentos del AMS lite</li>
+        <li data-i18n="cat.logo.m_3">¿No tenés el logo así? Te damos el texto para pedírselo a ChatGPT</li>
+        <li data-i18n="cat.logo.m_4">3MF para Bambu Studio o los STL por color · tus imágenes no se suben a ningún lado</li>
       </ul>
       <div class="tm-actions">
-        <a class="btn primary" href="logo.html" data-testid="abrir-logo">Abrir el llavero desde tu logo</a>
-        <button type="button" class="btn" data-close>Ahora no</button>
+        <a class="btn primary" href="logo.html" data-testid="abrir-logo" data-i18n="cat.logo.m_open">Abrir el llavero desde tu logo</a>
+        <button type="button" class="btn" data-close data-i18n="home.modal_later">Ahora no</button>
       </div>
     </div>
   </dialog>
@@ -278,18 +278,18 @@
   <dialog class="modal" id="trofeo-modal" data-testid="popup-trofeo" aria-labelledby="tr-title">
     <div class="modal-box wide">
       <div class="modal-hero"><img loading="lazy" src="assets/herramientas/miniaturas/trofeo.webp" alt="" width="1200" height="675"></div>
-      <button type="button" class="modal-x" aria-label="Cerrar" data-close>×</button>
-      <h2 id="tr-title">Trofeos para eventos</h2>
-      <p>Elegí la figura, escribí el premio y el nombre del evento, y el motor arma el trofeo en dos piezas que encastran: la figura con su espiga y la base con la ranura y el texto al frente.</p>
+      <button type="button" class="modal-x" aria-label="Cerrar" data-i18n-aria="common.close" data-close>×</button>
+      <h2 id="tr-title" data-i18n="cat.trofeo.m_title">Trofeos para eventos</h2>
+      <p data-i18n="cat.trofeo.m_desc">Elegí la figura, escribí el premio y el nombre del evento, y el motor arma el trofeo en dos piezas que encastran: la figura con su espiga y la base con la ranura y el texto al frente.</p>
       <ul class="tm-list">
-        <li>Estrella, copa, llama, rayo, hojas, pelota o un número</li>
-        <li>Base recta o escalonada, con el texto en relieve o grabado</li>
-        <li>Un texto corto en la figura ("1°", "MVP") y borde en relieve</li>
-        <li>Lo bajás en 3MF o STL, cada pieza en la posición en que se imprime</li>
+        <li data-i18n="cat.trofeo.m_1">Estrella, copa, llama, rayo, hojas, pelota o un número</li>
+        <li data-i18n="cat.trofeo.m_2">Base recta o escalonada, con el texto en relieve o grabado</li>
+        <li data-i18n="cat.trofeo.m_3">Un texto corto en la figura ("1°", "MVP") y borde en relieve</li>
+        <li data-i18n="cat.trofeo.m_4">Lo bajás en 3MF o STL, cada pieza en la posición en que se imprime</li>
       </ul>
       <div class="tm-actions">
-        <a class="btn primary" href="trofeo.html" data-testid="abrir-trofeo">Abrir los trofeos</a>
-        <button type="button" class="btn" data-close>Ahora no</button>
+        <a class="btn primary" href="trofeo.html" data-testid="abrir-trofeo" data-i18n="cat.trofeo.m_open">Abrir los trofeos</a>
+        <button type="button" class="btn" data-close data-i18n="home.modal_later">Ahora no</button>
       </div>
     </div>
   </dialog>
@@ -297,18 +297,18 @@
   <dialog class="modal" id="banda-modal" data-testid="popup-banda" aria-labelledby="ba-title">
     <div class="modal-box wide">
       <div class="modal-hero"><img loading="lazy" src="assets/herramientas/miniaturas/banda.webp" alt="" width="1200" height="675"></div>
-      <button type="button" class="modal-x" aria-label="Cerrar" data-close>×</button>
-      <h2 id="ba-title">Banda de recibida</h2>
-      <p>Escribí lo que querés que diga (ME RECIBÍ, el nombre, la carrera) y el motor arma el collar de cuentas: un disco por letra con la letra incrustada, corazones y pelotitas hasta el largo que elijas.</p>
+      <button type="button" class="modal-x" aria-label="Cerrar" data-i18n-aria="common.close" data-close>×</button>
+      <h2 id="ba-title" data-i18n="cat.banda.m_title">Banda de recibida</h2>
+      <p data-i18n="cat.banda.m_desc">Escribí lo que querés que diga (ME RECIBÍ, el nombre, la carrera) y el motor arma el collar de cuentas: un disco por letra con la letra incrustada, corazones y pelotitas hasta el largo que elijas.</p>
       <ul class="tm-list">
-        <li>Un disco por letra, con la letra en las dos caras (para AMS)</li>
-        <li>Corazón, pelotita o nada entre palabras; el resto alternado o de un solo tipo</li>
-        <li>Largo del collar, tamaño de las cuentas y agujero para tu hilo</li>
-        <li>Lo bajás en 3MF (todas las cuentas) o un ZIP con un STL por pieza</li>
+        <li data-i18n="cat.banda.m_1">Un disco por letra, con la letra en las dos caras (para AMS)</li>
+        <li data-i18n="cat.banda.m_2">Corazón, pelotita o nada entre palabras; el resto alternado o de un solo tipo</li>
+        <li data-i18n="cat.banda.m_3">Largo del collar, tamaño de las cuentas y agujero para tu hilo</li>
+        <li data-i18n="cat.banda.m_4">Lo bajás en 3MF (todas las cuentas) o un ZIP con un STL por pieza</li>
       </ul>
       <div class="tm-actions">
-        <a class="btn primary" href="banda.html" data-testid="abrir-banda">Abrir la banda</a>
-        <button type="button" class="btn" data-close>Ahora no</button>
+        <a class="btn primary" href="banda.html" data-testid="abrir-banda" data-i18n="cat.banda.m_open">Abrir la banda</a>
+        <button type="button" class="btn" data-close data-i18n="home.modal_later">Ahora no</button>
       </div>
     </div>
   </dialog>

@@ -12,6 +12,8 @@
 const NOMBRES = { macetas: "de macetas", mate: "del mate", sopa: "de la sopa de letras", topper: "del topper", chapita: "de chapitas", trofeo: "de trofeos", banda: "de la banda de recibida", llaveros: "de llaveros", medallas: "de medallas" };
 
 // la pieza que imprime cada motor: silueta sobre la cama (y = 200), unos 110 mm de alto
+import { t } from "./i18n.js";
+
 const PIEZAS = {
   macetas: `<path d="M104 92h112v13h-6l-14 95h-72l-14-95h-6z"/>`,
   mate: `<path d="M140 92h40c3 7 13 17 19 34 9 26 3 58-17 68l-4 6h-36l-4-6c-20-10-26-42-17-68 6-17 16-27 19-34z"/>`,
@@ -34,7 +36,7 @@ const PIEZAS = {
 
 function impresora(motor) {
   return `
-  <svg class="carga-svg" viewBox="0 0 320 250" role="img" aria-label="Una impresora 3D imprimiendo la pieza">
+  <svg class="carga-svg" viewBox="0 0 320 250" role="img" aria-label="${t("carga.svg_aria")}">
     <defs>
       <pattern id="carga-capas-${motor}" width="8" height="5" patternUnits="userSpaceOnUse">
         <rect width="8" height="5" class="carga-capa"/><rect y="3.6" width="8" height="1.4" class="carga-capa-junta"/>
@@ -102,7 +104,7 @@ export function pantallaCarga({ motor, worker, estado, contenedor }) {
   const fallar = (msg) => {
     cerrada = true;
     el.classList.add("carga-error");
-    el.querySelector(".carga-titulo").textContent = msg || "No se pudo cargar el motor";
+    el.querySelector(".carga-titulo").textContent = msg || t("carga.err_load");
   };
 
   marcar(1);

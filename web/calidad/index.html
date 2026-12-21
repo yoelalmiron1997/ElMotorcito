@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-i18n-title="qa.seo_title" data-i18n-desc="qa.seo_desc">
 <head>
   <meta charset="utf-8">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
@@ -18,75 +18,76 @@
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="../"><span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub">Calidad</span></a>
-    <nav class="nav"><a href="../macetas.html">Generador</a><a href="#matriz" class="hide-sm">Specs</a><a href="#tests" class="hide-sm">Tests</a>
+    <a class="brand" href="../" aria-label="Herramientas de El Motorcito" data-i18n-aria="nav.home_tools_aria"><span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub" data-i18n="qa.sub">Calidad</span></a>
+    <nav class="nav"><a href="../macetas.html" data-i18n="nav.generator">Generador</a><a href="#matriz" class="hide-sm" data-i18n="qa.specs_nav">Specs</a><a href="#tests" class="hide-sm" data-i18n="qa.tests_nav">Tests</a>
       <span id="account" class="account"></span></nav>
   </header>
   <section id="q-denegado" class="card denied" data-testid="q-denegado" hidden>
-    <h1>Sólo administradores</h1>
-    <p class="muted">El tablero de calidad y la cobertura de los tests son internos.</p>
+    <h1 data-i18n="admin.only_admins">Sólo administradores</h1>
+    <p class="muted" data-i18n="qa.denied_desc">El tablero de calidad y la cobertura de los tests son internos.</p>
   </section>
   <main class="q" id="q-main">
     <section class="q-head">
       <div>
-        <h1>Tablero de calidad</h1>
-        <p class="muted" id="run" data-testid="q-run">Cargando…</p>
+        <h1 data-i18n="qa.h1">Tablero de calidad</h1>
+        <p class="muted" id="run" data-testid="q-run" data-i18n="common.loading">Cargando…</p>
       </div>
       <div class="gate" id="gate" data-testid="q-gate">—</div>
     </section>
 
-    <section class="kpis" id="kpis" aria-label="Indicadores"></section>
+    <section class="kpis" id="kpis" aria-label="Indicadores" data-i18n-aria="qa.kpis_aria"></section>
 
     <section class="card">
-      <div class="card-h"><h2>Cobertura de specs por versión</h2><span class="muted">% de specs activas con todos sus tests en verde</span></div>
+      <div class="card-h"><h2 data-i18n="qa.hist_h2">Cobertura de specs por versión</h2><span class="muted" data-i18n="qa.hist_sub">% de specs activas con todos sus tests en verde</span></div>
       <div id="hist" class="hist" data-testid="q-historial"></div>
     </section>
 
     <section class="card" id="matriz">
-      <div class="card-h"><h2>Matriz de trazabilidad</h2>
-        <span class="muted">Cada spec (requisito) con los tests que la verifican · <a href="https://github.com/yoelalmiron1997/ElMotorcito/tree/main/specs">specs/</a></span></div>
+      <div class="card-h"><h2 data-i18n="qa.matrix_h2">Matriz de trazabilidad</h2>
+        <span class="muted" data-i18n-html="qa.matrix_sub">Cada spec (requisito) con los tests que la verifican · <a href="https://github.com/yoelalmiron1997/ElMotorcito/tree/main/specs">specs/</a></span></div>
       <div class="filters">
-        <select id="f-area" aria-label="Área"><option value="">Todas las áreas</option></select>
-        <select id="f-estado" aria-label="Estado">
-          <option value="">Todos los estados</option><option value="ok">OK</option><option value="falla">Falla</option>
-          <option value="sin-tests">Sin tests</option><option value="pendiente">Pendiente</option>
+        <select id="f-area" aria-label="Área" data-i18n-aria="qa.area_aria"><option value="" data-i18n="qa.all_areas">Todas las áreas</option></select>
+        <select id="f-estado" aria-label="Estado" data-i18n-aria="qa.status_aria">
+          <option value="" data-i18n="qa.all_statuses">Todos los estados</option><option value="ok" data-i18n="qa.st_ok">OK</option><option value="falla" data-i18n="qa.st_falla">Falla</option>
+          <option value="sin-tests" data-i18n="qa.st_sin_tests">Sin tests</option><option value="pendiente" data-i18n="qa.st_pendiente">Pendiente</option>
         </select>
-        <input id="f-q" type="search" placeholder="Buscar spec o test…" aria-label="Buscar">
+        <input id="f-q" type="search" placeholder="Buscar spec o test…" data-i18n-placeholder="qa.search_ph" aria-label="Buscar" data-i18n-aria="qa.search_aria">
       </div>
       <div class="table-wrap"><table class="matrix" data-testid="q-matriz">
-        <thead><tr><th>Spec</th><th>Requisito</th><th>Nivel</th><th>Prioridad</th><th>Estado</th><th class="num">Tests</th></tr></thead>
+        <thead><tr><th data-i18n="qa.th_spec">Spec</th><th data-i18n="qa.th_req">Requisito</th><th data-i18n="qa.th_level">Nivel</th><th data-i18n="qa.th_prio">Prioridad</th><th data-i18n="qa.th_status">Estado</th><th class="num" data-i18n="qa.th_tests">Tests</th></tr></thead>
         <tbody id="rows"></tbody>
       </table></div>
     </section>
 
     <section class="card" id="tests">
-      <div class="card-h"><h2>Tests de esta versión</h2><span class="muted" id="suites"></span></div>
+      <div class="card-h"><h2 data-i18n="qa.tests_h2">Tests de esta versión</h2><span class="muted" id="suites"></span></div>
       <div class="filters">
-        <select id="t-out" aria-label="Resultado"><option value="">Todos</option><option value="failed">Fallados</option><option value="passed">Pasados</option><option value="skipped">Salteados</option></select>
+        <select id="t-out" aria-label="Resultado" data-i18n-aria="qa.result_aria"><option value="" data-i18n="common.all">Todos</option><option value="failed" data-i18n="qa.st_failed_pl">Fallados</option><option value="passed" data-i18n="qa.st_passed_pl">Pasados</option><option value="skipped" data-i18n="qa.st_skipped_pl">Salteados</option></select>
       </div>
       <div class="table-wrap"><table class="matrix" data-testid="q-tests">
-        <thead><tr><th>Test</th><th>Suite</th><th>Specs</th><th>Resultado</th><th class="num">Duración</th></tr></thead>
+        <thead><tr><th data-i18n="qa.th_test">Test</th><th data-i18n="qa.th_suite">Suite</th><th data-i18n="qa.th_specs">Specs</th><th data-i18n="qa.th_result">Resultado</th><th class="num" data-i18n="qa.th_duration">Duración</th></tr></thead>
         <tbody id="trows"></tbody>
       </table></div>
     </section>
 
     <section class="card" id="problemas" hidden>
-      <div class="card-h"><h2>Problemas del gate</h2></div>
+      <div class="card-h"><h2 data-i18n="qa.problems_h2">Problemas del gate</h2></div>
       <ul id="probs" class="probs"></ul>
     </section>
   </main>
-  <footer class="foot"><p>© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados. <a href="../licencia.html">Licencia</a>.</p></footer>
+  <footer class="foot"><p data-i18n-html="qa.foot">© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados. <a href="../licencia.html">Licencia</a>.</p></footer>
   <div class="tip" id="tip" role="tooltip" hidden></div>
   <script type="module" src="calidad.js"></script>
   <script type="module">
     import { mountAccount, openLogin } from "../auth-ui.js";
     import { onAuth } from "../auth.js";
+    import { t } from "../i18n.js";
     mountAccount(document.getElementById("account"));
     onAuth((a) => {
       const ok = !a.configured || a.perms.admin;     // sin cuentas configuradas queda como antes
       document.getElementById("q-main").hidden = !ok;
       document.getElementById("q-denegado").hidden = ok;
-      if (!ok && !a.user) openLogin("El tablero de calidad es sólo para administradores.");
+      if (!ok && !a.user) openLogin(t("qa.login_why"));
     });
   </script>
 </body>

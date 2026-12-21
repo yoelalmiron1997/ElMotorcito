@@ -15,10 +15,11 @@ import { Viewer, LIGHTS, SCENES } from "./viewer.js";
 import { Cebado, ESTILOS } from "./mate-cebado.js";
 import { mountAccount, openLogin } from "./auth-ui.js";
 import { onAuth } from "./auth.js";
+import { t, onLang, fmtNum } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const mm = (v, d = 1) => (v === undefined || v === null ? "—" : `${(+v).toFixed(d).replace(".", ",")} mm`);
+const mm = (v, d = 1) => (v === undefined || v === null ? "—" : `${fmtNum(+v, { minimumFractionDigits: d, maximumFractionDigits: d })} mm`);
 
 // estado visible para los tests e2e (window.__mate)
 const state = { ready: false, busy: false, info: null, summary: null, parts: [], builds: 0, errors: [],
@@ -37,7 +38,7 @@ const pending = new Map();
 // si el motor se cae (p. ej. el celular se quedó sin memoria), lo que estaba esperando falla
 // con un mensaje en vez de quedar esperando para siempre
 worker.onerror = () => {
-  for (const p of pending.values()) p.reject(new Error("El motor se detuvo (puede ser falta de memoria del equipo). Recargá la página y probá de nuevo."));
+  for (const p of pending.values()) p.reject(new Error(t("gen.err_worker_crash")));
   pending.clear();
 };
 worker.onmessage = (ev) => {
@@ -108,7 +109,7 @@ function setStatus(text, kind = "") {
   s.className = "status " + kind;
 }
 
-function setBusy(on, text = "Calculando…") {
+function setBusy(on, text = t("gen.calculating")) {
   state.busy = on;
   $("busy").hidden = !on;
   $("busy-text").textContent = text;
@@ -141,10 +142,10 @@ async function build(refit = false) {
   if (state.busy) { pendingBuild = { refit: refit || (pendingBuild && pendingBuild.refit) }; return; }
   const o = opts();
   if (o.inserto === "propio" && !state.stl?.ok) {
-    setStatus("Subí el STL de tu inserto para calcular el hueco", "");
+    setStatus(t("mate.need_stl"), "");
     return;
   }
-  setBusy(true, "Calculando el mate…");
+  setBusy(true, t("mate.building"));
   try {
     const r = await call("build", { opts: o });
     state.summary = r.summary;
@@ -167,11 +168,11 @@ async function build(refit = false) {
     state.meshes = viewer.meshNames();
     state.builds++;
     if (r.summary.valid) { state.builtOpts = o; adelanto.adelantar("3mf", o); }
-    setStatus(r.summary.valid ? `Listo · ${r.summary.seconds} s` : (r.summary.errors || ["No se pudo armar el mate"])[0],
+    setStatus(r.summary.valid ? t("gen.ready_s", { s: r.summary.seconds }) : (r.summary.errors || [t("mate.fail")])[0],
       r.summary.valid ? "ok" : "err");
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error: " + e.message, "err");
+    setStatus(t("gen.err_prefix", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -225,18 +226,18 @@ function save(name, buffer, mime) {
 async function download(kind, pieza) {
   if (!state.ready || state.busy || !state.summary?.valid) return;
   if (!state.auth?.perms.download) {
-    openLogin("Ingresá o creá tu cuenta gratis para descargar los archivos para imprimir.");
+    openLogin(t("gen.login_download"));
     return;
   }
-  setBusy(true, kind === "3mf" ? "Armando el 3MF (calidad de impresión)…" : "Armando el STL…");
+  setBusy(true, kind === "3mf" ? t("mate.building_3mf") : t("tro.building_stl"));
   try {
     const r = await exportar("mate", kind, { opts: state.builtOpts || opts(), pieza, archivos: state.archivos }, (k, p) => adelanto.pedir(k, p, call));
     state.lastDownload = { name: r.name, bytes: r.data.byteLength };
     save(r.name, r.data, kind === "3mf" ? "model/3mf" : "model/stl");
-    setStatus(`Descargado ${r.name}`, "ok");
+    setStatus(t("gen.downloaded", { name: r.name }), "ok");
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error: " + e.message, "err");
+    setStatus(t("gen.err_prefix", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -245,16 +246,16 @@ async function download(kind, pieza) {
 // PDF con las consideraciones de impresión (Premium)
 async function consideracionesPdf() {
   if (!state.ready || state.busy || !state.summary?.valid) return;
-  setBusy(true, "Armando el PDF…");
+  setBusy(true, t("tro.building_pdf"));
   try {
     const foto = viewer.photo(1200, 744, "image/jpeg").url;
     const pdf = await pdfConsideracionesArchivo("mate", state.summary, { foto });
     save(pdf.name, pdf.data, "application/pdf");
     state.lastPdf = { name: pdf.name, bytes: pdf.data.byteLength, pages: pdf.pages };
-    setStatus("PDF descargado", "ok");
+    setStatus(t("gen.pdf_downloaded"), "ok");
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error en el PDF: " + e.message, "err");
+    setStatus(t("gen.err_pdf", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -270,17 +271,17 @@ function takePhoto() {
   a.click();
   a.remove();
   state.lastPhoto = { width: r.width, height: r.height };
-  setStatus("Foto descargada (1080×1350)", "ok");
+  setStatus(t("gen.photo_downloaded"), "ok");
 }
 
 // ------------------------------------------------------------------ ambiente, vista y capas
 function sceneButtons() {
   $("scenes").innerHTML = Object.entries(SCENES).map(([k, S]) => `
-    <button type="button" role="radio" data-k="${k}" data-testid="escena-${k}" aria-pressed="${k === state.scene}">${S.label}</button>`).join("");
+    <button type="button" role="radio" data-k="${k}" data-testid="escena-${k}" aria-pressed="${k === state.scene}">${esc(t("scene." + k) !== "scene." + k ? t("scene." + k) : S.label)}</button>`).join("");
 }
 function lightButtons() {
   $("light-presets").innerHTML = Object.entries(LIGHTS).map(([k, L]) => `
-    <button type="button" role="radio" data-k="${k}" data-testid="luz-${k}" aria-pressed="${k === state.light}">${L.label}</button>`).join("");
+    <button type="button" role="radio" data-k="${k}" data-testid="luz-${k}" aria-pressed="${k === state.light}">${esc(t("scene." + k) !== "scene." + k ? t("scene." + k) : L.label)}</button>`).join("");
 }
 
 function slicerUi(info) {
@@ -335,13 +336,19 @@ async function main() {
     marcaUi();
     decoUi();
     state.bootSeconds = boot.seconds;
-    setStatus(`Motor listo en ${boot.seconds.toFixed(1)} s`, "ok");
+    setStatus(t("gen.engine_ready_s", { s: boot.seconds.toFixed(1) }), "ok");
     await build(true);
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("No se pudo cargar el motor: " + e.message, "err");
+    setStatus(t("gen.err_load_engine", { msg: e.message }), "err");
   }
 }
+
+onLang(() => {
+  sceneButtons();
+  lightButtons();
+  if (state.summary) showReport(state.summary);
+});
 
 $("tipo").addEventListener("change", () => {
   for (const k of AUTO0) { $(k).value = 0; $("o-" + k).textContent = sliderText(k); }
@@ -400,7 +407,7 @@ $("play-layers").addEventListener("click", () => { viewer.playSlicer(!viewer.sli
 const DSL = { "d-alto": ["alto", 0, " mm"], "d-prof": ["prof", 1, " mm"], "d-angulo": ["angulo", 0, "°"],
   "d-z": ["z", 1, " mm"], "d-rot": ["rot", 0, "°"], "d-grosor": ["grosor", 1, " mm"],
   "m-diam": ["diam", 0, " mm"], "m-holgura": ["holgura", 2, " mm"] };
-const fmtNum = (v, d) => (+v).toFixed(d).replace(".", ",");
+const num = (v, d = 1) => fmtNum(+v, { minimumFractionDigits: d, maximumFractionDigits: d });
 
 function decoUi() {
   const d = state.deco;
@@ -415,7 +422,7 @@ function decoUi() {
   for (const [id, [k, dec, u]] of Object.entries(DSL)) {
     if (d[k] === null || d[k] === undefined) continue;
     $(id).value = d[k];
-    $("o-" + id).textContent = fmtNum(d[k], dec) + u;
+    $("o-" + id).textContent = num(d[k], dec) + u;
   }
   for (const b of $("gizmo").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.m === state.gizmo.mode));
 }
@@ -426,13 +433,13 @@ function decoSync(info) {
   Object.assign(state.deco, { angulo: info.angulo, z: info.z, alto: info.alto, rot: info.rot, prof: info.prof });
   if (info.fuente) state.deco.fuente = info.fuente;
   $("d-z").max = Math.ceil(state.summary.altura_mm);
-  $("deco-msg").textContent = `${fmtNum(info.ancho, 0)} × ${fmtNum(info.alto, 0)} mm · sobresale ${fmtNum(info.prof, 1)} mm`
+  $("deco-msg").textContent = `${num(info.ancho, 0)} × ${num(info.alto, 0)} mm · sobresale ${num(info.prof, 1)} mm`
     + (info.ajustado ? " · achicado para entrar en el medallón" : "");
   $("deco-msg").classList.remove("err");
   const m = state.summary.medallon;
   if (m) {
-    $("medallon-msg").textContent = `Pieza de Ø ${fmtNum(m.diam_pieza_mm, 1)} × ${fmtNum(m.alto_pieza_mm, 1)} mm `
-      + `en un bolsillo de Ø ${fmtNum(m.diam_mm, 0)} mm: juego de ${fmtNum(m.juego_mm[0], 2)} a ${fmtNum(m.juego_mm[1], 2)} mm. `
+    $("medallon-msg").textContent = `Pieza de Ø ${num(m.diam_pieza_mm, 1)} × ${num(m.alto_pieza_mm, 1)} mm `
+      + `en un bolsillo de Ø ${num(m.diam_mm, 0)} mm: juego de ${num(m.juego_mm[0], 2)} a ${num(m.juego_mm[1], 2)} mm. `
       + "Se imprime con la base plana en la cama.";
   }
   decoUi();
@@ -487,7 +494,7 @@ $("medallon").addEventListener("change", () => {
 $("deco-txt").addEventListener("keydown", (e) => { if (e.key === "Enter") aplicarTextoDeco(); });
 $("deco-file").addEventListener("change", () => subirSvg($("deco-file").files[0]));
 for (const [id, [k, dec, u]] of Object.entries(DSL)) {
-  $(id).addEventListener("input", () => { $("o-" + id).textContent = fmtNum($(id).value, dec) + u; });
+  $(id).addEventListener("input", () => { $("o-" + id).textContent = num($(id).value, dec) + u; });
   $(id).addEventListener("change", () => { state.deco[k] = +$(id).value; build(); });
 }
 
@@ -710,7 +717,7 @@ setInterval(cebadoUi, 300);
 
 // ------------------------------------------------------------------ marca debajo de la base (Pro)
 function marcaReport(m) {
-  if (m) $("brand-msg").textContent = `"${m.texto}" grabada debajo de la base (${fmtNum(m.cap_mm, 1)} mm).`;
+  if (m) $("brand-msg").textContent = `"${m.texto}" grabada debajo de la base (${num(m.cap_mm, 1)} mm).`;
   else if (state.summary?.warnings?.some((w) => w.startsWith("Marca"))) $("brand-msg").textContent = state.summary.warnings.find((w) => w.startsWith("Marca"));
   else $("brand-msg").textContent = "Sin marca.";
   state.marcaReport = m || null;
@@ -766,7 +773,7 @@ window.__cotizador = montarCotizador({
   dentro: document.getElementById("dl3mf").closest(".actions"),
   pedir: () => call("cotizar", { opts: state.builtOpts || opts() }),
   version: () => state.builds,
-  nombre: "el mate",
+  nombre: t("mate.cot_name"),
 });
 
 // historial: deshacer / rehacer (Ctrl+Z), vista inicial y "Default"

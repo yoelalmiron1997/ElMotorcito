@@ -326,25 +326,25 @@ export function montarShell({
         <span class="tb-marca-txt font-bold text-base tracking-tight">El Motorcito</span>
         <span class="ml-auto font-mono text-[11px] px-1.5 py-0.5 rounded-sm border border-border bg-input text-text-muted">App</span>
       </a>
-      <nav class="grid gap-1" aria-label="Principal">
-        <a href="./" data-testid="nav-explorar" class="${clsNav(paginaActiva === "explorar")}">${ico("brujula")}<span>Explorar</span></a>
-        <a href="colecciones.html" data-testid="nav-colecciones" class="${clsNav(paginaActiva === "colecciones")}">${ico("coleccion")}<span>Mis Colecciones</span></a>
+      <nav class="grid gap-1" aria-label="Principal" data-i18n-aria="home.nav_aria">
+        <a href="./" data-testid="nav-explorar" class="${clsNav(paginaActiva === "explorar")}">${ico("brujula")}<span data-i18n="nav.explore">Explorar</span></a>
+        <a href="colecciones.html" data-testid="nav-colecciones" class="${clsNav(paginaActiva === "colecciones")}">${ico("coleccion")}<span data-i18n="nav.collections">Mis Colecciones</span></a>
         <div class="solo-admin">
-          <a href="calidad/" data-testid="link-calidad" class="${clsNav(paginaActiva === "calidad")}">${ico("calidad")}<span>Calidad</span></a>
+          <a href="calidad/" data-testid="link-calidad" class="${clsNav(paginaActiva === "calidad")}">${ico("calidad")}<span data-i18n="nav.quality">Calidad</span></a>
         </div>
       </nav>
       <div class="grid gap-1 pt-3 border-t border-border">
         <button type="button" data-testid="nav-planes" data-abrir-modal="planes"
           class="flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium text-text-muted hover:text-text hover:bg-hover bg-transparent border-0 text-left cursor-pointer focus-ring">
-          ${ico("plan")}<span>Planes</span>
+          ${ico("plan")}<span data-i18n="home.nav_plans">Planes</span>
         </button>
         <button type="button" data-testid="nav-ayuda" data-abrir-modal="ayuda"
           class="flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium text-text-muted hover:text-text hover:bg-hover bg-transparent border-0 text-left cursor-pointer focus-ring">
-          ${ico("ayuda")}<span>Ayuda</span>
+          ${ico("ayuda")}<span data-i18n="home.nav_help">Ayuda</span>
         </button>
         <a href="https://www.youtube.com/@TecnoBearARG" target="_blank" rel="noopener noreferrer"
           class="flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium text-text-muted hover:text-text hover:bg-hover no-underline focus-ring">
-          ${ico("youtube")}<span>Tutoriales</span><span class="sr-only"> en YouTube (abre en otra pestaña)</span>
+          ${ico("youtube")}<span data-i18n="home.nav_tutorials">Tutoriales</span><span class="sr-only" data-i18n="home.nav_tutorials_sr"> en YouTube (abre en otra pestaña)</span>
         </a>
       </div>
       <div data-testid="shell-recientes" class="pt-3 border-t border-border"></div>
@@ -370,10 +370,10 @@ export function montarShell({
         <span class="tb-marca-txt font-bold text-sm tracking-tight truncate">El Motorcito</span>
       </a>
       <label class="order-last w-full md:order-none md:w-auto md:flex-1 md:min-w-0 md:max-w-md relative flex items-center">
-        <span class="sr-only">Buscar productos</span>
+        <span class="sr-only" data-i18n="home.search_sr">Buscar productos</span>
         <span class="absolute left-3 text-text-muted pointer-events-none">${ico("lupa", "w-4 h-4")}</span>
         <input type="search" id="tb-q" data-testid="buscar" autocomplete="off"
-          placeholder="${esc(placeholderBuscar)}" value="${esc(valorBuscar)}"
+          placeholder="${esc(placeholderBuscar)}" value="${esc(valorBuscar)}" data-i18n-placeholder="home.search_ph"
           aria-describedby="tb-n-txt-largo"
           class="w-full min-w-0 min-h-[44px] pl-9 pr-3 lg:pr-12 rounded-md border border-border bg-input text-text text-sm placeholder:text-text-muted focus-ring">
         <kbd class="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-sm border border-border bg-panel font-mono text-[11px] text-text-muted absolute right-2.5 pointer-events-none" aria-hidden="true">⌘K</kbd>
@@ -433,22 +433,22 @@ export function montarShell({
           </button>
         </div>
         <nav class="grid gap-1" aria-label="Menú móvil">
-          <a href="./" data-testid="drawer-explorar" class="${clsNav(paginaActiva === "explorar")}">${ico("brujula")}<span>Explorar</span></a>
-          <a href="colecciones.html" data-testid="drawer-colecciones" class="${clsNav(paginaActiva === "colecciones")}">${ico("coleccion")}<span>Mis Colecciones</span></a>
+          <a href="./" data-testid="drawer-explorar" class="${clsNav(paginaActiva === "explorar")}">${ico("brujula")}<span data-i18n="nav.explore">Explorar</span></a>
+          <a href="colecciones.html" data-testid="drawer-colecciones" class="${clsNav(paginaActiva === "colecciones")}">${ico("coleccion")}<span data-i18n="nav.collections">Mis Colecciones</span></a>
           <div class="solo-admin">
-            <a href="calidad/" data-testid="drawer-calidad" class="${clsNav(paginaActiva === "calidad")}">${ico("calidad")}<span>Calidad</span></a>
+            <a href="calidad/" data-testid="drawer-calidad" class="${clsNav(paginaActiva === "calidad")}">${ico("calidad")}<span data-i18n="nav.quality">Calidad</span></a>
           </div>
           <button type="button" data-testid="drawer-planes" data-abrir-modal="planes"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] rounded-md text-sm font-medium text-text-muted hover:text-text hover:bg-hover bg-transparent border-0 text-left cursor-pointer focus-ring">
-            ${ico("plan")}<span>Planes</span>
+            ${ico("plan")}<span data-i18n="home.nav_plans">Planes</span>
           </button>
           <button type="button" data-testid="drawer-ayuda" data-abrir-modal="ayuda"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] rounded-md text-sm font-medium text-text-muted hover:text-text hover:bg-hover bg-transparent border-0 text-left cursor-pointer focus-ring">
-            ${ico("ayuda")}<span>Ayuda</span>
+            ${ico("ayuda")}<span data-i18n="home.nav_help">Ayuda</span>
           </button>
           <a href="https://www.youtube.com/@TecnoBearARG" target="_blank" rel="noopener noreferrer"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] rounded-md text-sm font-medium text-text-muted hover:text-text hover:bg-hover no-underline focus-ring">
-            ${ico("youtube")}<span>Tutoriales</span>
+            ${ico("youtube")}<span data-i18n="home.nav_tutorials">Tutoriales</span>
           </a>
         </nav>
         <div class="mt-auto pt-3 border-t border-border grid gap-2">
@@ -466,10 +466,10 @@ export function montarShell({
       ? "flex flex-col items-center justify-center min-h-[48px] rounded-md text-[11px] font-semibold text-primary-text bg-primary-soft no-underline focus-ring"
       : "flex flex-col items-center justify-center min-h-[48px] rounded-md text-[11px] font-medium text-text-muted hover:text-text bg-transparent border-0 cursor-pointer no-underline focus-ring";
     bottom.innerHTML = `
-      <a href="./" data-testid="bottom-explorar" class="${clsBot(paginaActiva === "explorar")}">${ico("brujula", "w-5 h-5")}<span>Explorar</span></a>
-      <a href="colecciones.html" data-testid="bottom-colecciones" class="${clsBot(paginaActiva === "colecciones")}">${ico("coleccion", "w-5 h-5")}<span>Colecciones</span></a>
-      <button type="button" data-testid="bottom-planes" data-abrir-modal="planes" class="${clsBot(false)}">${ico("plan", "w-5 h-5")}<span>Planes</span></button>
-      <button type="button" data-testid="bottom-ayuda" data-abrir-modal="ayuda" class="${clsBot(false)}">${ico("ayuda", "w-5 h-5")}<span>Ayuda</span></button>`;
+      <a href="./" data-testid="bottom-explorar" class="${clsBot(paginaActiva === "explorar")}">${ico("brujula", "w-5 h-5")}<span data-i18n="nav.explore">Explorar</span></a>
+      <a href="colecciones.html" data-testid="bottom-colecciones" class="${clsBot(paginaActiva === "colecciones")}">${ico("coleccion", "w-5 h-5")}<span data-i18n="nav.collections_short">Colecciones</span></a>
+      <button type="button" data-testid="bottom-planes" data-abrir-modal="planes" class="${clsBot(false)}">${ico("plan", "w-5 h-5")}<span data-i18n="home.nav_plans">Planes</span></button>
+      <button type="button" data-testid="bottom-ayuda" data-abrir-modal="ayuda" class="${clsBot(false)}">${ico("ayuda", "w-5 h-5")}<span data-i18n="home.nav_help">Ayuda</span></button>`;
   }
 
   // Modales compartidos y deep-links

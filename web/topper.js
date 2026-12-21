@@ -15,6 +15,7 @@ import { normalesConPliegue } from "./normales.js";
 import { mountAccount, openLogin } from "./auth-ui.js";
 import { onAuth } from "./auth.js";
 import { Torta, TORTAS } from "./torta.js";
+import { t, onLang, fmtNum } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -34,7 +35,7 @@ const pending = new Map();
 // si el motor se cae (p. ej. el celular se quedó sin memoria), lo que estaba esperando falla
 // con un mensaje en vez de quedar esperando para siempre
 worker.onerror = () => {
-  for (const p of pending.values()) p.reject(new Error("El motor se detuvo (puede ser falta de memoria del equipo). Recargá la página y probá de nuevo."));
+  for (const p of pending.values()) p.reject(new Error(t("gen.err_worker_crash")));
   pending.clear();
 };
 worker.onmessage = (ev) => {
@@ -208,7 +209,7 @@ function setStatus(text, kind = "") {
   s.className = "status " + kind;
 }
 
-function setBusy(on, text = "Calculando…") {
+function setBusy(on, text = t("gen.calculating")) {
   state.busy = on;
   $("busy").hidden = !on;
   $("busy-text").textContent = text;
@@ -320,7 +321,7 @@ async function build(que = "todo") {
   if (!state.ready) return;
   if (state.busy) { pendingBuild = pendingBuild === "todo" || que === "todo" ? "todo" : que; return; }
   const o = opts();
-  setBusy(true, que === "numero" ? "Armando el número…" : "Armando el topper…");
+  setBusy(true, que === "numero" ? t("top.building_num") : t("top.building"));
   try {
     if (que === "todo") {
       const r = await call("build", { opts: o });
@@ -342,10 +343,10 @@ async function build(que = "todo") {
     const n = numeroOn() ? state.summaryNum : null;
     const err = !state.summary.valid ? (state.summary.errors || ["No se pudo armar el topper"])[0]
       : (n && !n.valid ? (n.errors || ["No se pudo armar el número"])[0] : null);
-    setStatus(err || `Listo · ${state.summary.seconds}${n ? " + " + n.seconds : ""} s`, err ? "err" : "ok");
+    setStatus(err || t("gen.ready_s", { s: `${state.summary.seconds}${n ? " + " + n.seconds : ""}` }), err ? "err" : "ok");
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error: " + e.message, "err");
+    setStatus(t("gen.err_prefix", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -368,18 +369,18 @@ function save(name, buffer, mime) {
 async function download(kind, pieza) {
   if (!state.ready || state.busy || !state.summary?.valid) return;
   if (!state.auth?.perms.download) {
-    openLogin("Ingresá o creá tu cuenta gratis para descargar los archivos para imprimir.");
+    openLogin(t("gen.login_download"));
     return;
   }
-  setBusy(true, kind === "3mf" ? "Armando el 3MF…" : "Armando el STL…");
+  setBusy(true, kind === "3mf" ? t("tro.building_3mf") : t("tro.building_stl"));
   try {
     const r = await exportar("topper", kind, { opts: state.builtOpts || opts(), pieza }, (k, p) => adelanto.pedir(k, p, call));
     state.lastDownload = { name: r.name, bytes: r.data.byteLength };
     save(r.name, r.data, kind === "3mf" ? "model/3mf" : "model/stl");
-    setStatus(`Descargado ${r.name}`, "ok");
+    setStatus(t("gen.downloaded", { name: r.name }), "ok");
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error: " + e.message, "err");
+    setStatus(t("gen.err_prefix", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -388,16 +389,16 @@ async function download(kind, pieza) {
 // PDF con las consideraciones de impresión (Premium)
 async function consideracionesPdf() {
   if (!state.ready || state.busy || !state.summary?.valid) return;
-  setBusy(true, "Armando el PDF…");
+  setBusy(true, t("tro.building_pdf"));
   try {
     const foto = viewer.photo(1200, 744, "image/jpeg").url;
     const pdf = await pdfConsideracionesArchivo("topper", state.summary, { foto, numero: numeroOn() && state.summaryNum?.valid ? state.summaryNum : null });
     save(pdf.name, pdf.data, "application/pdf");
     state.lastPdf = { name: pdf.name, bytes: pdf.data.byteLength, pages: pdf.pages };
-    setStatus("PDF descargado", "ok");
+    setStatus(t("gen.pdf_downloaded"), "ok");
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error en el PDF: " + e.message, "err");
+    setStatus(t("gen.err_pdf", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -410,12 +411,12 @@ function takePhoto() {
   a.click();
   a.remove();
   state.lastPhoto = { width: r.width, height: r.height };
-  setStatus("Foto descargada (1080×1350)", "ok");
+  setStatus(t("gen.photo_downloaded"), "ok");
 }
 
 function sceneButtons() {
   $("scenes").innerHTML = Object.entries(SCENES).map(([k, S]) => `
-    <button type="button" role="radio" data-k="${k}" data-testid="escena-${k}" aria-pressed="${k === state.scene}">${S.label}</button>`).join("");
+    <button type="button" role="radio" data-k="${k}" data-testid="escena-${k}" aria-pressed="${k === state.scene}">${esc(t("scene." + k) !== "scene." + k ? t("scene." + k) : S.label)}</button>`).join("");
 }
 
 function sections() {
@@ -496,13 +497,18 @@ async function main() {
     $("build-id").textContent = "web " + boot.version;
     state.ready = true;
     state.bootSeconds = boot.seconds;
-    setStatus(`Motor listo en ${boot.seconds.toFixed(1)} s`, "ok");
+    setStatus(t("gen.engine_ready_s", { s: boot.seconds.toFixed(1) }), "ok");
     await build();
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("No se pudo cargar el motor: " + e.message, "err");
+    setStatus(t("gen.err_load_engine", { msg: e.message }), "err");
   }
 }
+
+onLang(() => {
+  sceneButtons();
+  if (state.summary) showReport();
+});
 
 let tTexto = null;
 for (const n of [1, 2, 3]) {
@@ -562,7 +568,7 @@ window.__cotizador = montarCotizador({
   dentro: document.getElementById("dl3mf").closest(".actions"),
   pedir: () => call("cotizar", { opts: state.builtOpts || opts() }),
   version: () => state.builds,
-  nombre: "el topper",
+  nombre: t("top.cot_name"),
 });
 
 // historial: deshacer / rehacer (Ctrl+Z), vista inicial y "Default"

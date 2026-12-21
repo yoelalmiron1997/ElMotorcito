@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-i18n-title="sopa.seo_title" data-i18n-desc="sopa.seo_desc">
 <head>
   <meta charset="utf-8">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
@@ -37,24 +37,24 @@
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="./" aria-label="Herramientas de El Motorcito, inicio" data-testid="link-home">
-      <span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub">Sopa de letras 3D</span>
+    <a class="brand" href="./" aria-label="Herramientas de El Motorcito, inicio" data-i18n-aria="nav.home_tools_aria" data-testid="link-home">
+      <span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub" data-i18n="sopa.sub">Sopa de letras 3D</span>
     </a>
     <nav class="nav">
-      <a href="./" class="hide-sm">Inicio</a>
-      <a href="./#herramientas" class="hide-sm">Herramientas</a>
-      <a href="calidad/" data-testid="link-calidad" class="solo-admin">Calidad</a>
+      <a href="./" class="hide-sm" data-i18n="gen.nav_home">Inicio</a>
+      <a href="./#herramientas" class="hide-sm" data-i18n="gen.nav_tools">Herramientas</a>
+      <a href="calidad/" data-testid="link-calidad" class="solo-admin" data-i18n="nav.quality">Calidad</a>
       <span id="account" class="account"></span>
     </nav>
   </header>
 
   <main class="layout">
-    <section class="panel" aria-label="Configuración">
-      <div class="status" data-testid="estado" role="status" aria-live="polite">Cargando el motor…</div>
+    <section class="panel" aria-label="Configuración" data-i18n-aria="gen.settings_aria">
+      <div class="status" data-testid="estado" role="status" aria-live="polite" data-i18n="gen.loading_engine">Cargando el motor…</div>
 
       <fieldset class="sec" data-sec="palabras">
-        <legend>Palabras</legend>
-        <label>Una por renglón (o separadas por comas)
+        <legend data-i18n="sopa.words_legend">Palabras</legend>
+        <label><span data-i18n="sopa.words_hint">Una por renglón (o separadas por comas)</span>
           <textarea id="palabras" data-testid="palabras" rows="7" spellcheck="false">mate
 yerba
 bombilla
@@ -70,12 +70,12 @@ dulce de leche</textarea>
         </label>
         <p class="hint small" id="cuenta" data-testid="cuenta"></p>
         <div class="row2">
-          <label>Dificultad
+          <label><span data-i18n="sopa.difficulty">Dificultad</span>
             <select id="dificultad" data-testid="sel-dificultad" disabled></select>
           </label>
-          <label>Grilla
+          <label><span data-i18n="sopa.grid">Grilla</span>
             <select id="grilla" data-testid="sel-grilla">
-              <option value="0">Automática</option>
+              <option value="0" data-i18n="sopa.auto">Automática</option>
               <option value="10">10 × 10</option>
               <option value="12">12 × 12</option>
               <option value="14">14 × 14</option>
@@ -85,92 +85,92 @@ dulce de leche</textarea>
             </select>
           </label>
         </div>
-        <button type="button" id="mezclar" data-testid="btn-mezclar">🔀 Otra mezcla</button>
+        <button type="button" id="mezclar" data-testid="btn-mezclar" data-i18n="sopa.shuffle">🔀 Otra mezcla</button>
       </fieldset>
 
       <fieldset class="sec" data-sec="impresion">
-        <legend>Piezas e impresión</legend>
+        <legend data-i18n="sopa.parts_print">Piezas e impresión</legend>
         <div class="row2">
-          <label>Cama de la impresora
+          <label><span data-i18n="sopa.bed">Cama de la impresora</span>
             <select id="cama" data-testid="sel-cama"></select>
           </label>
-          <label>Piezas
+          <label><span data-i18n="sopa.parts">Piezas</span>
             <select id="piezas" data-testid="sel-piezas">
-              <option value="0">Automático</option>
+              <option value="0" data-i18n="sopa.auto_m">Automático</option>
               <option value="2">2 × 2</option>
               <option value="3">3 × 3</option>
               <option value="4">4 × 4</option>
             </select>
           </label>
         </div>
-        <label class="slider"><span>Celda</span>
+        <label class="slider"><span data-i18n="sopa.cell">Celda</span>
           <input type="range" id="celda" data-testid="sl-celda" min="10" max="30" step="1" value="15">
           <output id="o-celda">15 mm</output></label>
-        <label class="slider"><span>Holgura</span>
+        <label class="slider"><span data-i18n="gen.clearance">Holgura</span>
           <input type="range" id="holgura" data-testid="sl-holgura" min="0" max="0.6" step="0.05" value="0.2">
           <output id="o-holgura">0,2 mm</output></label>
-        <label class="slider"><span>Base</span>
+        <label class="slider"><span data-i18n="llav.base">Base</span>
           <input type="range" id="base" data-testid="sl-base" min="3" max="6" step="0.2" value="4.5">
           <output id="o-base">4,5 mm</output></label>
-        <label class="slider"><span>Relieve</span>
+        <label class="slider"><span data-i18n="gen.relief">Relieve</span>
           <input type="range" id="relieve" data-testid="sl-relieve" min="0.6" max="3" step="0.1" value="1.2">
           <output id="o-relieve">1,2 mm</output></label>
-        <label class="check"><input type="checkbox" id="lista" data-testid="chk-lista" checked> Placa con la lista de palabras</label>
-        <label class="check"><input type="checkbox" id="bloques" data-testid="chk-bloques" checked> Bloques para marcar: uno por letra, iguales, encastran en cualquier letra</label>
-        <label class="slider"><span>Ajuste</span>
+        <label class="check"><input type="checkbox" id="lista" data-testid="chk-lista" checked> <span data-i18n="sopa.list_plate">Placa con la lista de palabras</span></label>
+        <label class="check"><input type="checkbox" id="bloques" data-testid="chk-bloques" checked> <span data-i18n="sopa.blocks">Bloques para marcar: uno por letra, iguales, encastran en cualquier letra</span></label>
+        <label class="slider"><span data-i18n="sopa.fit">Ajuste</span>
           <input type="range" id="ajuste" data-testid="sl-ajuste" min="0" max="0.4" step="0.05" value="0.1">
           <output id="o-ajuste">0,10 mm</output></label>
-        <p class="hint small">La holgura es el juego de las piezas; el ajuste, el del bloque sobre la letra
+        <p class="hint small" data-i18n="sopa.fit_hint">La holgura es el juego de las piezas; el ajuste, el del bloque sobre la letra
           (menos ajuste = agarra más fuerte). Se imprimen tantos bloques como letras tiene la palabra más
           larga: se ponen sobre la palabra que encontrás y se reusan. Para letras de otro color, cambiá el filamento a la altura de la base.</p>
       </fieldset>
 
       <fieldset class="sec" data-sec="vista" data-closed-mobile>
-        <legend>Vista</legend>
+        <legend data-i18n="gen.view">Vista</legend>
         <div class="row2">
-          <label>Base
+          <label><span data-i18n="llav.base">Base</span>
             <select id="color" data-testid="sel-color">
-              <option value="#ece9e2">Blanco</option>
-              <option value="#2c2c2c">Negro</option>
-              <option value="#1d2a4a">Azul noche</option>
-              <option value="#84a078">Salvia</option>
-              <option value="#c47052">Terracota</option>
-              <option value="#d6c4a6">Arena</option>
+              <option value="#ece9e2" data-i18n="color.white">Blanco</option>
+              <option value="#2c2c2c" data-i18n="color.black">Negro</option>
+              <option value="#1d2a4a" data-i18n="color.night_blue">Azul noche</option>
+              <option value="#84a078" data-i18n="color.sage">Salvia</option>
+              <option value="#c47052" data-i18n="color.terracotta">Terracota</option>
+              <option value="#d6c4a6" data-i18n="color.sand">Arena</option>
             </select>
           </label>
-          <label>Letras
+          <label><span data-i18n="gen.letters">Letras</span>
             <select id="color-letras" data-testid="sel-color-letras">
-              <option value="#2d4a2a">Verde</option>
-              <option value="#2c2c2c">Negro</option>
-              <option value="#f4f1ea">Blanco</option>
-              <option value="#d9a441">Dorado</option>
-              <option value="#c0392b">Rojo</option>
-              <option value="#2f6fb3">Azul</option>
+              <option value="#2d4a2a" data-i18n="color.green">Verde</option>
+              <option value="#2c2c2c" data-i18n="color.black">Negro</option>
+              <option value="#f4f1ea" data-i18n="color.white">Blanco</option>
+              <option value="#d9a441" data-i18n="color.gold">Dorado</option>
+              <option value="#c0392b" data-i18n="color.red">Rojo</option>
+              <option value="#2f6fb3" data-i18n="color.blue">Azul</option>
             </select>
           </label>
         </div>
-        <label class="check"><input type="checkbox" id="solucion" data-testid="chk-solucion"> Mostrar la solución (con los bloques puestos)</label>
-        <label class="slider"><span>Separar</span>
+        <label class="check"><input type="checkbox" id="solucion" data-testid="chk-solucion"> <span data-i18n="sopa.show_solution">Mostrar la solución (con los bloques puestos)</span></label>
+        <label class="slider"><span data-i18n="sopa.separate">Separar</span>
           <input type="range" id="separar" data-testid="sl-separar" min="0" max="100" step="1" value="0">
           <output id="o-separar">0 %</output></label>
-        <div class="seg seg4" id="scenes" role="radiogroup" aria-label="Escenario" data-testid="escenarios"></div>
+        <div class="seg seg4" id="scenes" role="radiogroup" aria-label="Escenario" data-i18n-aria="gen.scene" data-testid="escenarios"></div>
       </fieldset>
 
       <div class="actions">
-        <button type="button" id="build" class="primary" data-testid="btn-generar" disabled>Generar</button>
+        <button type="button" id="build" class="primary" data-testid="btn-generar" disabled data-i18n="gen.btn_generate">Generar</button>
         <div class="row3 even">
-          <button type="button" id="dl3mf" data-testid="btn-3mf" disabled>3MF</button>
-          <button type="button" id="dlstl" data-testid="btn-stl" disabled>STL</button>
-          <button type="button" id="photo" data-testid="btn-foto" disabled>Foto</button>
+          <button type="button" id="dl3mf" data-testid="btn-3mf" disabled data-i18n="gen.btn_3mf">3MF</button>
+          <button type="button" id="dlstl" data-testid="btn-stl" disabled data-i18n="gen.btn_stl">STL</button>
+          <button type="button" id="photo" data-testid="btn-foto" disabled data-i18n="gen.btn_photo">Foto</button>
         </div>
-        <button type="button" id="pdf" data-testid="btn-pdf" disabled>Guía PDF</button>
+        <button type="button" id="pdf" data-testid="btn-pdf" disabled data-i18n="gen.btn_pdf">Guía PDF</button>
       </div>
     </section>
 
     <div class="column">
-    <section class="stage" aria-label="Vista 3D">
+    <section class="stage" aria-label="Vista 3D" data-i18n-aria="gen.stage_aria">
       <div id="viewer" class="viewer" data-testid="visor"></div>
-      <div class="busy" id="busy" hidden><span class="spinner"></span><span id="busy-text">Calculando…</span></div>
+      <div class="busy" id="busy" hidden><span class="spinner"></span><span id="busy-text" data-i18n="gen.calculating">Calculando…</span></div>
       <article class="report" data-testid="reporte" aria-live="polite">
         <h2 id="sku" data-testid="sku">—</h2>
         <dl id="facts"></dl>
@@ -191,10 +191,10 @@ dulce de leche</textarea>
   </main>
 
   <footer class="foot">
-    <p data-testid="licencia">© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados.
+    <p data-testid="licencia" data-i18n-html="gen.footer_license">© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados.
       Descargas solo para <strong>uso personal</strong>: no se pueden vender ni compartir. <a href="licencia.html">Licencia</a>.</p>
-    <p class="foot-redes"><a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" data-testid="pie-instagram">Seguinos en Instagram · @elmotorcito3d</a></p>
-    <p class="muted">Motor de sopas <span id="engine-v">—</span> · todo corre en tu navegador · <span id="build-id"></span></p>
+    <p class="foot-redes"><a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" data-testid="pie-instagram" data-i18n="gen.footer_ig">Seguinos en Instagram · @elmotorcito3d</a></p>
+    <p class="muted"><span data-i18n="sopa.footer_engine">Motor de sopas</span> <span id="engine-v">—</span> · <span data-i18n="gen.runs_browser">todo corre en tu navegador</span> · <span id="build-id"></span></p>
   </footer>
 
   <script type="module" src="sopa.js"></script>

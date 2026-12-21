@@ -6,10 +6,9 @@ import { onAuth, snapshot } from "./auth.js";
 import { openLogin } from "./auth-ui.js";
 import { pedirPremium } from "./premium.js";
 import { MAX_DISENOS, listarDisenos, guardarDiseno, borrarDiseno } from "./planes.js";
+import { t, onLang, fmtFecha } from "./i18n.js";
 
-const NOMBRES = { macetas: "Macetas", mate: "Mates", sopa: "Sopa de letras", topper: "Toppers", chapita: "Chapitas",
-  trofeo: "Trofeos", banda: "Bandas", llaveros: "Llaveros", medallas: "Medallas" };
-const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const esc = (tStr) => String(tStr ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /**
  * herramienta: id ("llaveros"); capturar(): {c, x} del generador; abrir(datos): los vuelve a poner
@@ -21,9 +20,12 @@ export function montarColecciones({ herramienta, capturar, abrir, viewer, barra 
   btn.type = "button";
   btn.className = "btn-coleccion";
   btn.dataset.testid = "btn-coleccion";
-  btn.title = `Tu colección: guardá hasta ${MAX_DISENOS} diseños de esta herramienta (Premium)`;
-  btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" width="15" height="15"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-    Colección <span class="badge-pro" hidden>Pro</span>`;
+  const pintarBtn = () => {
+    btn.title = t("col.btn_title", { n: MAX_DISENOS });
+    btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" width="15" height="15"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      ${esc(t("col.title_short"))} <span class="badge-pro" hidden>Pro</span>`;
+  };
+  pintarBtn();
   barra.appendChild(btn);
 
   let lista = [];
@@ -33,13 +35,13 @@ export function montarColecciones({ herramienta, capturar, abrir, viewer, barra 
   dlg.setAttribute("aria-labelledby", "col-titulo");
   dlg.innerHTML = `
     <div class="modal-box">
-      <button type="button" class="modal-x" aria-label="Cerrar" data-close>×</button>
-      <h2 id="col-titulo">Tu colección · ${esc(NOMBRES[herramienta] || herramienta)} <span class="badge-pro">Pro</span></h2>
+      <button type="button" class="modal-x" aria-label="${esc(t("common.close"))}" data-close>×</button>
+      <h2 id="col-titulo">${esc(t("col.modal_title", { tool: t("tool." + herramienta) }))} <span class="badge-pro">Pro</span></h2>
       <p class="muted" data-testid="col-conteo"></p>
       <form class="col-guardar" data-testid="col-form">
-        <label class="visually-hidden" for="col-nombre">Nombre del diseño</label>
-        <input id="col-nombre" data-testid="col-nombre" maxlength="60" placeholder="Nombre (p. ej. Pedido de Sofía)" autocomplete="off">
-        <button type="submit" class="primary" data-testid="col-guardar">Guardar el diseño actual</button>
+        <label class="visually-hidden" for="col-nombre">${esc(t("col.name_label"))}</label>
+        <input id="col-nombre" data-testid="col-nombre" maxlength="60" placeholder="${esc(t("col.name_ph"))}" autocomplete="off">
+        <button type="submit" class="primary" data-testid="col-guardar">${esc(t("col.save_current"))}</button>
       </form>
       <p class="col-error" data-testid="col-error" role="alert" hidden></p>
       <ul class="col-grilla" data-testid="col-lista"></ul>
@@ -53,22 +55,33 @@ export function montarColecciones({ herramienta, capturar, abrir, viewer, barra 
 
   function pintar() {
     const n = lista.length;
-    $("[data-testid=col-conteo]").textContent = `${n} de ${MAX_DISENOS} diseños guardados en esta herramienta.`;
+    $("[data-testid=col-conteo]").textContent = t("col.count", { n, max: MAX_DISENOS });
     const lleno = n >= MAX_DISENOS;
     $("[data-testid=col-guardar]").disabled = lleno;
     $("#col-nombre").disabled = lleno;
-    $("#col-nombre").placeholder = lleno ? "Borrá uno para guardar otro" : "Nombre (p. ej. Pedido de Sofía)";
-    const fecha = (t) => new Date(t).toLocaleDateString("es-AR", { day: "numeric", month: "short" });
+    $("#col-nombre").placeholder = lleno ? t("col.name_full_ph") : t("col.name_ph");
+    const fecha = (d) => fmtFecha(d, { day: "numeric", month: "short" });
     $("[data-testid=col-lista]").innerHTML = n ? lista.map((d, i) => `
       <li class="col-item" data-testid="col-item-${i}">
         ${d.miniatura ? `<img src="${esc(d.miniatura)}" alt="" width="160" height="90">` : `<span class="col-sin-foto" aria-hidden="true"></span>`}
         <div class="col-txt"><strong>${esc(d.nombre)}</strong><span class="muted small">${fecha(d.creado)}</span></div>
         <div class="col-acc">
-          <button type="button" class="primary" data-abrir="${i}" data-testid="col-abrir-${i}">Abrir</button>
-          <button type="button" data-borrar="${i}" data-testid="col-borrar-${i}" aria-label="Borrar ${esc(d.nombre)}">Borrar</button>
+          <button type="button" class="primary" data-abrir="${i}" data-testid="col-abrir-${i}">${esc(t("col.open"))}</button>
+          <button type="button" data-borrar="${i}" data-testid="col-borrar-${i}" aria-label="${esc(t("col.delete_aria", { nombre: d.nombre }))}">${esc(t("common.delete"))}</button>
         </div>
-      </li>`).join("") : `<li class="col-vacia muted">Todavía no guardaste diseños. Armá uno y guardalo para volver a abrirlo cuando quieras.</li>`;
+      </li>`).join("") : `<li class="col-vacia muted">${esc(t("col.empty"))}</li>`;
   }
+
+  onLang(() => {
+    const proHidden = btn.querySelector(".badge-pro")?.hidden;
+    pintarBtn();
+    if (btn.querySelector(".badge-pro")) btn.querySelector(".badge-pro").hidden = proHidden;
+    dlg.querySelector("[data-close]").setAttribute("aria-label", t("common.close"));
+    $("#col-titulo").innerHTML = `${esc(t("col.modal_title", { tool: t("tool." + herramienta) }))} <span class="badge-pro">Pro</span>`;
+    dlg.querySelector('label[for="col-nombre"]').textContent = t("col.name_label");
+    $("[data-testid=col-guardar]").textContent = t("col.save_current");
+    pintar();
+  });
 
   async function cargar() {
     error("");
@@ -114,9 +127,9 @@ export function montarColecciones({ herramienta, capturar, abrir, viewer, barra 
 
   btn.addEventListener("click", async () => {
     const a = snapshot();
-    if (a.configured && !a.user) { openLogin("Ingresá con tu cuenta Premium para ver tu colección."); return; }
+    if (a.configured && !a.user) { openLogin(t("col.login_why")); return; }
     if (!a.perms.premium) {
-      pedirPremium("", a, `Con Premium guardás hasta ${MAX_DISENOS} diseños por herramienta en tu colección y los volvés a abrir cuando quieras.`);
+      pedirPremium("", a, t("col.premium_msg", { n: MAX_DISENOS }));
       return;
     }
     await cargar();

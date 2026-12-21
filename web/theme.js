@@ -2,12 +2,13 @@
 // Modo claro u oscuro: un botón en el encabezado de todas las páginas, recordado por navegador.
 // Quien nunca lo tocó ve el tema de su dispositivo: lo resuelve el script del <head> antes de
 // pintar y deja siempre data-theme en "light" o "dark".
+import { t, onLang } from "./i18n.js";
+
 const KEY = "tb-tema";
 const ICON = {
   dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
   light: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.6"/></svg>',
 };
-const TXT = { dark: "Oscuro", light: "Claro" };
 
 // "light" o "dark": el que dejó el script del <head> (lo guardado, o el del dispositivo)
 export function getTheme() {
@@ -38,15 +39,17 @@ export function mountTheme(host) {
   btn.className = "tema-btn";
   btn.dataset.testid = "btn-tema";
   const pintar = () => {
-    const t = getTheme();
-    btn.dataset.tema = t;
-    btn.innerHTML = ICON[t];
-    const otro = t === "dark" ? "claro" : "oscuro";
-    btn.setAttribute("aria-label", `Modo ${TXT[t].toLowerCase()} (cambiar a ${otro})`);
-    btn.title = `Cambiar a modo ${otro}`;
+    const th = getTheme();
+    btn.dataset.tema = th;
+    btn.innerHTML = ICON[th];
+    const actual = t(th === "dark" ? "theme.dark" : "theme.light").toLowerCase();
+    const otro = t(th === "dark" ? "theme.light" : "theme.dark").toLowerCase();
+    btn.setAttribute("aria-label", t("theme.aria", { actual, otro }));
+    btn.title = t("theme.title", { otro });
   };
   btn.addEventListener("click", () => setTheme(getTheme() === "dark" ? "light" : "dark"));
   document.addEventListener("tema", pintar);
+  onLang(pintar);
   pintar();
   host.prepend(btn);
 }

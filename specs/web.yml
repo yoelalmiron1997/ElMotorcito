@@ -482,3 +482,30 @@ specs:
     prioridad: alta
     nivel: motor
     estado: activa
+
+  - id: WEB-037
+    titulo: Selector de idioma español e inglés (ES / EN) en todas las páginas
+    descripcion: >
+      Todas las páginas (portada, los diez generadores, admin, calidad y licencia) tienen un
+      selector ES / EN en la barra superior. En la primera visita usa el idioma del navegador
+      (inglés o español; otro idioma queda en español). La elección se recuerda en el navegador y
+      en el perfil de la cuenta, actualiza <html lang>, <title> y meta description, y traduce la
+      interfaz sin traducir textos de usuario ni textos de piezas 3D.
+    criterio: >
+      Cambiar a EN en la portada, generadores y admin actualiza la interfaz, <html lang>, <title> y
+      se mantiene al recargar; primera visita con en-US arranca en EN y con fr-FR en ES; con cuenta
+      se guarda en user_metadata.idioma.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-038
+    titulo: Diccionarios de traducción es y en completos y parejos
+    descripcion: >
+      Los diccionarios es y en en web/i18n.js tienen exactamente las mismas claves y ningún texto
+      vacío.
+    criterio: >
+      Las claves de DICT.es y DICT.en coinciden al 100% y todas tienen contenido no vacío.
+    prioridad: alta
+    nivel: web
+    estado: activa

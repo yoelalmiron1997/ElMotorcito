@@ -12,6 +12,7 @@ import { renderCare, renderCompat } from "./care.js";
 import { exportar, guiaArchivo } from "./servidor.js";
 import { mountAccount, openLogin } from "./auth-ui.js";
 import { onAuth } from "./auth.js";
+import { t, onLang, fmtFecha } from "./i18n.js";
 import { Patitas } from "./patitas.js";
 
 const $ = (id) => document.getElementById(id);
@@ -46,7 +47,7 @@ const pending = new Map();
 // si el motor se cae (p. ej. el celular se quedó sin memoria), lo que estaba esperando falla
 // con un mensaje en vez de quedar esperando para siempre
 worker.onerror = () => {
-  for (const p of pending.values()) p.reject(new Error("El motor se detuvo (puede ser falta de memoria del equipo). Recargá la página y probá de nuevo."));
+  for (const p of pending.values()) p.reject(new Error(t("gen.err_worker_crash")));
   pending.clear();
 };
 worker.onmessage = (ev) => {
@@ -111,7 +112,7 @@ function setStatus(text, kind = "") {
   s.className = "status " + kind;
 }
 
-function setBusy(on, text = "Calculando…") {
+function setBusy(on, text = t("gen.calculating")) {
   state.busy = on;
   $("busy").hidden = !on;
   $("busy-text").textContent = text;
@@ -155,7 +156,7 @@ async function build(refit = false) {
   if (state.busy) { pendingBuild = { refit: refit || (pendingBuild && pendingBuild.refit) }; return; }
   const o = opts();
   const key = JSON.stringify(o);
-  setBusy(true, "Calculando la maceta…");
+  setBusy(true, t("mac.building"));
   try {
     const r = await call("build", { opts: o });
     state.summary = r.summary;
@@ -174,11 +175,11 @@ async function build(refit = false) {
     state.meshes = viewer.meshNames();
     state.builds++;
     if (r.summary.valid) { state.builtOpts = o; adelanto.adelantar("3mf", o); }
-    setStatus(r.summary.valid ? `Listo · ${r.summary.seconds} s` : "El diseño no es válido con esta combinación", r.summary.valid ? "ok" : "err");
+    setStatus(r.summary.valid ? t("gen.ready_s", { s: r.summary.seconds }) : t("mac.invalid"), r.summary.valid ? "ok" : "err");
     lastKey = key;
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error: " + e.message, "err");
+    setStatus(t("gen.err_prefix", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -269,7 +270,7 @@ function coberturaDesc() {
 
 function sceneButtons() {
   $("scenes").innerHTML = Object.entries(SCENES).map(([k, S]) => `
-    <button type="button" role="radio" data-k="${k}" data-testid="escena-${k}" aria-pressed="${k === state.scene}">${S.label}</button>`).join("");
+    <button type="button" role="radio" data-k="${k}" data-testid="escena-${k}" aria-pressed="${k === state.scene}">${t("scene." + k) !== "scene." + k ? t("scene." + k) : S.label}</button>`).join("");
 }
 
 function takePhoto() {
@@ -280,7 +281,7 @@ function takePhoto() {
   a.click();
   a.remove();
   state.lastPhoto = { width: r.width, height: r.height, bytes: Math.round((r.url.length - 22) * 0.75) };
-  setStatus("Foto descargada (1080×1350)", "ok");
+  setStatus(t("gen.photo_downloaded"), "ok");
 }
 
 function renderCarePanel(compat) {
@@ -315,18 +316,18 @@ function save(name, buffer, mime) {
 async function download(kind, part) {
   if (!state.ready || state.busy) return;
   if (!state.auth?.perms.download) {
-    openLogin("Ingresá o creá tu cuenta gratis para descargar los archivos para imprimir.");
+    openLogin(t("gen.login_download"));
     return;
   }
-  setBusy(true, kind === "3mf" ? "Armando el 3MF (calidad de impresión)…" : "Armando el STL…");
+  setBusy(true, kind === "3mf" ? t("mate.building_3mf") : t("tro.building_stl"));
   try {
     const r = await exportar("macetas", kind, { opts: opts(), pieza: part }, (k, p) => adelanto.pedir(k, p, call));
     state.lastDownload = { name: r.name, bytes: r.data.byteLength };
     save(r.name, r.data, kind === "3mf" ? "model/3mf" : "model/stl");
-    setStatus(`Descargado ${r.name}`, "ok");
+    setStatus(t("gen.downloaded", { name: r.name }), "ok");
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error: " + e.message, "err");
+    setStatus(t("gen.err_prefix", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -381,7 +382,7 @@ async function main() {
     fill($("size"), info.sizes, (s) => s, (s) => s);
     fill($("mode"), info.modes, (m) => m.code, (m) => m.label);
     fill($("drain"), info.drains, (d) => d.code, (d) => d.label);
-    fill($("patitas"), [{ id: "", nombre: "Sin patitas" }, ...info.patitas.tipos], (t) => t.id, (t) => t.nombre);
+    fill($("patitas"), [{ id: "", nombre: t("mac.no_legs") }, ...info.patitas.tipos], (it) => it.id, (it) => it.nombre);
     fill($("pies"), info.patitas.pies, (t) => t.id, (t) => t.nombre);
     $("patitas").disabled = $("pies").disabled = false;
     $("size").value = "S";
@@ -397,13 +398,18 @@ async function main() {
     state.ready = true;
     brandUi();
     state.bootSeconds = boot.seconds;
-    setStatus(`Motor listo en ${boot.seconds.toFixed(1)} s`, "ok");
+    setStatus(t("gen.engine_ready_s", { s: boot.seconds.toFixed(1) }), "ok");
     await build(true);
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("No se pudo cargar el motor: " + e.message, "err");
+    setStatus(t("gen.err_load_engine", { msg: e.message }), "err");
   }
 }
+
+onLang(() => {
+  sceneButtons();
+  if (state.summary) showReport(state.summary);
+});
 
 $("build").addEventListener("click", () => build(true));
 $("dl3mf").addEventListener("click", () => download("3mf"));
@@ -497,7 +503,7 @@ onAuth((a) => {
 // guía de uso en PDF
 async function guidePdf() {
   if (!state.ready || state.busy || !state.summary?.valid) return;
-  setBusy(true, "Armando la guía en PDF…");
+  setBusy(true, t("mac.building_pdf"));
   try {
     const fichas = state.plants.map((id) => state.info.plantas.find((p) => p.id === id)).filter(Boolean);
     const cobId = state.cobertura || state.coberturaUsada;
@@ -507,14 +513,14 @@ async function guidePdf() {
       selfWatering: ["screw_dish_sw", "screw_dish"].includes($("mode").value) && !!state.summary.assembly?.water_reservoir_ml,
       photo: viewer.photo(780, 975, "image/jpeg").url,
       layers: viewer.pieceLayers(),
-      fecha: new Date().toLocaleDateString("es-AR"),
+      fecha: fmtFecha(new Date()),
     });
     save(pdf.name, pdf.data, "application/pdf");
     state.lastPdf = { name: pdf.name, bytes: pdf.data.byteLength, pages: pdf.pages };
-    setStatus("Guía descargada", "ok");
+    setStatus(t("mac.pdf_done"), "ok");
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("Error en el PDF: " + e.message, "err");
+    setStatus(t("gen.err_pdf", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -663,7 +669,7 @@ window.__cotizador = montarCotizador({
   dentro: document.getElementById("dl3mf").closest(".actions"),
   pedir: () => call("cotizar", { opts: opts() }),
   version: () => state.builds,
-  nombre: "la maceta",
+  nombre: t("mac.cot_name"),
 });
 
 // historial: deshacer / rehacer (Ctrl+Z), vista inicial y "Default"
