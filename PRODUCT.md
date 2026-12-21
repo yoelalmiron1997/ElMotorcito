@@ -68,8 +68,9 @@ CI falla si una spec activa no tiene tests. Repositorio: `yoelalmiron1997/ElMoto
   se borran EXIF/GPS antes de subir y con 3 denuncias se oculta sola y decide el admin.
 - Feedback: botón en el topbar del App Shell y en las páginas de los generadores para dejar
   ideas, avisar errores, votar y responder.
-- Tablero de calidad público (`calidad/`, enlazado en el menú solo para admins) con la matriz
-  specs → tests y su historial.
+- Tablero de calidad interno (`calidad/`): solo para administradores con cuentas configuradas
+  (enlazado en el menú y en la cuenta únicamente para admins); sin cuentas configuradas queda
+  abierto y no muestra los links (`CUE-005`). Muestra la matriz specs → tests y su historial.
 - HTML/CSS/JS sin framework de interfaz, módulos ES; Tailwind CSS v3 se compila únicamente
   durante el build (`tools/build_site.py` → `tailwind.css`) consumiendo `web/tokens.css`, sin
   CDN ni dependencias nuevas en runtime.
