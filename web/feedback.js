@@ -9,8 +9,8 @@ import { t, onLang, fmtFechaRel } from "./i18n.js";
 
 export const TIPOS = { idea: "Idea", error: "Algo no anda", comentario: "Comentario" };
 export const HERRAMIENTAS = { general: "General", macetas: "Macetas", mate: "Mate", sopa: "Sopa de letras", topper: "Topper", chapita: "Chapitas", trofeo: "Trofeos", banda: "Banda de recibida", llaveros: "Llaveros con nombre", medallas: "Medallas", logo: "Llavero desde tu logo" };
-const tipoLabel = (k) => TIPOS[k] ? t("fb.type." + k) : k;
-const herrLabel = (k) => HERRAMIENTAS[k] ? t("tool." + k) : k;
+export const tipoLabel = (k) => TIPOS[k] ? t("fb.type." + k) : k;
+export const herrLabel = (k) => HERRAMIENTAS[k] ? t("tool." + k) : k;
 const LARGO = 1000, LARGO_RESP = 600;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -50,6 +50,12 @@ function mockLista() {
       tipo: "idea", estado: "abierto", creado: new Date(Date.now() - (i + 1) * 3600e3).toISOString(), ...f }));
   }
   return mock.lista;
+}
+
+function avisarCambio(accion) {
+  if (typeof document !== "undefined") {
+    document.dispatchEvent(new CustomEvent("motorcito:feedback-cambio", { detail: { accion } }));
+  }
 }
 
 export const datos = {
@@ -92,9 +98,10 @@ export const datos = {
     if (texto.length > LARGO) throw new Error(t("fb.err_max", { n: LARGO }));
     const fila = { ...quien(), tipo: TIPOS[tipo] ? tipo : "idea", herramienta: HERRAMIENTAS[herramienta] ? herramienta : "general", texto };
     const c = conexion();
-    if (c.mock) { mockLista().push({ ...fila, id: ++mock.seq, estado: "abierto", creado: new Date().toISOString() }); return; }
+    if (c.mock) { mockLista().push({ ...fila, id: ++mock.seq, estado: "abierto", creado: new Date().toISOString() }); avisarCambio("enviar"); return; }
     const { error } = await c.client.from("feedback").insert(fila);
     falla(error);
+    avisarCambio("enviar");
   },
 
   async responder(id, texto) {
@@ -103,9 +110,10 @@ export const datos = {
     const { autor, nombre, avatar } = quien();
     const fila = { feedback_id: id, autor, nombre, avatar, texto: texto.slice(0, LARGO_RESP) };
     const c = conexion();
-    if (c.mock) { mock.resp.push({ ...fila, id: ++mock.seq, creado: new Date().toISOString() }); return; }
+    if (c.mock) { mock.resp.push({ ...fila, id: ++mock.seq, creado: new Date().toISOString() }); avisarCambio("responder"); return; }
     const { error } = await c.client.from("feedback_respuestas").insert(fila);
     falla(error);
+    avisarCambio("responder");
   },
 
   async votar(id, si) {
@@ -113,33 +121,38 @@ export const datos = {
     if (c.mock) {
       mock.votos = mock.votos.filter((v) => !(v.feedback_id === id && v.autor === yo));
       if (si) mock.votos.push({ feedback_id: id, autor: yo });
+      avisarCambio("votar");
       return;
     }
     const q = si ? c.client.from("feedback_votos").insert({ feedback_id: id, autor: yo })
       : c.client.from("feedback_votos").delete().eq("feedback_id", id).eq("autor", yo);
     const { error } = await q;
     if (error && error.code !== "23505") falla(error);           // ya estaba: no pasa nada
+    avisarCambio("votar");
   },
 
   async estado(id, estado) {
     const c = conexion();
-    if (c.mock) { const f = mockLista().find((x) => x.id === id); if (f) f.estado = estado; return; }
+    if (c.mock) { const f = mockLista().find((x) => x.id === id); if (f) f.estado = estado; avisarCambio("estado"); return; }
     const { error } = await c.client.from("feedback").update({ estado }).eq("id", id);
     falla(error);
+    avisarCambio("estado");
   },
 
   async borrar(id) {
     const c = conexion();
-    if (c.mock) { mock.lista = mockLista().filter((x) => x.id !== id); mock.resp = mock.resp.filter((r) => r.feedback_id !== id); return; }
+    if (c.mock) { mock.lista = mockLista().filter((x) => x.id !== id); mock.resp = mock.resp.filter((r) => r.feedback_id !== id); avisarCambio("borrar"); return; }
     const { error } = await c.client.from("feedback").delete().eq("id", id);
     falla(error);
+    avisarCambio("borrar");
   },
 
   async borrarRespuesta(id) {
     const c = conexion();
-    if (c.mock) { mock.resp = mock.resp.filter((r) => r.id !== id); return; }
+    if (c.mock) { mock.resp = mock.resp.filter((r) => r.id !== id); avisarCambio("borrarRespuesta"); return; }
     const { error } = await c.client.from("feedback_respuestas").delete().eq("id", id);
     falla(error);
+    avisarCambio("borrarRespuesta");
   },
 };
 
@@ -285,7 +298,7 @@ function pintar() {
 }
 
 // si la base no contesta, no queda "Cargando…" para siempre: a los ESPERA_MS avisa y ofrece reintentar
-const ESPERA_MS = () => window.__EDEN_ESPERA_BASE_MS || 10000;
+export const ESPERA_MS = () => window.__EDEN_ESPERA_BASE_MS || 10000;
 let pedido = 0;
 async function cargar() {
   const est = q("[data-testid=fb-estado]");

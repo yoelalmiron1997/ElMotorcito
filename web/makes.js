@@ -8,11 +8,14 @@ import { onAuth, snapshot, conexion, perfil, nombrePublico } from "./auth.js";
 import { openLogin } from "./auth-ui.js";
 import { caraHTML } from "./avatares.js";
 import { t, onLang, fmtFechaRel, fmtNum } from "./i18n.js";
+import { HERRAMIENTAS } from "./herramientas.js";
+import { registrarReciente } from "./impresoras.js";
 
 const LARGO_TEXTO = 300, LARGO_COMENTARIO = 1000, POR_PAGINA = 8;
 const MAX_LADO = 1600, MAX_MINI = 480;
+const IDS_HERRAMIENTAS = new Set(HERRAMIENTAS.map((h) => h.id));
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const iniciales = (n) => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
+export const iniciales = (n) => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
 
 const hace = (iso) => fmtFechaRel(iso);
 
@@ -95,6 +98,23 @@ export const datos = {
     } else {
       const r = await c.client.from("makes").select("id,autor,nombre,avatar,herramienta,foto,miniatura,texto,impresora,estrellas,likes,dislikes,denuncias,oculto,creado")
         .eq("herramienta", h).order("creado", { ascending: false }).limit(60);
+      falla(r.error);
+      filas = r.data;
+    }
+    return filas.map((m) => ({ ...m, fotoUrl: url(c, m.foto), miniUrl: url(c, m.miniatura) }));
+  },
+  async listarTodos({ limite = 120 } = {}) {
+    const c = conexion();
+    const max = Number.isFinite(limite) && limite > 0 ? Math.floor(limite) : 120;
+    let filas;
+    if (c.mock) {
+      const yo = c.user && c.user.id, admin = c.role === "admin";
+      filas = mockLista().filter((m) => !m.oculto || (yo && m.autor === yo) || admin)
+        .sort((a, b) => b.creado.localeCompare(a.creado))
+        .slice(0, max);
+    } else {
+      const r = await c.client.from("makes").select("id,autor,nombre,avatar,herramienta,foto,miniatura,texto,impresora,estrellas,likes,dislikes,denuncias,oculto,creado")
+        .order("creado", { ascending: false }).limit(max);
       falla(r.error);
       filas = r.data;
     }
@@ -232,16 +252,25 @@ export const datos = {
 };
 
 // ---------------------------------------------------------------- estrellas y votos
-const estrellasHTML = (n, chica = true) => n ? `<span class="estrellas${chica ? " chica" : ""}" aria-label="${esc(t("makes.stars_of_5", { n }))}">${"★".repeat(n)}<span class="apagadas">${"★".repeat(5 - n)}</span></span>` : "";
+export const estrellasHTML = (n, chica = true) => n ? `<span class="estrellas${chica ? " chica" : ""}" aria-label="${esc(t("makes.stars_of_5", { n }))}">${"★".repeat(n)}<span class="apagadas">${"★".repeat(5 - n)}</span></span>` : "";
 const promedio = (xs) => {
   const v = xs.map((x) => x.estrellas).filter((e) => e >= 1);
   return v.length ? { prom: v.reduce((a, b) => a + b, 0) / v.length, n: v.length } : null;
 };
-function votosHTML(tipo, x, mia, mio) {
+export function votosHTML(tipo, x, mia, mio) {
   if (x.oculto) return "";
   const b = (val, icono, n, nombre) => `<button type="button" class="voto${mia === val ? " activo" : ""}" data-voto="${val}" data-tipo="${tipo}"
     data-id="${x.id}" aria-pressed="${mia === val}" aria-label="${esc(nombre)}" data-testid="voto-${val > 0 ? "like" : "dislike"}"${mio ? ` disabled title="${esc(t("makes.own_no_vote"))}"` : ""}>${icono} <span>${n || 0}</span></button>`;
   return `<span class="votos">${b(1, "👍", x.likes, t("makes.like"))}${b(-1, "👎", x.dislikes, t("makes.dislike"))}</span>`;
+}
+// un segundo toque confirma (sin diálogos del navegador)
+export function confirmar(b, texto = t("makes.confirm_delete")) {
+  if (b.dataset.ok) return true;
+  b.dataset.ok = "1";
+  b.dataset.antes = b.textContent;
+  b.textContent = texto;
+  setTimeout(() => { if (b.isConnected) { delete b.dataset.ok; b.textContent = b.dataset.antes; } }, 4000);
+  return false;
 }
 function selectorEstrellas(testid) {
   return `<span class="elegir-estrellas" role="radiogroup" aria-label="${esc(t("makes.stars_aria"))}" data-testid="${testid}">${[1, 2, 3, 4, 5].map((k) =>
@@ -262,6 +291,164 @@ function montarEstrellas(raiz) {
     pintar();
   });
   return { get valor() { return valor; }, borrar() { valor = null; pintar(); } };
+}
+
+// ---------------------------------------------------------------- diálogos reutilizables (subir y ver en grande)
+export function crearDialogoSubirMake({
+  herramientaFija = null,
+  selectorHerramienta = false,
+  obtenerImpresoraDefault = () => perfil().impresora || "",
+  onSubido = () => {},
+} = {}) {
+  const dlg = document.createElement("dialog");
+  dlg.className = "modal makes-dlg";
+  dlg.dataset.testid = "makes-dialogo";
+  dlg.innerHTML = `
+    <form method="dialog" class="modal-box">
+      <button type="button" class="modal-x" aria-label="${esc(t("common.close"))}" data-i18n-aria="common.close" data-close>×</button>
+      <h2 data-i18n="makes.dlg_title">${esc(t("makes.dlg_title"))}</h2>
+      ${selectorHerramienta ? `<label><span data-i18n="fb.about">${esc(t("fb.about"))}</span>
+        <select data-testid="makes-herramienta">${HERRAMIENTAS.map((h) => `<option value="${esc(h.id)}">${esc(t("tool." + h.id))}</option>`).join("")}</select></label>` : ""}
+      <label class="makes-elegir">
+        <input type="file" accept="image/*" data-testid="makes-archivo">
+        <span class="makes-previa" data-testid="makes-previa">${esc(t("makes.pick_photo"))}</span>
+      </label>
+      <div class="com-fila"><span><span data-i18n="makes.how_went_opt">${esc(t("makes.how_went_opt"))}</span> <span class="hint" data-i18n="common.optional">${esc(t("common.optional"))}</span></span>${selectorEstrellas("makes-estrellas")}</div>
+      <label><span data-i18n="makes.say_something">${esc(t("makes.say_something"))}</span> <span class="hint" data-i18n="makes.say_hint">${esc(t("makes.say_hint"))}</span>
+        <textarea rows="3" maxlength="${LARGO_TEXTO}" data-testid="makes-texto"></textarea></label>
+      <label><span data-i18n="makes.printer">${esc(t("makes.printer"))}</span> <span class="hint" data-i18n="common.optional">${esc(t("common.optional"))}</span>
+        <input type="text" maxlength="60" data-testid="makes-impresora" autocomplete="off"></label>
+      <p class="hint small" data-i18n="makes.privacy">${esc(t("makes.privacy"))}</p>
+      <p class="makes-error" role="alert" data-testid="makes-error" hidden></p>
+      <button type="submit" class="primary" data-testid="makes-publicar" disabled data-i18n="makes.publish">${esc(t("makes.publish"))}</button>
+    </form>`;
+  document.body.appendChild(dlg);
+  const d = (q) => dlg.querySelector(q);
+  const estrellasMake = montarEstrellas(d("[data-testid=makes-estrellas]"));
+  const selHerr = d("[data-testid=makes-herramienta]");
+  let archivo = null, subiendo = false;
+  const errorSubir = (m) => { d("[data-testid=makes-error]").hidden = !m; d("[data-testid=makes-error]").textContent = m || ""; };
+  onLang(() => {
+    if (selHerr) {
+      for (const opt of selHerr.options) opt.textContent = t("tool." + opt.value);
+    }
+    const lblAbout = d('[data-i18n="fb.about"]');
+    if (lblAbout) lblAbout.textContent = t("fb.about");
+    if (!archivo) d("[data-testid=makes-previa]").textContent = t("makes.pick_photo");
+    if (!subiendo) d("[data-testid=makes-publicar]").textContent = t("makes.publish");
+  });
+  d("[data-close]").addEventListener("click", () => dlg.close());
+  d("[data-testid=makes-archivo]").addEventListener("change", async (e) => {
+    archivo = e.target.files[0] || null;
+    errorSubir("");
+    const previa = d("[data-testid=makes-previa]");
+    d("[data-testid=makes-publicar]").disabled = !archivo;
+    if (!archivo) { previa.textContent = t("makes.pick_photo"); return; }
+    try {
+      const { mini } = await prepararFoto(archivo);
+      previa.innerHTML = `<img src="${URL.createObjectURL(mini)}" alt="${esc(t("makes.your_photo"))}">`;
+    } catch (err) { archivo = null; d("[data-testid=makes-publicar]").disabled = true; errorSubir(err.message); }
+  });
+  dlg.querySelector("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!archivo) return;
+    const h = selHerr ? selHerr.value : herramientaFija;
+    if (!h) { errorSubir(t("makes.err_connect")); return; }
+    const b = d("[data-testid=makes-publicar]");
+    subiendo = true;
+    b.disabled = true;
+    b.textContent = t("makes.publishing");
+    errorSubir("");
+    try {
+      const creado = await datos.subir(h, archivo, d("[data-testid=makes-texto]").value, d("[data-testid=makes-impresora]").value, estrellasMake.valor);
+      dlg.close();
+      await onSubido(creado, h);
+    } catch (err) { errorSubir(err.message); }
+    finally { subiendo = false; b.textContent = t("makes.publish"); b.disabled = !archivo; }
+  });
+  function abrir({ texto = "", herramienta = null, estrellasIniciales = null } = {}) {
+    const a = snapshot();
+    if (!a.user) { openLogin(t("makes.login_upload")); return; }
+    archivo = null;
+    dlg.querySelector("form").reset();
+    estrellasMake.borrar();
+    const k = Number(estrellasIniciales);
+    if (k >= 1 && k <= 5) {
+      const btnEst = d(`[data-testid=makes-estrellas-${k}]`);
+      if (btnEst) btnEst.click();
+    }
+    if (selHerr) {
+      selHerr.value = IDS_HERRAMIENTAS.has(herramienta)
+        ? herramienta
+        : (IDS_HERRAMIENTAS.has(herramientaFija) ? herramientaFija : HERRAMIENTAS[0].id);
+    }
+    d("[data-testid=makes-texto]").value = String(texto || "").slice(0, LARGO_TEXTO);
+    d("[data-testid=makes-previa]").textContent = t("makes.pick_photo");
+    d("[data-testid=makes-publicar]").disabled = true;
+    d("[data-testid=makes-impresora]").value = (obtenerImpresoraDefault && obtenerImpresoraDefault()) || "";
+    errorSubir("");
+    dlg.showModal();
+  }
+  return { dlg, abrir };
+}
+
+export function crearVisorMake({ mostrarLinkGenerador = false, onVotar = null, onCambio = null } = {}) {
+  const vis = document.createElement("dialog");
+  vis.className = "modal makes-ver";
+  vis.dataset.testid = "makes-ver";
+  document.body.appendChild(vis);
+  let actual = null;
+  vis.addEventListener("click", (e) => {
+    if (e.target === vis) { vis.close(); return; }
+    const b = e.target.closest("[data-voto]");
+    if (b && onVotar) onVotar(b, actual);
+  });
+  function abrir(m, mias = new Map()) {
+    if (!m) return;
+    actual = m;
+    vis.dataset.id = String(m.id);
+    const a = snapshot(), mio = a.user && a.user.id === m.autor, admin = a.role === "admin";
+    const linkGen = mostrarLinkGenerador && IDS_HERRAMIENTAS.has(m.herramienta)
+      ? `<a class="link makes-abrir-gen" href="${esc(m.herramienta)}.html" data-abrir-generador="${esc(m.herramienta)}">${esc(t("cat.macetas.m_open"))} →</a>`
+      : "";
+    vis.innerHTML = `
+      <div class="modal-box">
+        <button type="button" class="modal-x" aria-label="${esc(t("common.close"))}" data-close>×</button>
+        <img class="makes-grande" src="${esc(m.fotoUrl)}" alt="${esc(m.texto || t("makes.printed_by", { nombre: m.nombre }))}" data-testid="makes-foto">
+        <div class="makes-pie">
+          <span class="makes-cara">${caraHTML(m.avatar, iniciales(m.nombre))}</span>
+          <div><strong>${esc(m.nombre)}</strong><span class="muted small">${esc(hace(m.creado))}${m.impresora ? " · " + esc(m.impresora) : ""}</span></div>
+          <span class="makes-pie-der">${estrellasHTML(m.estrellas, false)}${votosHTML("make", m, mias.get("make:" + m.id), mio)}</span>
+        </div>
+        ${m.texto ? `<p class="makes-texto">${esc(m.texto)}</p>` : ""}
+        ${m.oculto ? `<p class="makes-oculto" data-testid="makes-oculto">${esc(t("makes.hidden_msg", { extra: admin ? "" : t("makes.hidden_until_admin") }))}</p>` : ""}
+        <p class="makes-error" role="alert" hidden></p>
+        <div class="makes-acc">
+          ${linkGen}
+          ${a.user && !mio ? `<button type="button" class="link" data-acc="denunciar" data-testid="makes-denunciar">${esc(t("makes.report"))}</button>` : ""}
+          ${admin && m.oculto ? `<button type="button" data-acc="mostrar" data-testid="makes-mostrar">${esc(t("makes.show_again"))}</button>` : ""}
+          ${mio || admin ? `<button type="button" data-acc="borrar" data-testid="makes-borrar">${esc(t("common.delete"))}</button>` : ""}
+        </div>
+      </div>`;
+    vis.querySelector("[data-close]").addEventListener("click", () => vis.close());
+    const link = vis.querySelector("[data-abrir-generador]");
+    if (link) link.addEventListener("click", () => registrarReciente(m.herramienta));
+    const err = vis.querySelector(".makes-error");
+    vis.querySelectorAll("[data-acc]").forEach((b) => b.addEventListener("click", async () => {
+      const acc = b.dataset.acc;
+      if (acc === "borrar" && !confirmar(b)) return;
+      if (acc === "denunciar" && !confirmar(b, t("makes.confirm_report"))) return;
+      err.hidden = true;
+      try {
+        await datos[acc](m);
+        if (acc === "denunciar") { b.replaceWith(Object.assign(document.createElement("span"), { className: "muted small", textContent: t("makes.report_thanks") })); }
+        else vis.close();
+        if (onCambio) await onCambio(acc, m);
+      } catch (e) { err.hidden = false; err.textContent = e.message; }
+    }));
+    if (!vis.open) vis.showModal();
+  }
+  return { vis, abrir };
 }
 
 // ---------------------------------------------------------------- la sección
@@ -311,73 +498,12 @@ export function montarMakes(herramienta, dentro = document.querySelector("main .
   const estrellasCom = montarEstrellas($("[data-testid=com-estrellas]"));
 
   // ----- subir
-  const dlg = document.createElement("dialog");
-  dlg.className = "modal makes-dlg";
-  dlg.dataset.testid = "makes-dialogo";
-  dlg.innerHTML = `
-    <form method="dialog" class="modal-box">
-      <button type="button" class="modal-x" aria-label="${esc(t("common.close"))}" data-i18n-aria="common.close" data-close>×</button>
-      <h2 data-i18n="makes.dlg_title">${esc(t("makes.dlg_title"))}</h2>
-      <label class="makes-elegir">
-        <input type="file" accept="image/*" data-testid="makes-archivo">
-        <span class="makes-previa" data-testid="makes-previa">${esc(t("makes.pick_photo"))}</span>
-      </label>
-      <div class="com-fila"><span><span data-i18n="makes.how_went_opt">${esc(t("makes.how_went_opt"))}</span> <span class="hint" data-i18n="common.optional">${esc(t("common.optional"))}</span></span>${selectorEstrellas("makes-estrellas")}</div>
-      <label><span data-i18n="makes.say_something">${esc(t("makes.say_something"))}</span> <span class="hint" data-i18n="makes.say_hint">${esc(t("makes.say_hint"))}</span>
-        <textarea rows="3" maxlength="${LARGO_TEXTO}" data-testid="makes-texto"></textarea></label>
-      <label><span data-i18n="makes.printer">${esc(t("makes.printer"))}</span> <span class="hint" data-i18n="common.optional">${esc(t("common.optional"))}</span>
-        <input type="text" maxlength="60" data-testid="makes-impresora" autocomplete="off"></label>
-      <p class="hint small" data-i18n="makes.privacy">${esc(t("makes.privacy"))}</p>
-      <p class="makes-error" role="alert" data-testid="makes-error" hidden></p>
-      <button type="submit" class="primary" data-testid="makes-publicar" disabled data-i18n="makes.publish">${esc(t("makes.publish"))}</button>
-    </form>`;
-  document.body.appendChild(dlg);
-  const d = (q) => dlg.querySelector(q);
-  const estrellasMake = montarEstrellas(d("[data-testid=makes-estrellas]"));
-  let archivo = null;
-  const errorSubir = (m) => { d("[data-testid=makes-error]").hidden = !m; d("[data-testid=makes-error]").textContent = m || ""; };
-  d("[data-close]").addEventListener("click", () => dlg.close());
-  d("[data-testid=makes-archivo]").addEventListener("change", async (e) => {
-    archivo = e.target.files[0] || null;
-    errorSubir("");
-    const previa = d("[data-testid=makes-previa]");
-    d("[data-testid=makes-publicar]").disabled = !archivo;
-    if (!archivo) { previa.textContent = t("makes.pick_photo"); return; }
-    try {
-      const { mini } = await prepararFoto(archivo);
-      previa.innerHTML = `<img src="${URL.createObjectURL(mini)}" alt="${esc(t("makes.your_photo"))}">`;
-    } catch (err) { archivo = null; d("[data-testid=makes-publicar]").disabled = true; errorSubir(err.message); }
+  const subidor = crearDialogoSubirMake({
+    herramientaFija: herramienta,
+    onSubido: () => cargar(),
   });
-  dlg.querySelector("form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!archivo) return;
-    const b = d("[data-testid=makes-publicar]");
-    b.disabled = true;
-    b.textContent = t("makes.publishing");
-    errorSubir("");
-    try {
-      await datos.subir(herramienta, archivo, d("[data-testid=makes-texto]").value, d("[data-testid=makes-impresora]").value, estrellasMake.valor);
-      dlg.close();
-      await cargar();
-    } catch (err) { errorSubir(err.message); }
-    finally { b.textContent = t("makes.publish"); b.disabled = !archivo; }
-  });
-  function abrirSubir(texto = "") {
-    const a = snapshot();
-    if (!a.user) { openLogin(t("makes.login_upload")); return; }
-    archivo = null;
-    dlg.querySelector("form").reset();
-    estrellasMake.borrar();
-    if (estrellasCom.valor) d(`[data-testid=makes-estrellas-${estrellasCom.valor}]`).click();
-    d("[data-testid=makes-texto]").value = texto.slice(0, LARGO_TEXTO);
-    d("[data-testid=makes-previa]").textContent = t("makes.pick_photo");
-    d("[data-testid=makes-publicar]").disabled = true;
-    d("[data-testid=makes-impresora]").value = perfil().impresora || "";
-    errorSubir("");
-    dlg.showModal();
-  }
-  $("[data-testid=makes-subir]").addEventListener("click", () => abrirSubir());
-  $("[data-testid=com-foto]").addEventListener("click", () => abrirSubir($("[data-testid=com-texto]").value));
+  $("[data-testid=makes-subir]").addEventListener("click", () => subidor.abrir({ estrellasIniciales: estrellasCom.valor }));
+  $("[data-testid=com-foto]").addEventListener("click", () => subidor.abrir({ texto: $("[data-testid=com-texto]").value, estrellasIniciales: estrellasCom.valor }));
 
   // ----- comentar
   const errorCom = (m) => { $("[data-testid=com-error]").hidden = !m; $("[data-testid=com-error]").textContent = m || ""; };
@@ -416,7 +542,7 @@ export function montarMakes(herramienta, dentro = document.querySelector("main .
         if (nuevo === 1) x.likes++; if (nuevo === -1) x.dislikes++;
       }
       pintar();
-      if (vis.open && vis.dataset.i) abrir(+vis.dataset.i);
+      if (visor.vis.open && visor.vis.dataset.i !== undefined) abrir(+visor.vis.dataset.i);
     } catch (e) { errorCom(e.message); }
   }
   async function recontarMock() {
@@ -429,62 +555,15 @@ export function montarMakes(herramienta, dentro = document.querySelector("main .
   });
 
   // ----- ver en grande
-  const vis = document.createElement("dialog");
-  vis.className = "modal makes-ver";
-  vis.dataset.testid = "makes-ver";
-  document.body.appendChild(vis);
-  vis.addEventListener("click", (e) => {
-    if (e.target === vis) { vis.close(); return; }
-    const b = e.target.closest("[data-voto]");
-    if (b) votar(b);
+  const visor = crearVisorMake({
+    onVotar: (b) => votar(b),
+    onCambio: () => cargar(),
   });
   function abrir(i) {
     const m = lista[i];
     if (!m) return;
-    vis.dataset.i = i;
-    const a = snapshot(), mio = a.user && a.user.id === m.autor, admin = a.role === "admin";
-    vis.innerHTML = `
-      <div class="modal-box">
-        <button type="button" class="modal-x" aria-label="${esc(t("common.close"))}" data-close>×</button>
-        <img class="makes-grande" src="${esc(m.fotoUrl)}" alt="${esc(m.texto || t("makes.printed_by", { nombre: m.nombre }))}" data-testid="makes-foto">
-        <div class="makes-pie">
-          <span class="makes-cara">${caraHTML(m.avatar, iniciales(m.nombre))}</span>
-          <div><strong>${esc(m.nombre)}</strong><span class="muted small">${esc(hace(m.creado))}${m.impresora ? " · " + esc(m.impresora) : ""}</span></div>
-          <span class="makes-pie-der">${estrellasHTML(m.estrellas, false)}${votosHTML("make", m, mias.get("make:" + m.id), mio)}</span>
-        </div>
-        ${m.texto ? `<p class="makes-texto">${esc(m.texto)}</p>` : ""}
-        ${m.oculto ? `<p class="makes-oculto" data-testid="makes-oculto">${esc(t("makes.hidden_msg", { extra: admin ? "" : t("makes.hidden_until_admin") }))}</p>` : ""}
-        <p class="makes-error" role="alert" hidden></p>
-        <div class="makes-acc">
-          ${a.user && !mio ? `<button type="button" class="link" data-acc="denunciar" data-testid="makes-denunciar">${esc(t("makes.report"))}</button>` : ""}
-          ${admin && m.oculto ? `<button type="button" data-acc="mostrar" data-testid="makes-mostrar">${esc(t("makes.show_again"))}</button>` : ""}
-          ${mio || admin ? `<button type="button" data-acc="borrar" data-testid="makes-borrar">${esc(t("common.delete"))}</button>` : ""}
-        </div>
-      </div>`;
-    vis.querySelector("[data-close]").addEventListener("click", () => vis.close());
-    const err = vis.querySelector(".makes-error");
-    vis.querySelectorAll("[data-acc]").forEach((b) => b.addEventListener("click", async () => {
-      const acc = b.dataset.acc;
-      if (acc === "borrar" && !confirmar(b)) return;
-      if (acc === "denunciar" && !confirmar(b, t("makes.confirm_report"))) return;
-      err.hidden = true;
-      try {
-        await datos[acc](m);
-        if (acc === "denunciar") { b.replaceWith(Object.assign(document.createElement("span"), { className: "muted small", textContent: t("makes.report_thanks") })); }
-        else vis.close();
-        await cargar();
-      } catch (e) { err.hidden = false; err.textContent = e.message; }
-    }));
-    if (!vis.open) vis.showModal();
-  }
-  // un segundo toque confirma (sin diálogos del navegador)
-  function confirmar(b, texto = t("makes.confirm_delete")) {
-    if (b.dataset.ok) return true;
-    b.dataset.ok = "1";
-    b.dataset.antes = b.textContent;
-    b.textContent = texto;
-    setTimeout(() => { delete b.dataset.ok; b.textContent = b.dataset.antes; }, 4000);
-    return false;
+    visor.vis.dataset.i = i;
+    visor.abrir(m, mias);
   }
 
   // ----- la grilla y los comentarios

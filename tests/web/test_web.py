@@ -1168,3 +1168,67 @@ def test_el_aviso_de_sesion_no_consulta_la_base_adentro():
     assert "setTimeout(" in cuerpo
     antes = cuerpo.split("setTimeout(")[0]
     assert "await" not in antes and "async" not in antes.split("=>")[0]
+
+
+@pytest.mark.spec("CUE-008", "CUE-017")
+def test_feedback_exports_y_evento_cambio(browser, base_url):
+    seed = [{"nombre": "Lucía", "tipo": "idea", "herramienta": "mate", "texto": "Más grosor en la base."}]
+    page = _con_cuenta(browser, base_url, "usuario", seed=seed)
+    page.add_init_script("try { localStorage.setItem('tb-idioma', 'es'); } catch (e) {}")
+    page.reload()
+    info = page.evaluate("""async () => {
+      const fb = await import('./feedback.js');
+      window.__fbEventos = [];
+      document.addEventListener('motorcito:feedback-cambio', (e) => window.__fbEventos.push(e.detail && e.detail.accion));
+      return {
+        tiposOk: typeof fb.tipoLabel === 'function' && typeof fb.herrLabel === 'function' && typeof fb.ESPERA_MS === 'function',
+        tipo: fb.tipoLabel('idea'),
+        herr: fb.herrLabel('mate'),
+        espera: fb.ESPERA_MS(),
+      };
+    }""")
+    assert info["tiposOk"] is True
+    assert info["tipo"] == "Idea" and info["herr"] == "Mate" and info["espera"] > 0
+
+    page.locator(T % "btn-feedback").click()
+    page.wait_for_function("document.querySelectorAll('[data-testid=fb-item]').length === 1")
+    # enviar
+    page.locator(T % "fb-texto").fill("Agregar guía visual para imprimir.")
+    page.locator(T % "fb-enviar").click()
+    page.wait_for_function("document.querySelectorAll('[data-testid=fb-item]').length === 2")
+    # votar
+    page.locator(T % "fb-item").nth(1).locator(T % "fb-votar").click()
+    page.wait_for_function("document.querySelectorAll('[data-testid=fb-votar]')[1].getAttribute('aria-pressed') === 'true'")
+    # responder
+    page.locator(T % "fb-item").nth(1).locator(T % "fb-ver").click()
+    page.locator(T % "fb-item").nth(1).locator(T % "fb-resp-texto").fill("Me sumo a esta idea.")
+    page.locator(T % "fb-item").nth(1).locator(T % "fb-resp-enviar").click()
+    page.wait_for_function("document.querySelectorAll('[data-testid=fb-respuesta]').length === 1")
+    # borrar (dos toques)
+    borrar = page.locator(T % "fb-item").nth(0).locator(T % "fb-borrar")
+    borrar.click()
+    borrar.click()
+    page.wait_for_function("document.querySelectorAll('[data-testid=fb-item]').length === 1")
+
+    eventos = page.evaluate("window.__fbEventos")
+    for accion in ("enviar", "votar", "responder", "borrar"):
+        assert accion in eventos, (accion, eventos)
+    assert not page.console_errors, page.console_errors
+    page.context.close()
+
+    # admin: estado y borrarRespuesta también emiten motorcito:feedback-cambio
+    page = _con_cuenta(browser, base_url, "admin", seed=seed)
+    page.evaluate("""async () => {
+      const fb = await import('./feedback.js');
+      window.__fbEventos = [];
+      document.addEventListener('motorcito:feedback-cambio', (e) => window.__fbEventos.push(e.detail && e.detail.accion));
+      await fb.datos.responder(1, 'Respuesta admin');
+      const lista = await fb.datos.listar();
+      const rid = lista[0].respuestas[0].id;
+      await fb.datos.estado(1, 'resuelto');
+      await fb.datos.borrarRespuesta(rid);
+    }""")
+    eventos_adm = page.evaluate("window.__fbEventos")
+    assert "estado" in eventos_adm and "borrarRespuesta" in eventos_adm, eventos_adm
+    assert not page.console_errors, page.console_errors
+    page.context.close()
