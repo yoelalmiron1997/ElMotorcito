@@ -1,6 +1,6 @@
 # Encargo: Pantallas App-first — Etapa 1 (App Shell, Explorar y Mis Colecciones)
 
-Fecha: 2026-12-20 · Pedido por: dueño del producto · Estado: en diseño
+Fecha: 2026-12-20 · Pedido por: dueño del producto · Estado: integrado
 Idea de origen: `docs/ideas/2026-12-20-pantallas-app-first.md` · Issue: #75
 
 ## Cómo está hoy (medido en `Mantra-Development`)
