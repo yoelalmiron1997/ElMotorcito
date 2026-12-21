@@ -23,3 +23,5 @@ Adoptar la arquitectura *App-first* de `../Proposals/FRONTEND_HANDOFF.md` sobre 
 - **D5 (Sello animado 3D):** Retirarlo de la portada y marcar `IDV-015` / `IDV-017` como `obsoleta`.
 - **D6 (Enlace «Makes de la comunidad» en Etapa 1):** No mostrarlo en el menú hasta Etapa 2 (sin ítems deshabilitados ni rotos).
 - **D7 (Colección en `logo.html`):** Dejarlo fuera de Etapa 1 (mostrar tope real `n / 45` en Mis Colecciones) y abrir un encargo propio.
+- **D8 (`makes.html` Etapa 2):** Solo fotos (`makes`) + rail de Feedback e Ideas (`feedback`), manteniendo los comentarios sin foto dentro de cada generador.
+- **D9 (RLS de Feedback en `makes.html`):** Mantener lectura de `feedback` solo para cuentas con sesión según las reglas actuales de `supabase/esquema.sql`.
