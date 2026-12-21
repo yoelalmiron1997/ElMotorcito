@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es" data-i18n-title="colpage.seo_title" data-i18n-desc="colpage.seo_desc">
+<head>
+  <meta charset="utf-8">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#041527">
+  <script>var t;try{t=localStorage.getItem("tb-tema")}catch(e){}t=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;for(var m=document.querySelectorAll('meta[name=theme-color]'),i=0;i<m.length;i++)m[i].content=t==="dark"?"#041527":"#F7F9FB"</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mis Colecciones · El Motorcito</title>
+  <meta name="description" content="Tus diseños 3D guardados en El Motorcito para volver a abrirlos y editarlos en cada generador.">
+  <meta name="copyright" content="© El Motorcito — Yoel Almirón. Todos los derechos reservados.">
+  <meta property="og:site_name" content="El Motorcito">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:title" content="Mis Colecciones · El Motorcito">
+  <meta property="og:description" content="Tus diseños 3D guardados en El Motorcito para volver a abrirlos y editarlos en cada generador.">
+  <meta property="og:image" content="https://yoelalmiron1997.github.io/ElMotorcito/assets/marca/elmotorcito-isotipo-claro-512.png">
+  <link rel="icon" href="assets/marca/favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/marca/elmotorcito-favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tailwind.css">
+</head>
+<body class="tb bg-canvas text-text">
+  <a href="#col-contenido" data-i18n="colpage.skip"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-md focus:bg-primary focus:text-on-primary focus:font-semibold focus:text-sm focus:no-underline focus-ring">Ir al contenido</a>
+
+  <div class="shell-layout">
+    <aside id="shell-rail"></aside>
+
+    <div class="min-w-0 flex flex-col">
+      <header id="shell-topbar"></header>
+
+      <main id="col-contenido" data-testid="col-page-root" class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-6 py-6 pb-24 md:pb-8">
+        <div class="mb-6">
+          <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-text m-0" data-i18n="colpage.h1">Mis Colecciones</h1>
+          <p id="col-subtitulo" class="text-sm text-text-muted mt-1 mb-0">Tus diseños guardados en las 9 herramientas con colección (tope real 45 diseños, hasta 5 por herramienta).</p>
+        </div>
+
+        <section data-testid="col-sin-cuentas" hidden class="rounded-lg border border-border bg-panel p-6 max-w-2xl grid gap-3">
+          <h2 class="text-lg font-bold text-text m-0" data-i18n="colpage.no_accounts_title">Las colecciones requieren cuentas configuradas</h2>
+          <p class="text-sm text-text-muted m-0" data-i18n="colpage.no_accounts_desc">En este modo sin cuentas no se guardan diseños en la nube. Podés diseñar y descargar directo desde Explorar.</p>
+          <div>
+            <a href="./" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md bg-primary text-on-primary font-semibold text-sm no-underline hover:bg-primary-hover focus-ring" data-i18n="colpage.go_explore">Ir a Explorar</a>
+          </div>
+        </section>
+
+        <section data-testid="col-visitante" hidden class="rounded-lg border border-border bg-panel p-6 max-w-2xl grid gap-3">
+          <h2 class="text-lg font-bold text-text m-0" data-i18n="colpage.guest_title">Ingresá para ver tus diseños guardados</h2>
+          <p id="col-visitante-desc" class="text-sm text-text-muted m-0">Con una cuenta Pro guardás hasta 5 diseños por herramienta y los abrís directo en su generador cuando quieras.</p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button type="button" id="col-btn-ingresar" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md bg-primary text-on-primary font-semibold text-sm border-0 cursor-pointer hover:bg-primary-hover focus-ring" data-i18n="colpage.signin">Ingresar</button>
+            <button type="button" data-abrir-modal="planes" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md border border-border bg-input text-text font-semibold text-sm cursor-pointer hover:bg-hover focus-ring" data-i18n="colpage.see_plans">Ver planes</button>
+          </div>
+        </section>
+
+        <section data-testid="col-free" hidden class="rounded-lg border border-primary bg-primary-soft p-6 max-w-2xl grid gap-3">
+          <h2 class="text-lg font-bold text-text m-0" data-i18n="colpage.free_title">Tu colección está disponible en Premium</h2>
+          <p id="col-free-desc" class="text-sm text-text-muted m-0">Con Premium guardás hasta 5 diseños por herramienta (45 en total), descargás sin límite, generás render y PDF sin marca de agua.</p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button type="button" data-abrir-modal="planes" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md bg-primary text-on-primary font-semibold text-sm border-0 cursor-pointer hover:bg-primary-hover focus-ring" data-i18n="colpage.see_plans">Ver planes</button>
+            <a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md border border-border bg-panel text-text font-semibold text-sm no-underline hover:bg-hover focus-ring">
+              <span data-i18n="colpage.want_pro">Quiero Premium</span><span class="sr-only" data-i18n="home.ig_sr"> (abre Instagram en otra pestaña)</span>
+            </a>
+          </div>
+        </section>
+
+        <section data-testid="col-page-error" role="alert" hidden class="rounded-lg border border-error bg-panel p-5 max-w-2xl grid gap-3 mb-6">
+          <p id="col-error-msg" class="text-sm font-medium text-error-text m-0" data-i18n="colpage.error_title">No pudimos cargar tus diseños</p>
+          <div>
+            <button type="button" data-testid="col-reintentar" id="col-reintentar" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md bg-primary text-on-primary font-semibold text-sm border-0 cursor-pointer hover:bg-primary-hover focus-ring" data-i18n="colpage.retry">Reintentar</button>
+          </div>
+        </section>
+
+        <div id="col-principal" hidden class="grid gap-6">
+          <section data-testid="col-banner-pro" hidden class="rounded-lg border border-warning bg-panel p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="grid gap-1">
+              <p class="text-sm font-semibold text-warning-text m-0" data-i18n="colpage.expro_title">Tu plan Pro terminó, pero conservás tus diseños</p>
+              <p class="text-xs text-text-muted m-0" data-i18n="colpage.expro_desc">Podés abrir y borrar los diseños que ya guardaste. Para guardar nuevos, volvé a activar Premium.</p>
+            </div>
+            <button type="button" data-abrir-modal="planes" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md bg-primary text-on-primary font-semibold text-sm border-0 cursor-pointer hover:bg-primary-hover focus-ring" data-i18n="colpage.see_plans">Ver planes</button>
+          </section>
+
+          <section class="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label="Resumen de colección">
+            <article data-testid="col-kpi-guardados" class="kpi rounded-lg border border-border bg-panel p-4 grid gap-1">
+              <span class="text-xs font-medium text-text-muted" data-i18n="colpage.kpi_saved">Diseños guardados</span>
+              <strong id="kpi-guardados-val" class="font-mono text-2xl font-bold text-text tabular-nums">0 / 45</strong>
+              <span id="kpi-guardados-sub" class="text-xs text-text-muted">máx. 5 por herramienta</span>
+            </article>
+            <article data-testid="col-kpi-herramientas" class="kpi rounded-lg border border-border bg-panel p-4 grid gap-1">
+              <span class="text-xs font-medium text-text-muted" data-i18n="colpage.kpi_tools">Herramientas usadas</span>
+              <strong id="kpi-herramientas-val" class="font-mono text-2xl font-bold text-text tabular-nums">0 / 9</strong>
+              <span id="kpi-herramientas-sub" class="text-xs text-text-muted">—</span>
+            </article>
+            <article data-testid="col-kpi-descargas" class="kpi rounded-lg border border-border bg-panel p-4 grid gap-1">
+              <span class="text-xs font-medium text-text-muted" data-i18n="colpage.kpi_downloads">Descargas hoy</span>
+              <strong id="kpi-descargas-val" class="font-mono text-2xl font-bold text-text tabular-nums">—</strong>
+              <span id="kpi-descargas-sub" class="text-xs text-text-muted">en el día de hoy</span>
+            </article>
+          </section>
+
+          <div class="flex flex-col xl:flex-row items-start gap-6">
+            <div class="min-w-0 w-full flex-1 grid gap-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div id="col-filtros" role="group" aria-label="Filtrar diseños por herramienta" data-i18n-aria="colpage.filter_aria" class="flex flex-wrap gap-2"></div>
+                <label class="inline-flex items-center gap-2 text-xs text-text-muted shrink-0">
+                  <span data-i18n="colpage.sort_label">Ordenar:</span>
+                  <select id="col-orden" data-testid="col-page-orden" aria-label="Ordenar diseños guardados" data-i18n-aria="colpage.sort_aria"
+                    class="min-h-[44px] px-3 rounded-md border border-border bg-input text-text text-xs font-medium focus-ring">
+                    <option value="recientes" data-i18n="colpage.sort_recent">Más recientes</option>
+                    <option value="antiguos" data-i18n="colpage.sort_oldest">Más antiguos</option>
+                    <option value="az" data-i18n="colpage.sort_az">Nombre A–Z</option>
+                    <option value="herramienta" data-i18n="colpage.sort_tool">Herramienta</option>
+                  </select>
+                </label>
+              </div>
+
+              <ul id="col-lista" data-testid="col-page-lista" class="grid gap-3 list-none p-0 m-0"></ul>
+
+              <div data-testid="col-page-vacia" hidden class="rounded-lg border border-border bg-panel p-6 text-center grid gap-3 justify-items-center">
+                <p id="col-vacia-titulo" class="text-base font-semibold text-text m-0" data-i18n="colpage.empty_title">Todavía no tenés diseños guardados</p>
+                <p id="col-vacia-desc" class="text-sm text-text-muted m-0 max-w-md" data-i18n="colpage.empty_desc">Abrí cualquiera de los generadores, armá tu pieza y tocá «Colección» para guardarla acá.</p>
+                <a id="col-vacia-explorar" href="./" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md bg-primary text-on-primary font-semibold text-sm no-underline hover:bg-primary-hover focus-ring" data-i18n="colpage.go_explore">Ir a Explorar</a>
+                <button type="button" id="col-limpiar-filtro" hidden class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md border border-border bg-input text-text font-semibold text-sm cursor-pointer hover:bg-hover focus-ring" data-i18n="colpage.clear_filters">Limpiar filtro y búsqueda</button>
+              </div>
+            </div>
+
+            <aside class="w-full xl:w-[300px] shrink-0 grid gap-4" aria-label="Resumen de cupos y feedback">
+              <section class="rounded-lg border border-border bg-panel p-4 grid gap-3">
+                <div>
+                  <h2 class="text-sm font-bold text-text m-0" data-i18n="colpage.quota_panel_title">Cupo de hoy por herramienta</h2>
+                  <p id="col-cupo-sub" class="text-xs text-text-muted mt-1 mb-0"></p>
+                </div>
+                <ul id="col-cupo-lista" class="grid gap-2 list-none p-0 m-0"></ul>
+              </section>
+
+              <section id="col-rail-feedback" class="rounded-lg border border-border bg-panel p-4 grid gap-2.5">
+                <h2 class="text-sm font-bold text-text m-0" data-i18n="colpage.feedback_title">¿Falta algo o encontraste un error?</h2>
+                <p class="text-xs text-text-muted m-0" data-i18n="colpage.feedback_desc">Contanos qué te gustaría mejorar en las herramientas o en tus colecciones.</p>
+                <button type="button" id="col-btn-feedback" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md border border-border bg-input text-text font-semibold text-sm cursor-pointer hover:bg-hover focus-ring" data-i18n="colpage.feedback_btn">Enviar feedback</button>
+              </section>
+            </aside>
+          </div>
+        </div>
+      </main>
+
+      <footer class="tb-pie mt-auto border-t border-border bg-panel px-4 md:px-6 py-6 pb-24 md:pb-6" id="contacto">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+          <a class="inline-flex items-center gap-2.5 min-h-[44px] no-underline text-text focus-ring rounded-md" href="./" aria-label="El Motorcito, inicio" data-i18n-aria="nav.home_aria">
+            <span class="tb-iso marca-iso" style="width:32px;height:32px" aria-hidden="true"></span>
+            <span class="font-bold text-base">El Motorcito</span>
+          </a>
+          <p class="text-xs text-text-muted m-0" data-i18n="home.copy">© El Motorcito — Yoel Almirón. Todos los derechos reservados.</p>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <button type="button" data-abrir-modal="planes" data-i18n="home.nav_plans" class="min-h-[44px] px-2 text-primary-text bg-transparent border-0 cursor-pointer underline underline-offset-2 focus-ring rounded-sm">Planes</button>
+            <button type="button" data-abrir-modal="ayuda" data-i18n="home.nav_help" class="min-h-[44px] px-2 text-primary-text bg-transparent border-0 cursor-pointer underline underline-offset-2 focus-ring rounded-sm">Ayuda</button>
+            <a href="licencia.html" data-i18n="home.license" class="inline-flex items-center min-h-[44px] px-2 text-primary-text underline underline-offset-2 focus-ring rounded-sm">Licencia</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="shell-drawer"></div>
+  <nav id="shell-bottom" aria-label="Navegación móvil"></nav>
+
+  <script type="module" src="colecciones-pagina.js"></script>
+</body>
+</html>

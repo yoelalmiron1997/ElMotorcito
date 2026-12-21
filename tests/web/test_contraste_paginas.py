@@ -15,7 +15,7 @@ import pytest
 from web_helpers import CONTRASTE, READY_MS
 
 HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo"]
-PAGINAS = ["index.html"] + [h + ".html" for h in HERRAMIENTAS] + ["admin.html", "calidad/", "licencia.html"]
+PAGINAS = ["index.html", "colecciones.html"] + [h + ".html" for h in HERRAMIENTAS] + ["admin.html", "calidad/", "licencia.html"]
 # con motor: el estado que dice que el primer resultado ya está dibujado
 CON_MOTOR = {"macetas.html": "__eden", "llaveros.html": "__llaveros", "mate.html": "__mate"}
 SIN_FOTOS = re.compile(r"\.(webp|jpe?g|glb|hdr)(\?|$)")

@@ -202,6 +202,7 @@ export async function listarTodosLosDisenos() {
   if (!a.configured || !a.user) return [];
   const c = conexion();
   if (c.mock) {
+    if (mock().fallar === "disenos") throw errorDe(new Error("Failed to fetch"));
     return [...disenosMock()].sort((x, y) => String(y.creado || "").localeCompare(String(x.creado || "")));
   }
   const { data, error } = await aTiempo(

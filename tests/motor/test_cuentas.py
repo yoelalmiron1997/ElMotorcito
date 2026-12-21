@@ -69,7 +69,7 @@ def test_la_config_sale_de_las_variables(tmp_path):
     assert tw.is_file() and tw.stat().st_size > 0
     tw_txt = tw.read_text(encoding="utf-8")
     assert not re.search(r"(?:https?:)?//|@import|cdn\.tailwindcss", tw_txt, re.I)
-    for page in ("index.html", "macetas.html", "admin.html"):
+    for page in ("index.html", "colecciones.html", "macetas.html", "admin.html"):
         assert (out / page).is_file()
 
 
