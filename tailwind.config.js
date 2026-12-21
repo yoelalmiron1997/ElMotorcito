@@ -10,9 +10,14 @@ module.exports = {
   content: [
     "./web/index.html",
     "./web/colecciones.html",
+    "./web/makes.html",
+    "./web/calidad/index.html",
     "./web/shell.js",
     "./web/home.js",
     "./web/colecciones-pagina.js",
+    "./web/makes-pagina.js",
+    "./web/makes-feedback-rail.js",
+    "./web/calidad/calidad.js",
   ],
   theme: {
     colors: {

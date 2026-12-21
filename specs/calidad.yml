@@ -77,3 +77,21 @@ specs:
     prioridad: alta
     nivel: motor
     estado: activa
+  - id: QA-007
+    titulo: Tablero de Calidad integrado en el App Shell y solo para admins
+    descripcion: >
+      calidad/index.html migra al App Shell compartido y Tailwind (../tailwind.css) con una sola
+      entrada de módulo (sin script inline duplicado), manteniendo todos los data-testid reales
+      del tablero, los 6 indicadores, el historial gráfico de cobertura, una franja compacta de
+      las últimas 3 ejecuciones reales de DATA.historial y el acceso restringido a administradores
+      (CUE-005).
+    criterio: >
+      Ambos q-main y q-denegado arrancan ocultos hasta resolver onAuth; un no-admin ve q-denegado
+      dentro del App Shell y nunca dispara fetch("data.json"); un admin (o modo sin cuentas) ve
+      los 6 KPIs (k-cobertura, k-specs, k-tests, k-fallas, k-pendientes, k-duracion), q-gate,
+      q-historial, q-releases (hasta 3 ejecuciones reales), q-matriz (spec-*), q-tests y búsqueda
+      ⌘K sincronizada con #f-q; en 390×844 no hay scroll horizontal y los controles miden ≥ 44 px,
+      cumpliendo contraste AA, esquinas de marca e i18n ES/EN en ambos temas.
+    prioridad: alta
+    nivel: web
+    estado: pendiente
