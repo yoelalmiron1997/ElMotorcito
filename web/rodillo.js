@@ -3,12 +3,13 @@ import * as THREE from "three";
 import { Viewer } from "./viewer.js";
 import * as R from "./rodillo-motor.js";
 import { threeMF, stl, zip } from "./logo-motor.js";
-import { mountAccount } from "./auth-ui.js";
+import { montarShell } from "./shell.js";
 
 const $ = id => document.getElementById(id);
 const state = { ready: false, busy: false, builds: 0, result: null, mask: null, errors: [] };
 window.__rodillo = state;
 
+montarShell({ paginaActiva: "rodillo", ctaHref: "rodillo.html", ctaTexto: "Nuevo sello" });
 const viewer = new Viewer($("viewer"));
 viewer.viewDist = 1.25;
 viewer.viewDir = new THREE.Vector3(-0.42, 0.48, 1);
@@ -139,5 +140,4 @@ $("reset-size").onclick = () => { $("logo-size").value = 100; updateOutputs(); s
 $("invert").addEventListener("input", () => { state.mask = null; });
 for (const id of ["logo-size","diameter","width","repeats","relief","handle","invert"]) $(id).addEventListener("input", () => { updateOutputs(); schedule(); });
 $("download-3mf").addEventListener("click", download3mf); $("download-stl").addEventListener("click", downloadStl); $("download-handle").addEventListener("click", downloadHandle);
-mountAccount($("account"));
 updateOutputs(); state.ready = true; drawExample();

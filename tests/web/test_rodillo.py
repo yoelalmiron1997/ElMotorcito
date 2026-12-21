@@ -19,6 +19,12 @@ def test_editor_largo_variable_y_descargas(browser, base_url):
     page.goto(base_url + "rodillo.html")
     page.wait_for_function("window.__rodillo && __rodillo.ready && __rodillo.builds > 0 && !__rodillo.busy", timeout=60_000)
     assert "60 mm" in page.locator("[data-testid=resumen]").inner_text()
+    assert page.get_by_test_id("shell-rail").is_visible()
+    assert page.get_by_test_id("buscar").is_visible()
+    page.set_viewport_size({"width": 360, "height": 740})
+    assert page.get_by_test_id("shell-bottom").is_visible()
+    assert page.get_by_test_id("btn-3mf").bounding_box()["y"] < page.locator(".rd-stage").bounding_box()["y"]
+    page.set_viewport_size({"width": 1280, "height": 900})
 
     builds = page.evaluate("__rodillo.builds")
     page.locator("[data-testid=largo-rodillo]").fill("120")
@@ -67,6 +73,7 @@ def test_tarjeta_del_catalogo(browser, base_url):
     page.goto(base_url)
     card = page.locator("[data-testid=card-rodillo]")
     assert card.is_visible() and "Sello de rodillo" in card.inner_text()
+    assert card.locator("img").first.get_attribute("src").endswith("rodillo_600.jpg")
     page.locator("[data-testid=tool-rodillo]").click()
     assert page.locator("[data-testid=popup-rodillo]").is_visible()
     assert page.locator("[data-testid=abrir-rodillo]").get_attribute("href") == "rodillo.html"
