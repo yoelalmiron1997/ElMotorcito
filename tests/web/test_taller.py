@@ -762,3 +762,23 @@ def test_el_taller_no_manda_nada_afuera(browser, base_url, tmp_path):
     assert not [u for m, u in pedidos if urlparse(u).hostname not in (local, None) and not u.startswith(("data:", "blob:"))]
     assert not [m for m, u in pedidos if m not in ("GET", "HEAD")]
     ctx.close()
+
+
+@pytest.mark.spec("TAL-002")
+def test_anadir_al_taller_desde_la_coleccion_del_generador(browser, base_url):
+    """«Añadir al taller» en un diseño guardado: se abre ese diseño y llega al taller (no lo que se ve)."""
+    ctx = contexto(browser, auth={"role": "pro"})
+    gen = llavero_luna(ctx, base_url)
+    gen.click(T % "btn-coleccion")
+    gen.fill(T % "col-nombre", "Cartel de Luna")
+    gen.click(T % "col-guardar")
+    gen.wait_for_selector(T % "col-taller-0")
+    gen.click("dialog[open] [data-close]")
+    gen.fill(T % "inp-nombres", "SOL")
+    gen.wait_for_function("() => window.__llaveros.summary.actual.nombre === 'SOL' && !window.__llaveros.busy", timeout=READY_MS)
+    gen.click(T % "btn-coleccion")
+    gen.click(T % "col-taller-0")
+    gen.wait_for_url("**/taller.html*", timeout=READY_MS)
+    gen.wait_for_function(W + " && " + W + ".listo && " + W + ".previa", timeout=READY_MS)
+    assert gen.evaluate(W + ".previa.items.map((i) => i.nombre)") == ["Base", "Texto LUNA"]
+    ctx.close()
