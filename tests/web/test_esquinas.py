@@ -287,3 +287,38 @@ def test_el_menu_de_la_cuenta_y_el_editor_de_logos_tienen_esquinas_de_la_marca(b
             sin_esquinas_rectas(page, "menu de la cuenta %d %s" % (ancho, t))
     assert not errores, errores
     ctx.close()
+
+
+@pytest.mark.spec("IDV-007")
+def test_colecciones_esquinas_foco_y_nada_recortado(browser, base_url):
+    """Mis Colecciones (15.ª página): sin esquinas rectas, anillo de foco entero y nada recortado en 1360 y 390."""
+    ctx = browser.new_context(viewport={"width": 1360, "height": 900}, color_scheme="light")
+    ctx.add_init_script("""window.__EDEN_AUTH_MOCK = {
+      role: 'pro', email: 'pro@ejemplo.test',
+      disenos: [{ id: 1, herramienta: 'llaveros', nombre: 'Pedido Sofía', datos: { nombres: 'Sofía' }, miniatura: '', creado: '2026-12-20T10:00:00Z' }]
+    };""")
+    page = ctx.new_page()
+    page.route(SIN_FOTOS, lambda r: r.abort())
+    page.route(SIN_MOTOR, lambda r: r.abort())
+    errores = []
+    page.on("pageerror", lambda e: errores.append(str(e)))
+    page.goto(base_url + "colecciones.html")
+    page.wait_for_selector("[data-testid=col-page-item-1]")
+    page.evaluate("""() => { document.head.insertAdjacentHTML('beforeend',
+        '<style>* { transition: none !important; animation-duration: 0s !important }</style>'); }""")
+    page.keyboard.press("Tab")
+    for t in ("light", "dark"):
+        tema(page, t)
+        info = anillo(page, "[data-testid=col-page-abrir-1]", "colecciones.html " + t)
+        assert info["radio"] == MD, ("col-page-abrir-1", info["radio"])
+        page.evaluate("document.activeElement.blur()")
+        anillo(page, "[data-testid=col-page-filtro-todos]", "colecciones.html filtro " + t)
+        page.evaluate("document.activeElement.blur()")
+    sin_esquinas_rectas(page, "colecciones.html")
+    for ancho in (1360, 390):
+        page.set_viewport_size({"width": ancho, "height": 900 if ancho > 600 else 844})
+        for t in ("light", "dark"):
+            tema(page, t)
+            sin_recortes(page, "colecciones.html %d %s" % (ancho, t))
+    assert not errores, errores
+    ctx.close()
