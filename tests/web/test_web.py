@@ -499,7 +499,7 @@ def test_cambio_de_modelo_mientras_calcula(browser, base_url):
 @pytest.mark.spec("WEB-012")
 def test_home_tecnobear(browser, base_url):
     page = open_app(browser, base_url, path="")
-    assert " ".join(page.locator(T % "home-titulo").inner_text().lower().split()) == "creá en 3d sin saber diseñar."
+    assert " ".join(page.locator(T % "home-titulo").inner_text().lower().split()) == "catálogo de generadores"
     page.wait_for_function("(() => { const e = document.querySelector('[data-testid=tool-imagen]');"
                            " return e.complete && e.naturalWidth > 0 && e.currentSrc.includes('miniaturas/macetas'); })()", timeout=15_000)
     pop = page.locator(T % "popup-macetas")
@@ -718,14 +718,15 @@ def test_inicio_catalogo_buscador_y_filtros(browser, base_url):
     assert visibles() == 0 and page.locator(T % "sin-resultados").is_visible()
     page.locator(T % "limpiar-busqueda").click()
     assert visibles() == 10 and not page.locator(T % "sin-resultados").is_visible()
-    # logo original: no gira; el del navbar quieto y el del hero flota
+    # logo original: no gira; en el App Shell está quieto
     anim = lambda t: page.locator(T % t).evaluate("e => getComputedStyle(e).animationName")
-    for t in ("logo-nav", "logo-hero"):
-        assert page.locator(T % t).evaluate("e => e.tagName") == "SPAN"
-        assert logo_de(page, T % t) == isotipo_del_tema(page)
-    assert anim("logo-nav") == "none" and anim("logo-hero") == "tb-flota"
+    assert page.locator(T % "logo-nav").evaluate("e => e.tagName") == "SPAN"
+    assert logo_de(page, T % "logo-nav") == isotipo_del_tema(page)
+    assert anim("logo-nav") == "none"
     assert "rotate(360" not in open_css()
-    # planes: Premium por Instagram, "Crear cuenta gratis" abre el registro
+    # planes: en modal-planes, Premium por Instagram, "Crear cuenta gratis" abre el registro
+    page.locator(T % "nav-planes").click()
+    page.wait_for_selector(T % "modal-planes" + "[open]")
     assert page.locator(T % "plan-premium").is_visible()
     premium = page.locator(T % "plan-premium").inner_text().lower()
     assert "actualizaciones más directas" in premium and "sin marca de agua" in premium
@@ -741,6 +742,8 @@ def test_inicio_catalogo_buscador_y_filtros(browser, base_url):
     assert page.locator(T % "login").is_visible()
     assert page.locator("#login-title").inner_text().lower() == "crear cuenta"
     page.keyboard.press("Escape")
+    if page.locator(T % "modal-planes").is_visible():
+        page.keyboard.press("Escape")
     # redes reales
     assert page.locator(T % "red-youtube").get_attribute("href") == "https://www.youtube.com/@TecnoBearARG"
     assert page.locator(T % "red-instagram").get_attribute("href") == "https://www.instagram.com/elmotorcito3d/"
@@ -761,13 +764,15 @@ def test_inicio_celular_y_tablet(browser, base_url):
         page.goto(base_url)
         page.wait_for_function("document.querySelectorAll('.tb-card').length === 10")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), w
-        assert page.evaluate("getComputedStyle(document.querySelector('.tb-iso-hero')).animationName") == "none"
-        menu = page.locator("#tb-menu")
-        assert not menu.is_visible()
-        page.locator(T % "btn-menu").click()
-        assert menu.is_visible() and page.locator(T % "btn-menu").get_attribute("aria-expanded") == "true"
-        page.keyboard.press("Escape")
-        assert not menu.is_visible()
+        if w < 768:
+            drawer = page.locator("#shell-drawer")
+            assert not drawer.is_visible()
+            page.locator(T % "btn-menu").click()
+            assert drawer.is_visible() and page.locator(T % "btn-menu").get_attribute("aria-expanded") == "true"
+            page.keyboard.press("Escape")
+            assert not drawer.is_visible()
+        else:
+            assert page.locator(T % "shell-rail").is_visible()
         assert page.locator(T % "btn-ingresar").is_visible() and page.locator(T % "btn-tema").is_visible()
         ctx.close()
 

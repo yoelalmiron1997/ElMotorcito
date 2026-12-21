@@ -30,11 +30,11 @@ specs:
     nivel: web
     estado: activa
   - id: PLN-003
-    titulo: Los planes explicados en el inicio
+    titulo: Los planes explicados en el modal de Planes
     descripcion: >
-      La sección de planes del inicio y el aviso de Premium dicen lo mismo: gratis 5
-      descargas por día en cada herramienta y sin colección; Premium sin límite y con
-      colección de hasta 5 diseños por herramienta.
+      El modal de planes accesible desde el App Shell y #planes y el aviso de Premium dicen lo
+      mismo: gratis 5 descargas por día en cada herramienta y sin colección; Premium sin límite y
+      con colección de hasta 5 diseños por herramienta.
     criterio: >
       El plan gratis nombra las 5 descargas por día por herramienta y que no tiene colección;
       Premium nombra descargas sin límite y la colección de hasta 5 diseños por herramienta.

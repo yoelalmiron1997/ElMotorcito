@@ -191,7 +191,7 @@ def test_el_script_del_tema_es_el_mismo_en_las_14_y_va_antes_de_pintar():
 def test_tokens_css_va_antes_que_style_css(pagina):
     p = _leer(pagina)
     hojas = [a["href"].rsplit("/", 1)[-1] for a in _enlaces(p, "stylesheet")]
-    esperado = {"index.html": ["tokens.css", "style.css", "home.css"],
+    esperado = {"index.html": ["tokens.css", "style.css", "tailwind.css", "home.css"],
                 "calidad/index.html": ["tokens.css", "style.css", "calidad.css"]}
     assert hojas == esperado.get(pagina, ["tokens.css", "style.css"])
     assert all(_existe(pagina, a["href"]) for a in _enlaces(p, "stylesheet"))
@@ -215,16 +215,14 @@ def test_el_logo_es_el_isotipo_de_la_marca_por_tema(pagina):
 
 @pytest.mark.spec("IDV-006")
 def test_la_portada_no_tiene_el_lema_viejo():
-    """CA7: sin 'Despertá tu tecnología' en ningún lado, y el anillo dice el nombre."""
+    """CA7: sin 'Despertá tu tecnología' en ningún lado, y logo-nav en el App Shell."""
     html = _fuente("index.html")
     assert not re.search(r"despert[aá] tu tecnolog", html, re.I)
     assert "tb-lema" not in html and "tb-pie-lema" not in html
     css = open(os.path.join(WEB, "home.css"), encoding="utf-8").read()
     assert "tb-lema" not in css and "tb-pie-lema" not in css
-    anillo = re.search(r"<textPath[^>]*>([^<]*)</textPath>", html)
-    assert anillo and anillo.group(1) == " ".join(["EL MOTORCITO ·"] * 7)
-    assert 'textLength="985"' in anillo.group(0)
-    assert 'data-testid="logo-nav"' in html and 'data-testid="logo-hero"' in html
+    shell = open(os.path.join(WEB, "shell.js"), encoding="utf-8").read()
+    assert 'logo-nav' in shell and 'tb-iso' in html
 
 
 @pytest.mark.spec("IDV-006")

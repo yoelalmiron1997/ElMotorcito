@@ -40,13 +40,13 @@ def test_idioma_primera_visita_navegador(browser, base_url):
     page_en = open_app(browser, base_url, path="index.html", locale="en-US")
     assert page_en.locator("html").get_attribute("lang") == "en"
     assert page_en.get_by_test_id("btn-idioma").inner_text().strip() == "EN"
-    assert "Create in 3D" in page_en.get_by_test_id("home-titulo").inner_text()
+    assert "Generator Catalog" in page_en.get_by_test_id("home-titulo").inner_text()
     assert page_en.console_errors == []
 
     page_fr = open_app(browser, base_url, path="index.html", locale="fr-FR")
     assert page_fr.locator("html").get_attribute("lang") == "es"
     assert page_fr.get_by_test_id("btn-idioma").inner_text().strip() == "ES"
-    assert "Creá en 3D" in page_fr.get_by_test_id("home-titulo").inner_text()
+    assert "Catálogo de Generadores" in page_fr.get_by_test_id("home-titulo").inner_text()
     assert page_fr.console_errors == []
 
 
@@ -55,20 +55,20 @@ def test_cambiar_idioma_y_recordar_en_todas_las_paginas(browser, base_url):
     """Cambiar a EN en la portada, recargar y recorrer generadores, admin, calidad y licencia."""
     page = open_app(browser, base_url, path="index.html", locale="es-AR")
     assert page.locator("html").get_attribute("lang") == "es"
-    assert "Creá en 3D" in page.get_by_test_id("home-titulo").inner_text()
+    assert "Catálogo de Generadores" in page.get_by_test_id("home-titulo").inner_text()
 
     page.get_by_test_id("btn-idioma").click()
     assert page.locator("html").get_attribute("lang") == "en"
     assert page.get_by_test_id("btn-idioma").inner_text().strip() == "EN"
-    assert "Create in 3D" in page.get_by_test_id("home-titulo").inner_text()
+    assert "Generator Catalog" in page.get_by_test_id("home-titulo").inner_text()
     assert "El Motorcito Tools" in page.title()
     assert page.locator('meta[property="og:locale"]').get_attribute("content") == "en_US"
-    assert page.get_by_test_id("nav-productos").inner_text().strip() == "Products"
+    assert page.get_by_test_id("nav-explorar").inner_text().strip() == "Explore"
 
     page.reload()
     page.wait_for_selector("[data-testid=btn-idioma]")
     assert page.locator("html").get_attribute("lang") == "en"
-    assert "Create in 3D" in page.get_by_test_id("home-titulo").inner_text()
+    assert "Generator Catalog" in page.get_by_test_id("home-titulo").inner_text()
     assert page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth")
     assert page.console_errors == []
 
@@ -125,5 +125,46 @@ def test_idioma_se_guarda_en_perfil_con_cuenta(browser, base_url):
     page.goto(base_url + "index.html")
     page.wait_for_selector("[data-testid=btn-cuenta]")
     assert page.locator("html").get_attribute("lang") == "en"
-    assert "Create in 3D" in page.get_by_test_id("home-titulo").inner_text()
+    assert "Generator Catalog" in page.get_by_test_id("home-titulo").inner_text()
+    ctx.close()
+
+
+@pytest.mark.spec("WEB-037")
+def test_shell_traduce_modales_widget_recientes_y_drawer(browser, base_url):
+    """El App Shell (modales Planes/Ayuda, CTA nuevo, impresora, widget plan, recientes, perfil y drawer) cambia entre ES y EN."""
+    ctx = browser.new_context(viewport={"width": 1360, "height": 900}, locale="en-US")
+    ctx.add_init_script(
+        'window.__EDEN_AUTH_MOCK = { role: "usuario", email: "u@eden3d.test" };'
+        'localStorage.setItem("tb-recientes", JSON.stringify([{ id: "macetas", ts: 1 }]));'
+    )
+    page = ctx.new_page()
+    page.goto(base_url + "index.html")
+    page.wait_for_selector("[data-testid=btn-idioma]")
+
+    assert page.get_by_test_id("cta-nuevo").inner_text().strip() == "New design"
+    assert page.locator("[data-testid=selector-impresora] option").first.inner_text().strip() == "Choose printer…"
+    assert "Free" in page.get_by_test_id("widget-plan").inner_text()
+    assert "per tool" in page.get_by_test_id("widget-plan").inner_text()
+    rec_txt = page.get_by_test_id("shell-recientes").inner_text()
+    assert "RECENT" in rec_txt.upper() and "Planters" in rec_txt
+    assert page.locator("[data-shell-ir-perfil]").inner_text().strip() == "My profile"
+    assert page.get_by_test_id("drawer-explorar").text_content().strip() == "Explore"
+
+    page.get_by_test_id("nav-planes").click()
+    assert page.locator("#h-planes").inner_text().strip() == "Free or Premium"
+    page.locator("#modal-planes [data-close]").click()
+
+    page.get_by_test_id("nav-ayuda").click()
+    assert page.locator("#h-ayuda").inner_text().strip() == "Help & how it works"
+    page.locator("#modal-ayuda [data-close]").click()
+
+    # Cambiar a ES en caliente también actualiza todo shell.js
+    page.get_by_test_id("btn-idioma").click()
+    assert page.get_by_test_id("cta-nuevo").inner_text().strip() == "Nuevo diseño"
+    assert page.locator("[data-testid=selector-impresora] option").first.inner_text().strip() == "Elegir impresora…"
+    assert "por herramienta" in page.get_by_test_id("widget-plan").inner_text()
+    assert "RECIENTES" in page.get_by_test_id("shell-recientes").inner_text().upper()
+    assert page.locator("[data-shell-ir-perfil]").inner_text().strip() == "Mi perfil"
+    page.get_by_test_id("nav-planes").click()
+    assert page.locator("#h-planes").inner_text().strip() == "Gratis o Premium"
     ctx.close()

@@ -5,6 +5,10 @@
 @tailwind components;
 @tailwind utilities;
 
+[hidden] {
+  display: none !important;
+}
+
 .bg-primary-soft {
   background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
 }

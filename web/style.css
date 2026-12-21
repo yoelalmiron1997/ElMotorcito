@@ -1096,7 +1096,7 @@ body.visor-grande { overflow: hidden; }
   main [role=radio], main [role=tab] { min-height: 44px; }
   .modo-vista .seg-modo button { min-height: 44px; }
   .disenos .link, main button.link { min-height: 44px; }
-  .tema-btn, .idioma-btn { width: 44px; height: 44px; }
+  .tema-btn, .idioma-btn, .cuenta-btn { width: 44px; height: 44px; }
   .vistas-botones button { height: 44px; min-width: 44px; }
   .chip { min-height: 44px; }
   .lg-x { width: 44px; height: 44px; }
