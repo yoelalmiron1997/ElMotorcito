@@ -127,3 +127,44 @@ def test_idioma_se_guarda_en_perfil_con_cuenta(browser, base_url):
     assert page.locator("html").get_attribute("lang") == "en"
     assert "Generator Catalog" in page.get_by_test_id("home-titulo").inner_text()
     ctx.close()
+
+
+@pytest.mark.spec("WEB-037")
+def test_shell_traduce_modales_widget_recientes_y_drawer(browser, base_url):
+    """El App Shell (modales Planes/Ayuda, CTA nuevo, impresora, widget plan, recientes, perfil y drawer) cambia entre ES y EN."""
+    ctx = browser.new_context(viewport={"width": 1360, "height": 900}, locale="en-US")
+    ctx.add_init_script(
+        'window.__EDEN_AUTH_MOCK = { role: "usuario", email: "u@eden3d.test" };'
+        'localStorage.setItem("tb-recientes", JSON.stringify([{ id: "macetas", ts: 1 }]));'
+    )
+    page = ctx.new_page()
+    page.goto(base_url + "index.html")
+    page.wait_for_selector("[data-testid=btn-idioma]")
+
+    assert page.get_by_test_id("cta-nuevo").inner_text().strip() == "New design"
+    assert page.locator("[data-testid=selector-impresora] option").first.inner_text().strip() == "Choose printer…"
+    assert "Free" in page.get_by_test_id("widget-plan").inner_text()
+    assert "per tool" in page.get_by_test_id("widget-plan").inner_text()
+    rec_txt = page.get_by_test_id("shell-recientes").inner_text()
+    assert "RECENT" in rec_txt.upper() and "Planters" in rec_txt
+    assert page.locator("[data-shell-ir-perfil]").inner_text().strip() == "My profile"
+    assert page.get_by_test_id("drawer-explorar").text_content().strip() == "Explore"
+
+    page.get_by_test_id("nav-planes").click()
+    assert page.locator("#h-planes").inner_text().strip() == "Free or Premium"
+    page.locator("#modal-planes [data-close]").click()
+
+    page.get_by_test_id("nav-ayuda").click()
+    assert page.locator("#h-ayuda").inner_text().strip() == "Help & how it works"
+    page.locator("#modal-ayuda [data-close]").click()
+
+    # Cambiar a ES en caliente también actualiza todo shell.js
+    page.get_by_test_id("btn-idioma").click()
+    assert page.get_by_test_id("cta-nuevo").inner_text().strip() == "Nuevo diseño"
+    assert page.locator("[data-testid=selector-impresora] option").first.inner_text().strip() == "Elegir impresora…"
+    assert "por herramienta" in page.get_by_test_id("widget-plan").inner_text()
+    assert "RECIENTES" in page.get_by_test_id("shell-recientes").inner_text().upper()
+    assert page.locator("[data-shell-ir-perfil]").inner_text().strip() == "Mi perfil"
+    page.get_by_test_id("nav-planes").click()
+    assert page.locator("#h-planes").inner_text().strip() == "Gratis o Premium"
+    ctx.close()

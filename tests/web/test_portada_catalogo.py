@@ -197,6 +197,24 @@ def test_app_shell_responsive_impresora_recientes_y_calidad_solo_admin(browser, 
             assert pg.locator(T % "btn-menu").is_visible()
         ctx.close()
 
+    for rol in ("visitante", "usuario", "pro", "admin"):
+        ctx, pg = abrir(browser, base_url, ancho=390, alto=844, rol=rol)
+        med = pg.evaluate("""() => {
+            const tb = document.querySelector('[data-testid=shell-topbar]');
+            const r = tb.getBoundingClientRect();
+            const ctrls = [...tb.querySelectorAll('button, a, input, select')]
+                .filter(e => e.offsetParent !== null)
+                .map(e => {
+                    const er = e.getBoundingClientRect();
+                    return { id: e.dataset.testid || e.id || e.tagName, w: Math.round(er.width), h: Math.round(er.height) };
+                });
+            return { height: Math.round(r.height), scrollWidth: document.documentElement.scrollWidth, ctrls };
+        }""")
+        assert med["height"] <= 116, (rol, med)
+        assert med["scrollWidth"] == 390, (rol, med)
+        assert all(c["w"] >= 44 and c["h"] >= 44 for c in med["ctrls"]), (rol, med["ctrls"])
+        ctx.close()
+
     # admin ve link-calidad; selector de impresora persiste en localStorage["tb-impresora"]
     ctx, pg = abrir(browser, base_url, ancho=1366, alto=900, rol="admin")
     assert pg.locator(T % "link-calidad").is_visible()

@@ -409,6 +409,21 @@ export const DICT = {
     "home.mobile_nav_aria": "Navegación móvil",
     "home.license": "Licencia",
 
+    // --- shell compartido ---
+    "shell.community": "Comunidad",
+    "shell.help_title": "Ayuda y cómo funciona",
+    "shell.recent": "Recientes",
+    "shell.plan_free_title": "Plan Gratis",
+    "shell.plan_daily_limit": "{n}/día por herramienta",
+    "shell.plan_pro_unlimited": "Pro · Sin límite de descargas",
+    "shell.plan_checking_today": "Consultando hoy…",
+    "shell.plan_zero_today": "0 usadas hoy",
+    "shell.plan_used_today": "{nombre}: {n}/{limite} hoy",
+    "shell.plan_quota_unavail": "Cupo de hoy no disponible",
+    "shell.new_design": "Nuevo diseño",
+    "shell.printer_placeholder": "Elegir impresora…",
+    "shell.no_printer": "Sin impresora",
+
     // --- necesidades del catálogo ---
     "need.logo": "Con mi logo",
     "need.nombres": "Con nombres",
@@ -1703,6 +1718,21 @@ export const DICT = {
     "home.quality_board": "Quality Board",
     "home.mobile_nav_aria": "Mobile navigation",
     "home.license": "License",
+
+    // --- shared shell ---
+    "shell.community": "Community",
+    "shell.help_title": "Help & how it works",
+    "shell.recent": "Recent",
+    "shell.plan_free_title": "Free Plan",
+    "shell.plan_daily_limit": "{n}/day per tool",
+    "shell.plan_pro_unlimited": "Pro · Unlimited downloads",
+    "shell.plan_checking_today": "Checking today…",
+    "shell.plan_zero_today": "0 used today",
+    "shell.plan_used_today": "{nombre}: {n}/{limite} today",
+    "shell.plan_quota_unavail": "Today's quota unavailable",
+    "shell.new_design": "New design",
+    "shell.printer_placeholder": "Choose printer…",
+    "shell.no_printer": "No printer",
 
     // --- catalog needs ---
     "need.logo": "With my logo",
