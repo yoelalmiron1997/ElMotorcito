@@ -82,7 +82,7 @@
             <button type="button" data-abrir-modal="planes" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md bg-primary text-on-primary font-semibold text-sm border-0 cursor-pointer hover:bg-primary-hover focus-ring" data-i18n="colpage.see_plans">Ver planes</button>
           </section>
 
-          <section class="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label="Resumen de colección">
+          <section class="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label="Resumen de colección" data-i18n-aria="colpage.summary_aria">
             <article data-testid="col-kpi-guardados" class="kpi rounded-lg border border-border bg-panel p-4 grid gap-1">
               <span class="text-xs font-medium text-text-muted" data-i18n="colpage.kpi_saved">Diseños guardados</span>
               <strong id="kpi-guardados-val" class="font-mono text-2xl font-bold text-text tabular-nums">0 / 45</strong>
@@ -126,7 +126,7 @@
               </div>
             </div>
 
-            <aside class="w-full xl:w-[300px] shrink-0 grid gap-4" aria-label="Resumen de cupos y feedback">
+            <aside class="w-full xl:w-[300px] shrink-0 grid gap-4" aria-label="Resumen de cupos y feedback" data-i18n-aria="colpage.rail_aria">
               <section class="rounded-lg border border-border bg-panel p-4 grid gap-3">
                 <div>
                   <h2 class="text-sm font-bold text-text m-0" data-i18n="colpage.quota_panel_title">Cupo de hoy por herramienta</h2>
@@ -151,11 +151,11 @@
             <span class="tb-iso marca-iso" style="width:32px;height:32px" aria-hidden="true"></span>
             <span class="font-bold text-base">El Motorcito</span>
           </a>
-          <p class="text-xs text-text-muted m-0" data-i18n="home.copy">© El Motorcito — Yoel Almirón. Todos los derechos reservados.</p>
+          <p class="text-xs text-text-muted m-0" data-i18n-html="home.foot_legal">© <span id="tb-anio">2026</span> El Motorcito — Yoel Almirón. Todos los derechos reservados. <a href="licencia.html" class="text-text underline">Licencia</a>.</p>
           <div class="flex flex-wrap items-center gap-3 text-xs">
-            <button type="button" data-abrir-modal="planes" data-i18n="home.nav_plans" class="min-h-[44px] px-2 text-primary-text bg-transparent border-0 cursor-pointer underline underline-offset-2 focus-ring rounded-sm">Planes</button>
-            <button type="button" data-abrir-modal="ayuda" data-i18n="home.nav_help" class="min-h-[44px] px-2 text-primary-text bg-transparent border-0 cursor-pointer underline underline-offset-2 focus-ring rounded-sm">Ayuda</button>
-            <a href="licencia.html" data-i18n="home.license" class="inline-flex items-center min-h-[44px] px-2 text-primary-text underline underline-offset-2 focus-ring rounded-sm">Licencia</a>
+            <button type="button" data-abrir-modal="planes" data-i18n="home.nav_plans" class="min-h-[44px] min-w-[44px] px-2 text-primary-text bg-transparent border-0 cursor-pointer underline underline-offset-2 focus-ring rounded-sm">Planes</button>
+            <button type="button" data-abrir-modal="ayuda" data-i18n="home.nav_help" class="min-h-[44px] min-w-[44px] px-2 text-primary-text bg-transparent border-0 cursor-pointer underline underline-offset-2 focus-ring rounded-sm">Ayuda</button>
+            <a href="licencia.html" data-i18n="home.license" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2 text-primary-text underline underline-offset-2 focus-ring rounded-sm">Licencia</a>
           </div>
         </div>
       </footer>
@@ -163,7 +163,7 @@
   </div>
 
   <div id="shell-drawer"></div>
-  <nav id="shell-bottom" aria-label="Navegación móvil"></nav>
+  <nav id="shell-bottom" aria-label="Navegación móvil" data-i18n-aria="home.mobile_nav_aria"></nav>
 
   <script type="module" src="colecciones-pagina.js"></script>
 </body>

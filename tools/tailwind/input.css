@@ -61,3 +61,7 @@
   width: 32px;
   height: 32px;
 }
+
+.shell-topbar .acc-btn {
+  min-height: 44px;
+}

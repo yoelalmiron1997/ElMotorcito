@@ -95,8 +95,16 @@ def test_pro_kpis_filtros_orden_busqueda_error_y_rail(browser, base_url):
         "fallar": "disenos",
         "disenos": list(DISENOS_DEMO),
     })
-    # Error de red y reintento
+    # Error de red y reintento (incluye cambio de idioma sin perder el estado de error)
     pg.wait_for_selector(f"{T % 'col-page-error'}:not([hidden])")
+    assert "No pudimos cargar tus diseños" in pg.locator("#col-error-msg").inner_text()
+    pg.evaluate("import('./i18n.js').then(m => m.setLang('en'))")
+    pg.wait_for_function("document.querySelector('#col-error-msg').textContent.includes(\"We couldn't load your designs\")")
+    assert not pg.locator(T % "col-page-error").evaluate("el => el.hidden")
+    assert pg.locator("#col-principal").evaluate("el => el.hidden")
+    pg.evaluate("import('./i18n.js').then(m => m.setLang('es'))")
+    pg.wait_for_function("document.querySelector('#col-error-msg').textContent.includes('No pudimos cargar tus diseños')")
+
     pg.evaluate("window.__EDEN_AUTH_MOCK.fallar = null;")
     pg.locator(T % "col-reintentar").click()
     pg.wait_for_selector(T % "col-page-item-101")
@@ -137,10 +145,16 @@ def test_pro_kpis_filtros_orden_busqueda_error_y_rail(browser, base_url):
     pg.wait_for_selector("[data-testid=feedback][open]")
     pg.keyboard.press("Escape")
 
-    # Cambio de idioma (i18n ES/EN)
+    # Cambio de idioma (i18n ES/EN) incluyendo copyright del pie
+    pie_es = pg.locator("footer").inner_text()
+    assert "© 2026 El Motorcito — Yoel Almirón" in pie_es
+    assert "home.copy" not in pie_es
     pg.evaluate("import('./i18n.js').then(m => m.setLang('en'))")
     pg.wait_for_function("document.querySelector('[data-testid=col-page-root] h1').textContent.includes('My Collections')")
     assert "Unlimited" in pg.locator(T % "col-kpi-descargas").inner_text()
+    pie_en = pg.locator("footer").inner_text()
+    assert "© 2026 El Motorcito — Yoel Almirón" in pie_en
+    assert "All rights reserved" in pie_en
     assert not errores, errores
     ctx.close()
 
@@ -197,5 +211,17 @@ def test_responsive_sin_desborde_y_controles_tactiles_44px(browser, base_url):
       return malos;
     }""")
     assert not chicos, ("controles < 44px en 390x844", chicos)
+    assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("PLN-004")
+def test_topbar_ingresar_y_pie_ayuda_44px_en_movil(browser, base_url):
+    ctx, pg, errores = abrir(browser, base_url, {"role": "visitante", "disenos": []}, ancho=390, alto=844)
+    pg.wait_for_selector(f"{T % 'btn-ingresar'}")
+    for sel, nombre in ((T % "btn-ingresar", "btn-ingresar"), ('footer [data-abrir-modal="ayuda"]', "footer-ayuda")):
+        box = pg.locator(sel).bounding_box()
+        assert box is not None, nombre
+        assert box["width"] >= 43.5 and box["height"] >= 43.5, (nombre, box)
     assert not errores, errores
     ctx.close()

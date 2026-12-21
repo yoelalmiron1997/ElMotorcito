@@ -37,6 +37,8 @@ let authActual = null;
 let disenos = [];
 let cupos = {};
 let cargaSeq = 0;
+let hayError = false;
+let ultimoError = "";
 
 montarShell({
   paginaActiva: "colecciones",
@@ -229,9 +231,22 @@ function pintarRailCupos() {
   if (fbSec) fbSec.hidden = !(authActual && authActual.configured);
 }
 
+function mostrarErrorCarga() {
+  ocultarEstados();
+  const errBox = $('[data-testid="col-page-error"]');
+  $("#col-error-msg").textContent = ultimoError
+    ? `${t("colpage.error_title")}: ${ultimoError}`
+    : t("colpage.error_title");
+  if (errBox) errBox.hidden = false;
+}
+
 function renderizarTodo() {
   sincronizarTextosDinamicos();
   if (!authActual) return;
+  if (hayError) {
+    mostrarErrorCarga();
+    return;
+  }
   ocultarEstados();
 
   if (!authActual.configured) {
@@ -260,6 +275,8 @@ function renderizarTodo() {
 async function cargarDatos() {
   const seq = ++cargaSeq;
   if (!authActual || !authActual.configured || !authActual.user) {
+    hayError = false;
+    ultimoError = "";
     disenos = [];
     cupos = {};
     renderizarTodo();
@@ -273,15 +290,16 @@ async function cargarDatos() {
       esPro ? Promise.resolve({}) : cuposDeHoy().catch(() => ({})),
     ]);
     if (seq !== cargaSeq) return;
+    hayError = false;
+    ultimoError = "";
     disenos = Array.isArray(lista) ? lista : [];
     cupos = c || {};
     renderizarTodo();
   } catch (e) {
     if (seq !== cargaSeq) return;
-    ocultarEstados();
-    const errBox = $('[data-testid="col-page-error"]');
-    $("#col-error-msg").textContent = (e && e.message) ? `${t("colpage.error_title")}: ${e.message}` : t("colpage.error_title");
-    errBox.hidden = false;
+    hayError = true;
+    ultimoError = (e && e.message) ? String(e.message) : "";
+    mostrarErrorCarga();
   }
 }
 

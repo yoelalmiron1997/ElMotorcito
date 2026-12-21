@@ -476,6 +476,8 @@ export const DICT = {
     "colpage.feedback_title": "¿Falta algo o encontraste un error?",
     "colpage.feedback_desc": "Contanos qué te gustaría mejorar en las herramientas o en tus colecciones.",
     "colpage.feedback_btn": "Enviar feedback",
+    "colpage.summary_aria": "Resumen de colección",
+    "colpage.rail_aria": "Resumen de cupos y feedback",
 
     // --- necesidades del catálogo ---
     "need.logo": "Con mi logo",
@@ -1839,6 +1841,8 @@ export const DICT = {
     "colpage.feedback_title": "Missing something or found a bug?",
     "colpage.feedback_desc": "Tell us what you'd like to improve in the tools or your collections.",
     "colpage.feedback_btn": "Send feedback",
+    "colpage.summary_aria": "Collection summary",
+    "colpage.rail_aria": "Quotas and feedback summary",
 
     // --- catalog needs ---
     "need.logo": "With my logo",
