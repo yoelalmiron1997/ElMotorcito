@@ -75,3 +75,21 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+  - id: MAK-006
+    titulo: Página global Makes de la comunidad
+    descripcion: >
+      makes.html reúne en el App Shell las fotos públicas (makes) de los 10 generadores con
+      filtros reales por herramienta, impresora dinámica, orden y búsqueda, paginación «Ver más»,
+      enlace directo al generador origen (registrando recientes), aviso de privacidad (EXIF/GPS
+      borrado automáticamente y tope de 5 fotos cada 24 h) y subida eligiendo la herramienta
+      reutilizando web/makes.js.
+    criterio: >
+      Un visitante ve las fotos públicas de todas las herramientas (las ocultas solo para autor o
+      admin), filtra por herramienta, impresora, orden y búsqueda, abre el visor y usa «Abrir
+      base →» registrando el generador en recientes; con sesión, «Subir mi Make» deja elegir la
+      herramienta, borra EXIF/GPS y aplica el tope de 5/24 h; los controles en 390×844 miden al
+      menos 44 px sin scroll horizontal, existen estados sin-cuentas, error con Reintentar y vacío,
+      y cumple contraste AA, esquinas de marca e i18n ES/EN en ambos temas.
+    prioridad: alta
+    nivel: web
+    estado: pendiente
