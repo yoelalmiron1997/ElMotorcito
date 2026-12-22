@@ -68,6 +68,7 @@ def test_sin_cuentas_y_visitante_oculta_privados(browser, base_url):
     ctx, pg, errores = abrir(browser, base_url, {"role": "sin-cuentas"}, [])
     pg.wait_for_selector(f"{T % 'makes-page-sin-cuentas'}:not([hidden])")
     assert not pg.locator(T % "makes-page-lista").is_visible()
+    assert not pg.locator(T % "makes-page-subir").is_visible()
     assert not errores, errores
     ctx.close()
 
@@ -236,6 +237,10 @@ def test_error_reintentar_onlang_y_ergonomia_responsive(browser, base_url):
     assert "Open base" in pg.locator(T % "make-abrir-base-1").inner_text()
 
     # Ergonomía 390x844: controles >= 44 px y sin desborde horizontal en 390/768/1280
+    # Card <li> no recorta el focus-ring de makes-page-ver-<id>
+    overflow_card = pg.locator(T % "makes-page-card-1").evaluate("el => getComputedStyle(el).overflow")
+    assert overflow_card != "hidden", f"Card <li> recorta focus-ring: overflow={overflow_card}"
+
     bajos = pg.evaluate("""() => {
       const mal = [];
       const sels = '[data-testid=makes-page-subir], #makes-filtros button, [data-testid=makes-filtro-impresora], [data-testid=makes-orden], [data-testid^=make-abrir-base-], [data-testid=voto-like], [data-testid=voto-dislike]';
@@ -247,6 +252,57 @@ def test_error_reintentar_onlang_y_ergonomia_responsive(browser, base_url):
       return mal;
     }""")
     assert not bajos, f"Controles < 44 px en 390x844: {bajos}"
+
+    # DEBE 1: CTA móvil del drawer (#shell-drawer a[href="#subir"]) cierra drawer y llama onNuevo (visitante -> login)
+    pg.locator(T % "btn-menu").click()
+    pg.wait_for_selector("#shell-drawer:not([hidden])")
+    pg.locator('#shell-drawer a[href="#subir"]').click()
+    pg.wait_for_selector("dialog[open] [data-testid=login-email]")
+    assert pg.locator("#shell-drawer").evaluate("el => el.hidden")
+    pg.locator("dialog[open] [data-close]").click()
+
+    # DEBE 1 + DEBE 4: usuario logueado en 390x844 abre makes-dialogo desde el drawer y todos los controles >= 44 px
+    ctx.close()
+    ctx, pg, errores = abrir(browser, base_url, {"role": "usuario", "id": "yo-test", "email": "u@ejemplo.test"}, makes, ancho=390, alto=844)
+    pg.wait_for_selector(T % "makes-page-card-1")
+    pg.locator(T % "btn-menu").click()
+    pg.wait_for_selector("#shell-drawer:not([hidden])")
+    pg.locator('#shell-drawer a[href="#subir"]').click()
+    pg.wait_for_selector(f"{T % 'makes-dialogo'}[open]")
+    assert pg.locator("#shell-drawer").evaluate("el => el.hidden")
+
+    bajos_dlg = pg.evaluate("""() => {
+      const mal = [];
+      const dlg = document.querySelector('[data-testid=makes-dialogo]');
+      const sels = '.modal-x, [data-testid=makes-herramienta], .elegir-estrellas button, [data-testid=makes-impresora], [data-testid=makes-publicar]';
+      for (const el of dlg.querySelectorAll(sels)) {
+        const r = el.getBoundingClientRect();
+        if (r.width < 43.5 || r.height < 43.5) {
+          mal.push((el.dataset.testid || el.className || el.tagName) + ':' + Math.round(r.width) + 'x' + Math.round(r.height));
+        }
+      }
+      return mal;
+    }""")
+    assert not bajos_dlg, f"Controles < 44 px en makes-dialogo (390x844): {bajos_dlg}"
+    pg.locator(f"{T % 'makes-dialogo'} [data-close]").click()
+
+    # DEBE 4: controles dentro de makes-ver >= 44 px en 390x844 (incluye makes-denunciar)
+    pg.locator(T % "makes-page-ver-1").click()
+    pg.wait_for_selector(f"{T % 'makes-ver'}[open]")
+    bajos_ver = pg.evaluate("""() => {
+      const mal = [];
+      const vis = document.querySelector('[data-testid=makes-ver]');
+      const sels = '.modal-x, .voto, .makes-abrir-gen, [data-testid=makes-denunciar]';
+      for (const el of vis.querySelectorAll(sels)) {
+        const r = el.getBoundingClientRect();
+        if (r.width < 43.5 || r.height < 43.5) {
+          mal.push((el.dataset.testid || el.className || el.tagName) + ':' + Math.round(r.width) + 'x' + Math.round(r.height));
+        }
+      }
+      return mal;
+    }""")
+    assert not bajos_ver, f"Controles < 44 px en makes-ver (390x844): {bajos_ver}"
+    pg.locator(f"{T % 'makes-ver'} [data-close]").click()
 
     for w, h in ((390, 844), (768, 1024), (1280, 800)):
         pg.set_viewport_size({"width": w, "height": h})

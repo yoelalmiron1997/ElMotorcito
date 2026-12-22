@@ -66,9 +66,20 @@ const visor = crearVisorMake({
 });
 
 function abrirSubir() {
+  if (!snapshot().configured) return;
   subidor.abrir({
     herramienta: filtroHerramienta !== "todos" ? filtroHerramienta : null,
   });
+}
+
+function actualizarCtaSubir() {
+  const configurado = !!snapshot().configured;
+  const btnSubir = $("#makes-subir");
+  if (btnSubir) btnSubir.hidden = !configurado;
+  const ctaTop = $('[data-testid="cta-nuevo"]');
+  if (ctaTop) ctaTop.hidden = !configurado;
+  const ctaDrawer = $("#shell-drawer [data-drawer-cta]");
+  if (ctaDrawer) ctaDrawer.hidden = !configurado;
 }
 
 montarShell({
@@ -196,8 +207,8 @@ function renderCard(m, yo) {
   const impresora = String(m.impresora || "").trim();
   const altFoto = m.texto || t("makes.printed_by", { nombre: m.nombre });
 
-  return `<li data-testid="makes-page-card-${m.id}" class="rounded-lg border border-border bg-panel overflow-hidden flex flex-col">
-    <div class="relative bg-canvas">
+  return `<li data-testid="makes-page-card-${m.id}" class="rounded-lg border border-border bg-panel flex flex-col">
+    <div class="relative bg-canvas rounded-t-lg">
       <button type="button" data-ver="${m.id}" data-testid="makes-page-ver-${m.id}"
         aria-label="${esc(t("makes.view_photo_of", { nombre: m.nombre }))}"
         class="block w-full aspect-[4/3] p-0 border-0 bg-transparent cursor-pointer overflow-hidden rounded-t-lg focus-ring">
@@ -396,6 +407,8 @@ onLang(() => {
 });
 
 sincronizarTextosDinamicos();
+actualizarCtaSubir();
 onAuth(() => {
+  actualizarCtaSubir();
   cargar();
 });
