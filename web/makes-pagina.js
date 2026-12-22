@@ -16,6 +16,7 @@ import {
   crearVisorMake,
 } from "./makes.js";
 import { montarShell, mostrarToast } from "./shell.js";
+import { montarFeedbackRail } from "./makes-feedback-rail.js";
 
 const POR_PAGINA = 12;
 const $ = (s, r = document) => r.querySelector(s);
@@ -408,6 +409,7 @@ onLang(() => {
 
 sincronizarTextosDinamicos();
 actualizarCtaSubir();
+montarFeedbackRail($("#makes-rail-host"));
 onAuth(() => {
   actualizarCtaSubir();
   cargar();
