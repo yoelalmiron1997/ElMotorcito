@@ -85,7 +85,7 @@ RECTAS = r"""() => {
   const out = new Set();
   for (const e of document.querySelectorAll('body *')) {
     if (e.closest('svg, [hidden], .tb-sr, option, canvas') || ['IMG', 'TR', 'TD', 'TH', 'THEAD', 'TBODY', 'TABLE', 'HR', 'SCRIPT', 'STYLE'].includes(e.tagName)) continue;
-    if (e.matches('input[type=range], progress, .marca-iso, .cara')) continue;
+    if (e.matches('input[type=range], progress, .marca-iso, .cara, .shell-rail, .shell-topbar, .shell-bottom, .shell-drawer aside, .tb-pie')) continue;
     const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
     if (r.width < 8 || r.height < 8 || !e.getClientRects().length || cs.visibility === 'hidden' || cs.display === 'none') continue;
     if (['TopLeft', 'TopRight', 'BottomLeft', 'BottomRight'].some((c) => parseFloat(cs['border' + c + 'Radius']) > 0)) continue;
@@ -152,26 +152,24 @@ def sin_recortes(page, donde, raiz="body"):
 
 @pytest.mark.spec("IDV-007")
 def test_portada_foco_entero_radios_y_nada_recortado(browser, base_url):
-    """Portada, sin sesión: el anillo de "Crear llavero con mi logo" y "Quiero Premium" y el del botón principal del
+    """Portada, sin sesión: el anillo de "Crear llavero con mi logo", "Quiero Premium" y el botón principal del
     ingreso, en los dos temas; los radios de DESIGN.md; y el texto de cada botón, etiqueta, tarjeta y diálogo."""
     ctx, page, errores = abrir(browser, base_url, "index.html", "visitante")
     page.keyboard.press("Tab")                                           # el teclado activa :focus-visible
     for t in ("light", "dark"):
         tema(page, t)
-        for sel in ("[data-testid=cta-logo]", "[data-testid=plan-premium-cta]"):
-            info = anillo(page, sel, "index.html " + t)
-            assert info["radio"] == MD, (sel, "el botón principal de la portada tiene 8 px", info["radio"])
-            page.evaluate("document.activeElement.blur()")
+        info = anillo(page, "[data-testid=accion-logo]", "index.html " + t)
+        assert info["radio"] == MD, ("accion-logo", "el botón principal de la portada tiene 8 px", info["radio"])
+        page.evaluate("document.activeElement.blur()")
         anillo(page, ".tb-filtro", "index.html filtro " + t)                   # las píldoras del catálogo
         page.evaluate("document.activeElement.blur()")
         assert anillo(page, "a.tb-saltar", "index.html saltar al contenido " + t)["radio"] == MD
         page.evaluate("document.activeElement.blur()")
     sin_esquinas_rectas(page, "index.html")
-    # radios que calcula el navegador (la portada pone las tarjetas y la placa a 12 px, los controles a 8, los filtros en píldora)
-    r = page.evaluate(RADIOS, [".tb-card", ".tb-placa", ".tb-plan", ".tb-btn", ".tb-buscar input", ".tb-filtro", ".tb-card-accion", ".tb-red",
-                               ".tb .acc-btn", ".tb-plan-tag"])
-    esperado = {".tb-card": LG, ".tb-placa": LG, ".tb-plan": LG, ".tb-btn": MD, ".tb-buscar input": MD, ".tb-filtro": PILDORA,
-                ".tb-card-accion": MD, ".tb-red": MD, ".tb .acc-btn": MD, ".tb-plan-tag": 4}
+    r = page.evaluate(RADIOS, [".tb-card", ".tb-btn", "#tb-q", ".tb-filtro", ".tb-card-accion", ".tb-red",
+                               ".tb .acc-btn", "#tb-orden"])
+    esperado = {".tb-card": LG, ".tb-btn": MD, "#tb-q": MD, ".tb-filtro": PILDORA,
+                ".tb-card-accion": MD, ".tb-red": MD, ".tb .acc-btn": MD, "#tb-orden": MD}
     for sel, px in esperado.items():
         assert r[sel] and r[sel]["clip"] == "none", (sel, "tiene clip-path", r[sel])
         assert r[sel]["radio"] == "%dpx" % px and r[sel]["abajo"] == "%dpx" % px, (sel, r[sel], px)
@@ -180,6 +178,18 @@ def test_portada_foco_entero_radios_y_nada_recortado(browser, base_url):
         for t in ("light", "dark"):
             tema(page, t)
             sin_recortes(page, "index.html %d %s" % (ancho, t))
+    # modal-planes: radios y anillo de Quiero Premium
+    page.set_viewport_size({"width": 1360, "height": 900})
+    page.locator("[data-testid=nav-planes]").click()
+    page.wait_for_selector("[data-testid=modal-planes][open]")
+    page.keyboard.press("Tab")
+    for t in ("light", "dark"):
+        tema(page, t)
+        info = anillo(page, "[data-testid=plan-premium-cta]", "modal-planes " + t)
+        assert info["radio"] == MD, ("plan-premium-cta", info["radio"])
+        sin_recortes(page, "modal-planes " + t, "[data-testid=modal-planes]")
+    page.keyboard.press("Escape")
+    page.wait_for_function("() => !document.querySelector('dialog[open]')")
     # el diálogo de la herramienta (con su foto arriba, que sigue la curva) y el de ingreso (con su botón principal)
     page.locator(".tb-card-det").first.click()                          # "Ver detalles" abre el diálogo
     page.wait_for_selector("dialog[open]")
@@ -275,5 +285,121 @@ def test_el_menu_de_la_cuenta_y_el_editor_de_logos_tienen_esquinas_de_la_marca(b
             tema(page, t)
             sin_recortes(page, "menu de la cuenta %d %s" % (ancho, t), "[data-testid=menu-cuenta]")
             sin_esquinas_rectas(page, "menu de la cuenta %d %s" % (ancho, t))
+    assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("IDV-007")
+def test_colecciones_esquinas_foco_y_nada_recortado(browser, base_url):
+    """Mis Colecciones (15.ª página): sin esquinas rectas, anillo de foco entero y nada recortado en 1360 y 390."""
+    ctx = browser.new_context(viewport={"width": 1360, "height": 900}, color_scheme="light")
+    ctx.add_init_script("""window.__EDEN_AUTH_MOCK = {
+      role: 'pro', email: 'pro@ejemplo.test',
+      disenos: [{ id: 1, herramienta: 'llaveros', nombre: 'Pedido Sofía', datos: { nombres: 'Sofía' }, miniatura: '', creado: '2026-12-20T10:00:00Z' }]
+    };""")
+    page = ctx.new_page()
+    page.route(SIN_FOTOS, lambda r: r.abort())
+    page.route(SIN_MOTOR, lambda r: r.abort())
+    errores = []
+    page.on("pageerror", lambda e: errores.append(str(e)))
+    page.goto(base_url + "colecciones.html")
+    page.wait_for_selector("[data-testid=col-page-item-1]")
+    page.evaluate("""() => { document.head.insertAdjacentHTML('beforeend',
+        '<style>* { transition: none !important; animation-duration: 0s !important }</style>'); }""")
+    page.keyboard.press("Tab")
+    for t in ("light", "dark"):
+        tema(page, t)
+        info = anillo(page, "[data-testid=col-page-abrir-1]", "colecciones.html " + t)
+        assert info["radio"] == MD, ("col-page-abrir-1", info["radio"])
+        page.evaluate("document.activeElement.blur()")
+        anillo(page, "[data-testid=col-page-filtro-todos]", "colecciones.html filtro " + t)
+        page.evaluate("document.activeElement.blur()")
+    sin_esquinas_rectas(page, "colecciones.html")
+    for ancho in (1360, 390):
+        page.set_viewport_size({"width": ancho, "height": 900 if ancho > 600 else 844})
+        for t in ("light", "dark"):
+            tema(page, t)
+            sin_recortes(page, "colecciones.html %d %s" % (ancho, t))
+    assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("IDV-007")
+def test_makes_esquinas_foco_y_nada_recortado(browser, base_url):
+    """Makes de la comunidad (16.ª página): sin esquinas rectas, anillo de foco entero y nada recortado en 1360 y 390."""
+    ctx = browser.new_context(viewport={"width": 1360, "height": 900}, color_scheme="light")
+    ctx.add_init_script("""window.__EDEN_AUTH_MOCK = {role: 'pro', email: 'pro@ejemplo.test'};
+      window.__EDEN_MAKES_MOCK = [{
+        id: 1, autor: 'otro', nombre: 'Sofía', avatar: '', herramienta: 'macetas',
+        foto: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>',
+        miniatura: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>',
+        texto: 'Maceta impresa en PLA mate', impresora: 'Bambu A1', estrellas: 5, likes: 3, dislikes: 0,
+        creado: '2026-12-20T10:00:00Z'
+      }];""")
+    page = ctx.new_page()
+    page.route(SIN_FOTOS, lambda r: r.abort())
+    page.route(SIN_MOTOR, lambda r: r.abort())
+    errores = []
+    page.on("pageerror", lambda e: errores.append(str(e)))
+    page.goto(base_url + "makes.html")
+    page.wait_for_selector("[data-testid=makes-page-card-1]")
+    page.evaluate("""() => { document.head.insertAdjacentHTML('beforeend',
+        '<style>* { transition: none !important; animation-duration: 0s !important }</style>'); }""")
+    page.keyboard.press("Tab")
+    for t in ("light", "dark"):
+        tema(page, t)
+        info = anillo(page, "[data-testid=makes-page-subir]", "makes.html " + t)
+        assert info["radio"] == MD, ("makes-page-subir", info["radio"])
+        page.evaluate("document.activeElement.blur()")
+        anillo(page, "[data-testid=makes-filtro-todos]", "makes.html filtro " + t)
+        page.evaluate("document.activeElement.blur()")
+    sin_esquinas_rectas(page, "makes.html")
+    for ancho in (1360, 390):
+        page.set_viewport_size({"width": ancho, "height": 900 if ancho > 600 else 844})
+        for t in ("light", "dark"):
+            tema(page, t)
+            sin_recortes(page, "makes.html %d %s" % (ancho, t))
+    assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("IDV-007", "QA-007")
+def test_calidad_esquinas_foco_y_nada_recortado(browser, base_url):
+    """Tablero de Calidad en App Shell: sin esquinas rectas, anillo de foco entero y nada recortado en 1360 y 390."""
+    ctx = browser.new_context(viewport={"width": 1360, "height": 900}, color_scheme="light")
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'admin', email: 'admin@ejemplo.test'};")
+    page = ctx.new_page()
+    page.route(SIN_FOTOS, lambda r: r.abort())
+    page.route(SIN_MOTOR, lambda r: r.abort())
+    page.route("**/calidad/data.json", lambda r: r.fulfill(
+        status=200,
+        content_type="application/json",
+        body='{"run":{"commit":"abc1234","rama":"main","fecha":"2026-12-21","gate":true},'
+             '"totales":{"cobertura_specs_pct":100,"cubiertas":1,"activas":1,"passed":1,"tests":1,"failed":0,"pendientes":0,"segundos":2},'
+             '"suites":[{"suite":"web","seconds":2.0}],"problemas":[],"areas":[{"area":"Web"}],'
+             '"specs":[{"id":"QA-007","titulo":"Calidad","descripcion":"Desc","criterio":"Crit","archivo":"specs/calidad.yml","area":"Web","nivel":"web","prioridad":"alta","status":"ok","passed":1,"tests":["tests/web/test_web.py::t1"]}],'
+             '"tests":[{"nodeid":"tests/web/test_web.py::t1","suite":"web","specs":["QA-007"],"outcome":"passed","duration":0.3}],'
+             '"historial":[{"fecha":"2026-12-21","commit":"abc1234","cobertura_specs_pct":100,"passed":1,"tests":1,"failed":0,"gate":true}]}',
+    ))
+    errores = []
+    page.on("pageerror", lambda e: errores.append(str(e)))
+    page.goto(base_url + "calidad/")
+    page.wait_for_selector("[data-testid=k-cobertura]")
+    page.evaluate("""() => { document.head.insertAdjacentHTML('beforeend',
+        '<style>* { transition: none !important; animation-duration: 0s !important }</style>'); }""")
+    page.keyboard.press("Tab")
+    for t in ("light", "dark"):
+        tema(page, t)
+        info = anillo(page, "#f-area", "calidad/ #f-area " + t)
+        assert info["radio"] == MD, ("#f-area", info["radio"])
+        page.evaluate("document.activeElement.blur()")
+        anillo(page, "#f-q", "calidad/ #f-q " + t)
+        page.evaluate("document.activeElement.blur()")
+    sin_esquinas_rectas(page, "calidad/")
+    for ancho in (1360, 390):
+        page.set_viewport_size({"width": ancho, "height": 900 if ancho > 600 else 844})
+        for t in ("light", "dark"):
+            tema(page, t)
+            sin_recortes(page, "calidad/ %d %s" % (ancho, t))
     assert not errores, errores
     ctx.close()

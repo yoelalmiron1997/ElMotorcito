@@ -5,9 +5,12 @@
 // supabase/esquema.sql); las reglas de quién ve, escribe y borra están en la base (RLS).
 import { onAuth, conexion, perfil, nombrePublico } from "./auth.js";
 import { caraHTML } from "./avatares.js";
+import { t, onLang, fmtFechaRel } from "./i18n.js";
 
 export const TIPOS = { idea: "Idea", error: "Algo no anda", comentario: "Comentario" };
 export const HERRAMIENTAS = { general: "General", macetas: "Macetas", mate: "Mate", sopa: "Sopa de letras", topper: "Topper", chapita: "Chapitas", trofeo: "Trofeos", banda: "Banda de recibida", llaveros: "Llaveros con nombre", medallas: "Medallas", logo: "Llavero desde tu logo" };
+export const tipoLabel = (k) => TIPOS[k] ? t("fb.type." + k) : k;
+export const herrLabel = (k) => HERRAMIENTAS[k] ? t("tool." + k) : k;
 const LARGO = 1000, LARGO_RESP = 600;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -25,10 +28,10 @@ function noActivado(error) {
 function falla(error) {
   if (!error) return;
   const m = error.message || "";
-  if (/limite_feedback: espera/.test(m)) throw new Error("Esperá unos segundos antes de publicar de nuevo.");
-  if (/limite_feedback: tope/.test(m)) throw new Error("Llegaste al máximo de publicaciones por hoy. ¡Gracias por tanto feedback! Probá mañana.");
-  if (noActivado(error)) throw new Error("El feedback todavía no está activado: falta correr supabase/esquema.sql en Supabase (SQL Editor).");
-  throw new Error(error.message || "No se pudo conectar con el feedback.");
+  if (/limite_feedback: espera/.test(m)) throw new Error(t("fb.err_wait"));
+  if (/limite_feedback: tope/.test(m)) throw new Error(t("fb.err_limit"));
+  if (noActivado(error)) throw new Error(t("fb.err_not_enabled"));
+  throw new Error(error.message || t("fb.err_connect"));
 }
 
 // lo que se guarda de quien escribe (para que los demás lo vean sin leer su cuenta)
@@ -47,6 +50,12 @@ function mockLista() {
       tipo: "idea", estado: "abierto", creado: new Date(Date.now() - (i + 1) * 3600e3).toISOString(), ...f }));
   }
   return mock.lista;
+}
+
+function avisarCambio(accion) {
+  if (typeof document !== "undefined") {
+    document.dispatchEvent(new CustomEvent("motorcito:feedback-cambio", { detail: { accion } }));
+  }
 }
 
 export const datos = {
@@ -85,24 +94,26 @@ export const datos = {
 
   async enviar({ tipo, herramienta, texto }) {
     texto = String(texto || "").trim();
-    if (texto.length < 3) throw new Error("Escribí un poco más: contá qué pasó o qué te gustaría.");
-    if (texto.length > LARGO) throw new Error(`Hasta ${LARGO} caracteres.`);
+    if (texto.length < 3) throw new Error(t("fb.err_short"));
+    if (texto.length > LARGO) throw new Error(t("fb.err_max", { n: LARGO }));
     const fila = { ...quien(), tipo: TIPOS[tipo] ? tipo : "idea", herramienta: HERRAMIENTAS[herramienta] ? herramienta : "general", texto };
     const c = conexion();
-    if (c.mock) { mockLista().push({ ...fila, id: ++mock.seq, estado: "abierto", creado: new Date().toISOString() }); return; }
+    if (c.mock) { mockLista().push({ ...fila, id: ++mock.seq, estado: "abierto", creado: new Date().toISOString() }); avisarCambio("enviar"); return; }
     const { error } = await c.client.from("feedback").insert(fila);
     falla(error);
+    avisarCambio("enviar");
   },
 
   async responder(id, texto) {
     texto = String(texto || "").trim();
-    if (!texto) throw new Error("Escribí tu respuesta.");
+    if (!texto) throw new Error(t("fb.err_reply_empty"));
     const { autor, nombre, avatar } = quien();
     const fila = { feedback_id: id, autor, nombre, avatar, texto: texto.slice(0, LARGO_RESP) };
     const c = conexion();
-    if (c.mock) { mock.resp.push({ ...fila, id: ++mock.seq, creado: new Date().toISOString() }); return; }
+    if (c.mock) { mock.resp.push({ ...fila, id: ++mock.seq, creado: new Date().toISOString() }); avisarCambio("responder"); return; }
     const { error } = await c.client.from("feedback_respuestas").insert(fila);
     falla(error);
+    avisarCambio("responder");
   },
 
   async votar(id, si) {
@@ -110,66 +121,79 @@ export const datos = {
     if (c.mock) {
       mock.votos = mock.votos.filter((v) => !(v.feedback_id === id && v.autor === yo));
       if (si) mock.votos.push({ feedback_id: id, autor: yo });
+      avisarCambio("votar");
       return;
     }
     const q = si ? c.client.from("feedback_votos").insert({ feedback_id: id, autor: yo })
       : c.client.from("feedback_votos").delete().eq("feedback_id", id).eq("autor", yo);
     const { error } = await q;
     if (error && error.code !== "23505") falla(error);           // ya estaba: no pasa nada
+    avisarCambio("votar");
   },
 
   async estado(id, estado) {
     const c = conexion();
-    if (c.mock) { const f = mockLista().find((x) => x.id === id); if (f) f.estado = estado; return; }
+    if (c.mock) { const f = mockLista().find((x) => x.id === id); if (f) f.estado = estado; avisarCambio("estado"); return; }
     const { error } = await c.client.from("feedback").update({ estado }).eq("id", id);
     falla(error);
+    avisarCambio("estado");
   },
 
   async borrar(id) {
     const c = conexion();
-    if (c.mock) { mock.lista = mockLista().filter((x) => x.id !== id); mock.resp = mock.resp.filter((r) => r.feedback_id !== id); return; }
+    if (c.mock) { mock.lista = mockLista().filter((x) => x.id !== id); mock.resp = mock.resp.filter((r) => r.feedback_id !== id); avisarCambio("borrar"); return; }
     const { error } = await c.client.from("feedback").delete().eq("id", id);
     falla(error);
+    avisarCambio("borrar");
   },
 
   async borrarRespuesta(id) {
     const c = conexion();
-    if (c.mock) { mock.resp = mock.resp.filter((r) => r.id !== id); return; }
+    if (c.mock) { mock.resp = mock.resp.filter((r) => r.id !== id); avisarCambio("borrarRespuesta"); return; }
     const { error } = await c.client.from("feedback_respuestas").delete().eq("id", id);
     falla(error);
+    avisarCambio("borrarRespuesta");
   },
 };
 
 // ---------------------------------------------------------------- interfaz
-const RTF = new Intl.RelativeTimeFormat("es", { numeric: "auto" });
-function hace(iso) {
-  const s = (new Date(iso).getTime() - Date.now()) / 1000;
-  for (const [u, k] of [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]]) {
-    if (Math.abs(s) >= k) return RTF.format(Math.round(s / k), u);
-  }
-  return "recién";
-}
+const hace = (iso) => fmtFechaRel(iso);
 
 const ICONO = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10.5H9.5L5 20v-4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`;
 
-const ui = { dlg: null, btn: null, auth: null, filtro: "todos", abiertos: new Set(), lista: [], login: null, tipo: "idea" };
+const ui = { dlg: null, btn: null, montado: false, auth: null, filtro: "todos", abiertos: new Set(), lista: [], login: null, tipo: "idea" };
 
-export function mountFeedback(openLogin) {
-  if (ui.btn) return;
+export function mountFeedback(openLogin, { sinFlotante = false } = {}) {
+  if (ui.montado) return;
+  ui.montado = true;
   ui.login = openLogin;
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "fb-flotante";
-  b.dataset.testid = "btn-feedback";
-  b.hidden = true;
-  b.innerHTML = `${ICONO}<span>Feedback</span>`;
-  b.setAttribute("aria-label", "Dejar feedback");
-  b.addEventListener("click", () => abrirFeedback());
-  document.body.appendChild(b);
-  ui.btn = b;
+  if (!sinFlotante) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "fb-flotante";
+    b.dataset.testid = "btn-feedback";
+    b.hidden = true;
+    b.innerHTML = `${ICONO}<span>${esc(t("auth.feedback"))}</span>`;
+    b.setAttribute("aria-label", t("fb.btn_aria"));
+    b.addEventListener("click", () => abrirFeedback());
+    document.body.appendChild(b);
+    ui.btn = b;
+  }
+  onLang(() => {
+    if (ui.btn) {
+      ui.btn.querySelector("span").textContent = t("auth.feedback");
+      ui.btn.setAttribute("aria-label", t("fb.btn_aria"));
+    }
+    if (ui.dlg) {
+      const wasOpen = ui.dlg.open;
+      ui.dlg.remove();
+      ui.dlg = null;
+      if (wasOpen) abrirFeedback();
+    }
+  });
   onAuth((a) => {
     ui.auth = a;
-    b.hidden = !a.configured;                      // sin cuentas no hay dónde guardarlo
+    if (ui.btn) ui.btn.hidden = !a.configured;       // sin cuentas no hay dónde guardarlo
     if (ui.dlg && ui.dlg.open) pintar();
   });
 }
@@ -183,31 +207,31 @@ function crearDialogo() {
   d.setAttribute("aria-labelledby", "fb-titulo");
   d.innerHTML = `
     <div class="modal-box fb-box">
-      <button type="button" class="modal-x" aria-label="Cerrar" data-close>×</button>
-      <h2 id="fb-titulo">Feedback de la comunidad</h2>
-      <p class="fb-intro">Contá qué mejorarías, qué no anda o qué te gustaría que sumemos. Lo leen todos los que participan: sumate a lo que ya dijeron o respondé.</p>
+      <button type="button" class="modal-x" aria-label="${esc(t("common.close"))}" data-close>×</button>
+      <h2 id="fb-titulo">${esc(t("fb.title"))}</h2>
+      <p class="fb-intro">${esc(t("fb.intro"))}</p>
       <div class="fb-ingresar" data-testid="fb-ingresar" hidden>
-        <p>Ingresá con tu cuenta para leer y dejar feedback.</p>
-        <button type="button" class="primary" data-testid="fb-btn-ingresar">Ingresar</button>
+        <p>${esc(t("fb.login_prompt"))}</p>
+        <button type="button" class="primary" data-testid="fb-btn-ingresar">${esc(t("auth.sign_in"))}</button>
       </div>
       <form class="fb-form" data-testid="fb-form" hidden>
-        <div class="seg seg3 fb-tipos" role="radiogroup" aria-label="Tipo de feedback">
-          ${Object.entries(TIPOS).map(([k, n]) => `<button type="button" role="radio" data-tipo="${k}" data-testid="fb-tipo-${k}">${n}</button>`).join("")}
+        <div class="seg seg3 fb-tipos" role="radiogroup" aria-label="${esc(t("fb.type_aria"))}">
+          ${Object.keys(TIPOS).map((k) => `<button type="button" role="radio" data-tipo="${k}" data-testid="fb-tipo-${k}">${esc(tipoLabel(k))}</button>`).join("")}
         </div>
-        <label>Sobre
-          <select data-testid="fb-herramienta">${Object.entries(HERRAMIENTAS).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select>
+        <label>${esc(t("fb.about"))}
+          <select data-testid="fb-herramienta">${Object.keys(HERRAMIENTAS).map((k) => `<option value="${k}">${esc(herrLabel(k))}</option>`).join("")}</select>
         </label>
-        <label>Descripción <span class="hint" id="fb-n"></span>
+        <label>${esc(t("fb.desc"))} <span class="hint" id="fb-n"></span>
           <textarea rows="4" maxlength="${LARGO}" data-testid="fb-texto"
-            placeholder="Por ejemplo: en el mate me gustaría elegir el grosor del borde…"></textarea>
+            placeholder="${esc(t("fb.desc_ph"))}"></textarea>
         </label>
         <p class="login-msg" id="fb-msg" role="alert"></p>
-        <button type="submit" class="primary" data-testid="fb-enviar">Enviar feedback</button>
+        <button type="submit" class="primary" data-testid="fb-enviar">${esc(t("fb.send"))}</button>
       </form>
       <div class="fb-listado" hidden>
-        <div class="fb-filtros" role="group" aria-label="Mostrar">
-          ${[["todos", "Todos"], ["idea", "Ideas"], ["error", "Algo no anda"], ["comentario", "Comentarios"]].map(([k, n]) =>
-            `<button type="button" data-filtro="${k}" data-testid="fb-filtro-${k}" aria-pressed="false">${n}</button>`).join("")}
+        <div class="fb-filtros" role="group" aria-label="${esc(t("fb.show_aria"))}">
+          ${["todos", "idea", "error", "comentario"].map((k) =>
+            `<button type="button" data-filtro="${k}" data-testid="fb-filtro-${k}" aria-pressed="false">${esc(t("fb.filter." + k))}</button>`).join("")}
         </div>
         <p class="fb-estado" data-testid="fb-estado" role="status"></p>
         <ul class="fb-lista" data-testid="fb-lista"></ul>
@@ -217,7 +241,7 @@ function crearDialogo() {
   ui.dlg = d;
   q("[data-close]").addEventListener("click", () => d.close());
   d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
-  q("[data-testid=fb-btn-ingresar]").addEventListener("click", () => { d.close(); ui.login && ui.login("Ingresá para dejar feedback."); });
+  q("[data-testid=fb-btn-ingresar]").addEventListener("click", () => { d.close(); ui.login && ui.login(t("fb.login_why")); });
   q(".fb-tipos").addEventListener("click", (e) => {
     const b = e.target.closest("[data-tipo]");
     if (b) { ui.tipo = b.dataset.tipo; pintarTipo(); }
@@ -235,7 +259,7 @@ function crearDialogo() {
       await datos.enviar({ tipo: ui.tipo, herramienta: q("[data-testid=fb-herramienta]").value, texto: txt.value });
       txt.value = "";
       contar();
-      q("#fb-msg").textContent = "¡Gracias! Ya lo pueden ver todos.";
+      q("#fb-msg").textContent = t("fb.sent_ok");
       q("#fb-msg").classList.add("ok");
       await cargar();
     } catch (e) { q("#fb-msg").classList.remove("ok"); q("#fb-msg").textContent = e.message; }
@@ -274,15 +298,15 @@ function pintar() {
 }
 
 // si la base no contesta, no queda "Cargando…" para siempre: a los ESPERA_MS avisa y ofrece reintentar
-const ESPERA_MS = () => window.__EDEN_ESPERA_BASE_MS || 10000;
+export const ESPERA_MS = () => window.__EDEN_ESPERA_BASE_MS || 10000;
 let pedido = 0;
 async function cargar() {
   const est = q("[data-testid=fb-estado]");
   const mio = ++pedido;
-  if (!ui.lista.length) est.textContent = "Cargando…";
-  let t;
+  if (!ui.lista.length) est.textContent = t("common.loading");
+  let tm;
   try {
-    const reloj = new Promise((_, rej) => { t = setTimeout(() => rej(new Error("tarde")), ESPERA_MS()); });
+    const reloj = new Promise((_, rej) => { tm = setTimeout(() => rej(new Error("tarde")), ESPERA_MS()); });
     const lista = await Promise.race([datos.listar(), reloj]);
     if (mio !== pedido) return;
     ui.lista = lista;
@@ -290,7 +314,7 @@ async function cargar() {
   } catch (e) {
     if (mio !== pedido) return;
     if (e.message === "tarde") {
-      est.innerHTML = 'No pudimos traer el feedback (la conexión no contesta). <button type="button" class="link" data-testid="fb-reintentar">Reintentar</button>';
+      est.innerHTML = `${esc(t("fb.timeout"))} <button type="button" class="link" data-testid="fb-reintentar">${esc(t("fb.retry"))}</button>`;
       est.querySelector("button").addEventListener("click", cargar);
       if (!ui.lista.length) { pintarLista(); return; }
     } else {
@@ -298,7 +322,7 @@ async function cargar() {
       est.textContent = e.message;
     }
   } finally {
-    clearTimeout(t);
+    clearTimeout(tm);
   }
   pintarLista();
 }
@@ -308,32 +332,32 @@ function pintarLista() {
   const admin = !!(ui.auth && ui.auth.perms && ui.auth.perms.admin);
   const items = ui.lista.filter((f) => ui.filtro === "todos" || f.tipo === ui.filtro);
   const est = q("[data-testid=fb-estado]");
-  if (!items.length && !est.textContent) est.textContent = ui.lista.length ? "No hay nada de este tipo todavía." : "Todavía no hay feedback: ¡dejá el primero!";
-  else if (items.length && /todavía/.test(est.textContent)) est.textContent = "";
+  if (!items.length && !est.textContent) est.textContent = ui.lista.length ? t("fb.empty_filtered") : t("fb.empty");
+  else if (items.length && (est.textContent === t("fb.empty_filtered") || est.textContent === t("fb.empty"))) est.textContent = "";
   q(".fb-lista").innerHTML = items.map((f) => {
     const abierto = ui.abiertos.has(f.id);
     return `<li class="fb-item${f.estado === "resuelto" ? " resuelto" : ""}" data-id="${f.id}" data-testid="fb-item">
       <div class="fb-cab">
         <span class="fb-cara">${caraHTML(f.avatar, iniciales(f.nombre))}</span>
         <div class="fb-quien"><strong>${esc(f.nombre)}</strong><small>${[f.detalle, hace(f.creado)].filter(Boolean).map(esc).join(" · ")}</small></div>
-        <div class="fb-tags"><span class="fb-tag tipo-${esc(f.tipo)}">${esc(TIPOS[f.tipo] || f.tipo)}</span>
-          <span class="fb-tag">${esc(HERRAMIENTAS[f.herramienta] || f.herramienta)}</span>
-          ${f.estado === "resuelto" ? `<span class="fb-tag ok" data-testid="fb-resuelto">Resuelto</span>` : ""}</div>
+        <div class="fb-tags"><span class="fb-tag tipo-${esc(f.tipo)}">${esc(tipoLabel(f.tipo))}</span>
+          <span class="fb-tag">${esc(herrLabel(f.herramienta))}</span>
+          ${f.estado === "resuelto" ? `<span class="fb-tag ok" data-testid="fb-resuelto">${esc(t("fb.resolved"))}</span>` : ""}</div>
       </div>
       <p class="fb-texto">${esc(f.texto)}</p>
       <div class="fb-acc">
-        <button type="button" data-acc="votar" data-testid="fb-votar" aria-pressed="${f.yoVoto}">Me sumo <b>${f.votos}</b></button>
-        <button type="button" data-acc="ver" data-testid="fb-ver" aria-expanded="${abierto}">Responder${f.respuestas.length ? ` <b>${f.respuestas.length}</b>` : ""}</button>
-        ${admin ? `<button type="button" data-acc="estado" data-testid="fb-resolver">${f.estado === "resuelto" ? "Reabrir" : "Marcar resuelto"}</button>` : ""}
-        ${f.mio || admin ? `<button type="button" data-acc="borrar" class="fb-borrar" data-testid="fb-borrar">Borrar</button>` : ""}
+        <button type="button" data-acc="votar" data-testid="fb-votar" aria-pressed="${f.yoVoto}">${esc(t("fb.upvote"))} <b>${f.votos}</b></button>
+        <button type="button" data-acc="ver" data-testid="fb-ver" aria-expanded="${abierto}">${esc(t("fb.reply"))}${f.respuestas.length ? ` <b>${f.respuestas.length}</b>` : ""}</button>
+        ${admin ? `<button type="button" data-acc="estado" data-testid="fb-resolver">${esc(f.estado === "resuelto" ? t("fb.reopen") : t("fb.mark_resolved"))}</button>` : ""}
+        ${f.mio || admin ? `<button type="button" data-acc="borrar" class="fb-borrar" data-testid="fb-borrar">${esc(t("common.delete"))}</button>` : ""}
       </div>
       <div class="fb-resp" ${abierto ? "" : "hidden"}>
         <ul>${f.respuestas.map((r) => `<li data-rid="${r.id}" data-testid="fb-respuesta">
           <span class="fb-cara chica">${caraHTML(r.avatar, iniciales(r.nombre))}</span>
           <div><strong>${esc(r.nombre)}</strong> <small>${esc(hace(r.creado))}</small><p>${esc(r.texto)}</p></div>
-          ${r.mio || admin ? `<button type="button" data-acc="borrar-resp" class="fb-borrar" aria-label="Borrar respuesta">Borrar</button>` : ""}</li>`).join("")}</ul>
-        <form class="fb-resp-form"><textarea rows="2" maxlength="${LARGO_RESP}" placeholder="Tu respuesta…" data-testid="fb-resp-texto"></textarea>
-          <button type="submit" data-testid="fb-resp-enviar">Responder</button></form>
+          ${r.mio || admin ? `<button type="button" data-acc="borrar-resp" class="fb-borrar" aria-label="${esc(t("fb.delete_resp_aria"))}">${esc(t("common.delete"))}</button>` : ""}</li>`).join("")}</ul>
+        <form class="fb-resp-form"><textarea rows="2" maxlength="${LARGO_RESP}" placeholder="${esc(t("fb.reply_ph"))}" data-testid="fb-resp-texto"></textarea>
+          <button type="submit" data-testid="fb-resp-enviar">${esc(t("fb.reply"))}</button></form>
       </div>
     </li>`;
   }).join("");
@@ -354,8 +378,8 @@ async function accion(e) {
   // borrar: el primer toque pide confirmación en el mismo botón
   if ((acc === "borrar" || acc === "borrar-resp") && !b.dataset.seguro) {
     b.dataset.seguro = "1";
-    b.textContent = "¿Seguro? Tocá de nuevo";
-    setTimeout(() => { if (b.isConnected) { delete b.dataset.seguro; b.textContent = "Borrar"; } }, 4000);
+    b.textContent = t("fb.confirm_again");
+    setTimeout(() => { if (b.isConnected) { delete b.dataset.seguro; b.textContent = t("common.delete"); } }, 4000);
     return;
   }
   b.disabled = true;

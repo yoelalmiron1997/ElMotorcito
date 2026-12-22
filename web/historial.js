@@ -19,8 +19,9 @@
 //   });
 
 import { montarColecciones } from "./colecciones.js";
-import { montarCupo, herramientaDeLaPagina } from "./planes.js";
+import { montarCupo, herramientaDeLaPagina, consumirAperturaDiseno } from "./planes.js";
 import { montarMakes } from "./makes.js";
+import { t, onLang } from "./i18n.js";
 
 const MAX_PASOS = 100;
 
@@ -103,6 +104,11 @@ export function montarHistorial({ controles, extra = null, refrescar = () => {},
   const vigilar = () => {
     if (restaurando && Date.now() - tAplicar > 60000) restaurando = false;
     registrar();
+    if (disenoPendiente && visto !== null && origen && !ocupado()) {
+      const pendiente = disenoPendiente;
+      disenoPendiente = null;
+      abrirDiseno(pendiente.datos);
+    }
   };
   setInterval(vigilar, 250);
 
@@ -122,12 +128,22 @@ export function montarHistorial({ controles, extra = null, refrescar = () => {},
   const bar = document.createElement("div");
   bar.className = "historial";
   bar.setAttribute("role", "toolbar");
-  bar.setAttribute("aria-label", "Historial de cambios");
   bar.dataset.testid = "historial";
   bar.innerHTML = `
-    <button type="button" data-h="deshacer" data-testid="btn-deshacer" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">↶</button>
-    <button type="button" data-h="rehacer" data-testid="btn-rehacer" title="Rehacer (Ctrl+Shift+Z o Ctrl+Y)" aria-label="Rehacer">↷</button>
-    <button type="button" data-h="cero" data-testid="btn-default" title="Volver a los valores por defecto del generador (se puede deshacer)">Default</button>`;
+    <button type="button" data-h="deshacer" data-testid="btn-deshacer">↶</button>
+    <button type="button" data-h="rehacer" data-testid="btn-rehacer">↷</button>
+    <button type="button" data-h="cero" data-testid="btn-default"></button>`;
+  const pintarI18n = () => {
+    bar.setAttribute("aria-label", t("hist.aria"));
+    const bU = bar.querySelector("[data-h=deshacer]");
+    bU.title = t("hist.undo_title"); bU.setAttribute("aria-label", t("hist.undo"));
+    const bR = bar.querySelector("[data-h=rehacer]");
+    bR.title = t("hist.redo_title"); bR.setAttribute("aria-label", t("hist.redo"));
+    const bC = bar.querySelector("[data-h=cero]");
+    bC.title = t("hist.default_title"); bC.textContent = t("hist.default");
+  };
+  pintarI18n();
+  onLang(pintarI18n);
   bar.addEventListener("click", (ev) => {
     const b = ev.target.closest("button[data-h]");
     if (!b || b.disabled) return;
@@ -169,6 +185,14 @@ export function montarHistorial({ controles, extra = null, refrescar = () => {},
     aplicar(paso);
   };
   const herramienta = herramientaDeLaPagina();
+  // handoff desde Mis Colecciones (?diseno=1): se lee y limpia una sola vez al cargar
+  let disenoPendiente = null;
+  const url = new URL(location.href);
+  if (url.searchParams.get("diseno") === "1") {
+    disenoPendiente = herramienta ? consumirAperturaDiseno(herramienta) : null;
+    url.searchParams.delete("diseno");
+    history.replaceState(null, "", url.pathname + (url.search || "") + url.hash);
+  }
   const coleccion = montarColecciones({ herramienta, viewer, barra: bar, abrir: abrirDiseno,
     capturar: () => { const p = capturar(); return { c: p.c, x: p.x }; } });
   montarCupo(herramienta);

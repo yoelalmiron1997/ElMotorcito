@@ -13,9 +13,17 @@ la impresora. Todo corre en el navegador: no hay que instalar nada.
 > Antes se llamaba *TecnoBear / Eden3D Studio*. El repositorio pasó de `eden3d` a
 > `ElMotorcito`, y la web, de `/eden3d/` a `/ElMotorcito/`. Las páginas, los archivos que se descargan y los
 > PDF ya dicen El Motorcito. Conservan el nombre anterior, a propósito: los nombres internos (archivos `eden_*`,
-> la variable `EDEN3D_SITE`), la marca de agua "Eden3D" y el nombre de los archivos de macetas (issue #72), los
+> la variable `EDEN3D_SITE`), la marca de agua "Eden3D" y el nombre de los archivos de macetas (issue #72),
 > el canal de YouTube (`@TecnoBearARG`, hasta que haya uno nuevo) y
 > el dominio y el repositorio (issue #73).
+
+## Novedades
+
+* **Interfaz App-first — Explorar (`index.html`)**: entrás directo al catálogo de los 10 generadores, con buscador instantáneo (`⌘K` / `Ctrl+K`), filtros por necesidad, ordenamiento (relevancia, A–Z, Z–A, categoría) y acceso rápido en el menú a tus últimos 3 generadores (**Recientes**).
+* **App Shell compartido (`web/shell.js`)**: menú lateral fijo en escritorio, barra superior con selector de **impresora 3D local** (`localStorage`), selector de idioma **ES / EN** (`web/i18n.js`), tema claro/oscuro, feedback y cuenta; en celular, menú desplegable y barra inferior fija (Explorar, Colecciones, Planes, Ayuda).
+* **Mis Colecciones (`colecciones.html`)**: vista unificada para administrar tus diseños guardados en las 9 herramientas con colección (tope real **n / 45**, hasta 5 por herramienta; `logo.html` todavía no tiene colección), con resumen real de guardados y descargas de hoy, filtros, búsqueda, reapertura directa en el estudio (`?diseno=1`) y borrado con confirmación en dos toques.
+* **Planes y Ayuda en modales**: toda la información de Gratis / Premium (`#planes`) y Cómo funciona / preguntas frecuentes (`#ayuda` / `#como-funciona`), con tutoriales y licencia, a un clic desde cualquier vista del App Shell.
+* **Idioma español / inglés (`ES / EN`)**: selector en la barra superior que traduce la interfaz y recuerda la preferencia en el navegador (y en tu perfil si tenés cuenta).
 
 ## Generadores
 
@@ -32,7 +40,7 @@ la impresora. Todo corre en el navegador: no hay que instalar nada.
 | Medallas | Tandas de medallas con estrellas, texto adelante y atrás | [medallas.html](https://yoelalmiron1997.github.io/ElMotorcito/medallas.html) |
 | Llavero desde tu logo | Llavero de dos caras a partir de una imagen | [logo.html](https://yoelalmiron1997.github.io/ElMotorcito/logo.html) |
 
-Y además: el **[tablero de calidad](https://yoelalmiron1997.github.io/ElMotorcito/calidad/)**, con cada requisito y los tests que lo verifican.
+Y además: **[Mis Colecciones](https://yoelalmiron1997.github.io/ElMotorcito/colecciones.html)** para ver y reabrir tus diseños guardados, y el **[tablero de calidad](https://yoelalmiron1997.github.io/ElMotorcito/calidad/)** (enlazado en el menú solo para administradores) con cada requisito y los tests que lo verifican.
 
 ## Cuentas, planes y comunidad
 
@@ -41,13 +49,18 @@ Y además: el **[tablero de calidad](https://yoelalmiron1997.github.io/ElMotorci
   Configuración: [docs/SUPABASE.md](docs/SUPABASE.md); esquema y permisos (RLS) en
   `supabase/esquema.sql`.
 * **Planes**: gratis, 5 descargas por día en cada herramienta; **Premium**, sin límite y con
-  **colecciones** de hasta 5 diseños guardados por herramienta. Los límites los controla la
-  base de datos, no la web.
+  **colecciones** de hasta 5 diseños guardados por herramienta (45 en total entre las 9
+  herramientas con colección). Los límites los controla la base de datos, no la web.
+* **Mis Colecciones (`colecciones.html`)**: listado unificado de tus diseños guardados en todas las
+  herramientas con colección, con filtros, orden, KPIs reales, reapertura en el generador (`?diseno=1`)
+  y borrado en dos toques. Si venció tu plan Pro, conservás el acceso para ver, abrir y borrar lo que ya guardaste.
+* **Preferencias locales e idioma**: selector de impresora 3D e historial de los últimos 3 generadores
+  (**Recientes**) en `localStorage`, más selector de idioma **ES / EN** en la barra superior.
 * **Historial** en cada generador: deshacer y rehacer los cambios.
 * **Makes de la comunidad**: en cada generador, fotos de lo que otros imprimieron. Para subir hace falta una cuenta
   (hasta 5 por día); la foto se achica y se le borran los datos EXIF/GPS antes de subirla;
   con 3 denuncias se oculta sola y el admin decide.
-* **Feedback**: un botón en todas las páginas para dejar ideas, avisar errores, votar y responder.
+* **Feedback**: botón en el topbar de Explorar y Mis Colecciones (y en las demás páginas) para dejar ideas, avisar errores, votar y responder.
 
 ## Macetas
 
@@ -303,12 +316,14 @@ engine/          motor paramétrico en Python puro (el mismo que usa Grasshopper
                  trofeo_core.py / trofeo_web.py: motor de los Trofeos para eventos
                  banda_core.py / banda_web.py: motor de la Banda de recibida
                  llavero_core.py / medalla_core.py: Llaveros y Medallas
-web/             página estática: visor three.js + motor corriendo en el navegador (Pyodide)
+web/             página estática: App Shell (shell.js), Explorar (index.html), Mis Colecciones
+                 (colecciones.html), i18n ES/EN (i18n.js), impresora/recientes (impresoras.js),
+                 visor three.js + motor corriendo en el navegador (Pyodide)
 supabase/        esquema de la base: cuentas, planes, colecciones, feedback y makes
 specs/           requisitos con ID (Spec-Driven Development)
 tests/motor/     pytest: geometría, autorriego (booleanas exactas), exportación, licencia
 tests/web/       Playwright: la web de punta a punta, con el motor real
-tools/           build de la página, matriz de trazabilidad, generadores de fondos
+tools/           build de la página (incluye Tailwind v3 sin CDN), matriz de trazabilidad, generadores de fondos
 grasshopper/     componente de Rhino 8 (Eden3D Studio en Grasshopper)
 ```
 
@@ -328,7 +343,7 @@ claro y oscuro a la vez: [web/marca/index.html](web/marca/index.html). Las varia
 Dos guardas de la batería cuidan que la marca no se ensucie (`tests/motor/test_guardas_marca.py`): ningún color de
 interfaz fuera de `web/tokens.css` (lo único que se permite está en la tabla `EXCEPCIONES`, con su motivo: la pieza
 3D, el visor, el botón de Google y las paletas de las imágenes de perfil) y el nombre TecnoBear solo en los enlaces a las redes, la
-clave del cotizador y el copyright. `tests/web/test_contraste_paginas.py` mide el contraste (AA) de las 14 páginas
+clave del cotizador y el copyright. `tests/web/test_contraste_paginas.py` mide el contraste (AA) de las 15 páginas
 en los dos temas y que ninguna desborde a 390 px. Las esquinas son las de `DESIGN.md` (4, 8 y 12 px y la píldora, desde
 `--radius-*` de `web/tokens.css`, sin recortes en diagonal) y `tests/web/test_esquinas.py` mira lo pintado: el anillo de
 foco entero en los botones principales y ningún texto metido en una esquina.
@@ -352,7 +367,7 @@ foco entero en los botones principales y ningún texto metido en una esquina.
 ## Correr en local
 
 ```bash
-npm ci                                   # Pyodide + three.js para la web
+npm ci                                   # Pyodide, three.js y Tailwind para armar la web
 pip install -r requirements-dev.txt
 python -m playwright install chromium
 

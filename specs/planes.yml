@@ -30,14 +30,30 @@ specs:
     nivel: web
     estado: activa
   - id: PLN-003
-    titulo: Los planes explicados en el inicio
+    titulo: Los planes explicados en el modal de Planes
     descripcion: >
-      La sección de planes del inicio y el aviso de Premium dicen lo mismo: gratis 5
-      descargas por día en cada herramienta y sin colección; Premium sin límite y con
-      colección de hasta 5 diseños por herramienta.
+      El modal de planes accesible desde el App Shell y #planes y el aviso de Premium dicen lo
+      mismo: gratis 5 descargas por día en cada herramienta y sin colección; Premium sin límite y
+      con colección de hasta 5 diseños por herramienta.
     criterio: >
       El plan gratis nombra las 5 descargas por día por herramienta y que no tiene colección;
       Premium nombra descargas sin límite y la colección de hasta 5 diseños por herramienta.
     prioridad: media
+    nivel: web
+    estado: activa
+  - id: PLN-004
+    titulo: Vista unificada Mis Colecciones
+    descripcion: >
+      colecciones.html reúne los diseños guardados en disenos de las 9 herramientas con colección
+      (tope real n / 45), con KPIs reales, filtros por herramienta, orden, búsqueda, apertura en
+      el generador con ?diseno=1 y borrado con confirmación en dos toques. Muestra estados claros
+      para sin cuentas, visitante, cuenta gratis, ex-Pro (ve y borra lo guardado) y error de red.
+    criterio: >
+      Con cuenta Pro/Admin lista y filtra diseños de las 9 herramientas y muestra los 3 KPIs reales
+      (guardados n/45, herramientas usadas k/9, descargas hoy); abrir lleva a <h>.html?diseno=1 y
+      restaura parámetros permitiendo deshacer; borrar pide confirmación en dos toques; un ex-Pro
+      ve y borra lo guardado; visitante, gratis, sin cuentas y error con reintentar muestran su
+      estado correspondiente.
+    prioridad: alta
     nivel: web
     estado: activa

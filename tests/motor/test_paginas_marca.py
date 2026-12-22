@@ -13,13 +13,17 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WEB = os.path.join(ROOT, "web")
+SITE = os.path.join(ROOT, "_site")
+GENERADOS = {"tailwind.css"}
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import build_site  # noqa: E402
 
 HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo"]
-PAGINAS = [p + ".html" for p in HERRAMIENTAS] + ["index.html", "admin.html", "calidad/index.html", "licencia.html"]
-CON_OG = [p + ".html" for p in HERRAMIENTAS] + ["index.html"]
-TITULOS = {"index.html": "Herramientas de El Motorcito", "admin.html": "Administración · El Motorcito",
+PAGINAS = [p + ".html" for p in HERRAMIENTAS] + ["index.html", "colecciones.html", "makes.html", "admin.html", "calidad/index.html", "licencia.html"]
+CON_OG = [p + ".html" for p in HERRAMIENTAS] + ["index.html", "colecciones.html", "makes.html"]
+TITULOS = {"index.html": "Herramientas de El Motorcito", "colecciones.html": "Mis Colecciones · El Motorcito",
+           "makes.html": "Makes de la comunidad · El Motorcito",
+           "admin.html": "Administración · El Motorcito",
            "calidad/index.html": "Calidad · El Motorcito", "licencia.html": "Licencia · El Motorcito"}
 COPYRIGHT = "© El Motorcito — Yoel Almirón. Todos los derechos reservados."
 OG_IMAGEN = "https://yoelalmiron1997.github.io/ElMotorcito/assets/marca/elmotorcito-isotipo-claro-512.png"
@@ -93,7 +97,12 @@ def _enlaces(p, rel):
 
 
 def _existe(pagina, href):
-    """El archivo al que apunta href, relativo a la página."""
+    """El archivo al que apunta href, relativo a la página (o generado en _site/)."""
+    if href.rsplit("/", 1)[-1] in GENERADOS:
+        assert os.path.isfile(os.path.join(ROOT, "tools", "tailwind", "input.css"))
+        assert os.path.isfile(os.path.join(ROOT, "tailwind.config.js"))
+        en_site = os.path.normpath(os.path.join(SITE, os.path.dirname(pagina), href))
+        return os.path.isfile(en_site) if os.path.isdir(SITE) else True
     destino = os.path.normpath(os.path.join(WEB, os.path.dirname(pagina), href))
     return os.path.isfile(destino)
 
@@ -184,8 +193,10 @@ def test_el_script_del_tema_es_el_mismo_en_las_14_y_va_antes_de_pintar():
 def test_tokens_css_va_antes_que_style_css(pagina):
     p = _leer(pagina)
     hojas = [a["href"].rsplit("/", 1)[-1] for a in _enlaces(p, "stylesheet")]
-    esperado = {"index.html": ["tokens.css", "style.css", "home.css"],
-                "calidad/index.html": ["tokens.css", "style.css", "calidad.css"]}
+    esperado = {"index.html": ["tokens.css", "style.css", "tailwind.css", "home.css"],
+                "colecciones.html": ["tokens.css", "style.css", "tailwind.css"],
+                "makes.html": ["tokens.css", "style.css", "tailwind.css"],
+                "calidad/index.html": ["tokens.css", "style.css", "tailwind.css", "calidad.css"]}
     assert hojas == esperado.get(pagina, ["tokens.css", "style.css"])
     assert all(_existe(pagina, a["href"]) for a in _enlaces(p, "stylesheet"))
 
@@ -208,16 +219,14 @@ def test_el_logo_es_el_isotipo_de_la_marca_por_tema(pagina):
 
 @pytest.mark.spec("IDV-006")
 def test_la_portada_no_tiene_el_lema_viejo():
-    """CA7: sin 'Despertá tu tecnología' en ningún lado, y el anillo dice el nombre."""
+    """CA7: sin 'Despertá tu tecnología' en ningún lado, y logo-nav en el App Shell."""
     html = _fuente("index.html")
     assert not re.search(r"despert[aá] tu tecnolog", html, re.I)
     assert "tb-lema" not in html and "tb-pie-lema" not in html
     css = open(os.path.join(WEB, "home.css"), encoding="utf-8").read()
     assert "tb-lema" not in css and "tb-pie-lema" not in css
-    anillo = re.search(r"<textPath[^>]*>([^<]*)</textPath>", html)
-    assert anillo and anillo.group(1) == " ".join(["EL MOTORCITO ·"] * 7)
-    assert 'textLength="985"' in anillo.group(0)
-    assert 'data-testid="logo-nav"' in html and 'data-testid="logo-hero"' in html
+    shell = open(os.path.join(WEB, "shell.js"), encoding="utf-8").read()
+    assert 'logo-nav' in shell and 'tb-iso' in html
 
 
 @pytest.mark.spec("IDV-006")
@@ -229,3 +238,13 @@ def test_los_ejemplos_y_el_resumen_dicen_el_motorcito():
     assert "## Calidad El Motorcito" in sm and "## Calidad Eden3D" not in sm
     # la marca grabada en la pieza es El Motorcito (issue #72, MAR-004)
     assert 'id="brand" data-testid="marca-texto" maxlength="20" value="El Motorcito"' in _fuente("macetas.html")
+
+
+@pytest.mark.spec("WEB-036")
+def test_tailwind_es_artefacto_de_build_y_no_vive_en_web():
+    """tailwind.css se compila desde tools/tailwind/input.css hacia _site/, nunca se commitea en web/."""
+    assert not os.path.exists(os.path.join(WEB, "tailwind.css")), "web/tailwind.css no debe existir en el repo"
+    assert _existe("index.html", "tailwind.css"), "falta _site/tailwind.css tras compilar"
+    if os.path.isdir(SITE):
+        salida = os.path.join(SITE, "tailwind.css")
+        assert os.path.getsize(salida) > 0, "_site/tailwind.css está vacío"

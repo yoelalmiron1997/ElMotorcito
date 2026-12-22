@@ -5,6 +5,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { Water } from "./water.js";
 import { LAYER_MM, slicerMaterial, sliceSegments, buildPlate, orderSegments, buildPrintHead } from "./slicer.js";
+import { t, onLang } from "./i18n.js";
 
 export const LIGHTS = {
   // estudio usa el fondo del tema (claro u oscuro) definido en style.css
@@ -201,10 +202,10 @@ export class Viewer {
       f.className = "visor-falla";
       f.setAttribute("role", "alert");
       f.dataset.testid = "visor-falla";
-      f.innerHTML = `<strong>No pudimos abrir la vista 3D</strong>
-        <p>Tu diseño sigue acá y lo podés descargar igual. Puede ser el navegador o la placa de video: probá de nuevo o seguí sin la vista 3D.</p>
-        <div class="visor-falla-acc"><button type="button" class="primary" data-testid="visor-reintentar">Reintentar</button>
-        <button type="button" data-testid="visor-2d" hidden>Seguir en 2D</button></div>`;
+      f.innerHTML = `<strong>${t("viewer.webgl_err_title")}</strong>
+        <p>${t("viewer.webgl_err_desc")}</p>
+        <div class="visor-falla-acc"><button type="button" class="primary" data-testid="visor-reintentar">${t("fb.retry")}</button>
+        <button type="button" data-testid="visor-2d" hidden>${t("viewer.keep_2d")}</button></div>`;
       f.querySelector("[data-testid=visor-reintentar]").addEventListener("click", () => this.reintentar3D());
       f.querySelector("[data-testid=visor-2d]").addEventListener("click", () => { if (this.alternativa2D) this.alternativa2D(); });
       this.host.appendChild(f);
@@ -268,8 +269,12 @@ export class Viewer {
     btn.type = "button";
     btn.className = "btn-achicar";
     btn.dataset.testid = "vista-achicar";
-    btn.setAttribute("aria-label", "Volver al tamaño normal");
-    btn.innerHTML = "✕ Achicar <kbd>Esc</kbd>";
+    btn.setAttribute("aria-label", t("viewer.shrink_aria"));
+    btn.innerHTML = t("viewer.shrink_html");
+    onLang(() => {
+      btn.setAttribute("aria-label", t("viewer.shrink_aria"));
+      btn.innerHTML = t("viewer.shrink_html");
+    });
     btn.hidden = true;
     caja.appendChild(btn);
     host.title = host.title || "Doble clic: ver en grande";
@@ -397,15 +402,20 @@ export class Viewer {
     const bar = document.createElement("div");
     bar.className = "vistas";
     bar.setAttribute("role", "toolbar");
-    bar.setAttribute("aria-label", "Vistas de la cámara");
     bar.dataset.testid = "vistas";
-    const caras = ["frente", "atras", "izquierda", "derecha", "arriba", "abajo"].map((k) =>
-      `<button type="button" class="cara cara-${k}" data-vista="${k}" data-testid="vista-${k}" title="${VISTAS[k].titulo}" aria-label="${VISTAS[k].titulo}">${VISTAS[k].label}</button>`).join("");
-    bar.innerHTML = `<div class="cubo-vista" data-testid="cubo-vista"><div class="cubo">${caras}</div></div>
-      <div class="vistas-botones">
-        <button type="button" data-vista="inicio" data-testid="vista-inicio" title="Volver a la vista inicial" aria-label="Volver a la vista inicial">⌂</button>
-        <button type="button" data-vista="girar" data-testid="vista-girar" title="Girar 360°" aria-label="Girar 360°" aria-pressed="false">360°</button>
-      </div>`;
+    const pintarVistas = () => {
+      bar.setAttribute("aria-label", t("viewer.views_aria"));
+      const caras = ["frente", "atras", "izquierda", "derecha", "arriba", "abajo"].map((k) =>
+        `<button type="button" class="cara cara-${k}" data-vista="${k}" data-testid="vista-${k}" title="${t("viewer.v_" + k + "_t")}" aria-label="${t("viewer.v_" + k + "_t")}">${t("viewer.v_" + k)}</button>`).join("");
+      const rot = String(!!this.controls?.autoRotate);
+      bar.innerHTML = `<div class="cubo-vista" data-testid="cubo-vista"><div class="cubo">${caras}</div></div>
+        <div class="vistas-botones">
+          <button type="button" data-vista="inicio" data-testid="vista-inicio" title="${t("viewer.home_view")}" aria-label="${t("viewer.home_view")}">⌂</button>
+          <button type="button" data-vista="girar" data-testid="vista-girar" title="${t("viewer.spin_360")}" aria-label="${t("viewer.spin_360")}" aria-pressed="${rot}">360°</button>
+        </div>`;
+    };
+    pintarVistas();
+    onLang(pintarVistas);
     bar.addEventListener("click", (ev) => {
       const b = ev.target.closest("button[data-vista]");
       if (!b) return;

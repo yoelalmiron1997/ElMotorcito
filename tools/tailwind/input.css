@@ -1,0 +1,99 @@
+/* © 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados. Ver LICENSE. */
+/* Entrada de Tailwind v3 compilada en build (diseño 075, decisión D2).
+   Sin preflight ni hojas externas: convive con web/tokens.css y web/style.css. */
+
+@tailwind components;
+@tailwind utilities;
+
+[hidden] {
+  display: none !important;
+}
+
+.bg-primary-soft {
+  background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
+.border-primary-soft {
+  border-color: color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+
+.bg-success-soft {
+  background-color: color-mix(in srgb, var(--color-success) 10%, transparent);
+}
+
+.border-success-soft {
+  border-color: color-mix(in srgb, var(--color-success) 25%, transparent);
+}
+
+.bg-error-soft {
+  background-color: color-mix(in srgb, var(--color-error) 10%, transparent);
+}
+
+.border-error-soft {
+  border-color: color-mix(in srgb, var(--color-error) 25%, transparent);
+}
+
+.bg-warning-soft {
+  background-color: color-mix(in srgb, var(--color-warning) 10%, transparent);
+}
+
+.border-warning-soft {
+  border-color: color-mix(in srgb, var(--color-warning) 25%, transparent);
+}
+
+.bg-info-soft {
+  background-color: color-mix(in srgb, var(--color-info) 10%, transparent);
+}
+
+.border-info-soft {
+  border-color: color-mix(in srgb, var(--color-info) 25%, transparent);
+}
+
+.focus-ring:focus-visible,
+.shell-topbar .focus-ring:focus-visible,
+.shell-topbar input.focus-ring:focus-visible,
+.shell-topbar select.focus-ring:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.shell-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.shell-ico {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.shell-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+@media (min-width: 768px) {
+  .shell-layout {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+}
+
+.shell-rail .marca-iso {
+  width: 32px;
+  height: 32px;
+}
+
+.shell-topbar .acc-btn {
+  min-height: 44px;
+}

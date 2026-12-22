@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-i18n-title="llav.seo_title" data-i18n-desc="llav.seo_desc">
 <head>
   <meta charset="utf-8">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
@@ -37,132 +37,132 @@
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="./" aria-label="Herramientas de El Motorcito, inicio" data-testid="link-home">
-      <span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub">Llaveros con nombre</span>
+    <a class="brand" href="./" aria-label="Herramientas de El Motorcito, inicio" data-i18n-aria="nav.home_tools_aria" data-testid="link-home">
+      <span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub" data-i18n="llav.sub">Llaveros con nombre</span>
     </a>
     <nav class="nav">
-      <a href="./" class="hide-sm">Inicio</a>
-      <a href="./#herramientas" class="hide-sm">Herramientas</a>
-      <a href="calidad/" data-testid="link-calidad" class="solo-admin">Calidad</a>
+      <a href="./" class="hide-sm" data-i18n="gen.nav_home">Inicio</a>
+      <a href="./#herramientas" class="hide-sm" data-i18n="gen.nav_tools">Herramientas</a>
+      <a href="calidad/" data-testid="link-calidad" class="solo-admin" data-i18n="nav.quality">Calidad</a>
       <span id="account" class="account"></span>
     </nav>
   </header>
 
   <main class="layout">
-    <section class="panel" aria-label="Configuración">
-      <div class="status" data-testid="estado" role="status" aria-live="polite">Cargando el motor…</div>
+    <section class="panel" aria-label="Configuración" data-i18n-aria="gen.settings_aria">
+      <div class="status" data-testid="estado" role="status" aria-live="polite" data-i18n="gen.loading_engine">Cargando el motor…</div>
 
       <fieldset class="sec" data-sec="nombres">
-        <legend>Nombres</legend>
-        <label>Un nombre por renglón <span class="hint">la cantidad, así: Lucas x3</span>
+        <legend data-i18n="llav.names_legend">Nombres</legend>
+        <label><span data-i18n="llav.one_per_line">Un nombre por renglón</span> <span class="hint" data-i18n="llav.qty_hint">la cantidad, así: Lucas x3</span>
           <textarea id="nombres" data-testid="inp-nombres" rows="6" spellcheck="false" autocomplete="off">Lucas
 Sofia</textarea>
         </label>
-        <ul class="ll-lista" id="lista-nombres" data-testid="lista-nombres" aria-label="Nombres y cantidades"></ul>
+        <ul class="ll-lista" id="lista-nombres" data-testid="lista-nombres" aria-label="Nombres y cantidades" data-i18n-aria="llav.names_aria"></ul>
         <p class="ll-total" id="total-nombres" data-testid="total-nombres" aria-live="polite">—</p>
         <p class="hint small" id="conteo" data-testid="conteo">—</p>
-        <label>Ver en 3D
+        <label><span data-i18n="llav.view_3d">Ver en 3D</span>
           <select id="ver" data-testid="sel-ver" disabled></select>
         </label>
       </fieldset>
 
       <fieldset class="sec" data-sec="letras">
-        <legend>Letras</legend>
-        <label>Tipografía
+        <legend data-i18n="gen.letters">Letras</legend>
+        <label><span data-i18n="gen.font">Tipografía</span>
           <select id="fuente" data-testid="sel-fuente" disabled></select>
         </label>
-        <label class="slider" title="Alto de las mayúsculas (la L de Lucas)"><span>Alto de letra</span>
+        <label class="slider" title="Alto de las mayúsculas (la L de Lucas)" data-i18n-title="llav.letter_height_t"><span data-i18n="llav.letter_height">Alto de letra</span>
           <input type="range" id="alto" data-testid="sl-alto" min="8" max="30" step="0.5" value="14">
           <output id="o-alto">14,0 mm</output></label>
-        <label class="slider" title="Si un nombre queda más largo, se achica para no pasarse"><span>Largo máx.</span>
+        <label class="slider" title="Si un nombre queda más largo, se achica para no pasarse" data-i18n-title="llav.max_len_t"><span data-i18n="llav.max_len">Largo máx.</span>
           <input type="range" id="largo_max" data-testid="sl-largo" min="40" max="160" step="1" value="85">
           <output id="o-largo_max">85 mm</output></label>
-        <label class="slider" title="Cuánto sobresale la base alrededor de las letras"><span>Contorno</span>
+        <label class="slider" title="Cuánto sobresale la base alrededor de las letras" data-i18n-title="llav.outline_t"><span data-i18n="llav.outline">Contorno</span>
           <input type="range" id="contorno" data-testid="sl-contorno" min="1.5" max="6" step="0.1" value="3">
           <output id="o-contorno">3,0 mm</output></label>
       </fieldset>
 
       <fieldset class="sec" data-sec="impresion">
-        <legend>Colores e impresión</legend>
-        <label>Impresora
+        <legend data-i18n="llav.colors_print">Colores e impresión</legend>
+        <label><span data-i18n="gen.printer">Impresora</span>
           <select id="impresora" data-testid="sel-impresora" disabled></select>
         </label>
-        <label>Colores
+        <label><span data-i18n="gen.colors">Colores</span>
           <select id="colores" data-testid="sel-colores" disabled></select>
         </label>
         <p class="hint small" id="colores-hint"></p>
-        <label class="slider"><span>Grosor</span>
+        <label class="slider"><span data-i18n="gen.thickness">Grosor</span>
           <input type="range" id="grosor" data-testid="sl-grosor" min="2" max="5" step="0.1" value="3">
           <output id="o-grosor">3,0 mm</output></label>
-        <label class="slider" id="relieve-row"><span>Relieve</span>
+        <label class="slider" id="relieve-row"><span data-i18n="gen.relief">Relieve</span>
           <input type="range" id="relieve" data-testid="sl-relieve" min="0.6" max="3" step="0.1" value="1.4">
           <output id="o-relieve">1,4 mm</output></label>
-        <label class="slider" id="capa-row" hidden title="Las últimas capas llevan los dos colores: cada 0,2 mm es un cambio de filamento"><span>Capa de color</span>
+        <label class="slider" id="capa-row" hidden title="Las últimas capas llevan los dos colores: cada 0,2 mm es un cambio de filamento" data-i18n-title="llav.color_layer_t"><span data-i18n="llav.color_layer">Capa de color</span>
           <input type="range" id="capa_color" data-testid="sl-capa" min="0.4" max="1.2" step="0.2" value="0.6">
           <output id="o-capa_color">0,6 mm</output></label>
-        <label class="slider"><span>Agujero</span>
+        <label class="slider"><span data-i18n="gen.hole">Agujero</span>
           <input type="range" id="agujero" data-testid="sl-agujero" min="3" max="8" step="0.5" value="4.5">
           <output id="o-agujero">4,5 mm</output></label>
-        <label class="slider" title="Más densidad: las curvas de las letras y del borde salen lisas, sin facetas, pero cada nombre tarda más en calcularse y el archivo pesa más"><span>Densidad</span>
+        <label class="slider" title="Más densidad: las curvas de las letras y del borde salen lisas, sin facetas, pero cada nombre tarda más en calcularse y el archivo pesa más" data-i18n-title="llav.density_t"><span data-i18n="llav.density">Densidad</span>
           <input type="range" id="densidad" data-testid="sl-densidad" min="1" max="5" step="1" value="3">
-          <output id="o-densidad">Alta</output></label>
-        <label class="slider" title="Espacio entre llaveros en la cama"><span>Separación</span>
+          <output id="o-densidad" data-i18n="llav.density_high">Alta</output></label>
+        <label class="slider" title="Espacio entre llaveros en la cama" data-i18n-title="llav.spacing_t"><span data-i18n="llav.spacing">Separación</span>
           <input type="range" id="separacion" data-testid="sl-separacion" min="2" max="10" step="0.5" value="4">
           <output id="o-separacion">4,0 mm</output></label>
       </fieldset>
 
       <fieldset class="sec" data-sec="vista" data-closed-mobile>
-        <legend>Vista</legend>
+        <legend data-i18n="gen.view">Vista</legend>
         <div class="row2">
-          <label>Base
+          <label><span data-i18n="llav.base">Base</span>
             <select id="color" data-testid="sel-color">
-              <option value="#1f3fb0">Azul</option>
-              <option value="#d8261f">Rojo</option>
-              <option value="#2c2c2c">Negro</option>
-              <option value="#f4f1ea">Blanco</option>
-              <option value="#3fae5a">Verde</option>
-              <option value="#e05a8a">Rosa</option>
-              <option value="#7a4fd0">Violeta</option>
+              <option value="#1f3fb0" data-i18n="color.blue">Azul</option>
+              <option value="#d8261f" data-i18n="color.red">Rojo</option>
+              <option value="#2c2c2c" data-i18n="color.black">Negro</option>
+              <option value="#f4f1ea" data-i18n="color.white">Blanco</option>
+              <option value="#3fae5a" data-i18n="color.green">Verde</option>
+              <option value="#e05a8a" data-i18n="color.pink">Rosa</option>
+              <option value="#7a4fd0" data-i18n="color.purple">Violeta</option>
             </select>
           </label>
-          <label>Letras
+          <label><span data-i18n="gen.letters">Letras</span>
             <select id="color-letras" data-testid="sel-color-letras">
-              <option value="#d8261f">Rojo</option>
-              <option value="#1f3fb0">Azul</option>
-              <option value="#f4f1ea">Blanco</option>
-              <option value="#ffd23f">Amarillo</option>
-              <option value="#2c2c2c">Negro</option>
+              <option value="#d8261f" data-i18n="color.red">Rojo</option>
+              <option value="#1f3fb0" data-i18n="color.blue">Azul</option>
+              <option value="#f4f1ea" data-i18n="color.white">Blanco</option>
+              <option value="#ffd23f" data-i18n="color.yellow">Amarillo</option>
+              <option value="#2c2c2c" data-i18n="color.black">Negro</option>
             </select>
           </label>
         </div>
-        <div class="seg seg4" id="scenes" role="radiogroup" aria-label="Escenario" data-testid="escenarios"></div>
+        <div class="seg seg4" id="scenes" role="radiogroup" aria-label="Escenario" data-i18n-aria="gen.scene" data-testid="escenarios"></div>
       </fieldset>
 
       <div class="actions">
-        <button type="button" id="build" class="primary" data-testid="btn-generar" disabled>Generar</button>
+        <button type="button" id="build" class="primary" data-testid="btn-generar" disabled data-i18n="gen.btn_generate">Generar</button>
         <div class="row3 even">
-          <button type="button" id="dl3mf" data-testid="btn-3mf" disabled>3MF</button>
-          <button type="button" id="dlstl" data-testid="btn-stl" disabled>STL</button>
-          <button type="button" id="photo" data-testid="btn-foto" disabled>Foto</button>
+          <button type="button" id="dl3mf" data-testid="btn-3mf" disabled data-i18n="gen.btn_3mf">3MF</button>
+          <button type="button" id="dlstl" data-testid="btn-stl" disabled data-i18n="gen.btn_stl">STL</button>
+          <button type="button" id="photo" data-testid="btn-foto" disabled data-i18n="gen.btn_photo">Foto</button>
         </div>
       </div>
     </section>
 
     <div class="column">
-    <section class="stage" aria-label="Vista 3D">
+    <section class="stage" aria-label="Vista 3D" data-i18n-aria="gen.stage_aria">
       <div id="viewer" class="viewer" data-testid="visor"></div>
       <div class="modo-vista" data-testid="modo-vista">
-        <div class="seg seg-modo" role="radiogroup" aria-label="Qué se ve">
-          <button type="button" role="radio" data-modo="llavero" data-testid="modo-llavero" aria-pressed="true">Un llavero</button>
-          <button type="button" role="radio" data-modo="placa" data-testid="modo-placa" aria-pressed="false">En la impresora</button>
+        <div class="seg seg-modo" role="radiogroup" aria-label="Qué se ve" data-i18n-aria="llav.what_shows">
+          <button type="button" role="radio" data-modo="llavero" data-testid="modo-llavero" aria-pressed="true" data-i18n="llav.one_keychain">Un llavero</button>
+          <button type="button" role="radio" data-modo="placa" data-testid="modo-placa" aria-pressed="false" data-i18n="llav.on_bed">En la impresora</button>
         </div>
         <div class="placa-nav" id="placa-nav" hidden>
-          <button type="button" id="placa-ant" data-testid="placa-ant" aria-label="Placa anterior">‹</button>
+          <button type="button" id="placa-ant" data-testid="placa-ant" aria-label="Placa anterior" data-i18n-aria="llav.prev_plate">‹</button>
           <span id="placa-txt" data-testid="placa-actual">Placa 1</span>
-          <button type="button" id="placa-sig" data-testid="placa-sig" aria-label="Placa siguiente">›</button>
+          <button type="button" id="placa-sig" data-testid="placa-sig" aria-label="Placa siguiente" data-i18n-aria="llav.next_plate">›</button>
         </div>
       </div>
-      <div class="busy" id="busy" hidden><span class="spinner"></span><span id="busy-text">Calculando…</span></div>
+      <div class="busy" id="busy" hidden><span class="spinner"></span><span id="busy-text" data-i18n="gen.calculating">Calculando…</span></div>
       <article class="report" data-testid="reporte" aria-live="polite">
         <h2 id="sku" data-testid="sku">—</h2>
         <dl id="facts"></dl>
@@ -175,10 +175,10 @@ Sofia</textarea>
   </main>
 
   <footer class="foot">
-    <p data-testid="licencia">© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados.
+    <p data-testid="licencia" data-i18n-html="gen.footer_license">© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados.
       Descargas solo para <strong>uso personal</strong>: no se pueden vender ni compartir. <a href="licencia.html">Licencia</a>.</p>
-    <p class="foot-redes"><a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" data-testid="pie-instagram">Seguinos en Instagram · @elmotorcito3d</a></p>
-    <p class="muted">Tipografías libres (OFL / Apache) de sus autores · motor de llaveros <span id="engine-v">—</span> · todo corre en tu navegador · <span id="build-id"></span></p>
+    <p class="foot-redes"><a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" data-testid="pie-instagram" data-i18n="gen.footer_ig">Seguinos en Instagram · @elmotorcito3d</a></p>
+    <p class="muted"><span data-i18n="llav.footer_engine">motor de llaveros</span> <span id="engine-v">—</span> · <span data-i18n="gen.runs_browser">todo corre en tu navegador</span> · <span id="build-id"></span></p>
   </footer>
 
   <script type="module" src="llaveros.js"></script>

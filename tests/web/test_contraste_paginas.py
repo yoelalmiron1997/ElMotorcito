@@ -15,7 +15,7 @@ import pytest
 from web_helpers import CONTRASTE, READY_MS
 
 HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo"]
-PAGINAS = ["index.html"] + [h + ".html" for h in HERRAMIENTAS] + ["admin.html", "calidad/", "licencia.html"]
+PAGINAS = ["index.html", "colecciones.html", "makes.html"] + [h + ".html" for h in HERRAMIENTAS] + ["admin.html", "calidad/", "licencia.html"]
 # con motor: el estado que dice que el primer resultado ya está dibujado
 CON_MOTOR = {"macetas.html": "__eden", "llaveros.html": "__llaveros", "mate.html": "__mate"}
 SIN_FOTOS = re.compile(r"\.(webp|jpe?g|glb|hdr)(\?|$)")
@@ -46,11 +46,34 @@ def abrir(browser, base_url, pagina):
     ctx = browser.new_context(viewport={"width": 1360, "height": 900}, color_scheme="light")
     # "pro": ve su colección y la etiqueta del plan; en admin y calidad hace falta el administrador
     rol = "admin" if pagina in ("admin.html", "calidad/") else "pro"
-    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: '%s', email: '%s@ejemplo.test'};" % (rol, rol))
+    init = "window.__EDEN_AUTH_MOCK = {role: '%s', email: '%s@ejemplo.test'};" % (rol, rol)
+    if pagina == "makes.html":
+        init += ("window.__EDEN_MAKES_MOCK = [{id: 1, autor: 'otro', nombre: 'Sofía', avatar: '', herramienta: 'macetas', "
+                 "foto: 'data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"/>', "
+                 "miniatura: 'data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"/>', "
+                 "texto: 'Maceta impresa en PLA mate', impresora: 'Bambu A1', estrellas: 5, likes: 3, dislikes: 0, "
+                 "creado: '2026-12-20T10:00:00Z'}];")
+    ctx.add_init_script(init)
     page = ctx.new_page()
     page.route(SIN_FOTOS, lambda r: r.abort())
     if pagina not in CON_MOTOR:
         page.route(SIN_MOTOR, lambda r: r.abort())
+    if pagina == "calidad/":
+        page.route("**/calidad/data.json", lambda r: r.fulfill(
+            status=200,
+            content_type="application/json",
+            body='{"run":{"commit":"abc1234","rama":"main","fecha":"2026-12-21","gate":true,"mensaje":"CI ok"},'
+                 '"totales":{"cobertura_specs_pct":98,"cubiertas":49,"activas":50,"passed":120,"tests":120,"failed":0,"pendientes":1,"segundos":14},'
+                 '"suites":[{"suite":"motor","seconds":8.2},{"suite":"web","seconds":5.8}],'
+                 '"problemas":[],"areas":[{"area":"Web"}],'
+                 '"specs":[{"id":"WEB-001","titulo":"Título","descripcion":"Desc","criterio":"Crit","archivo":"specs/web.yml","area":"Web","nivel":"web","prioridad":"alta","status":"ok","passed":1,"tests":["tests/web/test_web.py::t1"]},'
+                 '{"id":"WEB-002","titulo":"Falla","descripcion":"Desc","criterio":"Crit","archivo":"specs/web.yml","area":"Web","nivel":"web","prioridad":"alta","status":"falla","passed":0,"tests":["tests/web/test_web.py::t2"]}],'
+                 '"tests":[{"nodeid":"tests/web/test_web.py::t1","suite":"web","specs":["WEB-001"],"outcome":"passed","duration":0.5},'
+                 '{"nodeid":"tests/web/test_web.py::t2","suite":"web","specs":["WEB-002"],"outcome":"failed","duration":0.4}],'
+                 '"historial":[{"fecha":"2026-12-19","commit":"111aaaa","cobertura_specs_pct":95,"passed":110,"tests":112,"failed":2,"gate":false},'
+                 '{"fecha":"2026-12-20","commit":"222bbbb","cobertura_specs_pct":97,"passed":118,"tests":119,"failed":1,"gate":false},'
+                 '{"fecha":"2026-12-21","commit":"abc1234","cobertura_specs_pct":98,"passed":120,"tests":120,"failed":0,"gate":true}]}',
+        ))
     errores = []
     page.on("pageerror", lambda e: errores.append(str(e)))
     page.goto(base_url + pagina)
@@ -62,6 +85,10 @@ def abrir(browser, base_url, pagina):
         page.wait_for_function("() => !document.querySelector('.carga')", timeout=READY_MS)
     elif pagina == "index.html":
         page.wait_for_selector("[data-testid=tool-macetas]")
+    elif pagina == "makes.html":
+        page.wait_for_selector("[data-testid=makes-page-card-1]")
+    elif pagina == "calidad/":
+        page.wait_for_selector("[data-testid=k-cobertura]")
     if pagina != "licencia.html":
         page.wait_for_selector("[data-testid=btn-cuenta]")
     if pagina == "admin.html":

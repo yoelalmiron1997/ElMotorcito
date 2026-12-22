@@ -384,12 +384,13 @@ html[data-theme="dark"] .marca-iso { background-image: url("assets/marca/elmotor
 .nav a { padding: 8px 10px; font-size: 14px; font-weight: 500; color: var(--muted); transition: color .2s; }
 .nav a:hover { color: var(--ink); }
 
-/* botón de tema (todas las páginas): cuadrado, un ícono */
-.tema-btn { width: 40px; height: 40px; min-height: 0; padding: 0; display: inline-grid; place-items: center;
+/* botón de tema e idioma (todas las páginas): cuadrados */
+.tema-btn, .idioma-btn { width: 40px; height: 40px; min-height: 0; padding: 0; display: inline-grid; place-items: center;
   border: 1px solid var(--line); border-radius: var(--radius-md); background: transparent; color: var(--ink); cursor: pointer;
   transition: border-color .2s, color .2s; }
 .tema-btn svg { width: 18px; height: 18px; }
-.tema-btn:hover { border-color: var(--color-primary-text); color: var(--color-primary-text); }
+.idioma-btn { font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.tema-btn:hover, .idioma-btn:hover { border-color: var(--color-primary-text); color: var(--color-primary-text); }
 @media (max-width: 640px) {
   /* en el celular queda la marca (que lleva al inicio) y la cuenta: los enlaces no entran en 390 px */
   .top { gap: 8px; }
@@ -904,6 +905,17 @@ body.visor-grande { overflow: hidden; }
 .makes-texto { margin: 10px 0 0; white-space: pre-wrap; }
 .makes-oculto { margin: 10px 0 0; color: var(--err-ink); font-size: 13px; }
 .makes-acc { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; align-items: center; }
+@media (max-width: 767px) {
+  .makes-ver .modal-x,
+  .makes-dlg .modal-x { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .makes-ver .voto { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+  .makes-ver .makes-acc a,
+  .makes-ver .makes-acc button { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  .makes-dlg [data-testid="makes-herramienta"],
+  .makes-dlg [data-testid="makes-impresora"],
+  .makes-dlg [data-testid="makes-publicar"] { min-height: 44px; }
+  .makes-dlg .elegir-estrellas button { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+}
 
 /* llavero desde tu logo: mi AMS (las 4 ranuras) y la ranura de cada color */
 .lg-ams-t { margin: 10px 0 4px; font-size: 13px; font-weight: 600; }
@@ -1095,7 +1107,7 @@ body.visor-grande { overflow: hidden; }
   main [role=radio], main [role=tab] { min-height: 44px; }
   .modo-vista .seg-modo button { min-height: 44px; }
   .disenos .link, main button.link { min-height: 44px; }
-  .tema-btn { width: 44px; height: 44px; }
+  .tema-btn, .idioma-btn, .cuenta-btn { width: 44px; height: 44px; }
   .vistas-botones button { height: 44px; min-width: 44px; }
   .chip { min-height: 44px; }
   .lg-x { width: 44px; height: 44px; }
@@ -1126,3 +1138,20 @@ html[data-theme="dark"] .tp-fuente img { filter: invert(1); }
 .reuso-recibida p { margin: 0; font-size: 14px; }
 .reuso-acc { display: flex; flex-wrap: wrap; gap: 8px; }
 .reuso-acc button { min-height: 44px; }
+
+/* ---- llavero con logo: "Logo en 4 colores" */
+.lg-estilo { display: grid; gap: 8px; margin-top: 4px; }
+.lg-estilo .lg-h3 { margin: 4px 0 0; font-weight: 700; font-size: 14px; }
+.lg-estilo .seg button { min-height: 56px; display: grid; gap: 2px; justify-items: start; text-align: left; padding: 8px 10px; }
+.lg-estilo .seg button b, .lg-estilo .seg button small { display: block; }
+.lg-estilo .seg button small { font-weight: 400; }
+.lg-estilo .seg3 button { min-height: 48px; justify-items: center; text-align: center; }
+.lg-estilo .seg button[aria-checked="true"] { background: var(--color-primary); color: var(--color-on-primary); box-shadow: inset 0 0 0 2px var(--color-on-primary); }
+.lg4 { display: grid; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid var(--line); }
+.lg4[hidden] { display: none; }
+.lg4-sw { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 13px; }
+.lg4-sw li { display: flex; align-items: center; gap: 6px; }
+.lg4-sw .lg-ams-c { width: 22px; height: 22px; }
+.lg4-usuario { display: grid; gap: 4px; font-size: 13.5px; font-weight: 600; }
+.lg4-usuario[hidden] { display: none; }
+.lg4-usuario input { font: inherit; min-height: 44px; padding: 0 12px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--bg); color: var(--ink); }

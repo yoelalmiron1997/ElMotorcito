@@ -7,16 +7,18 @@
 #     --build-arg SUPABASE_ANON_KEY=eyJ... .
 #   docker run -p 8080:80 eden3d
 
-# 1) Dependencias del navegador (pyodide, three, supabase-js, jspdf) desde npm
+# 1) Dependencias de build y navegador (pyodide, three, supabase-js, jspdf, tailwindcss) desde npm
 FROM node:22-alpine AS vendor
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci --omit=optional --no-audit --no-fund
 
-# 2) Armado del sitio (solo usa la biblioteca estándar de Python)
+# 2) Armado del sitio (biblioteca estándar de Python + Node para compilar Tailwind)
 FROM python:3.12-alpine AS build
 WORKDIR /src
+RUN apk add --no-cache nodejs
 COPY --from=vendor /src/node_modules ./node_modules
+COPY tailwind.config.js ./
 COPY tools ./tools
 COPY engine ./engine
 COPY web ./web

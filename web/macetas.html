@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-i18n-title="mac.seo_title" data-i18n-desc="mac.seo_desc">
 <head>
   <meta charset="utf-8">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
@@ -37,178 +37,178 @@
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="./" aria-label="Herramientas de El Motorcito, inicio" data-testid="link-home">
-      <span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub">Generador de macetas</span>
+    <a class="brand" href="./" aria-label="Herramientas de El Motorcito, inicio" data-i18n-aria="nav.home_tools_aria" data-testid="link-home">
+      <span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub" data-i18n="mac.sub">Generador de macetas</span>
     </a>
     <nav class="nav">
-      <a href="./" class="hide-sm">Inicio</a>
-      <a href="./#herramientas" class="hide-sm">Herramientas</a>
-      <a href="calidad/" data-testid="link-calidad" class="solo-admin">Calidad</a>
-      <a href="calidad/#matriz" data-testid="link-specs" class="solo-admin hide-sm">Specs</a>
+      <a href="./" class="hide-sm" data-i18n="gen.nav_home">Inicio</a>
+      <a href="./#herramientas" class="hide-sm" data-i18n="gen.nav_tools">Herramientas</a>
+      <a href="calidad/" data-testid="link-calidad" class="solo-admin" data-i18n="nav.quality">Calidad</a>
+      <a href="calidad/#matriz" data-testid="link-specs" class="solo-admin hide-sm" data-i18n="mac.specs_nav">Specs</a>
       <span id="account" class="account"></span>
     </nav>
   </header>
 
   <main class="layout">
-    <section class="panel" aria-label="Configuración">
-      <div class="status" data-testid="estado" role="status" aria-live="polite">Cargando el motor…</div>
+    <section class="panel" aria-label="Configuración" data-i18n-aria="gen.settings_aria">
+      <div class="status" data-testid="estado" role="status" aria-live="polite" data-i18n="gen.loading_engine">Cargando el motor…</div>
 
       <fieldset class="sec" data-sec="diseno">
-        <legend>Maceta</legend>
-        <label>Modelo
+        <legend data-i18n="mac.pot">Maceta</legend>
+        <label><span data-i18n="med.model">Modelo</span>
           <select id="design" data-testid="sel-diseno" disabled></select>
         </label>
         <div class="row2">
-          <label>Tamaño
+          <label><span data-i18n="gen.size">Tamaño</span>
             <select id="size" data-testid="sel-tamano" disabled></select>
           </label>
-          <label>Color
+          <label><span data-i18n="gen.color">Color</span>
             <select id="color" data-testid="sel-color">
-              <option value="#ece9e2">Blanco</option>
-              <option value="#c47052">Terracota</option>
-              <option value="#84a078">Salvia</option>
-              <option value="#e8aab2">Rosa</option>
-              <option value="#80b0de">Celeste</option>
-              <option value="#ecc45c">Amarillo</option>
-              <option value="#2c2c2c">Negro</option>
-              <option value="#d6c4a6">Arena</option>
+              <option value="#ece9e2" data-i18n="color.white">Blanco</option>
+              <option value="#c47052" data-i18n="color.terracotta">Terracota</option>
+              <option value="#84a078" data-i18n="color.sage">Salvia</option>
+              <option value="#e8aab2" data-i18n="color.pink">Rosa</option>
+              <option value="#80b0de" data-i18n="color.sky">Celeste</option>
+              <option value="#ecc45c" data-i18n="color.yellow">Amarillo</option>
+              <option value="#2c2c2c" data-i18n="color.black">Negro</option>
+              <option value="#d6c4a6" data-i18n="color.sand">Arena</option>
             </select>
           </label>
         </div>
         <div class="row2">
-          <label>Plato
+          <label><span data-i18n="mac.saucer">Plato</span>
             <select id="mode" data-testid="sel-modo" disabled></select>
           </label>
-          <label>Drenaje
+          <label><span data-i18n="mac.drain">Drenaje</span>
             <select id="drain" data-testid="sel-drenaje" disabled></select>
           </label>
         </div>
       </fieldset>
 
       <fieldset class="sec" data-sec="patitas">
-        <legend>Patitas articuladas <span class="hint">se imprimen ya armadas</span></legend>
+        <legend><span data-i18n="mac.legs_legend">Patitas articuladas</span> <span class="hint" data-i18n="mac.legs_hint">se imprimen ya armadas</span></legend>
         <div class="row2">
-          <label>Patitas
+          <label><span data-i18n="mac.legs">Patitas</span>
             <select id="patitas" data-testid="sel-patitas"></select>
           </label>
-          <label>Pies
+          <label><span data-i18n="mac.feet">Pies</span>
             <select id="pies" data-testid="sel-pies"></select>
           </label>
         </div>
         <div id="patitas-ui" hidden>
-          <label class="slider"><span>Eslabones</span>
+          <label class="slider"><span data-i18n="mac.links">Eslabones</span>
             <input type="range" id="eslabones" data-testid="sl-eslabones" min="2" max="5" step="1" value="3">
             <output id="o-eslabones">3</output></label>
-          <label class="slider"><span>Holgura</span>
+          <label class="slider"><span data-i18n="gen.clearance">Holgura</span>
             <input type="range" id="holgura-patas" data-testid="sl-holgura-patas" min="0.3" max="0.7" step="0.05" value="0.45">
             <output id="o-holgura-patas">0,45 mm</output></label>
           <button type="button" id="sentar" data-testid="btn-sentar" aria-pressed="false"
-            title="Sentarla en el borde de un estante, con las patas colgando">▶ Sentarla</button>
+            title="Sentarla en el borde de un estante, con las patas colgando" data-i18n="mac.sit" data-i18n-title="mac.sit_t">▶ Sentarla</button>
           <p class="hint small" id="patitas-msg" data-testid="patitas-msg"></p>
         </div>
       </fieldset>
 
       <fieldset class="sec" data-sec="marca">
-        <legend>Marca de agua <span class="badge-pro" id="brand-lock" data-testid="marca-candado">Pro</span></legend>
+        <legend><span data-i18n="mate.watermark">Marca de agua</span> <span class="badge-pro" id="brand-lock" data-testid="marca-candado">Pro</span></legend>
         <div class="brand-row">
           <input type="text" id="brand" data-testid="marca-texto" maxlength="20" value="El Motorcito"
             autocomplete="off" spellcheck="false" aria-describedby="brand-msg" disabled>
-          <button type="button" id="brand-apply" data-testid="marca-aplicar" disabled>Aplicar</button>
+          <button type="button" id="brand-apply" data-testid="marca-aplicar" disabled data-i18n="mate.apply">Aplicar</button>
         </div>
-        <p class="hint small" id="brand-msg" data-testid="marca-msg">Texto grabado en la base de cada pieza.</p>
+        <p class="hint small" id="brand-msg" data-testid="marca-msg" data-i18n="mac.brand_msg">Texto grabado en la base de cada pieza.</p>
       </fieldset>
 
       <fieldset class="sec" data-sec="patron" data-closed>
-        <legend>Patrón</legend>
+        <legend data-i18n="mac.pattern">Patrón</legend>
         <div id="sliders" class="sliders"></div>
-        <button type="button" class="link" id="reset" data-testid="btn-reset">Restablecer</button>
+        <button type="button" class="link" id="reset" data-testid="btn-reset" data-i18n="mac.reset">Restablecer</button>
       </fieldset>
 
       <fieldset class="sec" data-sec="plantas">
-        <legend>Plantas <span class="hint">una por tipo</span></legend>
-        <div id="plant-list" class="plant-groups" data-testid="plantas" role="group" aria-label="Plantas"></div>
+        <legend><span data-i18n="mac.plants">Plantas</span> <span class="hint" data-i18n="mac.plants_hint">una por tipo</span></legend>
+        <div id="plant-list" class="plant-groups" data-testid="plantas" role="group" aria-label="Plantas" data-i18n-aria="mac.plants"></div>
         <div class="row2">
-          <label>Tierra
+          <label><span data-i18n="mac.soil">Tierra</span>
             <select id="cobertura" data-testid="sel-tierra"></select>
           </label>
-          <label class="check end"><input type="checkbox" id="decor" data-testid="chk-piedras" checked> Ver tierra</label>
+          <label class="check end"><input type="checkbox" id="decor" data-testid="chk-piedras" checked> <span data-i18n="mac.show_soil">Ver tierra</span></label>
         </div>
         <p class="hint small" id="cob-desc" data-testid="tierra-desc"></p>
       </fieldset>
 
       <fieldset class="sec" data-sec="ambiente" data-closed-mobile data-testid="ver-en-ambiente">
-        <legend>Ver en ambiente <span class="hint">solo cambia la vista, no el archivo</span></legend>
-        <div class="seg seg4" id="scenes" role="radiogroup" aria-label="Escenario" data-testid="escenarios"></div>
-        <div class="seg seg4" id="light-presets" role="radiogroup" aria-label="Luz" data-testid="luces"></div>
-        <label class="slider"><span>Sol</span>
+        <legend><span data-i18n="mac.see_env">Ver en ambiente</span> <span class="hint" data-i18n="lg.scene_view_only">solo cambia la vista, no el archivo</span></legend>
+        <div class="seg seg4" id="scenes" role="radiogroup" aria-label="Escenario" data-i18n-aria="gen.scene" data-testid="escenarios"></div>
+        <div class="seg seg4" id="light-presets" role="radiogroup" aria-label="Luz" data-i18n-aria="mate.light_aria" data-testid="luces"></div>
+        <label class="slider"><span data-i18n="mac.sun">Sol</span>
           <input type="range" id="sun-az" data-testid="sl-sol" min="0" max="360" step="1" value="35">
           <output id="o-sun">35°</output></label>
         <div class="checks">
-          <label class="check"><input type="checkbox" id="water" data-testid="chk-agua" checked> Agua</label>
-          <label class="check"><input type="checkbox" id="wind" data-testid="chk-viento" checked> Viento</label>
-          <label class="check"><input type="checkbox" id="rain" data-testid="chk-lluvia"> Lluvia</label>
+          <label class="check"><input type="checkbox" id="water" data-testid="chk-agua" checked> <span data-i18n="mate.water">Agua</span></label>
+          <label class="check"><input type="checkbox" id="wind" data-testid="chk-viento" checked> <span data-i18n="mac.wind">Viento</span></label>
+          <label class="check"><input type="checkbox" id="rain" data-testid="chk-lluvia"> <span data-i18n="mac.rain">Lluvia</span></label>
         </div>
-        <div class="seg small" id="water-level" role="radiogroup" aria-label="Nivel de agua">
-          <button type="button" data-v="min" data-testid="agua-min">Agua mínima</button>
-          <button type="button" data-v="max" data-testid="agua-max" aria-pressed="true">Plato lleno</button>
+        <div class="seg small" id="water-level" role="radiogroup" aria-label="Nivel de agua" data-i18n-aria="mac.water_level">
+          <button type="button" data-v="min" data-testid="agua-min" data-i18n="mac.water_min">Agua mínima</button>
+          <button type="button" data-v="max" data-testid="agua-max" aria-pressed="true" data-i18n="mac.water_max">Plato lleno</button>
         </div>
         <div class="row2" id="water-fx">
-          <button type="button" id="drop" data-testid="btn-gota">Gota</button>
-          <button type="button" id="waves" data-testid="btn-olas">Olas</button>
+          <button type="button" id="drop" data-testid="btn-gota" data-i18n="mate.drop">Gota</button>
+          <button type="button" id="waves" data-testid="btn-olas" data-i18n="mate.waves">Olas</button>
         </div>
-        <p class="hint small">Tocá el agua para tirar una gota.</p>
+        <p class="hint small" data-i18n="mac.water_tap_hint">Tocá el agua para tirar una gota.</p>
       </fieldset>
 
       <fieldset class="sec" data-sec="vista" data-closed-mobile>
-        <legend>Vista</legend>
+        <legend data-i18n="gen.view">Vista</legend>
         <div class="checks">
-          <label class="check"><input type="checkbox" id="cut" data-testid="chk-corte"> Corte</label>
-          <label class="check"><input type="checkbox" id="hq" data-testid="chk-detalle"> HD</label>
+          <label class="check"><input type="checkbox" id="cut" data-testid="chk-corte"> <span data-i18n="mate.cut">Corte</span></label>
+          <label class="check"><input type="checkbox" id="hq" data-testid="chk-detalle"> <span data-i18n="mate.hd">HD</span></label>
         </div>
         <div class="row-play">
-          <label class="slider"><span>Separar</span>
+          <label class="slider"><span data-i18n="sopa.separate">Separar</span>
             <input type="range" id="explode" data-testid="sl-separar" min="0" max="100" step="1" value="0">
             <output id="o-explode">0 %</output></label>
-          <button type="button" id="explode-loop" data-testid="btn-despiece" aria-pressed="false">▶ Animar</button>
+          <button type="button" id="explode-loop" data-testid="btn-despiece" aria-pressed="false" data-i18n="mate.explode_btn">▶ Animar</button>
         </div>
       </fieldset>
 
       <fieldset class="sec" data-sec="impresion" data-closed-mobile>
-        <legend>Impresión 3D</legend>
-        <label class="check"><input type="checkbox" id="slicer" data-testid="chk-slicer"> Ver capas</label>
+        <legend data-i18n="mac.print_3d">Impresión 3D</legend>
+        <label class="check"><input type="checkbox" id="slicer" data-testid="chk-slicer"> <span data-i18n="mate.slicer_chk">Ver capas</span></label>
         <div id="slicer-ui" hidden>
-          <div class="seg small" id="slicer-part" role="radiogroup" aria-label="Pieza">
-            <button type="button" data-p="MACETA" data-testid="slicer-maceta" aria-pressed="true">Maceta</button>
-            <button type="button" data-p="PLATO" data-testid="slicer-plato">Plato</button>
+          <div class="seg small" id="slicer-part" role="radiogroup" aria-label="Pieza" data-i18n-aria="mac.part_aria">
+            <button type="button" data-p="MACETA" data-testid="slicer-maceta" aria-pressed="true" data-i18n="mac.pot">Maceta</button>
+            <button type="button" data-p="PLATO" data-testid="slicer-plato" data-i18n="mac.saucer">Plato</button>
           </div>
-          <label class="slider"><span>Capa</span>
+          <label class="slider"><span data-i18n="mate.layer">Capa</span>
             <input type="range" id="layer" data-testid="sl-capa" min="1" max="1" step="1" value="1">
             <output id="o-layer">—</output></label>
           <div class="row2">
-            <button type="button" id="play-layers" data-testid="btn-capas">▶ Imprimir</button>
+            <button type="button" id="play-layers" data-testid="btn-capas" data-i18n="mate.print_btn">▶ Imprimir</button>
             <p class="hint small" id="slicer-info" data-testid="slicer-info"></p>
           </div>
         </div>
       </fieldset>
 
       <div class="actions">
-        <button type="button" id="build" class="primary" data-testid="btn-generar" disabled>Generar</button>
+        <button type="button" id="build" class="primary" data-testid="btn-generar" disabled data-i18n="gen.btn_generate">Generar</button>
         <div class="row2">
-          <button type="button" id="dl3mf" data-testid="btn-3mf" disabled>3MF</button>
-          <button type="button" id="pdf" data-testid="btn-pdf" disabled>Guía PDF</button>
+          <button type="button" id="dl3mf" data-testid="btn-3mf" disabled data-i18n="gen.btn_3mf">3MF</button>
+          <button type="button" id="pdf" data-testid="btn-pdf" disabled data-i18n="gen.btn_pdf">Guía PDF</button>
         </div>
         <div class="row3 even">
-          <button type="button" id="dlstl" data-testid="btn-stl" disabled>STL maceta</button>
-          <button type="button" id="dlstlp" data-testid="btn-stl-plato" disabled>STL plato</button>
-          <button type="button" id="photo" data-testid="btn-foto" disabled>Foto</button>
+          <button type="button" id="dlstl" data-testid="btn-stl" disabled data-i18n="mac.stl_pot">STL maceta</button>
+          <button type="button" id="dlstlp" data-testid="btn-stl-plato" disabled data-i18n="mac.stl_saucer">STL plato</button>
+          <button type="button" id="photo" data-testid="btn-foto" disabled data-i18n="gen.btn_photo">Foto</button>
         </div>
       </div>
     </section>
 
     <div class="column">
-    <section class="stage" aria-label="Vista 3D">
+    <section class="stage" aria-label="Vista 3D" data-i18n-aria="gen.stage_aria">
       <div id="viewer" class="viewer" data-testid="visor"></div>
-      <div class="busy" id="busy" hidden><span class="spinner"></span><span id="busy-text">Calculando…</span></div>
+      <div class="busy" id="busy" hidden><span class="spinner"></span><span id="busy-text" data-i18n="gen.calculating">Calculando…</span></div>
       <article class="report" data-testid="reporte" aria-live="polite">
         <h2 id="sku" data-testid="sku">—</h2>
         <dl id="facts"></dl>
@@ -218,12 +218,12 @@
 
     <section class="care" id="care" data-testid="cuidados" aria-labelledby="care-title" hidden>
       <div class="care-h">
-        <h2 id="care-title">Cuidados</h2>
+        <h2 id="care-title" data-i18n="mac.care_title">Cuidados</h2>
         <div class="tabs" id="care-tabs" role="tablist"></div>
       </div>
       <ul id="compat" class="compat" data-testid="compatibilidad"></ul>
       <div id="care-body" class="care-body" role="tabpanel"></div>
-      <p class="muted small">Consejos generales para clima templado. Toxicidad según
+      <p class="muted small" data-i18n-html="mac.care_note">Consejos generales para clima templado. Toxicidad según
         <a href="https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants" target="_blank" rel="noopener">ASPCA</a>,
         <a href="https://hgic.clemson.edu/factsheet/houseplants-that-are-poisonous-to-pets/" target="_blank" rel="noopener">Clemson</a>
         y <a href="https://ucanr.edu/sites/PlantSafely/ToxicPlantList/Jacaranda_mimosifolia" target="_blank" rel="noopener">UC ANR</a>.
@@ -233,10 +233,10 @@
   </main>
 
   <footer class="foot">
-    <p data-testid="licencia">© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados.
+    <p data-testid="licencia" data-i18n-html="gen.footer_license">© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados.
       Descargas solo para <strong>uso personal</strong>: no se pueden vender ni compartir. <a href="licencia.html">Licencia</a>.</p>
-    <p class="foot-redes"><a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" data-testid="pie-instagram">Seguinos en Instagram · @elmotorcito3d</a></p>
-    <p class="muted">Motor <span id="engine-v">—</span> · todo corre en tu navegador · <span id="build-id"></span></p>
+    <p class="foot-redes"><a href="https://www.instagram.com/elmotorcito3d/" target="_blank" rel="noopener noreferrer" data-testid="pie-instagram" data-i18n="gen.footer_ig">Seguinos en Instagram · @elmotorcito3d</a></p>
+    <p class="muted"><span data-i18n="mac.footer_engine">Motor</span> <span id="engine-v">—</span> · <span data-i18n="gen.runs_browser">todo corre en tu navegador</span> · <span id="build-id"></span></p>
   </footer>
 
   <script type="module" src="app.js"></script>

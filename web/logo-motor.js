@@ -1500,9 +1500,21 @@ async function zip(files) {
 }
 
 // ---------- 8. orquestación ----------
-function prepare(imgs, k, resamplers) {
+// opciones.paleta: colores fijos ([r,g,b], p. ej. los 4 de "Logo en 4 colores"): se usan tal
+// cual, sin k-means (solo quedan los que aparecen). opciones.nucleo = "borde": el núcleo (que se ve
+// en el canto) va del color del borde del dibujo en vez del más oscuro.
+function prepare(imgs, k, resamplers, opciones = {}) {
   const logos = imgs.map((im, i) => normalizeLogo(im, resamplers && resamplers[i]));
-  let pal = sinHalos(logos, limpiarPaleta(logos, kmeans(logos, k)));
+  let pal;
+  if (opciones.paleta) {
+    pal = opciones.paleta.map((c) => c.slice());
+    const usado = pal.map(() => false);
+    for (const L of logos) {
+      const lab = labelize(L, pal);
+      for (let i = 0; i < lab.length; i++) if (lab[i] >= 0) usado[lab[i]] = true;
+    }
+    pal = pal.filter((_, i) => usado[i]);
+  } else pal = sinHalos(logos, limpiarPaleta(logos, kmeans(logos, k)));
   // orden: oscuro primero para detectar aro
   const lum = c => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
   const dark = pal.reduce((b, c, i) => lum(c) < lum(pal[b]) ? i : b, 0);
@@ -1513,8 +1525,20 @@ function prepare(imgs, k, resamplers) {
   const bg = sides[0].info.bg;
   const order = [bg, ...(dark !== bg ? [dark] : []), ...pal.map((_, i) => i).filter(i => i !== bg && i !== dark).sort((a, b) => area[b] - area[a])];
   const ext = pal.map(() => 0); order.forEach((ci, n) => ext[ci] = n + 1);
+  // núcleo del color del borde: el que más aparece justo adentro de la silueta del frente
+  let nucleo = dark;
+  if (opciones.nucleo === "borde") {
+    const { fuera } = sides[0].sil, lab = sides[0].lab, cuenta = pal.map(() => 0);
+    for (let y = 1; y < SRC - 1; y++) for (let x = 1; x < SRC - 1; x++) {
+      const q = y * SRC + x;
+      if (fuera[q] || lab[q] < 0) continue;
+      if (fuera[q - 1] || fuera[q + 1] || fuera[q - SRC] || fuera[q + SRC]) cuenta[lab[q]]++;
+    }
+    const mejor = cuenta.reduce((b, c, i) => (c > cuenta[b] ? i : b), 0);
+    if (cuenta[mejor] > 0) nucleo = mejor;
+  }
   // forma sugerida: un sticker redondo va en círculo; cualquier otra forma sigue su contorno
-  return { pal, dark, sides, ext, redondo: sides[0].info.redondo, agujeroDibujado: !!sides[0].sil.hole };
+  return { pal, dark, nucleo, sides, ext, redondo: sides[0].info.redondo, agujeroDibujado: !!sides[0].sil.hole };
 }
 
 // p.modo: "plano" (todo al ras, los colores en las últimas capas de cada cara) o
@@ -1538,7 +1562,8 @@ function generate(prep, p) {
   // en "contorno" el núcleo es la silueta (campo con signo, liso)
   const nucleo = libre ? contours(G.campo, N, org, cell, tol)
     : [{ outer: circ(0, 0, G.R, false), holes: G.ro > 0 ? [circ(G.hole.x, G.hole.y, G.ro, true)] : [] }];
-  parts.push({ name: "nucleo", ext: prep.ext[prep.dark], ci: prep.dark, mesh: extrude(nucleo, zb, zb + p.tCore) });
+  const cn = prep.nucleo ?? prep.dark;
+  parts.push({ name: "nucleo", ext: prep.ext[cn], ci: cn, mesh: extrude(nucleo, zb, zb + p.tCore) });
   const fuera = campoAfuera(G);
   const zf = zb + p.tCore;
   const capas = dos ? [["dorso", 1, 0], ["frente", 0, zf]] : [["frente", 0, zf]];

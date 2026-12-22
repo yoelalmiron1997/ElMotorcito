@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-i18n-title="qa.seo_title" data-i18n-desc="qa.seo_desc">
 <head>
   <meta charset="utf-8">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
@@ -14,80 +14,138 @@
   <link rel="preload" href="../fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../tokens.css">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../tailwind.css">
   <link rel="stylesheet" href="calidad.css">
 </head>
-<body>
-  <header class="top">
-    <a class="brand" href="../"><span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub">Calidad</span></a>
-    <nav class="nav"><a href="../macetas.html">Generador</a><a href="#matriz" class="hide-sm">Specs</a><a href="#tests" class="hide-sm">Tests</a>
-      <span id="account" class="account"></span></nav>
-  </header>
-  <section id="q-denegado" class="card denied" data-testid="q-denegado" hidden>
-    <h1>Sólo administradores</h1>
-    <p class="muted">El tablero de calidad y la cobertura de los tests son internos.</p>
-  </section>
-  <main class="q" id="q-main">
-    <section class="q-head">
-      <div>
-        <h1>Tablero de calidad</h1>
-        <p class="muted" id="run" data-testid="q-run">Cargando…</p>
-      </div>
-      <div class="gate" id="gate" data-testid="q-gate">—</div>
-    </section>
+<body class="tb bg-canvas text-text">
+  <a href="#q-contenido" data-i18n="colpage.skip"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-md focus:bg-primary focus:text-on-primary focus:font-semibold focus:text-sm focus:no-underline focus-ring">Ir al contenido</a>
 
-    <section class="kpis" id="kpis" aria-label="Indicadores"></section>
+  <div class="shell-layout">
+    <aside id="shell-rail"></aside>
 
-    <section class="card">
-      <div class="card-h"><h2>Cobertura de specs por versión</h2><span class="muted">% de specs activas con todos sus tests en verde</span></div>
-      <div id="hist" class="hist" data-testid="q-historial"></div>
-    </section>
+    <div class="min-w-0 flex flex-col">
+      <header id="shell-topbar"></header>
 
-    <section class="card" id="matriz">
-      <div class="card-h"><h2>Matriz de trazabilidad</h2>
-        <span class="muted">Cada spec (requisito) con los tests que la verifican · <a href="https://github.com/yoelalmiron1997/ElMotorcito/tree/main/specs">specs/</a></span></div>
-      <div class="filters">
-        <select id="f-area" aria-label="Área"><option value="">Todas las áreas</option></select>
-        <select id="f-estado" aria-label="Estado">
-          <option value="">Todos los estados</option><option value="ok">OK</option><option value="falla">Falla</option>
-          <option value="sin-tests">Sin tests</option><option value="pendiente">Pendiente</option>
-        </select>
-        <input id="f-q" type="search" placeholder="Buscar spec o test…" aria-label="Buscar">
-      </div>
-      <div class="table-wrap"><table class="matrix" data-testid="q-matriz">
-        <thead><tr><th>Spec</th><th>Requisito</th><th>Nivel</th><th>Prioridad</th><th>Estado</th><th class="num">Tests</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table></div>
-    </section>
+      <main id="q-contenido" class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-6 py-6 pb-24 md:pb-8 flex flex-col gap-5">
+        <section id="q-denegado" class="rounded-lg border border-border bg-panel p-6 max-w-2xl grid gap-2" data-testid="q-denegado" hidden>
+          <h1 class="text-xl font-bold text-text m-0" data-i18n="admin.only_admins">Sólo administradores</h1>
+          <p class="text-sm text-text-muted m-0" data-i18n="qa.denied_desc">El tablero de calidad y la cobertura de los tests son internos.</p>
+        </section>
 
-    <section class="card" id="tests">
-      <div class="card-h"><h2>Tests de esta versión</h2><span class="muted" id="suites"></span></div>
-      <div class="filters">
-        <select id="t-out" aria-label="Resultado"><option value="">Todos</option><option value="failed">Fallados</option><option value="passed">Pasados</option><option value="skipped">Salteados</option></select>
-      </div>
-      <div class="table-wrap"><table class="matrix" data-testid="q-tests">
-        <thead><tr><th>Test</th><th>Suite</th><th>Specs</th><th>Resultado</th><th class="num">Duración</th></tr></thead>
-        <tbody id="trows"></tbody>
-      </table></div>
-    </section>
+        <div class="q flex flex-col gap-5" id="q-main" data-testid="q-main" hidden>
+          <section class="q-head flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-text m-0" data-i18n="qa.h1">Tablero de calidad</h1>
+              <p class="text-sm text-text-muted mt-1 mb-0" id="run" data-testid="q-run" data-i18n="common.loading">Cargando…</p>
+            </div>
+            <div class="gate font-mono text-sm font-bold px-4 py-2 rounded-md border" id="gate" data-testid="q-gate">—</div>
+          </section>
 
-    <section class="card" id="problemas" hidden>
-      <div class="card-h"><h2>Problemas del gate</h2></div>
-      <ul id="probs" class="probs"></ul>
-    </section>
-  </main>
-  <footer class="foot"><p>© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados. <a href="../licencia.html">Licencia</a>.</p></footer>
+          <section class="kpis grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="kpis" aria-label="Indicadores" data-i18n-aria="qa.kpis_aria"></section>
+
+          <section class="card rounded-lg border border-border bg-panel p-4 md:p-5 grid gap-3">
+            <div class="card-h flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h2 class="text-base font-bold text-text m-0" data-i18n="qa.hist_h2">Cobertura de specs por versión</h2>
+              <span class="text-xs text-text-muted" data-i18n="qa.hist_sub">% de specs activas con todos sus tests en verde</span>
+            </div>
+            <div id="hist" class="hist" data-testid="q-historial"></div>
+            <div id="q-releases" data-testid="q-releases" hidden class="pt-3 border-t border-border grid gap-2" aria-label="Historial de ejecuciones recientes" data-i18n-aria="qa.releases_aria"></div>
+          </section>
+
+          <section class="card rounded-lg border border-border bg-panel p-4 md:p-5 grid gap-3" id="matriz">
+            <div class="card-h flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h2 class="text-base font-bold text-text m-0" data-i18n="qa.matrix_h2">Matriz de trazabilidad</h2>
+              <span class="text-xs text-text-muted" data-i18n-html="qa.matrix_sub">Cada spec (requisito) con los tests que la verifican · <a href="https://github.com/yoelalmiron1997/ElMotorcito/tree/main/specs">specs/</a></span>
+            </div>
+            <div class="filters flex flex-wrap gap-2">
+              <select id="f-area" aria-label="Área" data-i18n-aria="qa.area_aria" class="min-h-[44px] px-3 rounded-md border border-border bg-input text-text text-sm focus-ring">
+                <option value="" data-i18n="qa.all_areas">Todas las áreas</option>
+              </select>
+              <select id="f-estado" aria-label="Estado" data-i18n-aria="qa.status_aria" class="min-h-[44px] px-3 rounded-md border border-border bg-input text-text text-sm focus-ring">
+                <option value="" data-i18n="qa.all_statuses">Todos los estados</option>
+                <option value="ok" data-i18n="qa.st_ok">OK</option>
+                <option value="falla" data-i18n="qa.st_falla">Falla</option>
+                <option value="sin-tests" data-i18n="qa.st_sin_tests">Sin tests</option>
+                <option value="pendiente" data-i18n="qa.st_pendiente">Pendiente</option>
+              </select>
+              <input id="f-q" type="search" placeholder="Buscar spec o test…" data-i18n-placeholder="qa.search_ph" aria-label="Buscar" data-i18n-aria="qa.search_aria"
+                class="min-h-[44px] min-w-[200px] flex-1 px-3 rounded-md border border-border bg-input text-text text-sm focus-ring">
+            </div>
+            <div class="table-wrap overflow-x-auto">
+              <table class="matrix" data-testid="q-matriz">
+                <thead>
+                  <tr>
+                    <th data-i18n="qa.th_spec">Spec</th>
+                    <th data-i18n="qa.th_req">Requisito</th>
+                    <th data-i18n="qa.th_level">Nivel</th>
+                    <th data-i18n="qa.th_prio">Prioridad</th>
+                    <th data-i18n="qa.th_status">Estado</th>
+                    <th class="num" data-i18n="qa.th_tests">Tests</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card rounded-lg border border-border bg-panel p-4 md:p-5 grid gap-3" id="tests">
+            <div class="card-h flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h2 class="text-base font-bold text-text m-0" data-i18n="qa.tests_h2">Tests de esta versión</h2>
+              <span class="text-xs text-text-muted" id="suites"></span>
+            </div>
+            <div class="filters flex flex-wrap gap-2">
+              <select id="t-out" aria-label="Resultado" data-i18n-aria="qa.result_aria" class="min-h-[44px] px-3 rounded-md border border-border bg-input text-text text-sm focus-ring">
+                <option value="" data-i18n="common.all">Todos</option>
+                <option value="failed" data-i18n="qa.st_failed_pl">Fallados</option>
+                <option value="passed" data-i18n="qa.st_passed_pl">Pasados</option>
+                <option value="skipped" data-i18n="qa.st_skipped_pl">Salteados</option>
+              </select>
+            </div>
+            <div class="table-wrap overflow-x-auto">
+              <table class="matrix" data-testid="q-tests">
+                <thead>
+                  <tr>
+                    <th data-i18n="qa.th_test">Test</th>
+                    <th data-i18n="qa.th_suite">Suite</th>
+                    <th data-i18n="qa.th_specs">Specs</th>
+                    <th data-i18n="qa.th_result">Resultado</th>
+                    <th class="num" data-i18n="qa.th_duration">Duración</th>
+                  </tr>
+                </thead>
+                <tbody id="trows"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card rounded-lg border border-border bg-panel p-4 md:p-5 grid gap-3" id="problemas" hidden>
+            <div class="card-h"><h2 class="text-base font-bold text-text m-0" data-i18n="qa.problems_h2">Problemas del gate</h2></div>
+            <ul id="probs" class="probs text-sm text-text m-0 pl-5 grid gap-1"></ul>
+          </section>
+        </div>
+      </main>
+
+      <footer class="tb-pie mt-auto border-t border-border bg-panel px-4 md:px-6 py-6 pb-24 md:pb-6" id="contacto">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+          <a class="inline-flex items-center gap-2.5 min-h-[44px] no-underline text-text focus-ring rounded-md" href="../" aria-label="El Motorcito, inicio" data-i18n-aria="nav.home_aria">
+            <span class="tb-iso marca-iso" style="width:32px;height:32px" aria-hidden="true"></span>
+            <span class="font-bold text-base">El Motorcito</span>
+          </a>
+          <p class="text-xs text-text-muted m-0" data-i18n-html="qa.foot">© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados. <a href="../licencia.html" class="text-text underline">Licencia</a>.</p>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <button type="button" data-abrir-modal="planes" data-i18n="home.nav_plans" class="min-h-[44px] min-w-[44px] px-2 text-primary-text bg-transparent border-0 cursor-pointer underline underline-offset-2 focus-ring rounded-sm">Planes</button>
+            <button type="button" data-abrir-modal="ayuda" data-i18n="home.nav_help" class="min-h-[44px] min-w-[44px] px-2 text-primary-text bg-transparent border-0 cursor-pointer underline underline-offset-2 focus-ring rounded-sm">Ayuda</button>
+            <a href="../licencia.html" data-i18n="home.license" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2 text-primary-text underline underline-offset-2 focus-ring rounded-sm">Licencia</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="shell-drawer"></div>
+  <nav id="shell-bottom" aria-label="Navegación móvil" data-i18n-aria="home.mobile_nav_aria"></nav>
+
   <div class="tip" id="tip" role="tooltip" hidden></div>
   <script type="module" src="calidad.js"></script>
-  <script type="module">
-    import { mountAccount, openLogin } from "../auth-ui.js";
-    import { onAuth } from "../auth.js";
-    mountAccount(document.getElementById("account"));
-    onAuth((a) => {
-      const ok = !a.configured || a.perms.admin;     // sin cuentas configuradas queda como antes
-      document.getElementById("q-main").hidden = !ok;
-      document.getElementById("q-denegado").hidden = ok;
-      if (!ok && !a.user) openLogin("El tablero de calidad es sólo para administradores.");
-    });
-  </script>
 </body>
 </html>

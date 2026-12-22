@@ -238,3 +238,21 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+
+  - id: CUE-018
+    titulo: Rail de Feedback e Ideas integrado en Makes respetando RLS
+    descripcion: >
+      En makes.html se muestra un rail lateral de Feedback e Ideas (fb-rail) alimentado por
+      web/feedback.js que respeta el RLS vigente: solo consulta public.feedback cuando hay una
+      sesión iniciada, y se oculta si no hay cuentas configuradas. Permite ordenar por más votadas
+      o recientes, sumarse con «Me sumo», ver el estado real (abierto/resuelto) y abrir el modal
+      completo para publicar o ver todo, sincronizando cambios al instante.
+    criterio: >
+      Sin cuentas configuradas fb-rail está oculto; un visitante ve fb-rail-ingresar sin disparar
+      consultas a feedback; con sesión lista hasta 6 ítems reales con tags tipo, herramienta y
+      estado abierto/resuelto, permite ordenar y votar «Me sumo» (botones ≥ 44 px), refresca al
+      emitirse motorcito:feedback-cambio, muestra aviso y «Reintentar» ante timeout o error
+      (CUE-017) y se traduce al cambiar ES/EN.
+    prioridad: alta
+    nivel: web
+    estado: activa

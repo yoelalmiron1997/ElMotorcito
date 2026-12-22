@@ -106,12 +106,12 @@ specs:
     nivel: web
     estado: activa
   - id: WEB-012
-    titulo: Home "Herramientas para crear en 3D"
+    titulo: Home "Catálogo de Generadores"
     descripcion: >
-      La portada presenta las herramientas de El Motorcito para la comunidad de YouTube;
+      La portada (Explorar) presenta los generadores de El Motorcito para la comunidad de YouTube;
       la tarjeta del generador de macetas abre su pop-up.
     criterio: >
-      La portada dice "Herramientas para crear en 3D" y tiene la tarjeta del generador de
+      La portada dice "Catálogo de Generadores" y tiene la tarjeta del generador de
       macetas con su imagen (render real de la maceta desarmada en el jardín); al entrar
       (también en el celular) no se abre ningún pop-up: el de cada herramienta aparece sólo
       al tocar su tarjeta, y "Abrir el generador" lleva a macetas.html.
@@ -219,20 +219,16 @@ specs:
     estado: activa
 
   - id: WEB-019
-    titulo: Portada que dice qué hacer
+    titulo: Portada Explorar directa y con acceso sin cuenta
     descripcion: >
-      La portada arranca con «Creá en 3D sin saber diseñar.», la bajada «Subí tu logo o escribí un
-      nombre. Mirá cómo queda y descargá el archivo para imprimir en 3D.» y tres acciones: «Crear
-      llavero con mi logo» (abre el editor en un toque, sin pedir cuenta), «Ver productos» (lleva al
-      catálogo) y «Probar ejemplo» (abre el llavero con el ejemplo). Aclara «Probá sin cuenta. Para
-      descargar, ingresá gratis.» y «Uso personal · Consultar uso comercial». A la derecha (arriba en
-      el celular) se ve el logo plano y la pieza 3D que arma el generador, con su espacio reservado.
-      El menú prioriza Productos, Cómo funciona, Planes y Ayuda (los enlaces viejos a #herramientas,
-      #categorias y #beneficios siguen llegando). La portada no inicia el motor 3D.
+      La portada entra directo al «Catálogo de Generadores» con acceso en un toque al «Llavero
+      desde tu logo» y a los 10 productos sin pedir cuenta, con la barra superior (cta-nuevo a
+      logo.html, buscador ⌘K), enlaces a Planes y Ayuda en modales, y manteniendo las anclas
+      #herramientas, #categorias, #productos y #contacto. La portada no inicia el motor 3D.
     criterio: >
-      Título, bajada, acciones y aclaraciones con esos textos y destinos; el menú tiene esos cuatro
-      enlaces; #herramientas lleva al catálogo; las imágenes de la muestra tienen ancho y alto; no se
-      crea ningún worker ni contexto WebGL en la portada; sin errores de consola.
+      Título «Catálogo de Generadores», acción «cta-nuevo» y tarjetas apuntando a cada generador
+      sin pedir cuenta; #herramientas, #categorias, #productos y #contacto presentes; no se crea
+      ningún worker ni contexto WebGL en la portada; sin errores de consola.
     prioridad: alta
     nivel: web
     estado: activa
@@ -419,6 +415,116 @@ specs:
       tema, la vuelta al inicio y las secciones de antes (#herramientas, #categorias) en la portada.
     criterio: >
       UX-26 pasa en las diez herramientas, sin recursos rotos bajo /ElMotorcito/.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-033
+    titulo: App Shell compartido en Explorar, Mis Colecciones, Makes y Calidad
+    descripcion: >
+      Explorar (index.html), Mis Colecciones (colecciones.html), Makes de la comunidad (makes.html)
+      y el Tablero de Calidad (calidad/index.html) comparten un App Shell con rail lateral izquierdo
+      de 240 px desde 768 px, barra superior de 56 px con buscador (⌘K), selector de impresora
+      local, botón de feedback único (si hay cuentas), toggle claro/oscuro y cuenta en el topbar; en
+      celular muestra drawer y barra inferior fija. Calidad queda visible solo para admin
+      (solo-admin) y sin enlaces muertos ni deshabilitados.
+    criterio: >
+      En 390, 768 y 1366 px se renderiza el App Shell (rail en escritorio, drawer y barra inferior
+      en celular) sin solapamientos ni scroll horizontal; el selector de impresora persiste en
+      localStorage["tb-impresora"] y los últimos 3 generadores en localStorage["tb-recientes"];
+      link-calidad lleva solo-admin y no hay doble btn-feedback.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-034
+    titulo: Explorar App-first con búsqueda, filtros y orden
+    descripcion: >
+      La portada (index.html) entra directo al Catálogo de Generadores con las 10 herramientas
+      reales, sus miniaturas locales 16:9, buscador (⌘K), filtros por necesidad y selector de
+      orden, preservando las anclas #herramientas, #categorias y #productos y la recuperación del
+      estado al volver con Atrás. No inicia Pyodide ni WebGL en la portada.
+    criterio: >
+      Los 16 casos de tests/web/datos/busqueda.json (BUS-01..BUS-16), el atajo ⌘K, los filtros y el
+      ordenamiento funcionan en Explorar; las tarjetas usan miniaturas 16:9 y abren cada estudio
+      registrando recientes; volver con Atrás restaura búsqueda, filtro, orden y posición; sin
+      worker ni contexto WebGL en index.html.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-035
+    titulo: Planes y Ayuda accesibles desde modales y deep-links
+    descripcion: >
+      Los bloques secundarios de la portada anterior (Planes Free/Pro, Cómo funciona, preguntas
+      frecuentes, tutoriales, redes, licencia y uso comercial) pasan a los modales modal-planes y
+      modal-ayuda sin perder información ni enlaces legales o comerciales, y responden a los hashes
+      #planes, #ayuda y #como-funciona.
+    criterio: >
+      Desde el menú, el widget de plan, la barra inferior móvil o los hashes #planes, #ayuda y
+      #como-funciona se abren completos modal-planes y modal-ayuda; al cerrar, el foco vuelve al
+      control disparador; PLN-003 e IDV-016 siguen cumpliéndose dentro de modal-planes.
+    prioridad: media
+    nivel: web
+    estado: activa
+
+  - id: WEB-036
+    titulo: Tailwind compilado en el build sin CDN y respetando tokens
+    descripcion: >
+      tools/build_site.py compila tools/tailwind/input.css con tailwindcss@3.4.17 y
+      tailwind.config.js (sin preflight ni CDN) hacia _site/tailwind.css, consumiendo solo los
+      tokens de web/tokens.css y las esquinas de DESIGN.md, sin modificar los 10 generadores.
+    criterio: >
+      python tools/build_site.py --out _site genera _site/tailwind.css offline (sin @import ni
+      URLs absolutas) y falla explícito si falta tailwindcss en node_modules; tailwind.config.js,
+      tools/tailwind/input.css y _site/tailwind.css cumplen las guardas de colores, tokens y
+      esquinas (sin HEX, rgb() de color, oklch(), --color-*:/--font-*:, clip-path ni radios
+      sueltos), y web/tailwind.css no se commitea.
+    prioridad: alta
+    nivel: motor
+    estado: activa
+
+  - id: WEB-037
+    titulo: Selector de idioma español e inglés (ES / EN) en todas las páginas
+    descripcion: >
+      Todas las páginas (portada, los diez generadores, admin, calidad y licencia) tienen un
+      selector ES / EN en la barra superior. En la primera visita usa el idioma del navegador
+      (inglés o español; otro idioma queda en español). La elección se recuerda en el navegador y
+      en el perfil de la cuenta, actualiza <html lang>, <title> y meta description, y traduce la
+      interfaz sin traducir textos de usuario ni textos de piezas 3D.
+    criterio: >
+      Cambiar a EN en la portada, generadores y admin actualiza la interfaz, <html lang>, <title> y
+      se mantiene al recargar; primera visita con en-US arranca en EN y con fr-FR en ES; con cuenta
+      se guarda en user_metadata.idioma.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-038
+    titulo: Diccionarios de traducción es y en completos y parejos
+    descripcion: >
+      Los diccionarios es y en en web/i18n.js tienen exactamente las mismas claves y ningún texto
+      vacío.
+    criterio: >
+      Las claves de DICT.es y DICT.en coinciden al 100% y todas tienen contenido no vacío.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-039
+    titulo: Navegación a Makes y rutas relativas del App Shell en subcarpetas
+    descripcion: >
+      El App Shell (web/shell.js) habilita el acceso a «Makes de la comunidad» (makes.html) en el
+      rail lateral, el drawer móvil y la barra inferior de 5 columnas, y resuelve automáticamente
+      las rutas relativas según la profundidad de la página para funcionar igual en raíz y bajo
+      subcarpetas como calidad/, incluyendo los enlaces licencia.html inyectados por i18n en los
+      modales Planes y Ayuda.
+    criterio: >
+      En raíz, cta-nuevo conserva href="logo.html" y nav-makes, drawer-makes y bottom-makes apuntan
+      a makes.html con aria-current="page" en la vista activa; en 390×844 los 5 ítems de la barra
+      inferior miden al menos 44 px y no desbordan en ES ni en EN; desde calidad/ los enlaces del
+      shell (Explorar, Colecciones, Makes, recientes y licencia.html dentro de modal-planes y
+      modal-ayuda) resuelven con prefijo ../ sin 404.
     prioridad: alta
     nivel: web
     estado: activa

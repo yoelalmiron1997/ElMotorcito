@@ -9,10 +9,12 @@ import * as M from "./logo-motor.js";
 import { montarMakes } from "./makes.js";
 import { PLA_BASIC, RANURAS, cargarAms, guardarAms, asignar, nombreDe } from "./ams.js";
 import { dorsoContacto, normalizarInstagram, avisoLegible } from "./logo-dorso.js";
+import { estilizar4, COLORES4, PALETA4, textoUsuario } from "./logo4.js";
 import { DESTINOS, guardarMarca, planDeMarca } from "./marca-reuso.js";
 import { Viewer, SCENES } from "./viewer.js";
 import { mountAccount, openLogin } from "./auth-ui.js";
 import { onAuth, snapshot } from "./auth.js";
+import { t, onLang, fmtNum } from "./i18n.js";
 import { botonesPremium, avisarLimite } from "./premium.js";
 import { conCupo, cupo, registrarDescarga, avisarCupo, montarCupo, LimiteError, LIMITE_DIARIO } from "./planes.js";
 import { mostrarExportando } from "./exportando.js";
@@ -33,7 +35,10 @@ const state = { ready: true, busy: false, prep: null, imgs: [null, null], summar
   // borrador: el usuario de Instagram, el texto y la imagen subida no se pisan entre sí), revisión
   // del diseño (sube con cada cambio; el archivo sólo sale de la revisión armada) y deshacer
   paso: 1, vista: "3d", esEjemplo: false, dorso: "imagen", dorsoIg: "", dorsoTexto: "", dorsoGen: null, dorsoAviso: "",
-  rev: 0, builtRev: -1, historial: [] };
+  rev: 0, builtRev: -1, historial: [],
+  // "Logo en 4 colores": la imagen pasa a rojo, amarillo, blanco y negro (y la barra de Instagram
+  // se rehace en esos colores). Se entra con ?estilo=4 o eligiéndolo en el paso 1.
+  estilo4: new URLSearchParams(location.search).get("estilo") === "4", barra4: "rehacer", usuario4: "", info4: null };
 window.__logo = state;
 
 // ------------------------------------------------------------------ visor
@@ -78,7 +83,7 @@ function setStatus(text, kind = "") {
   s.textContent = text;
   s.className = "status " + kind;
 }
-function setBusy(on, text = "Calculando…") {
+function setBusy(on, text = t("gen.calculating")) {
   state.busy = on;
   $("busy").hidden = !on;
   $("busy-text").textContent = text;
@@ -180,7 +185,7 @@ for (const i of [0, 1]) {
   d.addEventListener("drop", (e) => { e.preventDefault(); d.classList.remove("over"); desdeArchivo(i, e.dataTransfer.files[0]); });
 }
 async function cargarEjemplo() {
-  setBusy(true, "Cargando el ejemplo…");
+  setBusy(true, t("lg.loading_sample"));
   error(null);
   try {
     await cargarImagen(0, "assets/herramientas/logo/ejemplo-frente.webp", "ejemplo-frente");
@@ -228,6 +233,28 @@ function recortador(cv) {
   };
 }
 
+// el frente que va al motor: la imagen tal cual o, en 4 colores, su versión estilizada (se guarda
+// para no rehacerla si no cambió la imagen, la barra ni el usuario)
+let cache4 = null;
+async function frenteMotor() {
+  const im = state.imgs[0];
+  if (!state.estilo4 || !im) return im;
+  const clave = [state.barra4, textoUsuario(state.usuario4)].join("|");
+  if (!cache4 || cache4.im !== im || cache4.clave !== clave) {
+    const r = await estilizar4(im, { barra: state.barra4, usuario: state.usuario4 });
+    cache4 = { im, clave, img: { canvas: r.canvas, data: r.data, nombre: im.nombre }, info: r.info };
+  }
+  state.info4 = cache4.info;
+  pintar4();
+  return cache4.img;
+}
+async function dorsoMotor() {
+  const d = await ladoDorso();
+  if (!d || !state.estilo4 || state.dorso !== "imagen") return d;
+  const r = await estilizar4(d, { barra: "imagen" });             // el dorso subido, también en 4 colores
+  return { canvas: r.canvas, data: r.data, nombre: d.nombre };
+}
+
 async function analizar() {
   if (!state.imgs[0]) {
     state.prep = null; state.summary = null; state.vista = null;
@@ -236,14 +263,15 @@ async function analizar() {
     $("facts").innerHTML = ""; $("warnings").innerHTML = ""; $("sku").textContent = "—";
     pintarCaras(null);
     setBusy(false);
-    setStatus(state.imgs[1] ? "Falta el logo del frente." : "Subí el logo del frente o probá con el ejemplo.");
+    setStatus(state.imgs[1] ? t("lg.need_front") : t("lg.status_init"));
     return;
   }
-  setBusy(true, "Buscando los colores…");
+  setBusy(true, t("lg.finding_colors"));
   await espera();
   try {
-    const lista = [state.imgs[0], await ladoDorso()].filter(Boolean);
-    state.prep = M.prepare(lista.map((x) => x.data), +$("k").value, lista.map((x) => recortador(x.canvas)));
+    const lista = [await frenteMotor(), await dorsoMotor()].filter(Boolean);
+    state.prep = M.prepare(lista.map((x) => x.data), +$("k").value, lista.map((x) => recortador(x.canvas)),
+      state.estilo4 ? { paleta: PALETA4, nucleo: "borde" } : {});
     // cada color del dibujo a la ranura del AMS más parecida (se puede cambiar)
     state.ranura = asignar(state.prep.pal, state.ams);
     // forma sugerida al cargar un frente nuevo: redondo → círculo; otra forma → su contorno
@@ -251,7 +279,7 @@ async function analizar() {
     pintarPaleta();
   } catch (e) {
     state.errors.push(String(e));
-    setStatus("No pude analizar la imagen: " + e.message, "err");
+    setStatus(t("lg.err_analyze", { msg: e.message }), "err");
     setBusy(false);
     return;
   }
@@ -268,7 +296,9 @@ const hex = (c) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0"
 const colorDe = (ci) => state.ams[(state.ranura[ci] || 1) - 1].color;
 function rolDe(ci) {
   const P = state.prep;
-  return ci === P.dark ? "contorno y núcleo" : ci === P.sides[0].info.bg ? "fondo" : "detalle";
+  const n = P.nucleo ?? P.dark;
+  if (ci === n && ci !== P.dark) return t("lg4.role_edge");
+  return ci === P.dark ? (n === P.dark ? "contorno y núcleo" : "contorno") : ci === P.sides[0].info.bg ? "fondo" : "detalle";
 }
 function pintarAms() {
   $("ams").innerHTML = state.ams.map((r, i) => {
@@ -370,7 +400,7 @@ function ui() {
   const conAgujero = !!state.prep?.agujeroDibujado;
   $("forma-hint").textContent = libre
     ? "La pieza sigue el borde del dibujo, sin círculo alrededor. Ideal para stickers con forma, textos y figuras." +
-      (conAgujero ? " El dibujo ya trae un agujero arriba: se usa ese." : " Se le agrega una argolla arriba para colgarlo.")
+      (!$("holeOn").checked ? "" : conAgujero ? " El dibujo ya trae un agujero arriba: se usa ese." : " Se le agrega una argolla arriba para colgarlo.")
     : "Un disco con aro oscuro. Si el dibujo no es redondo, entra entero adentro del círculo, sin deformarse.";
   $("lbl-diam").textContent = libre ? "Lado más largo" : "Diámetro";
   $("lbl-outline").textContent = libre ? "Borde" : "Contorno";
@@ -388,7 +418,7 @@ let pendiente = false;
 async function build(refit = false) {
   if (!state.prep) return;
   if (state.busy) { pendiente = true; return; }
-  setBusy(true, "Armando el llavero…");
+  setBusy(true, t("llav.building"));
   state.revEnCurso = state.rev;                       // la revisión que se arma (si cambia algo mientras, se vuelve a armar)
   await espera();
   // mientras tanto se pudo quitar el frente: no hay nada que armar (y no se pisa el cartel)
@@ -409,12 +439,12 @@ async function build(refit = false) {
     state.ultimo = foto();                              // lo que se recupera con "Deshacer"
     mostrarReporte(state.summary);
     state.builds++;
-    setStatus(`Listo · ${num(state.summary.seconds, 2)} s`, "ok");
+    setStatus(t("gen.ready_s", { s: num(state.summary.seconds, 2) }), "ok");
   } catch (e) {
     state.errors.push(String(e));
     state.summary = null;
     state.builtRev = state.revEnCurso;
-    setStatus("Error: " + e.message, "err");
+    setStatus(t("gen.err_prefix", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -454,6 +484,7 @@ function resumen(p, r, mallas, ms) {
 
 function mostrarReporte(s) {
   $("sku").textContent = s.sku;
+  if (state.estilo4) queueMicrotask(pintar4);
   const facts = [
     ["Medidas", (s.forma === "contorno" ? `${num(s.ancho, 0)} × ${num(s.largo, 0)} mm` : `Ø ${s.diam} mm`) + ` · ${num(s.alto)} mm de espesor`, "f-medidas"],
     ["Forma", s.forma === "contorno" ? "Contorno del dibujo" : "Círculo", "f-forma"],
@@ -529,7 +560,7 @@ async function descargarAhora(kind) {
     pedirIngreso();
     return;
   }
-  setBusy(true, kind === "3mf" ? "Armando el 3MF para la impresora…" : "Armando los STL…");
+  setBusy(true, kind === "3mf" ? t("lg.building_3mf") : t("llav.building_stl"));
   const modal = mostrarExportando({ herramienta: HERRAMIENTA, formato: kind === "3mf" ? "3mf" : "zip" });
   await espera();
   await new Promise((r) => setTimeout(r, 60));      // que se dibuje el modal antes de armar el archivo
@@ -559,7 +590,7 @@ async function descargarAhora(kind) {
     state.lastDownload = { name, bytes: data.size };
     save(name, data, kind === "3mf" ? "model/3mf" : "application/zip");
     modal.listo(name);
-    setStatus(`Descargado ${name}`, "ok");
+    setStatus(t("gen.downloaded", { name }), "ok");
   } catch (e) {
     if (e && e.limite) modal.cerrar(); else modal.error(e && e.message);
     if (e && e.limite) {
@@ -567,7 +598,7 @@ async function descargarAhora(kind) {
       avisarLimite(snapshot());
     }
     state.errors.push(String(e));
-    setStatus(e && e.limite ? "Llegaste al límite de descargas de hoy. Tu diseño sigue acá." : `No se descargó: ${e.message} Tu diseño sigue acá.`, "err");
+    setStatus(e && e.limite ? t("lg.err_limit_kept") : t("lg.err_dl_kept", { msg: e.message }), "err");
   } finally {
     setBusy(false);
   }
@@ -580,7 +611,7 @@ function takePhoto() {
   a.click();
   a.remove();
   state.lastPhoto = { width: r.width, height: r.height };
-  setStatus("Foto descargada (1080×1350)", "ok");
+  setStatus(t("gen.photo_downloaded"), "ok");
 }
 
 // ------------------------------------------------------------------ editor guiado (rediseño)
@@ -590,7 +621,7 @@ function takePhoto() {
 const pasoPanel = (n) => document.querySelector(`[data-paso-panel="${n}"]`);
 function irPaso(n, foco = true) {
   n = Math.max(1, Math.min(3, +n));
-  if (n > 1 && !state.imgs[0]) { error("Primero subí tu logo o usá el ejemplo."); n = 1; }
+  if (n > 1 && !state.imgs[0]) { error(t("lg.need_front_first")); n = 1; }
   state.paso = n;
   document.querySelector(".lg-editor").dataset.paso = String(n);
   for (const k of [1, 2, 3]) pasoPanel(k).hidden = k !== n;
@@ -610,7 +641,7 @@ function foto() {
   for (const el of document.querySelectorAll(".panel input, .panel select, .panel textarea"))
     if (el.id && el.type !== "file") v[el.id] = el.type === "checkbox" ? el.checked : el.value;
   return { v, modo: state.modo, forma: state.forma, dorso: state.dorso, dorsoIg: state.dorsoIg, dorsoTexto: state.dorsoTexto,
-    ams: state.ams.map((r) => ({ ...r })), ranura: [...state.ranura] };
+    ams: state.ams.map((r) => ({ ...r })), ranura: [...state.ranura], estilo4: state.estilo4, barra4: state.barra4, usuario4: state.usuario4 };
 }
 let ultimaFoto = 0;
 function cambio() {
@@ -628,14 +659,16 @@ async function deshacer() {
   $("deshacer").disabled = !state.historial.length;
   if (!f) return;
   for (const [id, val] of Object.entries(f.v)) { const el = $(id); if (!el) continue; if (el.type === "checkbox") el.checked = val; else el.value = val; }
-  Object.assign(state, { modo: f.modo, forma: f.forma, dorso: f.dorso, dorsoIg: f.dorsoIg, dorsoTexto: f.dorsoTexto, ams: f.ams, ranura: f.ranura });
+  Object.assign(state, { modo: f.modo, forma: f.forma, dorso: f.dorso, dorsoIg: f.dorsoIg, dorsoTexto: f.dorsoTexto, ams: f.ams, ranura: f.ranura,
+    estilo4: !!f.estilo4, barra4: f.barra4 || "rehacer", usuario4: f.usuario4 || "" });
+  pintar4();
   for (const k of Object.keys(SL)) $("o-" + k).textContent = sliderText(k);
   guardarAms(state.ams);
   pintarAms();
   state.rev++;
   ui(); uiDorso();
   await analizar();
-  setStatus("Deshiciste el último cambio.", "ok");
+  setStatus(t("lg.undid"), "ok");
 }
 
 // ---- vista: Frente, Dorso (2D, del mismo diseño) o 3D
@@ -710,6 +743,10 @@ function pintarMinis() {
 // ---- tamaño rápido: 4, 5 o 6 cm; la medida exacta del motor (Ajustes) no se redondea
 function uiTamano() {
   const d = +$("diam").value, libre = state.forma === "contorno";
+  // argolla: con o sin (el mismo control que "Agujero para la argolla" de Ajustes)
+  const conArgolla = $("holeOn").checked;
+  for (const b of document.querySelectorAll("[data-argolla]")) b.setAttribute("aria-pressed", String((b.dataset.argolla === "con") === conArgolla));
+  $("argolla-hint").textContent = conArgolla ? "" : t("lg.ring_none_hint");
   for (const b of document.querySelectorAll("[data-mm]")) b.setAttribute("aria-pressed", String(+b.dataset.mm === d));
   const s = state.summary;
   const real = !s ? "" : libre ? `Medida real: ${num(s.ancho, 0)} × ${num(s.largo, 0)} mm (el lado más largo, ${d} mm)` : `Diámetro: ${d} mm`;
@@ -761,12 +798,13 @@ function restaurarColores() {
     state.ams[(state.ranura[ci] || 1) - 1] = { color: mejor[1], nombre: mejor[0] };
   });
   cambioDeColores();
-  setStatus("Colores restaurados a los del logo.", "ok");
+  setStatus(t("lg.restored_colors"), "ok");
 }
 
 // ---- dorso: Sin dorso, Instagram, Texto o Imagen (cada uno con su borrador)
 let coloresCache = null;
 function coloresFrente() {
+  if (state.estilo4) return { fondo: COLORES4[0].hex, tinta: COLORES4[1].hex };
   const im = state.imgs[0], k = +$("k").value;
   if (coloresCache && coloresCache.im === im && coloresCache.k === k) return coloresCache;
   const P = M.prepare([im.data], k, [recortador(im.canvas)]);
@@ -814,7 +852,7 @@ function contarColores(im) {
 }
 function revisarColores() {
   const im = state.imgs[0], k = +$("k").value;
-  const muchos = im && !state.esEjemplo && contarColores(im) > k * 3;
+  const muchos = im && !state.esEjemplo && !state.estilo4 && contarColores(im) > k * 3;   // en 4 colores ya se reduce sola
   $("simplif").hidden = !muchos;
   if (!muchos) return;
   $("simplif-k").textContent = String(k);
@@ -840,7 +878,7 @@ async function cancelarSimplificacion() {
   marcarEjemplo();
   cambio();
   await analizar();
-  setStatus("Volviste a la imagen anterior.", "ok");
+  setStatus(t("lg.back_prev_img"), "ok");
 }
 
 // ---- resumen y descarga
@@ -874,7 +912,7 @@ function pintarCuenta() {
 const BORRADOR = "lg-borrador";
 function pedirIngreso() {
   guardarBorrador();
-  openLogin("Ingresá o creá tu cuenta gratis para descargar los archivos para imprimir. Tu diseño queda como está.");
+  openLogin(t("lg.login_dl_kept"));
 }
 function guardarBorrador() {
   if (!state.imgs[0]) return;
@@ -891,13 +929,15 @@ async function recuperarBorrador() {
     for (const i of [0, 1]) if (b.imgs[i]) await cargarImagen(i, b.imgs[i].src, b.imgs[i].nombre);
   } catch { return false; }
   for (const [id, val] of Object.entries(b.v || {})) { const el = $(id); if (!el) continue; if (el.type === "checkbox") el.checked = val; else el.value = val; }
+  Object.assign(state, { estilo4: !!b.estilo4, barra4: b.barra4 || "rehacer", usuario4: b.usuario4 || "" });
+  pintar4();
   Object.assign(state, { modo: b.modo, forma: b.forma, dorso: b.dorso, dorsoIg: b.dorsoIg || "", dorsoTexto: b.dorsoTexto || "",
     esEjemplo: !!b.esEjemplo, dorsoEjemplo: !!b.dorsoEjemplo, formaAuto: false });
   for (const k of Object.keys(SL)) $("o-" + k).textContent = sliderText(k);
   ui(); uiDorso(); marcarEjemplo();
   await analizar();
   irPaso(b.paso || 3, false);
-  setStatus("Recuperamos tu diseño.", "ok");
+  setStatus(t("lg.recovered"), "ok");
   return true;
 }
 
@@ -911,6 +951,14 @@ function montarEditor() {
   $("zoom-menos").addEventListener("click", () => zoom(1 / 1.2));
   $("vista-reset").addEventListener("click", () => { zoom2d = 1; if (state.vista === "3d") viewer.fit(); else pintarPlano(); });
   $("deshacer").addEventListener("click", deshacer);
+  for (const b of document.querySelectorAll("[data-argolla]")) b.addEventListener("click", () => {
+    const on = b.dataset.argolla === "con";
+    if ($("holeOn").checked === on) return;
+    $("holeOn").checked = on;
+    $("holeOn").dispatchEvent(new Event("change"));
+    uiTamano();
+    ui();
+  });
   for (const b of document.querySelectorAll("[data-mm]")) b.addEventListener("click", () => {
     if (+$("diam").value === +b.dataset.mm) return;
     cambio();
@@ -931,9 +979,9 @@ function montarEditor() {
   $("inp-instagram").addEventListener("input", (e) => { state.dorsoIg = e.target.value; dorsoCambio(); });
   $("inp-instagram").addEventListener("blur", (e) => { const v = normalizarInstagram(e.target.value); e.target.value = state.dorsoIg = v; });
   $("inp-texto").addEventListener("input", (e) => { state.dorsoTexto = e.target.value; dorsoCambio(); });
-  $("simplif-ok").addEventListener("click", () => { $("simplif").hidden = true; state.previo = null; setStatus("Listo: se imprime con estos colores.", "ok"); irPaso(2); });
+  $("simplif-ok").addEventListener("click", () => { $("simplif").hidden = true; state.previo = null; setStatus(t("lg.simplif_ready"), "ok"); irPaso(2); });
   $("simplif-no").addEventListener("click", cancelarSimplificacion);
-  document.addEventListener("visor-3d", (e) => { if (!e.detail.ok && state.vista === "3d") setStatus("No pudimos abrir la vista 3D. Tu diseño sigue acá: podés seguir en 2D.", "err"); });
+  document.addEventListener("visor-3d", (e) => { if (!e.detail.ok && state.vista === "3d") setStatus(t("lg.err_webgl_2d"), "err"); });
   // teclado: la zona de carga se activa con Enter o Espacio
   const d0 = $("drop0");
   d0.tabIndex = 0;
@@ -1043,6 +1091,75 @@ montarCupo(HERRAMIENTA);
 window.addEventListener("error", (e) => state.errors.push(String(e.message)));
 setBusy(false);
 
+// ------------------------------------------------------------------ Logo en 4 colores
+function pintar4() {
+  for (const b of document.querySelectorAll("[data-estilo]")) b.setAttribute("aria-checked", String((b.dataset.estilo === "4") === state.estilo4));
+  for (const b of document.querySelectorAll("[data-barra]")) b.setAttribute("aria-checked", String(b.dataset.barra === state.barra4));
+  $("lg4").hidden = !state.estilo4;
+  $("k").closest("label").hidden = state.estilo4;              // en 4 colores no se elige cuántos
+  $("lg4-usuario-row").hidden = state.barra4 !== "rehacer";
+  if (document.activeElement !== $("inp-usuario4")) $("inp-usuario4").value = state.usuario4;
+  $("lg4-sw").innerHTML = COLORES4.map((c) => `<li><span class="lg-ams-c" style="background:${c.hex}"></span>${nombreDe(c.hex)}</li>`).join("");
+  const i = state.info4;
+  let msg = "";
+  if (state.estilo4 && i) {
+    if (i.barra === "rehacer") msg = i.texto?.texto ? (i.texto.cabe ? t("lg4.bar_done", { u: i.texto.texto }) : t("lg4.bar_small", { u: i.texto.texto })) : t("lg4.bar_need_user");
+    else if (i.barra === "agregar") msg = i.texto?.texto ? t("lg4.bar_added", { u: i.texto.texto }) : t("lg4.bar_need_user");
+    else if (state.barra4 === "sin" && i.barraHallada) msg = t("lg4.bar_removed");
+    else if (state.barra4 === "imagen") msg = i.barraHallada ? t("lg4.bar_kept") : t("lg4.bar_none_found");
+    else if (state.barra4 === "rehacer") msg = t("lg4.bar_need_user");
+  }
+  // alto real de las letras del usuario (mm): con menos de 3,5 mm se cierran sus huecos
+  const sm = state.summary, txt = i?.texto;
+  state.letra4 = 0;
+  if (state.estilo4 && sm?.valid && txt?.alto && cache4?.img) {
+    const mmLetra = txt.alto / cache4.img.data.height * sm.largo;
+    state.letra4 = Math.round(mmLetra * 10) / 10;
+    if (mmLetra < 3.5) msg += " " + t("lg4.text_mm", { mm: fmtNum(state.letra4, { maximumFractionDigits: 1 }) });
+  }
+  $("lg4-info").textContent = msg;
+  $("lg4-info").classList.toggle("err", !!(state.estilo4 && state.letra4 && state.letra4 < 3.5));
+  document.title = state.estilo4 ? t("lg4.title") : t("lg.seo_title");
+  // el modo viaja en la URL (también al deshacer o recuperar el borrador)
+  const u = new URL(location.href);
+  if (state.estilo4 !== (u.searchParams.get("estilo") === "4")) {
+    if (state.estilo4) u.searchParams.set("estilo", "4"); else u.searchParams.delete("estilo");
+    history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+  }
+}
+// las 4 bobinas en el AMS (si no estaban): blanco, negro, rojo y amarillo
+function ams4() {
+  const faltan = COLORES4.filter((c) => !state.ams.some((r) => r.color.toUpperCase() === c.hex.toUpperCase()));
+  if (!faltan.length) return;
+  state.ams = COLORES4.map((c) => ({ color: c.hex, nombre: c.nombre }));
+  guardarAms(state.ams);
+  pintarAms();
+  setStatus(t("lg4.ams_set"), "ok");
+}
+async function cambiar4(fn) {
+  cambio();
+  fn();
+  pintar4();
+  if (state.estilo4) ams4();
+  if (state.imgs[0]) await analizar();
+}
+for (const b of document.querySelectorAll("[data-estilo]")) b.addEventListener("click", () => {
+  const quiere = b.dataset.estilo === "4";
+  if (quiere !== state.estilo4) cambiar4(() => { state.estilo4 = quiere; state.formaAuto = true; });
+});
+for (const b of document.querySelectorAll("[data-barra]")) b.addEventListener("click", () => {
+  if (b.dataset.barra !== state.barra4) cambiar4(() => { state.barra4 = b.dataset.barra; });
+});
+let tUsuario4 = null;
+$("inp-usuario4").addEventListener("input", (e) => {
+  state.usuario4 = e.target.value;
+  clearTimeout(tUsuario4);
+  tUsuario4 = setTimeout(() => cambiar4(() => {}), 450);
+});
+pintar4();
+if (state.estilo4) ams4();
+onLang(pintar4);
+
 montarMakes("logo");                             // makes y comentarios, debajo del visor
 montarEditor();
 // al entrar ya hay un llavero armado con el ejemplo, para probar los controles enseguida; el logo
@@ -1052,7 +1169,7 @@ recuperarBorrador().then((hay) => {
   if (hay || state.imgs[0] || state.imgs[1]) return;
   cargarEjemplo().then(() => {
     state.ejemploInicial = true;
-    if (state.summary) setStatus("Este es el ejemplo: subí tu logo para reemplazarlo.");
+    if (state.summary) setStatus(t("lg.sample_note"));
     if (new URLSearchParams(location.search).has("ejemplo")) irPaso(2, false);
   });
 });

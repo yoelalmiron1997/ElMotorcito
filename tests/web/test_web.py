@@ -499,7 +499,7 @@ def test_cambio_de_modelo_mientras_calcula(browser, base_url):
 @pytest.mark.spec("WEB-012")
 def test_home_tecnobear(browser, base_url):
     page = open_app(browser, base_url, path="")
-    assert " ".join(page.locator(T % "home-titulo").inner_text().lower().split()) == "creá en 3d sin saber diseñar."
+    assert " ".join(page.locator(T % "home-titulo").inner_text().lower().split()) == "catálogo de generadores"
     page.wait_for_function("(() => { const e = document.querySelector('[data-testid=tool-imagen]');"
                            " return e.complete && e.naturalWidth > 0 && e.currentSrc.includes('miniaturas/macetas'); })()", timeout=15_000)
     pop = page.locator(T % "popup-macetas")
@@ -669,20 +669,108 @@ def test_modo_claro_y_oscuro(browser, base_url):
     page.context.close()
 
 
-@pytest.mark.spec("CUE-005")
+@pytest.mark.spec("CUE-005", "QA-007")
 def test_calidad_solo_admin(browser, base_url):
     for role, ve in (("visitante", False), ("usuario", False), ("admin", True)):
         page = open_app(browser, base_url, role=role, path="")
         page.wait_for_function("document.querySelector('[data-testid=btn-tema]')")
         assert page.locator(T % "link-calidad").is_visible() is ve, role
+        fetches = []
+        page.on("request", lambda r: fetches.append(r.url) if "data.json" in r.url else None)
         page.goto(base_url + "calidad/")
         page.wait_for_function("!document.getElementById('q-main').hidden || !document.getElementById('q-denegado').hidden")
         assert page.locator(T % "q-denegado").is_visible() is (not ve), role
         assert page.locator("#q-main").is_visible() is ve, role
+        assert page.locator(T % "shell-topbar").is_visible()
+        if not ve:
+            assert not fetches, (role, "no-admin no debe fetchear data.json", fetches)
         page.context.close()
     page = open_app(browser, base_url, path="")                 # sin cuentas configuradas
     assert not page.locator(T % "link-calidad").is_visible()
     page.context.close()
+
+
+@pytest.mark.spec("QA-007", "WEB-039")
+def test_calidad_app_shell_kpis_releases_y_rutas(browser, base_url):
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'admin', email: 'admin@ejemplo.test'};")
+    page = ctx.new_page()
+    errores = []
+    page.on("pageerror", lambda e: errores.append(str(e)))
+    page.route("**/calidad/data.json", lambda r: r.fulfill(
+        status=200,
+        content_type="application/json",
+        body='{"run":{"commit":"def5678","rama":"main","fecha":"2026-12-21","gate":true,"mensaje":"Todo verde"},'
+             '"totales":{"cobertura_specs_pct":100,"cubiertas":2,"activas":2,"passed":3,"tests":3,"failed":0,"pendientes":0,"segundos":5.4},'
+             '"suites":[{"suite":"motor","seconds":2.1},{"suite":"web","seconds":3.3}],'
+             '"problemas":[],"areas":[{"area":"Web"},{"area":"Calidad"}],'
+             '"specs":['
+             '{"id":"QA-007","titulo":"Calidad en App Shell","descripcion":"Desc","criterio":"Crit","archivo":"specs/calidad.yml","area":"Calidad","nivel":"web","prioridad":"alta","status":"ok","passed":2,"tests":["tests/web/test_web.py::t1"]},'
+             '{"id":"WEB-039","titulo":"Rutas App Shell","descripcion":"Desc","criterio":"Crit","archivo":"specs/web.yml","area":"Web","nivel":"web","prioridad":"alta","status":"ok","passed":1,"tests":["tests/web/test_web.py::t2"]}'
+             '],'
+             '"tests":['
+             '{"nodeid":"tests/web/test_web.py::t1","suite":"web","specs":["QA-007"],"outcome":"passed","duration":0.4},'
+             '{"nodeid":"tests/web/test_web.py::t2","suite":"web","specs":["WEB-039"],"outcome":"passed","duration":0.3}'
+             '],'
+             '"historial":['
+             '{"fecha":"2026-12-18","commit":"aaa0001","cobertura_specs_pct":90,"passed":10,"tests":12,"failed":2,"gate":false},'
+             '{"fecha":"2026-12-19","commit":"bbb0002","cobertura_specs_pct":95,"passed":11,"tests":12,"failed":1,"gate":false},'
+             '{"fecha":"2026-12-20","commit":"ccc0003","cobertura_specs_pct":98,"passed":12,"tests":12,"failed":0,"gate":true},'
+             '{"fecha":"2026-12-21","commit":"def5678","cobertura_specs_pct":100,"passed":3,"tests":3,"failed":0,"gate":true}'
+             ']}',
+    ))
+    page.goto(base_url + "calidad/")
+    page.wait_for_selector(T % "k-cobertura")
+    for kpi in ("k-cobertura", "k-specs", "k-tests", "k-fallas", "k-pendientes", "k-duracion"):
+        assert page.locator(T % kpi).is_visible(), kpi
+    assert page.locator(T % "q-gate").is_visible()
+    assert page.locator(T % "q-historial").is_visible()
+    assert page.locator(T % "q-releases").is_visible()
+    assert page.locator("[data-testid^='q-release-']").count() == 3
+    assert page.locator(T % "q-release-def5678").is_visible()
+    assert page.locator(T % "spec-QA-007").is_visible()
+    assert page.locator(T % "q-tests").is_visible()
+
+    # Sincronización ⌘K / buscar <-> #f-q y placeholder propio qa.search_ph
+    buscar = page.locator(T % "buscar")
+    assert buscar.get_attribute("placeholder") == "Buscar spec o test…"
+    buscar.fill("WEB-039")
+    assert page.locator("#f-q").input_value() == "WEB-039"
+    assert page.locator(T % "spec-WEB-039").is_visible()
+    assert not page.locator(T % "spec-QA-007").is_visible()
+    page.locator("#f-q").fill("QA-007")
+    assert buscar.input_value() == "QA-007"
+    assert page.locator(T % "spec-QA-007").is_visible()
+
+    # Enlaces del Shell desde subcarpeta calidad/ resuelven con ../ sin 404
+    for tid, esp in (("nav-explorar", "../"), ("nav-colecciones", "../colecciones.html"), ("nav-makes", "../makes.html")):
+        href = page.locator(T % tid).get_attribute("href")
+        assert href == esp, (tid, href)
+        resp = page.request.get(base_url + "calidad/" + href)
+        assert resp.status == 200, (tid, resp.status)
+    for mod in ("planes", "ayuda"):
+        lic_href = page.locator(f"#modal-{mod} a[href$='licencia.html']").first.get_attribute("href")
+        assert lic_href == "../licencia.html", (mod, lic_href)
+        resp = page.request.get(base_url + "calidad/" + lic_href)
+        assert resp.status == 200, (mod, resp.status)
+
+    # Cambiar idioma a EN mantiene placeholder propio y ../licencia.html en modales
+    page.locator(T % "btn-idioma").first.click()
+    page.wait_for_function("document.documentElement.lang === 'en'")
+    assert buscar.get_attribute("placeholder") == "Search spec or test…"
+    for mod in ("planes", "ayuda"):
+        lic_href = page.locator(f"#modal-{mod} a[href$='licencia.html']").first.get_attribute("href")
+        assert lic_href == "../licencia.html", ("en", mod, lic_href)
+
+    # Móvil 390x844: sin scroll horizontal y controles >= 44 px
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_timeout(100)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    for sel in ("#f-area", "#f-estado", "#f-q", "#t-out"):
+        h = page.locator(sel).evaluate("e => e.getBoundingClientRect().height")
+        assert h >= 44, (sel, h)
+    assert not errores, errores
+    ctx.close()
 
 
 def logo_de(page, selector):
@@ -718,14 +806,15 @@ def test_inicio_catalogo_buscador_y_filtros(browser, base_url):
     assert visibles() == 0 and page.locator(T % "sin-resultados").is_visible()
     page.locator(T % "limpiar-busqueda").click()
     assert visibles() == 10 and not page.locator(T % "sin-resultados").is_visible()
-    # logo original: no gira; el del navbar quieto y el del hero flota
+    # logo original: no gira; en el App Shell está quieto
     anim = lambda t: page.locator(T % t).evaluate("e => getComputedStyle(e).animationName")
-    for t in ("logo-nav", "logo-hero"):
-        assert page.locator(T % t).evaluate("e => e.tagName") == "SPAN"
-        assert logo_de(page, T % t) == isotipo_del_tema(page)
-    assert anim("logo-nav") == "none" and anim("logo-hero") == "tb-flota"
+    assert page.locator(T % "logo-nav").evaluate("e => e.tagName") == "SPAN"
+    assert logo_de(page, T % "logo-nav") == isotipo_del_tema(page)
+    assert anim("logo-nav") == "none"
     assert "rotate(360" not in open_css()
-    # planes: Premium por Instagram, "Crear cuenta gratis" abre el registro
+    # planes: en modal-planes, Premium por Instagram, "Crear cuenta gratis" abre el registro
+    page.locator(T % "nav-planes").click()
+    page.wait_for_selector(T % "modal-planes" + "[open]")
     assert page.locator(T % "plan-premium").is_visible()
     premium = page.locator(T % "plan-premium").inner_text().lower()
     assert "actualizaciones más directas" in premium and "sin marca de agua" in premium
@@ -741,6 +830,8 @@ def test_inicio_catalogo_buscador_y_filtros(browser, base_url):
     assert page.locator(T % "login").is_visible()
     assert page.locator("#login-title").inner_text().lower() == "crear cuenta"
     page.keyboard.press("Escape")
+    if page.locator(T % "modal-planes").is_visible():
+        page.keyboard.press("Escape")
     # redes reales
     assert page.locator(T % "red-youtube").get_attribute("href") == "https://www.youtube.com/@TecnoBearARG"
     assert page.locator(T % "red-instagram").get_attribute("href") == "https://www.instagram.com/elmotorcito3d/"
@@ -761,13 +852,15 @@ def test_inicio_celular_y_tablet(browser, base_url):
         page.goto(base_url)
         page.wait_for_function("document.querySelectorAll('.tb-card').length === 10")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), w
-        assert page.evaluate("getComputedStyle(document.querySelector('.tb-iso-hero')).animationName") == "none"
-        menu = page.locator("#tb-menu")
-        assert not menu.is_visible()
-        page.locator(T % "btn-menu").click()
-        assert menu.is_visible() and page.locator(T % "btn-menu").get_attribute("aria-expanded") == "true"
-        page.keyboard.press("Escape")
-        assert not menu.is_visible()
+        if w < 768:
+            drawer = page.locator("#shell-drawer")
+            assert not drawer.is_visible()
+            page.locator(T % "btn-menu").click()
+            assert drawer.is_visible() and page.locator(T % "btn-menu").get_attribute("aria-expanded") == "true"
+            page.keyboard.press("Escape")
+            assert not drawer.is_visible()
+        else:
+            assert page.locator(T % "shell-rail").is_visible()
         assert page.locator(T % "btn-ingresar").is_visible() and page.locator(T % "btn-tema").is_visible()
         ctx.close()
 
@@ -1080,8 +1173,10 @@ def test_feedback_viene_con_la_herramienta_del_generador(browser, base_url, pagi
     page.context.close()
 
 
-PAGINAS_MARCA = ["index.html", "macetas.html", "mate.html", "sopa.html", "topper.html", "chapita.html", "trofeo.html",
-                 "banda.html", "llaveros.html", "medallas.html", "logo.html", "admin.html", "calidad/", "licencia.html"]
+PAGINAS_MARCA = ["index.html", "colecciones.html", "makes.html", "macetas.html", "mate.html", "sopa.html", "topper.html",
+                 "chapita.html", "trofeo.html", "banda.html", "llaveros.html", "medallas.html", "logo.html", "admin.html",
+                 "calidad/", "licencia.html"]
+SHELL_MARCA = {"index.html", "colecciones.html", "makes.html", "calidad/"}
 
 
 @pytest.mark.spec("IDV-006", "WEB-014")
@@ -1095,11 +1190,11 @@ def test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas(browser, base_url
         page = ctx.new_page()
         page.goto(base_url + pagina)
         assert page.evaluate("document.documentElement.dataset.theme") == esquema
-        logo = ".brand-logo.marca-iso" if pagina != "index.html" else "[data-testid=logo-nav]"
+        logo = "[data-testid=logo-nav]" if pagina in SHELL_MARCA else ".brand-logo.marca-iso"
         assert logo_de(page, logo) == "elmotorcito-isotipo-%s.svg" % archivo, (pagina, esquema)
         assert page.locator(logo).evaluate("e => e.getBoundingClientRect().width") > 20
         assert page.locator(logo).evaluate("e => getComputedStyle(e).borderRadius") in ("0px", "")
-        nombre = ".tb-marca-txt" if pagina == "index.html" else ".brand-tb"
+        nombre = ".tb-marca-txt" if pagina in SHELL_MARCA else ".brand-tb"
         assert page.locator(nombre).first.inner_text() == "El Motorcito"
         page.wait_for_timeout(300)
         if pagina != "admin.html":              # admin ya desborda a 390 px: lo arregla el PR 3 del 044 (IDV-007)
@@ -1163,3 +1258,67 @@ def test_el_aviso_de_sesion_no_consulta_la_base_adentro():
     assert "setTimeout(" in cuerpo
     antes = cuerpo.split("setTimeout(")[0]
     assert "await" not in antes and "async" not in antes.split("=>")[0]
+
+
+@pytest.mark.spec("CUE-008", "CUE-017")
+def test_feedback_exports_y_evento_cambio(browser, base_url):
+    seed = [{"nombre": "Lucía", "tipo": "idea", "herramienta": "mate", "texto": "Más grosor en la base."}]
+    page = _con_cuenta(browser, base_url, "usuario", seed=seed)
+    page.add_init_script("try { localStorage.setItem('tb-idioma', 'es'); } catch (e) {}")
+    page.reload()
+    info = page.evaluate("""async () => {
+      const fb = await import('./feedback.js');
+      window.__fbEventos = [];
+      document.addEventListener('motorcito:feedback-cambio', (e) => window.__fbEventos.push(e.detail && e.detail.accion));
+      return {
+        tiposOk: typeof fb.tipoLabel === 'function' && typeof fb.herrLabel === 'function' && typeof fb.ESPERA_MS === 'function',
+        tipo: fb.tipoLabel('idea'),
+        herr: fb.herrLabel('mate'),
+        espera: fb.ESPERA_MS(),
+      };
+    }""")
+    assert info["tiposOk"] is True
+    assert info["tipo"] == "Idea" and info["herr"] == "Mate" and info["espera"] > 0
+
+    page.locator(T % "btn-feedback").click()
+    page.wait_for_function("document.querySelectorAll('[data-testid=fb-item]').length === 1")
+    # enviar
+    page.locator(T % "fb-texto").fill("Agregar guía visual para imprimir.")
+    page.locator(T % "fb-enviar").click()
+    page.wait_for_function("document.querySelectorAll('[data-testid=fb-item]').length === 2")
+    # votar
+    page.locator(T % "fb-item").nth(1).locator(T % "fb-votar").click()
+    page.wait_for_function("document.querySelectorAll('[data-testid=fb-votar]')[1].getAttribute('aria-pressed') === 'true'")
+    # responder
+    page.locator(T % "fb-item").nth(1).locator(T % "fb-ver").click()
+    page.locator(T % "fb-item").nth(1).locator(T % "fb-resp-texto").fill("Me sumo a esta idea.")
+    page.locator(T % "fb-item").nth(1).locator(T % "fb-resp-enviar").click()
+    page.wait_for_function("document.querySelectorAll('[data-testid=fb-respuesta]').length === 1")
+    # borrar (dos toques)
+    borrar = page.locator(T % "fb-item").nth(0).locator(T % "fb-borrar")
+    borrar.click()
+    borrar.click()
+    page.wait_for_function("document.querySelectorAll('[data-testid=fb-item]').length === 1")
+
+    eventos = page.evaluate("window.__fbEventos")
+    for accion in ("enviar", "votar", "responder", "borrar"):
+        assert accion in eventos, (accion, eventos)
+    assert not page.console_errors, page.console_errors
+    page.context.close()
+
+    # admin: estado y borrarRespuesta también emiten motorcito:feedback-cambio
+    page = _con_cuenta(browser, base_url, "admin", seed=seed)
+    page.evaluate("""async () => {
+      const fb = await import('./feedback.js');
+      window.__fbEventos = [];
+      document.addEventListener('motorcito:feedback-cambio', (e) => window.__fbEventos.push(e.detail && e.detail.accion));
+      await fb.datos.responder(1, 'Respuesta admin');
+      const lista = await fb.datos.listar();
+      const rid = lista[0].respuestas[0].id;
+      await fb.datos.estado(1, 'resuelto');
+      await fb.datos.borrarRespuesta(rid);
+    }""")
+    eventos_adm = page.evaluate("window.__fbEventos")
+    assert "estado" in eventos_adm and "borrarRespuesta" in eventos_adm, eventos_adm
+    assert not page.console_errors, page.console_errors
+    page.context.close()
