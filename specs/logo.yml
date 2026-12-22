@@ -145,3 +145,37 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+  - id: LOG-011
+    titulo: Logo en 4 colores fijos para un AMS de 4
+    descripcion: >
+      En el paso 1 se elige "¿Con qué colores?": "Los de mi logo" (como siempre, hasta 4 sacados de la imagen)
+      o "4 colores fijos" (rojo, amarillo, blanco y negro de PLA Basic). En el modo de 4 colores cada píxel pasa
+      al más parecido de los 4 por tono y luz (las sombras y brillos de un color siguen siendo ese color, el
+      negro es solo lo muy oscuro), el fondo de la foto se saca aunque tenga sombra o degradé, se borran las
+      islas de menos de 0,012 % de la imagen y el núcleo toma el color del borde del dibujo. El AMS queda
+      cargado con esos 4 si no los tenía. El modo se abre directo con logo.html?estilo=4 y viaja en la URL,
+      en deshacer y en el borrador.
+    criterio: >
+      Con una insignia inventada (aro rojo con degradé, estrellas amarillas con brillo, texto negro, fondo gris
+      con sombra), el llavero sale válido con a lo sumo 4 filamentos, todos de los 4 fijos, el núcleo es el rojo
+      del aro y las mallas son cerradas; volver a "Los de mi logo" vuelve a sacar los colores de la imagen;
+      deshacer y la URL respetan el modo.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: LOG-012
+    titulo: La barra de Instagram rehecha en 4 colores
+    descripcion: >
+      En el modo de 4 colores se busca la barra de abajo del logo (la pastilla más angosta que el dibujo) y se
+      elige qué hacer: "Hacerla en 4 colores" la redibuja con borde rojo, fondo blanco, el ícono de Instagram en
+      negro, un separador rojo y el usuario en mayúsculas con la fuente Anton (se le saca la @); "Dejarla de la
+      imagen" la pasa a los 4 colores como el resto; "Sin barra" la saca. Si no hay barra y se escribe un
+      usuario, se agrega una debajo. Si las letras del usuario quedan de menos de 3,5 mm de alto, se avisa.
+    criterio: >
+      Con la insignia inventada con barra (ícono en degradé y texto gris), "Hacerla en 4 colores" con
+      "@hola.mundo" la encuentra y la rehace con "HOLA.MUNDO"; "Sin barra" deja el llavero más corto; sin barra
+      en la imagen, escribir un usuario la agrega y alarga el llavero; con 4 colores el 3MF trae a lo sumo 4
+      filamentos.
+    prioridad: alta
+    nivel: web
+    estado: activa

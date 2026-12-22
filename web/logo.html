@@ -87,6 +87,26 @@
             <label class="btn primary lg-btn-subir" for="file0" data-testid="btn-subir" data-i18n="lg.upload_btn">Subir mi logo</label>
             <button type="button" id="ejemplo" class="link" data-testid="btn-ejemplo" data-i18n="lg.try_sample">Usar el ejemplo</button>
           </div>
+          <div class="lg-estilo" data-testid="estilo-colores">
+            <p class="lg-h3" data-i18n="lg4.colors_q">¿Con qué colores?</p>
+            <div class="seg" role="radiogroup" aria-label="Colores" data-i18n-aria="lg4.colors_q">
+              <button type="button" role="radio" data-estilo="auto" data-testid="estilo-auto" aria-checked="true"><b data-i18n="lg4.auto">Los de mi logo</b><small data-i18n="lg4.auto_hint">Hasta 4, elegidos de la imagen</small></button>
+              <button type="button" role="radio" data-estilo="4" data-testid="estilo-4" aria-checked="false"><b data-i18n="lg4.four">4 colores fijos</b><small data-i18n="lg4.four_hint">Rojo, amarillo, blanco y negro</small></button>
+            </div>
+            <div class="lg4" id="lg4" data-testid="panel-4colores" hidden>
+              <ul class="lg4-sw" id="lg4-sw" aria-label="Los 4 colores" data-i18n-aria="lg4.the_four"></ul>
+              <p class="hint small" data-i18n="lg4.how">Cada parte del dibujo pasa al más parecido de los 4: las sombras del rojo siguen rojas, los brillos del blanco siguen blancos y el fondo de la foto se saca.</p>
+              <p class="lg-h3" data-i18n="lg4.bar_q">Barra de Instagram de abajo</p>
+              <div class="seg seg3" role="radiogroup" aria-label="Barra de Instagram" data-i18n-aria="lg4.bar_q">
+                <button type="button" role="radio" data-barra="rehacer" data-testid="barra-rehacer" aria-checked="true" data-i18n="lg4.bar_redo">Hacerla en 4 colores</button>
+                <button type="button" role="radio" data-barra="imagen" data-testid="barra-imagen" aria-checked="false" data-i18n="lg4.bar_keep">Dejar la de la imagen</button>
+                <button type="button" role="radio" data-barra="sin" data-testid="barra-sin" aria-checked="false" data-i18n="lg4.bar_none">Sin barra</button>
+              </div>
+              <label class="lg4-usuario" id="lg4-usuario-row"><span data-i18n="lg4.user">Tu usuario</span>
+                <input type="text" id="inp-usuario4" data-testid="inp-usuario4" maxlength="30" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="@tu.usuario"></label>
+              <p class="lg-aviso" id="lg4-info" data-testid="lg4-info" aria-live="polite"></p>
+            </div>
+          </div>
           <p class="hint small" id="formatos" data-testid="formatos" data-i18n="lg.formats">PNG, JPG o WEBP. Ideal: un logo de hasta 4 colores planos, sin degradados. Podés tocar, arrastrar y soltar, o usar el teclado.</p>
           <p class="lg-error" id="lg-error" data-testid="error-imagen" role="alert" hidden></p>
           <div class="lg-simplif" id="simplif" data-testid="simplificacion" hidden>
