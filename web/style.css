@@ -1138,3 +1138,20 @@ html[data-theme="dark"] .tp-fuente img { filter: invert(1); }
 .reuso-recibida p { margin: 0; font-size: 14px; }
 .reuso-acc { display: flex; flex-wrap: wrap; gap: 8px; }
 .reuso-acc button { min-height: 44px; }
+
+/* ---- llavero con logo: "Logo en 4 colores" */
+.lg-estilo { display: grid; gap: 8px; margin-top: 4px; }
+.lg-estilo .lg-h3 { margin: 4px 0 0; font-weight: 700; font-size: 14px; }
+.lg-estilo .seg button { min-height: 56px; display: grid; gap: 2px; justify-items: start; text-align: left; padding: 8px 10px; }
+.lg-estilo .seg button b, .lg-estilo .seg button small { display: block; }
+.lg-estilo .seg button small { font-weight: 400; }
+.lg-estilo .seg3 button { min-height: 48px; justify-items: center; text-align: center; }
+.lg-estilo .seg button[aria-checked="true"] { background: var(--color-primary); color: var(--color-on-primary); box-shadow: inset 0 0 0 2px var(--color-on-primary); }
+.lg4 { display: grid; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid var(--line); }
+.lg4[hidden] { display: none; }
+.lg4-sw { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 13px; }
+.lg4-sw li { display: flex; align-items: center; gap: 6px; }
+.lg4-sw .lg-ams-c { width: 22px; height: 22px; }
+.lg4-usuario { display: grid; gap: 4px; font-size: 13.5px; font-weight: 600; }
+.lg4-usuario[hidden] { display: none; }
+.lg4-usuario input { font: inherit; min-height: 44px; padding: 0 12px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
