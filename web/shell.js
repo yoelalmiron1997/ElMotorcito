@@ -1,5 +1,6 @@
 // © 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
-// App Shell compartido para Explorar (index.html) y Mis Colecciones (colecciones.html).
+// App Shell compartido para Explorar (index.html), Mis Colecciones (colecciones.html),
+// Makes de la comunidad (makes.html) y Tablero de Calidad (calidad/index.html).
 // Rellena los slots #shell-rail, #shell-topbar, #shell-drawer y #shell-bottom, monta la
 // cuenta en el topbar (#account), el widget de plan real, recientes y los modales Planes/Ayuda.
 import { onAuth, perfil } from "./auth.js";
@@ -9,6 +10,25 @@ import { HERRAMIENTAS } from "./herramientas.js";
 import { t, onLang, applyI18n } from "./i18n.js";
 import { IMPRESORAS, leerImpresoraLocal, guardarImpresoraLocal, leerRecientes } from "./impresoras.js";
 import { LIMITE_DIARIO, cuposDeHoy } from "./planes.js";
+
+const RAIZ_PATH = new URL("./", import.meta.url).pathname;      // "/" o "/ElMotorcito/"
+const PAGE_DIR = typeof location !== "undefined" ? location.pathname.replace(/[^/]*$/, "") : "";
+const REL_DIR = PAGE_DIR.startsWith(RAIZ_PATH) ? PAGE_DIR.slice(RAIZ_PATH.length) : "";
+const PROFUNDIDAD = REL_DIR.split("/").filter(Boolean).length;
+const BASE_AUTO = PROFUNDIDAD > 0 ? "../".repeat(PROFUNDIDAD) : "";
+
+export function resolverHrefShell(p, base = BASE_AUTO) {
+  if (!p || /^(?:https?:|#|\/|\.\.\/)/.test(p)) return p;
+  if (!base) return p;                                          // raíz: devuelve "./", "logo.html", etc. exactos
+  return p === "./" ? base : base + p.replace(/^\.\//, "");
+}
+
+function corregirLinksModales(base) {
+  const href = resolverHrefShell("licencia.html", base);
+  if (href === "licencia.html") return;
+  document.querySelectorAll('#modal-planes a[href="licencia.html"], #modal-ayuda a[href="licencia.html"]')
+    .forEach((a) => a.setAttribute("href", href));
+}
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ico = (id, cls = "w-5 h-5") => `<svg class="shell-ico ${cls}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-${id}"/></svg>`;
@@ -49,7 +69,12 @@ const SPRITE_SVG = `
   <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-basura" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M7.5 7l.8 12.5h7.4L16.5 7"/></symbol>
   <symbol id="i-feedback" viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></symbol>
-  <symbol id="i-calidad" viewBox="0 0 24 24"><path d="M12 3.5 19 6.5v5.5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6.5z"/><path d="m9 12.2 2.2 2.2 4-4.2"/></symbol>`;
+  <symbol id="i-calidad" viewBox="0 0 24 24"><path d="M12 3.5 19 6.5v5.5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6.5z"/><path d="m9 12.2 2.2 2.2 4-4.2"/></symbol>
+  <symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 3.5 14.7 9l6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.9l6-.9z"/></symbol>
+  <symbol id="i-pulgar-arriba" viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l3.5-7a2 2 0 0 1 3.5 1.3V9h5.2a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 18 20H7"/></symbol>
+  <symbol id="i-pulgar-abajo" viewBox="0 0 24 24"><path d="M7 13V4H4v9zM7 13l3.5 7a2 2 0 0 0 3.5-1.3V15h5.2a2 2 0 0 0 2-2.3l-1.2-7A2 2 0 0 0 18 4H7"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3.5 19 6.5v5.5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6.5z"/></symbol>
+  <symbol id="i-flecha-arriba" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>`;
 
 function inyectarSprite() {
   if (document.getElementById("shell-sprite")) return;
@@ -86,11 +111,11 @@ export function mostrarToast(texto, tipo = "ok") {
 }
 
 // ------------------------------------------------------------------ Modales Planes y Ayuda (autocontenidos, sin depender de home.css)
-function crearModalPlanes(paginaActiva) {
+function crearModalPlanes(paginaActiva, base) {
   if (document.getElementById("modal-planes")) return document.getElementById("modal-planes");
   const hrefGratis = paginaActiva === "explorar" && document.getElementById("herramientas")
     ? "#herramientas"
-    : "./#herramientas";
+    : resolverHrefShell("./#herramientas", base);
   const d = document.createElement("dialog");
   d.className = "modal";
   d.id = "modal-planes";
@@ -223,7 +248,7 @@ function enlazarDialogo(dlg) {
 }
 
 // ------------------------------------------------------------------ Recientes y Plan
-function pintarRecientes(host) {
+function pintarRecientes(host, base = BASE_AUTO) {
   if (!host) return;
   const lista = leerRecientes().map((r) => POR_ID[r.id]).filter(Boolean);
   if (!lista.length) {
@@ -239,7 +264,7 @@ function pintarRecientes(host) {
         const k = `tool.${h.id}`;
         const label = t(k) !== k ? t(k) : (h.corto || h.nombre);
         return `
-        <a href="${h.ruta}" data-reciente-id="${h.id}"
+        <a href="${esc(resolverHrefShell(h.ruta, base))}" data-reciente-id="${h.id}"
           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium text-text-muted hover:text-text hover:bg-hover no-underline transition-colors focus-ring">
           ${ico("reloj", "w-3.5 h-3.5 shrink-0")}
           <span class="truncate">${esc(label)}</span>
@@ -314,10 +339,13 @@ export function montarShell({
   onBuscar = null,
   onNuevo = null,
   ctaTexto = "Nuevo diseño",
+  ctaI18nKey = "shell.new_design",
   ctaHref = "logo.html",
+  base = null,
 } = {}) {
   inyectarSprite();
 
+  const baseHref = base === null ? BASE_AUTO : base;
   const rail = document.getElementById("shell-rail");
   const topbar = document.getElementById("shell-topbar");
   const drawer = document.getElementById("shell-drawer");
@@ -326,21 +354,23 @@ export function montarShell({
   const clsNav = (activo) => activo
     ? "flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] rounded-md text-sm font-semibold bg-primary-soft text-primary-text no-underline focus-ring"
     : "flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] rounded-md text-sm font-medium text-text-muted hover:text-text hover:bg-hover no-underline transition-colors focus-ring";
+  const attrActivo = (activo) => (activo ? ' aria-current="page"' : "");
 
   if (rail) {
     rail.dataset.testid = "shell-rail";
     rail.className = "shell-rail hidden md:flex md:flex-col w-60 sticky top-0 h-screen shrink-0 border-r border-border bg-panel p-4 gap-5 overflow-y-auto";
     rail.innerHTML = `
-      <a href="./" class="flex items-center gap-2.5 no-underline text-text focus-ring rounded-md px-1 py-0.5" aria-label="El Motorcito, inicio" data-i18n-aria="nav.home_aria">
+      <a href="${esc(resolverHrefShell("./", baseHref))}" class="flex items-center gap-2.5 no-underline text-text focus-ring rounded-md px-1 py-0.5" aria-label="El Motorcito, inicio" data-i18n-aria="nav.home_aria">
         <span class="tb-iso marca-iso" aria-hidden="true" data-shell-logo="rail"></span>
         <span class="tb-marca-txt font-bold text-base tracking-tight">El Motorcito</span>
         <span class="ml-auto font-mono text-[11px] px-1.5 py-0.5 rounded-sm border border-border bg-input text-text-muted">App</span>
       </a>
       <nav class="grid gap-1" aria-label="Principal" data-i18n-aria="home.nav_aria">
-        <a href="./" data-testid="nav-explorar" class="${clsNav(paginaActiva === "explorar")}">${ico("brujula")}<span data-i18n="nav.explore">Explorar</span></a>
-        <a href="colecciones.html" data-testid="nav-colecciones" class="${clsNav(paginaActiva === "colecciones")}">${ico("coleccion")}<span data-i18n="nav.collections">Mis Colecciones</span></a>
+        <a href="${esc(resolverHrefShell("./", baseHref))}" data-testid="nav-explorar" class="${clsNav(paginaActiva === "explorar")}"${attrActivo(paginaActiva === "explorar")}>${ico("brujula")}<span data-i18n="nav.explore">Explorar</span></a>
+        <a href="${esc(resolverHrefShell("colecciones.html", baseHref))}" data-testid="nav-colecciones" class="${clsNav(paginaActiva === "colecciones")}"${attrActivo(paginaActiva === "colecciones")}>${ico("coleccion")}<span data-i18n="nav.collections">Mis Colecciones</span></a>
+        <a href="${esc(resolverHrefShell("makes.html", baseHref))}" data-testid="nav-makes" class="${clsNav(paginaActiva === "makes")}"${attrActivo(paginaActiva === "makes")}>${ico("comunidad")}<span data-i18n="nav.makes">Makes de la comunidad</span></a>
         <div class="solo-admin">
-          <a href="calidad/" data-testid="link-calidad" class="${clsNav(paginaActiva === "calidad")}">${ico("calidad")}<span data-i18n="nav.quality">Calidad</span></a>
+          <a href="${esc(resolverHrefShell("calidad/", baseHref))}" data-testid="link-calidad" class="${clsNav(paginaActiva === "calidad")}"${attrActivo(paginaActiva === "calidad")}>${ico("calidad")}<span data-i18n="nav.quality">Calidad</span></a>
         </div>
       </nav>
       <div class="grid gap-1 pt-3 border-t border-border">
@@ -367,9 +397,11 @@ export function montarShell({
       </div>`;
   }
 
-  const ctaUsaDefault = ctaTexto === "Nuevo diseño";
-  const ctaAttr = ctaUsaDefault ? ' data-i18n="shell.new_design"' : "";
-  const ctaAriaAttr = ctaUsaDefault ? ' data-i18n-aria="shell.new_design" data-i18n-title="shell.new_design"' : "";
+  const ctaKey = ctaI18nKey && (ctaTexto === "Nuevo diseño" || ctaI18nKey !== "shell.new_design") ? ctaI18nKey : "";
+  const ctaAttr = ctaKey ? ` data-i18n="${esc(ctaKey)}"` : "";
+  const ctaAriaAttr = ctaKey ? ` data-i18n-aria="${esc(ctaKey)}" data-i18n-title="${esc(ctaKey)}"` : "";
+  const ctaHrefResuelto = resolverHrefShell(ctaHref, baseHref);
+  const ariaDescBuscar = document.getElementById("tb-n-txt-largo") ? ' aria-describedby="tb-n-txt-largo"' : "";
 
   if (topbar) {
     topbar.dataset.testid = "shell-topbar";
@@ -379,7 +411,7 @@ export function montarShell({
         class="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-md border border-border bg-input text-text cursor-pointer shrink-0 focus-ring">
         ${ico("menu")}
       </button>
-      <a href="./" class="md:hidden flex items-center justify-center sm:justify-start gap-2 min-w-[44px] sm:min-w-0 min-h-[44px] no-underline text-text mr-auto focus-ring rounded-md" aria-label="El Motorcito, inicio" data-i18n-aria="nav.home_aria">
+      <a href="${esc(resolverHrefShell("./", baseHref))}" class="md:hidden flex items-center justify-center sm:justify-start gap-2 min-w-[44px] sm:min-w-0 min-h-[44px] no-underline text-text mr-auto focus-ring rounded-md" aria-label="El Motorcito, inicio" data-i18n-aria="nav.home_aria">
         <span class="tb-iso marca-iso w-7 h-7 shrink-0" aria-hidden="true" data-shell-logo="topbar"></span>
         <span class="tb-marca-txt hidden sm:inline font-bold text-sm tracking-tight truncate">El Motorcito</span>
       </a>
@@ -387,8 +419,7 @@ export function montarShell({
         <span class="sr-only" data-i18n="home.search_sr">Buscar productos</span>
         <span class="absolute left-3 text-text-muted pointer-events-none">${ico("lupa", "w-4 h-4")}</span>
         <input type="search" id="tb-q" data-testid="buscar" autocomplete="off"
-          placeholder="${esc(placeholderBuscar)}" value="${esc(valorBuscar)}" data-i18n-placeholder="home.search_ph"
-          aria-describedby="tb-n-txt-largo"
+          placeholder="${esc(placeholderBuscar)}" value="${esc(valorBuscar)}" data-i18n-placeholder="home.search_ph"${ariaDescBuscar}
           class="w-full min-w-0 min-h-[44px] pl-9 pr-3 lg:pr-12 rounded-md border border-border bg-input text-text text-sm placeholder:text-text-muted focus-ring">
         <kbd class="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-sm border border-border bg-panel font-mono text-[11px] text-text-muted absolute right-2.5 pointer-events-none" aria-hidden="true">⌘K</kbd>
       </label>
@@ -399,7 +430,7 @@ export function montarShell({
           <option value="" data-i18n="shell.printer_placeholder">Elegir impresora…</option>
           ${IMPRESORAS.map((imp) => `<option value="${esc(imp)}">${esc(imp)}</option>`).join("")}
         </select>
-        <a href="${esc(ctaHref)}" data-testid="cta-nuevo" aria-label="${esc(ctaTexto)}" title="${esc(ctaTexto)}"${ctaAriaAttr}
+        <a href="${esc(ctaHrefResuelto)}" data-testid="cta-nuevo" aria-label="${esc(ctaTexto)}" title="${esc(ctaTexto)}"${ctaAriaAttr}
           class="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-2.5 lg:px-3.5 rounded-md bg-primary text-on-primary text-xs font-semibold no-underline hover:bg-primary-hover shrink-0 focus-ring">
           ${ico("mas", "w-4 h-4")}<span class="hidden lg:inline"${ctaAttr}>${esc(ctaTexto)}</span>
         </a>
@@ -447,10 +478,11 @@ export function montarShell({
           </button>
         </div>
         <nav class="grid gap-1" aria-label="Menú móvil" data-i18n-aria="home.mobile_nav_aria">
-          <a href="./" data-testid="drawer-explorar" class="${clsNav(paginaActiva === "explorar")}">${ico("brujula")}<span data-i18n="nav.explore">Explorar</span></a>
-          <a href="colecciones.html" data-testid="drawer-colecciones" class="${clsNav(paginaActiva === "colecciones")}">${ico("coleccion")}<span data-i18n="nav.collections">Mis Colecciones</span></a>
+          <a href="${esc(resolverHrefShell("./", baseHref))}" data-testid="drawer-explorar" class="${clsNav(paginaActiva === "explorar")}"${attrActivo(paginaActiva === "explorar")}>${ico("brujula")}<span data-i18n="nav.explore">Explorar</span></a>
+          <a href="${esc(resolverHrefShell("colecciones.html", baseHref))}" data-testid="drawer-colecciones" class="${clsNav(paginaActiva === "colecciones")}"${attrActivo(paginaActiva === "colecciones")}>${ico("coleccion")}<span data-i18n="nav.collections">Mis Colecciones</span></a>
+          <a href="${esc(resolverHrefShell("makes.html", baseHref))}" data-testid="drawer-makes" class="${clsNav(paginaActiva === "makes")}"${attrActivo(paginaActiva === "makes")}>${ico("comunidad")}<span data-i18n="nav.makes">Makes de la comunidad</span></a>
           <div class="solo-admin">
-            <a href="calidad/" data-testid="drawer-calidad" class="${clsNav(paginaActiva === "calidad")}">${ico("calidad")}<span data-i18n="nav.quality">Calidad</span></a>
+            <a href="${esc(resolverHrefShell("calidad/", baseHref))}" data-testid="drawer-calidad" class="${clsNav(paginaActiva === "calidad")}"${attrActivo(paginaActiva === "calidad")}>${ico("calidad")}<span data-i18n="nav.quality">Calidad</span></a>
           </div>
           <button type="button" data-testid="drawer-planes" data-abrir-modal="planes"
             class="flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] rounded-md text-sm font-medium text-text-muted hover:text-text hover:bg-hover bg-transparent border-0 text-left cursor-pointer focus-ring">
@@ -466,7 +498,7 @@ export function montarShell({
           </a>
         </nav>
         <div class="mt-auto pt-3 border-t border-border grid gap-2">
-          <a href="${esc(ctaHref)}" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-md bg-primary text-on-primary text-sm font-semibold no-underline focus-ring">
+          <a href="${esc(ctaHrefResuelto)}" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-md bg-primary text-on-primary text-sm font-semibold no-underline focus-ring">
             ${ico("mas", "w-4 h-4")}<span${ctaAttr}>${esc(ctaTexto)}</span>
           </a>
         </div>
@@ -475,19 +507,20 @@ export function montarShell({
 
   if (bottom) {
     bottom.dataset.testid = "shell-bottom";
-    bottom.className = "shell-bottom md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-border bg-panel px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] grid grid-cols-4 gap-1";
+    bottom.className = "shell-bottom md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-border bg-panel px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] grid grid-cols-5 gap-0.5";
     const clsBot = (activo) => activo
-      ? "flex flex-col items-center justify-center min-h-[48px] rounded-md text-[11px] font-semibold text-primary-text bg-primary-soft no-underline focus-ring"
-      : "flex flex-col items-center justify-center min-h-[48px] rounded-md text-[11px] font-medium text-text-muted hover:text-text bg-transparent border-0 cursor-pointer no-underline focus-ring";
+      ? "flex flex-col items-center justify-center px-0.5 min-w-[44px] min-h-[48px] rounded-md text-[10px] leading-tight font-semibold text-primary-text bg-primary-soft no-underline focus-ring"
+      : "flex flex-col items-center justify-center px-0.5 min-w-[44px] min-h-[48px] rounded-md text-[10px] leading-tight font-medium text-text-muted hover:text-text bg-transparent border-0 cursor-pointer no-underline focus-ring";
     bottom.innerHTML = `
-      <a href="./" data-testid="bottom-explorar" class="${clsBot(paginaActiva === "explorar")}">${ico("brujula", "w-5 h-5")}<span data-i18n="nav.explore">Explorar</span></a>
-      <a href="colecciones.html" data-testid="bottom-colecciones" class="${clsBot(paginaActiva === "colecciones")}">${ico("coleccion", "w-5 h-5")}<span data-i18n="nav.collections_short">Colecciones</span></a>
-      <button type="button" data-testid="bottom-planes" data-abrir-modal="planes" class="${clsBot(false)}">${ico("plan", "w-5 h-5")}<span data-i18n="home.nav_plans">Planes</span></button>
-      <button type="button" data-testid="bottom-ayuda" data-abrir-modal="ayuda" class="${clsBot(false)}">${ico("ayuda", "w-5 h-5")}<span data-i18n="home.nav_help">Ayuda</span></button>`;
+      <a href="${esc(resolverHrefShell("./", baseHref))}" data-testid="bottom-explorar" class="${clsBot(paginaActiva === "explorar")}"${attrActivo(paginaActiva === "explorar")}>${ico("brujula", "w-5 h-5")}<span class="truncate max-w-full" data-i18n="nav.explore">Explorar</span></a>
+      <a href="${esc(resolverHrefShell("colecciones.html", baseHref))}" data-testid="bottom-colecciones" class="${clsBot(paginaActiva === "colecciones")}"${attrActivo(paginaActiva === "colecciones")}>${ico("coleccion", "w-5 h-5")}<span class="truncate max-w-full" data-i18n="nav.collections_short">Colecciones</span></a>
+      <a href="${esc(resolverHrefShell("makes.html", baseHref))}" data-testid="bottom-makes" class="${clsBot(paginaActiva === "makes")}"${attrActivo(paginaActiva === "makes")}>${ico("comunidad", "w-5 h-5")}<span class="truncate max-w-full" data-i18n="nav.makes_short">Makes</span></a>
+      <button type="button" data-testid="bottom-planes" data-abrir-modal="planes" class="${clsBot(false)}">${ico("plan", "w-5 h-5")}<span class="truncate max-w-full" data-i18n="home.nav_plans">Planes</span></button>
+      <button type="button" data-testid="bottom-ayuda" data-abrir-modal="ayuda" class="${clsBot(false)}">${ico("ayuda", "w-5 h-5")}<span class="truncate max-w-full" data-i18n="home.nav_help">Ayuda</span></button>`;
   }
 
   // Modales compartidos y deep-links
-  const modalPlanes = crearModalPlanes(paginaActiva);
+  const modalPlanes = crearModalPlanes(paginaActiva, baseHref);
   const modalAyuda = crearModalAyuda();
   enlazarDialogo(modalPlanes);
   enlazarDialogo(modalAyuda);
@@ -567,7 +600,7 @@ export function montarShell({
   const recientesHost = rail ? rail.querySelector('[data-testid="shell-recientes"]') : null;
   const widgetPlan = rail ? rail.querySelector('[data-testid="widget-plan"]') : null;
   const perfilNota = rail ? rail.querySelector("[data-shell-perfil-nota]") : null;
-  pintarRecientes(recientesHost);
+  pintarRecientes(recientesHost, baseHref);
 
   if (rail) {
     const btnPerfil = rail.querySelector("[data-shell-ir-perfil]");
@@ -589,7 +622,8 @@ export function montarShell({
   });
 
   onLang(() => {
-    pintarRecientes(recientesHost);
+    pintarRecientes(recientesHost, baseHref);
+    corregirLinksModales(baseHref);
     if (ultimoAuth) {
       actualizarWidgetPlan(widgetPlan, ultimoAuth);
       sincronizarImpresora(ultimoAuth.user ? perfil().impresora : "");
@@ -599,6 +633,7 @@ export function montarShell({
   });
 
   applyI18n(document);
+  corregirLinksModales(baseHref);
 
   // Buscador + atajo ⌘K / Ctrl+K
   const inputBuscar = topbar ? topbar.querySelector('[data-testid="buscar"]') : null;
@@ -610,7 +645,8 @@ export function montarShell({
         if (e.key === "Enter") {
           e.preventDefault();
           const q = inputBuscar.value.trim();
-          location.href = q ? `./?q=${encodeURIComponent(q)}` : "./";
+          const raizHref = resolverHrefShell("./", baseHref);
+          location.href = q ? `${raizHref}?q=${encodeURIComponent(q)}` : raizHref;
         }
       });
     }
@@ -655,7 +691,7 @@ export function montarShell({
   }
 
   return {
-    refrescarRecientes: () => pintarRecientes(recientesHost),
+    refrescarRecientes: () => pintarRecientes(recientesHost, baseHref),
     abrirPlanes: (disparador) => abrirModal("planes", disparador),
     abrirAyuda: (disparador) => abrirModal("ayuda", disparador),
   };
