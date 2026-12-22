@@ -322,3 +322,42 @@ def test_colecciones_esquinas_foco_y_nada_recortado(browser, base_url):
             sin_recortes(page, "colecciones.html %d %s" % (ancho, t))
     assert not errores, errores
     ctx.close()
+
+
+@pytest.mark.spec("IDV-007")
+def test_makes_esquinas_foco_y_nada_recortado(browser, base_url):
+    """Makes de la comunidad (16.ª página): sin esquinas rectas, anillo de foco entero y nada recortado en 1360 y 390."""
+    ctx = browser.new_context(viewport={"width": 1360, "height": 900}, color_scheme="light")
+    ctx.add_init_script("""window.__EDEN_AUTH_MOCK = {role: 'pro', email: 'pro@ejemplo.test'};
+      window.__EDEN_MAKES_MOCK = [{
+        id: 1, autor: 'otro', nombre: 'Sofía', avatar: '', herramienta: 'macetas',
+        foto: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>',
+        miniatura: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>',
+        texto: 'Maceta impresa en PLA mate', impresora: 'Bambu A1', estrellas: 5, likes: 3, dislikes: 0,
+        creado: '2026-12-20T10:00:00Z'
+      }];""")
+    page = ctx.new_page()
+    page.route(SIN_FOTOS, lambda r: r.abort())
+    page.route(SIN_MOTOR, lambda r: r.abort())
+    errores = []
+    page.on("pageerror", lambda e: errores.append(str(e)))
+    page.goto(base_url + "makes.html")
+    page.wait_for_selector("[data-testid=makes-page-card-1]")
+    page.evaluate("""() => { document.head.insertAdjacentHTML('beforeend',
+        '<style>* { transition: none !important; animation-duration: 0s !important }</style>'); }""")
+    page.keyboard.press("Tab")
+    for t in ("light", "dark"):
+        tema(page, t)
+        info = anillo(page, "[data-testid=makes-page-subir]", "makes.html " + t)
+        assert info["radio"] == MD, ("makes-page-subir", info["radio"])
+        page.evaluate("document.activeElement.blur()")
+        anillo(page, "[data-testid=makes-filtro-todos]", "makes.html filtro " + t)
+        page.evaluate("document.activeElement.blur()")
+    sin_esquinas_rectas(page, "makes.html")
+    for ancho in (1360, 390):
+        page.set_viewport_size({"width": ancho, "height": 900 if ancho > 600 else 844})
+        for t in ("light", "dark"):
+            tema(page, t)
+            sin_recortes(page, "makes.html %d %s" % (ancho, t))
+    assert not errores, errores
+    ctx.close()

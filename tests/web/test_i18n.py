@@ -84,6 +84,8 @@ def test_cambiar_idioma_y_recordar_en_todas_las_paginas(browser, base_url):
         ("logo.html", "Keychain from your logo"),
         ("mate.html", "Mate cup with cavity"),
         ("macetas.html", "Planter generator"),
+        ("colecciones.html", "My Collections"),
+        ("makes.html", "Community Makes"),
         ("admin.html", "Admin"),
         ("calidad/", "Quality"),
         ("licencia.html", "License"),

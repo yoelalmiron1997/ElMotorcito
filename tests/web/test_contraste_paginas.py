@@ -15,7 +15,7 @@ import pytest
 from web_helpers import CONTRASTE, READY_MS
 
 HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo"]
-PAGINAS = ["index.html", "colecciones.html"] + [h + ".html" for h in HERRAMIENTAS] + ["admin.html", "calidad/", "licencia.html"]
+PAGINAS = ["index.html", "colecciones.html", "makes.html"] + [h + ".html" for h in HERRAMIENTAS] + ["admin.html", "calidad/", "licencia.html"]
 # con motor: el estado que dice que el primer resultado ya está dibujado
 CON_MOTOR = {"macetas.html": "__eden", "llaveros.html": "__llaveros", "mate.html": "__mate"}
 SIN_FOTOS = re.compile(r"\.(webp|jpe?g|glb|hdr)(\?|$)")
@@ -46,7 +46,14 @@ def abrir(browser, base_url, pagina):
     ctx = browser.new_context(viewport={"width": 1360, "height": 900}, color_scheme="light")
     # "pro": ve su colección y la etiqueta del plan; en admin y calidad hace falta el administrador
     rol = "admin" if pagina in ("admin.html", "calidad/") else "pro"
-    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: '%s', email: '%s@ejemplo.test'};" % (rol, rol))
+    init = "window.__EDEN_AUTH_MOCK = {role: '%s', email: '%s@ejemplo.test'};" % (rol, rol)
+    if pagina == "makes.html":
+        init += ("window.__EDEN_MAKES_MOCK = [{id: 1, autor: 'otro', nombre: 'Sofía', avatar: '', herramienta: 'macetas', "
+                 "foto: 'data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"/>', "
+                 "miniatura: 'data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"/>', "
+                 "texto: 'Maceta impresa en PLA mate', impresora: 'Bambu A1', estrellas: 5, likes: 3, dislikes: 0, "
+                 "creado: '2026-12-20T10:00:00Z'}];")
+    ctx.add_init_script(init)
     page = ctx.new_page()
     page.route(SIN_FOTOS, lambda r: r.abort())
     if pagina not in CON_MOTOR:
@@ -62,6 +69,8 @@ def abrir(browser, base_url, pagina):
         page.wait_for_function("() => !document.querySelector('.carga')", timeout=READY_MS)
     elif pagina == "index.html":
         page.wait_for_selector("[data-testid=tool-macetas]")
+    elif pagina == "makes.html":
+        page.wait_for_selector("[data-testid=makes-page-card-1]")
     if pagina != "licencia.html":
         page.wait_for_selector("[data-testid=btn-cuenta]")
     if pagina == "admin.html":
