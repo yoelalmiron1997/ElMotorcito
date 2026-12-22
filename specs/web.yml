@@ -527,4 +527,4 @@ specs:
       modal-ayuda) resuelven con prefijo ../ sin 404.
     prioridad: alta
     nivel: web
-    estado: pendiente
+    estado: activa

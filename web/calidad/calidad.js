@@ -1,17 +1,40 @@
 // © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados.
 // Tablero de calidad: lee data.json (generado en CI por tools/spec_matrix.py).
-import { t, onLang } from "../i18n.js";
+import { onAuth } from "../auth.js";
+import { openLogin } from "../auth-ui.js";
+import { t, onLang, applyI18n } from "../i18n.js";
+import { montarShell } from "../shell.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const STATUS = {
-  ok: ["✓", "qa.st_ok"], falla: ["✕", "qa.st_falla"], "sin-tests": ["!", "qa.st_sin_tests"], pendiente: ["◷", "qa.st_pendiente"],
-  obsoleta: ["–", "qa.st_obsoleta"], passed: ["✓", "qa.st_passed"], failed: ["✕", "qa.st_failed"], error: ["✕", "qa.st_error"], skipped: ["↷", "qa.st_skipped"],
+  ok: ["✓", "qa.st_ok", "bg-success-soft border-success-soft text-success-text"],
+  passed: ["✓", "qa.st_passed", "bg-success-soft border-success-soft text-success-text"],
+  falla: ["✕", "qa.st_falla", "bg-error-soft border-error-soft text-error-text"],
+  failed: ["✕", "qa.st_failed", "bg-error-soft border-error-soft text-error-text"],
+  error: ["✕", "qa.st_error", "bg-error-soft border-error-soft text-error-text"],
+  "sin-tests": ["!", "qa.st_sin_tests", "bg-warning-soft border-warning-soft text-warning-text"],
+  skipped: ["↷", "qa.st_skipped", "bg-warning-soft border-warning-soft text-warning-text"],
+  pendiente: ["◷", "qa.st_pendiente", "bg-info-soft border-info-soft text-info-text"],
+  obsoleta: ["–", "qa.st_obsoleta", "bg-info-soft border-info-soft text-info-text"],
 };
-const badge = (s) => `<span class="badge ${s}">${STATUS[s]?.[0] ?? ""} ${esc(STATUS[s] ? t(STATUS[s][1]) : s)}</span>`;
+const badge = (s) => {
+  const info = STATUS[s];
+  const cls = info ? info[2] : "bg-info-soft border-info-soft text-info-text";
+  const label = info ? `${info[0]} ${esc(t(info[1]))}` : esc(s);
+  return `<span class="badge ${esc(s)} ${cls}">${label}</span>`;
+};
 const short = (nodeid) => nodeid.replace(/^tests\//, "").replace(/\[chromium\]$/, "");
 
 let DATA = null;
+let cargando = false;
+let errorCarga = false;
+let loginAbierto = false;
+
+function syncBuscarShell(valor) {
+  const sb = document.querySelector('[data-testid="buscar"]');
+  if (sb && sb.value !== valor) sb.value = valor;
+}
 
 function kpis(d) {
   const tv = d.totales;
@@ -23,7 +46,11 @@ function kpis(d) {
     [tv.pendientes, t("qa.kpi_pend"), "k-pendientes"],
     [`${Math.round(tv.segundos)} s`, t("qa.kpi_dur"), "k-duracion"],
   ];
-  $("kpis").innerHTML = items.map(([v, l, id]) => `<div class="kpi"><div class="v" data-testid="${id}">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("");
+  $("kpis").innerHTML = items.map(([v, l, id]) => `
+    <div class="kpi rounded-lg border border-border bg-panel p-4 grid gap-1">
+      <div class="v text-2xl font-bold text-text" data-testid="${id}">${esc(v)}</div>
+      <div class="l text-xs text-text-muted">${esc(l)}</div>
+    </div>`).join("");
 }
 
 function header(d) {
@@ -37,46 +64,80 @@ function header(d) {
     link,
   });
   const g = $("gate");
-  g.className = "gate " + (r.gate ? "ok" : "bad");
+  g.className = "gate font-mono text-sm font-bold px-4 py-2 rounded-md border " + (r.gate
+    ? "ok bg-success-soft border-success-soft text-success-text"
+    : "bad bg-error-soft border-error-soft text-error-text");
   g.textContent = r.gate ? t("qa.gate_ok") : t("qa.gate_bad");
   const s = d.suites.map((x) => x.missing ? t("qa.no_data", { suite: x.suite }) : `${x.suite}: ${x.seconds} s`).join(" · ");
   $("suites").textContent = s;
   if (d.problemas.length) {
     $("problemas").hidden = false;
     $("probs").innerHTML = d.problemas.map((p) => `<li><b>${esc(p.tipo)}</b>: ${esc(p.detalle)}</li>`).join("");
+  } else {
+    $("problemas").hidden = true;
+    $("probs").innerHTML = "";
   }
 }
 
 function matrix() {
+  if (!DATA) return;
   const area = $("f-area").value, est = $("f-estado").value, q = $("f-q").value.trim().toLowerCase();
-  const byId = Object.fromEntries(DATA.tests.map((t) => [t.nodeid, t]));
+  const byId = Object.fromEntries(DATA.tests.map((tm) => [tm.nodeid, tm]));
   const rows = DATA.specs.filter((s) => (!area || s.area === area) && (!est || s.status === est) &&
     (!q || (s.id + " " + s.titulo + " " + s.tests.join(" ")).toLowerCase().includes(q)));
   $("rows").innerHTML = rows.map((s) => {
     const tests = s.tests.map((n) => byId[n]).filter(Boolean);
     const det = `<tr class="det" hidden data-for="${s.id}"><td colspan="6">
       <p><b>${esc(t("qa.criteria"))}</b> ${esc(s.criterio)}</p>
-      <p class="muted">${esc(s.descripcion)} · <code>${esc(s.archivo)}</code></p>
+      <p class="text-text-muted">${esc(s.descripcion)} · <code>${esc(s.archivo)}</code></p>
       ${tests.length ? `<ul>${tests.map((tm) => `<li>${badge(tm.outcome)} <code>${esc(short(tm.nodeid))}</code> · ${tm.duration.toFixed(2)} s${tm.message ? `<pre class="msg">${esc(tm.message)}</pre>` : ""}</li>`).join("")}</ul>` : `<p><i>${esc(t("qa.no_tests_yet"))}</i></p>`}
     </td></tr>`;
     return `<tr class="spec" data-id="${s.id}" data-testid="spec-${s.id}" tabindex="0" aria-expanded="false">
       <td class="id">${s.id}</td><td>${esc(s.titulo)}</td><td>${esc(s.nivel)}</td><td>${esc(s.prioridad)}</td>
       <td>${badge(s.status)}</td><td class="num">${s.passed}/${s.tests.length}</td></tr>${det}`;
-  }).join("") || `<tr><td colspan="6" class="muted">${esc(t("qa.no_specs_match"))}</td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="text-text-muted">${esc(t("qa.no_specs_match"))}</td></tr>`;
 }
 
 function testsTable() {
+  if (!DATA) return;
   const o = $("t-out").value;
-  const rows = DATA.tests.filter((t) => !o || t.outcome === o || (o === "failed" && t.outcome === "error"));
-  $("trows").innerHTML = rows.map((t) => `<tr><td><code>${esc(short(t.nodeid))}</code>${t.doc ? `<div class="muted">${esc(t.doc)}</div>` : ""}</td>
-    <td>${esc(t.suite)}</td><td>${t.specs.map((x) => `<a class="id" href="#matriz" data-goto="${x}">${x}</a>`).join(" ") || "—"}</td>
-    <td>${badge(t.outcome)}</td><td class="num">${t.duration.toFixed(2)} s</td></tr>`).join("");
+  const rows = DATA.tests.filter((tm) => !o || tm.outcome === o || (o === "failed" && tm.outcome === "error"));
+  $("trows").innerHTML = rows.map((tm) => `<tr><td><code>${esc(short(tm.nodeid))}</code>${tm.doc ? `<div class="text-text-muted text-xs">${esc(tm.doc)}</div>` : ""}</td>
+    <td>${esc(tm.suite)}</td><td>${tm.specs.map((x) => `<a class="id" href="#matriz" data-goto="${x}">${x}</a>`).join(" ") || "—"}</td>
+    <td>${badge(tm.outcome)}</td><td class="num">${tm.duration.toFixed(2)} s</td></tr>`).join("");
+}
+
+function releases(h) {
+  const host = $("q-releases");
+  const ultimas = (h || []).slice(-3).reverse();
+  if (!ultimas.length) {
+    host.hidden = true;
+    host.innerHTML = "";
+    return;
+  }
+  host.hidden = false;
+  host.innerHTML = `
+    <div class="text-xs font-semibold text-text-muted">${esc(t("qa.releases_title"))}</div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+      ${ultimas.map((r, i) => {
+        const commit = r.commit || String(i);
+        const stCls = r.gate ? "bg-success-soft border-success-soft text-success-text" : "bg-error-soft border-error-soft text-error-text";
+        const stTxt = r.gate ? t("qa.releases_ok") : t("qa.releases_fail");
+        return `<div data-testid="q-release-${esc(commit)}" class="rounded-md border border-border bg-input px-3 py-2 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0 grid gap-0.5">
+            <span class="font-mono font-semibold text-text truncate">${esc(r.commit || "local")}</span>
+            <span class="font-mono text-text-muted tabular-nums">${esc((r.fecha || "").slice(0, 10))} · ${esc(t("qa.releases_tests", { passed: r.passed ?? 0, tests: r.tests ?? 0 }))}</span>
+          </div>
+          <span class="shrink-0 rounded-full border px-2 py-0.5 font-semibold ${stCls}">${esc(stTxt)}</span>
+        </div>`;
+      }).join("")}
+    </div>`;
 }
 
 // ---------- historial: una sola serie (cobertura %), con tooltip por punto
 function history(h) {
   const host = $("hist");
-  if (!h.length) { host.innerHTML = `<p class="muted">${esc(t("qa.no_history"))}</p>`; return; }
+  if (!h.length) { host.innerHTML = `<p class="text-sm text-text-muted">${esc(t("qa.no_history"))}</p>`; return; }
   const W = host.clientWidth || 800, H = 190, L = 40, R = 12, T = 10, B = 26;
   const x = (i) => h.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (h.length - 1);
   const y = (v) => T + (1 - v / 100) * (H - T - B);
@@ -100,7 +161,7 @@ function history(h) {
       const cx = x(+el.dataset.i);
       host.querySelector("#cross").setAttribute("x1", cx);
       host.querySelector("#cross").setAttribute("x2", cx);
-      tip.innerHTML = `<b>${esc(r.fecha)} · ${esc(r.commit || "")}</b>${esc(t("qa.tip_cov", { pct: r.cobertura_specs_pct }))}<br>${esc(t("qa.tip_tests", { passed: r.passed, tests: r.tests }))}${r.failed ? esc(t("qa.tip_failed", { n: r.failed })) : ""}<br>${esc(t("qa.tip_gate", { st: r.gate ? "✓ OK" : t("qa.gate_fail_short") }))}${r.mensaje ? `<br><span class="muted">${esc(r.mensaje)}</span>` : ""}`;
+      tip.innerHTML = `<b>${esc(r.fecha)} · ${esc(r.commit || "")}</b>${esc(t("qa.tip_cov", { pct: r.cobertura_specs_pct }))}<br>${esc(t("qa.tip_tests", { passed: r.passed, tests: r.tests }))}${r.failed ? esc(t("qa.tip_failed", { n: r.failed })) : ""}<br>${esc(t("qa.tip_gate", { st: r.gate ? "✓ OK" : t("qa.gate_fail_short") }))}${r.mensaje ? `<br><span class="text-text-muted">${esc(r.mensaje)}</span>` : ""}`;
       tip.hidden = false;
       tip.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px";
       tip.style.top = ev.clientY + 14 + "px";
@@ -109,21 +170,59 @@ function history(h) {
   });
 }
 
-async function main() {
-  try {
-    DATA = await (await fetch("data.json", { cache: "no-cache" })).json();
-  } catch (e) {
-    $("run").textContent = t("qa.no_json");
-    return;
-  }
-  window.__calidad = DATA;
+function renderTodo() {
+  if (!DATA) return;
   header(DATA);
   kpis(DATA);
-  for (const a of DATA.areas) $("f-area").insertAdjacentHTML("beforeend", `<option>${esc(a.area)}</option>`);
   matrix();
   testsTable();
   history(DATA.historial || []);
-  for (const id of ["f-area", "f-estado", "f-q"]) $(id).addEventListener("input", matrix);
+  releases(DATA.historial || []);
+}
+
+async function cargarData() {
+  if (cargando || DATA) return;
+  cargando = true;
+  errorCarga = false;
+  try {
+    DATA = await (await fetch("data.json", { cache: "no-cache" })).json();
+  } catch (e) {
+    errorCarga = true;
+    cargando = false;
+    $("run").textContent = t("qa.no_json");
+    return;
+  }
+  cargando = false;
+  window.__calidad = DATA;
+  const fArea = $("f-area");
+  while (fArea.options.length > 1) fArea.remove(1);
+  for (const a of DATA.areas) fArea.insertAdjacentHTML("beforeend", `<option>${esc(a.area)}</option>`);
+  renderTodo();
+  if (location.hash === "#matriz") $("matriz").scrollIntoView();
+}
+
+function init() {
+  montarShell({
+    paginaActiva: "calidad",
+    placeholderBuscar: t("qa.search_ph"),
+    onBuscar: (q) => {
+      $("f-q").value = q;
+      if (DATA) matrix();
+    },
+  });
+
+  const buscarEl = document.querySelector('[data-testid="buscar"]');
+  if (buscarEl) {
+    buscarEl.dataset.i18nPlaceholder = "qa.search_ph";
+    buscarEl.placeholder = t("qa.search_ph");
+  }
+
+  $("f-area").addEventListener("input", matrix);
+  $("f-estado").addEventListener("input", matrix);
+  $("f-q").addEventListener("input", () => {
+    syncBuscarShell($("f-q").value);
+    matrix();
+  });
   $("t-out").addEventListener("change", testsTable);
   $("rows").addEventListener("click", (ev) => {
     const tr = ev.target.closest("tr.spec");
@@ -136,16 +235,36 @@ async function main() {
   $("trows").addEventListener("click", (ev) => {
     const a = ev.target.closest("[data-goto]");
     if (!a) return;
-    $("f-q").value = a.dataset.goto; $("f-area").value = ""; $("f-estado").value = "";
+    $("f-q").value = a.dataset.goto;
+    $("f-area").value = "";
+    $("f-estado").value = "";
+    syncBuscarShell($("f-q").value);
     matrix();
     const tr = $("rows").querySelector("tr.spec");
     if (tr) tr.click();
   });
-  addEventListener("resize", () => history(DATA.historial || []));
+  addEventListener("resize", () => { if (DATA) history(DATA.historial || []); });
+
   onLang(() => {
-    if (!DATA) { $("run").textContent = t("qa.no_json"); return; }
-    header(DATA); kpis(DATA); matrix(); testsTable(); history(DATA.historial || []);
+    for (const sel of ["#q-denegado", "#q-main", "footer"]) {
+      const el = document.querySelector(sel);
+      if (el) applyI18n(el);
+    }
+    if (buscarEl) buscarEl.placeholder = t("qa.search_ph");
+    if (errorCarga) { $("run").textContent = t("qa.no_json"); return; }
+    if (DATA) renderTodo();
   });
-  if (location.hash === "#matriz") $("matriz").scrollIntoView();
+
+  onAuth((a) => {
+    const ok = !a.configured || a.perms.admin;
+    $("q-main").hidden = !ok;
+    $("q-denegado").hidden = ok;
+    if (!ok && !a.user && !loginAbierto) {
+      loginAbierto = true;
+      openLogin(t("qa.login_why"));
+    }
+    if (ok && !cargando && !DATA) cargarData();
+  });
 }
-main();
+
+init();

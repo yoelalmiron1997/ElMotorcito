@@ -56,14 +56,17 @@ def estilo(page, selector, prop):
 @pytest.mark.parametrize("pagina", PAGINAS)
 def test_colores_y_tipografias_de_la_marca(browser, base_url, pagina):
     herramienta = pagina[:-5] in HERRAMIENTAS
+    es_shell = pagina == "calidad/"
     ctx, page = abrir(browser, base_url, pagina, SIN_SCRIPTS if herramienta else SIN_MOTOR)
     if pagina == "admin.html":
         page.wait_for_selector("#panel:not([hidden])")
         page.locator("[data-testid=tab-cobertura]").click()
     if pagina in ("admin.html", "calidad/"):
         page.wait_for_selector("[data-testid=btn-cuenta]")
+    if es_shell:
+        page.wait_for_selector("[data-testid=shell-topbar]")
     page.keyboard.press("Tab")                                                      # con el teclado, el foco se ve
-    page.locator(".brand").first.focus()
+    page.locator("[data-testid=logo-nav]" if es_shell else ".brand").first.focus()
     page.evaluate("() => document.querySelectorAll('button.primary').forEach(b => { b.disabled = false; })")
     primario = "button.primary:visible"
     for tema in ("light", "dark"):
@@ -72,7 +75,10 @@ def test_colores_y_tipografias_de_la_marca(browser, base_url, pagina):
         assert estilo(page, "body", "backgroundColor") == rgb(c["canvas"]), tema
         assert estilo(page, "body", "backgroundImage") == "none", "sin la cuadrícula de la marca vieja"
         assert estilo(page, "body", "color") == rgb(c["text"]), tema
-        assert estilo(page, ".brand-sub", "color") == rgb(c["text-muted"]) and estilo(page, ".brand-tb", "color") == rgb(c["text"])
+        if es_shell:
+            assert estilo(page, ".tb-marca-txt", "color") == rgb(c["text"])
+        else:
+            assert estilo(page, ".brand-sub", "color") == rgb(c["text-muted"]) and estilo(page, ".brand-tb", "color") == rgb(c["text"])
         foco = page.evaluate("() => { const s = getComputedStyle(document.activeElement); return [s.outlineStyle, s.outlineWidth, s.outlineColor] }")
         assert foco == ["solid", "2px", rgb(c["focus"])], (tema, foco)
         if herramienta or pagina == "admin.html":                                   # las que tienen un botón principal
@@ -101,10 +107,12 @@ def test_colores_y_tipografias_de_la_marca(browser, base_url, pagina):
     page.evaluate("document.documentElement.classList.add('es-admin')")               # el encabezado más cargado
     page.wait_for_timeout(100)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "scroll horizontal a 390 px"
-    alto = page.locator(".brand-tb").evaluate("e => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).fontSize)")
+    nombre_sel = ".tb-marca-txt" if es_shell else ".brand-tb"
+    alto = page.locator(nombre_sel).first.evaluate("e => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).fontSize)")
     assert alto < 1.5, "El Motorcito se parte en dos renglones"
-    assert page.locator(".brand").first.is_visible(), "la salida al inicio"
-    assert page.locator(".top .nav > a:visible").count() == 0, "los enlaces no entran junto a la marca y la cuenta"
+    assert page.locator("[data-testid=logo-nav]" if es_shell else ".brand").first.is_visible(), "la salida al inicio"
+    if not es_shell:
+        assert page.locator(".top .nav > a:visible").count() == 0, "los enlaces no entran junto a la marca y la cuenta"
     ctx.close()
 
 

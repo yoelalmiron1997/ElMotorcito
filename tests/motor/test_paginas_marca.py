@@ -196,7 +196,7 @@ def test_tokens_css_va_antes_que_style_css(pagina):
     esperado = {"index.html": ["tokens.css", "style.css", "tailwind.css", "home.css"],
                 "colecciones.html": ["tokens.css", "style.css", "tailwind.css"],
                 "makes.html": ["tokens.css", "style.css", "tailwind.css"],
-                "calidad/index.html": ["tokens.css", "style.css", "calidad.css"]}
+                "calidad/index.html": ["tokens.css", "style.css", "tailwind.css", "calidad.css"]}
     assert hojas == esperado.get(pagina, ["tokens.css", "style.css"])
     assert all(_existe(pagina, a["href"]) for a in _enlaces(p, "stylesheet"))
 
