@@ -905,6 +905,17 @@ body.visor-grande { overflow: hidden; }
 .makes-texto { margin: 10px 0 0; white-space: pre-wrap; }
 .makes-oculto { margin: 10px 0 0; color: var(--err-ink); font-size: 13px; }
 .makes-acc { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; align-items: center; }
+@media (max-width: 767px) {
+  .makes-ver .modal-x,
+  .makes-dlg .modal-x { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .makes-ver .voto { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+  .makes-ver .makes-acc a,
+  .makes-ver .makes-acc button { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  .makes-dlg [data-testid="makes-herramienta"],
+  .makes-dlg [data-testid="makes-impresora"],
+  .makes-dlg [data-testid="makes-publicar"] { min-height: 44px; }
+  .makes-dlg .elegir-estrellas button { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+}
 
 /* llavero desde tu logo: mi AMS (las 4 ranuras) y la ranura de cada color */
 .lg-ams-t { margin: 10px 0 4px; font-size: 13px; font-weight: 600; }

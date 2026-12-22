@@ -1085,8 +1085,10 @@ def test_feedback_viene_con_la_herramienta_del_generador(browser, base_url, pagi
     page.context.close()
 
 
-PAGINAS_MARCA = ["index.html", "macetas.html", "mate.html", "sopa.html", "topper.html", "chapita.html", "trofeo.html",
-                 "banda.html", "llaveros.html", "medallas.html", "logo.html", "admin.html", "calidad/", "licencia.html"]
+PAGINAS_MARCA = ["index.html", "colecciones.html", "makes.html", "macetas.html", "mate.html", "sopa.html", "topper.html",
+                 "chapita.html", "trofeo.html", "banda.html", "llaveros.html", "medallas.html", "logo.html", "admin.html",
+                 "calidad/", "licencia.html"]
+SHELL_MARCA = {"index.html", "colecciones.html", "makes.html"}
 
 
 @pytest.mark.spec("IDV-006", "WEB-014")
@@ -1100,11 +1102,11 @@ def test_el_logo_de_la_marca_en_las_14_paginas_y_los_dos_temas(browser, base_url
         page = ctx.new_page()
         page.goto(base_url + pagina)
         assert page.evaluate("document.documentElement.dataset.theme") == esquema
-        logo = ".brand-logo.marca-iso" if pagina != "index.html" else "[data-testid=logo-nav]"
+        logo = "[data-testid=logo-nav]" if pagina in SHELL_MARCA else ".brand-logo.marca-iso"
         assert logo_de(page, logo) == "elmotorcito-isotipo-%s.svg" % archivo, (pagina, esquema)
         assert page.locator(logo).evaluate("e => e.getBoundingClientRect().width") > 20
         assert page.locator(logo).evaluate("e => getComputedStyle(e).borderRadius") in ("0px", "")
-        nombre = ".tb-marca-txt" if pagina == "index.html" else ".brand-tb"
+        nombre = ".tb-marca-txt" if pagina in SHELL_MARCA else ".brand-tb"
         assert page.locator(nombre).first.inner_text() == "El Motorcito"
         page.wait_for_timeout(300)
         if pagina != "admin.html":              # admin ya desborda a 390 px: lo arregla el PR 3 del 044 (IDV-007)

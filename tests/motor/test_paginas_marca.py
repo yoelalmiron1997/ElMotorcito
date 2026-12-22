@@ -19,9 +19,10 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import build_site  # noqa: E402
 
 HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo"]
-PAGINAS = [p + ".html" for p in HERRAMIENTAS] + ["index.html", "colecciones.html", "admin.html", "calidad/index.html", "licencia.html"]
-CON_OG = [p + ".html" for p in HERRAMIENTAS] + ["index.html", "colecciones.html"]
+PAGINAS = [p + ".html" for p in HERRAMIENTAS] + ["index.html", "colecciones.html", "makes.html", "admin.html", "calidad/index.html", "licencia.html"]
+CON_OG = [p + ".html" for p in HERRAMIENTAS] + ["index.html", "colecciones.html", "makes.html"]
 TITULOS = {"index.html": "Herramientas de El Motorcito", "colecciones.html": "Mis Colecciones · El Motorcito",
+           "makes.html": "Makes de la comunidad · El Motorcito",
            "admin.html": "Administración · El Motorcito",
            "calidad/index.html": "Calidad · El Motorcito", "licencia.html": "Licencia · El Motorcito"}
 COPYRIGHT = "© El Motorcito — Yoel Almirón. Todos los derechos reservados."
@@ -194,6 +195,7 @@ def test_tokens_css_va_antes_que_style_css(pagina):
     hojas = [a["href"].rsplit("/", 1)[-1] for a in _enlaces(p, "stylesheet")]
     esperado = {"index.html": ["tokens.css", "style.css", "tailwind.css", "home.css"],
                 "colecciones.html": ["tokens.css", "style.css", "tailwind.css"],
+                "makes.html": ["tokens.css", "style.css", "tailwind.css"],
                 "calidad/index.html": ["tokens.css", "style.css", "calidad.css"]}
     assert hojas == esperado.get(pagina, ["tokens.css", "style.css"])
     assert all(_existe(pagina, a["href"]) for a in _enlaces(p, "stylesheet"))

@@ -498,7 +498,7 @@ export function montarShell({
           </a>
         </nav>
         <div class="mt-auto pt-3 border-t border-border grid gap-2">
-          <a href="${esc(ctaHrefResuelto)}" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-md bg-primary text-on-primary text-sm font-semibold no-underline focus-ring">
+          <a href="${esc(ctaHrefResuelto)}" data-drawer-cta class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-md bg-primary text-on-primary text-sm font-semibold no-underline focus-ring">
             ${ico("mas", "w-4 h-4")}<span${ctaAttr}>${esc(ctaTexto)}</span>
           </a>
         </div>
@@ -660,9 +660,11 @@ export function montarShell({
     });
   }
 
-  if (onNuevo && topbar) {
-    const btnNuevo = topbar.querySelector('[data-testid="cta-nuevo"]');
+  if (onNuevo) {
+    const btnNuevo = topbar ? topbar.querySelector('[data-testid="cta-nuevo"]') : null;
     if (btnNuevo) btnNuevo.addEventListener("click", (e) => onNuevo(e));
+    const btnDrawerNuevo = drawer ? drawer.querySelector("[data-drawer-cta]") : null;
+    if (btnDrawerNuevo) btnDrawerNuevo.addEventListener("click", (e) => onNuevo(e));
   }
 
   // Drawer móvil
