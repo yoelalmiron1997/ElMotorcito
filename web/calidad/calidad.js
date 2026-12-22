@@ -211,6 +211,12 @@ function init() {
     },
   });
 
+  const buscarEl = document.querySelector('[data-testid="buscar"]');
+  if (buscarEl) {
+    buscarEl.dataset.i18nPlaceholder = "qa.search_ph";
+    buscarEl.placeholder = t("qa.search_ph");
+  }
+
   $("f-area").addEventListener("input", matrix);
   $("f-estado").addEventListener("input", matrix);
   $("f-q").addEventListener("input", () => {
@@ -240,9 +246,11 @@ function init() {
   addEventListener("resize", () => { if (DATA) history(DATA.historial || []); });
 
   onLang(() => {
-    applyI18n(document);
-    const sb = document.querySelector('[data-testid="buscar"]');
-    if (sb) sb.placeholder = t("qa.search_ph");
+    for (const sel of ["#q-denegado", "#q-main", "footer"]) {
+      const el = document.querySelector(sel);
+      if (el) applyI18n(el);
+    }
+    if (buscarEl) buscarEl.placeholder = t("qa.search_ph");
     if (errorCarga) { $("run").textContent = t("qa.no_json"); return; }
     if (DATA) renderTodo();
   });

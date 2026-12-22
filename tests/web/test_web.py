@@ -731,8 +731,9 @@ def test_calidad_app_shell_kpis_releases_y_rutas(browser, base_url):
     assert page.locator(T % "spec-QA-007").is_visible()
     assert page.locator(T % "q-tests").is_visible()
 
-    # Sincronización ⌘K / buscar <-> #f-q
+    # Sincronización ⌘K / buscar <-> #f-q y placeholder propio qa.search_ph
     buscar = page.locator(T % "buscar")
+    assert buscar.get_attribute("placeholder") == "Buscar spec o test…"
     buscar.fill("WEB-039")
     assert page.locator("#f-q").input_value() == "WEB-039"
     assert page.locator(T % "spec-WEB-039").is_visible()
@@ -752,6 +753,14 @@ def test_calidad_app_shell_kpis_releases_y_rutas(browser, base_url):
         assert lic_href == "../licencia.html", (mod, lic_href)
         resp = page.request.get(base_url + "calidad/" + lic_href)
         assert resp.status == 200, (mod, resp.status)
+
+    # Cambiar idioma a EN mantiene placeholder propio y ../licencia.html en modales
+    page.locator(T % "btn-idioma").first.click()
+    page.wait_for_function("document.documentElement.lang === 'en'")
+    assert buscar.get_attribute("placeholder") == "Search spec or test…"
+    for mod in ("planes", "ayuda"):
+        lic_href = page.locator(f"#modal-{mod} a[href$='licencia.html']").first.get_attribute("href")
+        assert lic_href == "../licencia.html", ("en", mod, lic_href)
 
     # Móvil 390x844: sin scroll horizontal y controles >= 44 px
     page.set_viewport_size({"width": 390, "height": 844})
