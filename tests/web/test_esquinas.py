@@ -361,3 +361,45 @@ def test_makes_esquinas_foco_y_nada_recortado(browser, base_url):
             sin_recortes(page, "makes.html %d %s" % (ancho, t))
     assert not errores, errores
     ctx.close()
+
+
+@pytest.mark.spec("IDV-007", "QA-007")
+def test_calidad_esquinas_foco_y_nada_recortado(browser, base_url):
+    """Tablero de Calidad en App Shell: sin esquinas rectas, anillo de foco entero y nada recortado en 1360 y 390."""
+    ctx = browser.new_context(viewport={"width": 1360, "height": 900}, color_scheme="light")
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'admin', email: 'admin@ejemplo.test'};")
+    page = ctx.new_page()
+    page.route(SIN_FOTOS, lambda r: r.abort())
+    page.route(SIN_MOTOR, lambda r: r.abort())
+    page.route("**/calidad/data.json", lambda r: r.fulfill(
+        status=200,
+        content_type="application/json",
+        body='{"run":{"commit":"abc1234","rama":"main","fecha":"2026-12-21","gate":true},'
+             '"totales":{"cobertura_specs_pct":100,"cubiertas":1,"activas":1,"passed":1,"tests":1,"failed":0,"pendientes":0,"segundos":2},'
+             '"suites":[{"suite":"web","seconds":2.0}],"problemas":[],"areas":[{"area":"Web"}],'
+             '"specs":[{"id":"QA-007","titulo":"Calidad","descripcion":"Desc","criterio":"Crit","archivo":"specs/calidad.yml","area":"Web","nivel":"web","prioridad":"alta","status":"ok","passed":1,"tests":["tests/web/test_web.py::t1"]}],'
+             '"tests":[{"nodeid":"tests/web/test_web.py::t1","suite":"web","specs":["QA-007"],"outcome":"passed","duration":0.3}],'
+             '"historial":[{"fecha":"2026-12-21","commit":"abc1234","cobertura_specs_pct":100,"passed":1,"tests":1,"failed":0,"gate":true}]}',
+    ))
+    errores = []
+    page.on("pageerror", lambda e: errores.append(str(e)))
+    page.goto(base_url + "calidad/")
+    page.wait_for_selector("[data-testid=k-cobertura]")
+    page.evaluate("""() => { document.head.insertAdjacentHTML('beforeend',
+        '<style>* { transition: none !important; animation-duration: 0s !important }</style>'); }""")
+    page.keyboard.press("Tab")
+    for t in ("light", "dark"):
+        tema(page, t)
+        info = anillo(page, "#f-area", "calidad/ #f-area " + t)
+        assert info["radio"] == MD, ("#f-area", info["radio"])
+        page.evaluate("document.activeElement.blur()")
+        anillo(page, "#f-q", "calidad/ #f-q " + t)
+        page.evaluate("document.activeElement.blur()")
+    sin_esquinas_rectas(page, "calidad/")
+    for ancho in (1360, 390):
+        page.set_viewport_size({"width": ancho, "height": 900 if ancho > 600 else 844})
+        for t in ("light", "dark"):
+            tema(page, t)
+            sin_recortes(page, "calidad/ %d %s" % (ancho, t))
+    assert not errores, errores
+    ctx.close()

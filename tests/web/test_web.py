@@ -669,20 +669,99 @@ def test_modo_claro_y_oscuro(browser, base_url):
     page.context.close()
 
 
-@pytest.mark.spec("CUE-005")
+@pytest.mark.spec("CUE-005", "QA-007")
 def test_calidad_solo_admin(browser, base_url):
     for role, ve in (("visitante", False), ("usuario", False), ("admin", True)):
         page = open_app(browser, base_url, role=role, path="")
         page.wait_for_function("document.querySelector('[data-testid=btn-tema]')")
         assert page.locator(T % "link-calidad").is_visible() is ve, role
+        fetches = []
+        page.on("request", lambda r: fetches.append(r.url) if "data.json" in r.url else None)
         page.goto(base_url + "calidad/")
         page.wait_for_function("!document.getElementById('q-main').hidden || !document.getElementById('q-denegado').hidden")
         assert page.locator(T % "q-denegado").is_visible() is (not ve), role
         assert page.locator("#q-main").is_visible() is ve, role
+        assert page.locator(T % "shell-topbar").is_visible()
+        if not ve:
+            assert not fetches, (role, "no-admin no debe fetchear data.json", fetches)
         page.context.close()
     page = open_app(browser, base_url, path="")                 # sin cuentas configuradas
     assert not page.locator(T % "link-calidad").is_visible()
     page.context.close()
+
+
+@pytest.mark.spec("QA-007", "WEB-039")
+def test_calidad_app_shell_kpis_releases_y_rutas(browser, base_url):
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'admin', email: 'admin@ejemplo.test'};")
+    page = ctx.new_page()
+    errores = []
+    page.on("pageerror", lambda e: errores.append(str(e)))
+    page.route("**/calidad/data.json", lambda r: r.fulfill(
+        status=200,
+        content_type="application/json",
+        body='{"run":{"commit":"def5678","rama":"main","fecha":"2026-12-21","gate":true,"mensaje":"Todo verde"},'
+             '"totales":{"cobertura_specs_pct":100,"cubiertas":2,"activas":2,"passed":3,"tests":3,"failed":0,"pendientes":0,"segundos":5.4},'
+             '"suites":[{"suite":"motor","seconds":2.1},{"suite":"web","seconds":3.3}],'
+             '"problemas":[],"areas":[{"area":"Web"},{"area":"Calidad"}],'
+             '"specs":['
+             '{"id":"QA-007","titulo":"Calidad en App Shell","descripcion":"Desc","criterio":"Crit","archivo":"specs/calidad.yml","area":"Calidad","nivel":"web","prioridad":"alta","status":"ok","passed":2,"tests":["tests/web/test_web.py::t1"]},'
+             '{"id":"WEB-039","titulo":"Rutas App Shell","descripcion":"Desc","criterio":"Crit","archivo":"specs/web.yml","area":"Web","nivel":"web","prioridad":"alta","status":"ok","passed":1,"tests":["tests/web/test_web.py::t2"]}'
+             '],'
+             '"tests":['
+             '{"nodeid":"tests/web/test_web.py::t1","suite":"web","specs":["QA-007"],"outcome":"passed","duration":0.4},'
+             '{"nodeid":"tests/web/test_web.py::t2","suite":"web","specs":["WEB-039"],"outcome":"passed","duration":0.3}'
+             '],'
+             '"historial":['
+             '{"fecha":"2026-12-18","commit":"aaa0001","cobertura_specs_pct":90,"passed":10,"tests":12,"failed":2,"gate":false},'
+             '{"fecha":"2026-12-19","commit":"bbb0002","cobertura_specs_pct":95,"passed":11,"tests":12,"failed":1,"gate":false},'
+             '{"fecha":"2026-12-20","commit":"ccc0003","cobertura_specs_pct":98,"passed":12,"tests":12,"failed":0,"gate":true},'
+             '{"fecha":"2026-12-21","commit":"def5678","cobertura_specs_pct":100,"passed":3,"tests":3,"failed":0,"gate":true}'
+             ']}',
+    ))
+    page.goto(base_url + "calidad/")
+    page.wait_for_selector(T % "k-cobertura")
+    for kpi in ("k-cobertura", "k-specs", "k-tests", "k-fallas", "k-pendientes", "k-duracion"):
+        assert page.locator(T % kpi).is_visible(), kpi
+    assert page.locator(T % "q-gate").is_visible()
+    assert page.locator(T % "q-historial").is_visible()
+    assert page.locator(T % "q-releases").is_visible()
+    assert page.locator("[data-testid^='q-release-']").count() == 3
+    assert page.locator(T % "q-release-def5678").is_visible()
+    assert page.locator(T % "spec-QA-007").is_visible()
+    assert page.locator(T % "q-tests").is_visible()
+
+    # Sincronización ⌘K / buscar <-> #f-q
+    buscar = page.locator(T % "buscar")
+    buscar.fill("WEB-039")
+    assert page.locator("#f-q").input_value() == "WEB-039"
+    assert page.locator(T % "spec-WEB-039").is_visible()
+    assert not page.locator(T % "spec-QA-007").is_visible()
+    page.locator("#f-q").fill("QA-007")
+    assert buscar.input_value() == "QA-007"
+    assert page.locator(T % "spec-QA-007").is_visible()
+
+    # Enlaces del Shell desde subcarpeta calidad/ resuelven con ../ sin 404
+    for tid, esp in (("nav-explorar", "../"), ("nav-colecciones", "../colecciones.html"), ("nav-makes", "../makes.html")):
+        href = page.locator(T % tid).get_attribute("href")
+        assert href == esp, (tid, href)
+        resp = page.request.get(base_url + "calidad/" + href)
+        assert resp.status == 200, (tid, resp.status)
+    for mod in ("planes", "ayuda"):
+        lic_href = page.locator(f"#modal-{mod} a[href$='licencia.html']").first.get_attribute("href")
+        assert lic_href == "../licencia.html", (mod, lic_href)
+        resp = page.request.get(base_url + "calidad/" + lic_href)
+        assert resp.status == 200, (mod, resp.status)
+
+    # Móvil 390x844: sin scroll horizontal y controles >= 44 px
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_timeout(100)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    for sel in ("#f-area", "#f-estado", "#f-q", "#t-out"):
+        h = page.locator(sel).evaluate("e => e.getBoundingClientRect().height")
+        assert h >= 44, (sel, h)
+    assert not errores, errores
+    ctx.close()
 
 
 def logo_de(page, selector):
@@ -1088,7 +1167,7 @@ def test_feedback_viene_con_la_herramienta_del_generador(browser, base_url, pagi
 PAGINAS_MARCA = ["index.html", "colecciones.html", "makes.html", "macetas.html", "mate.html", "sopa.html", "topper.html",
                  "chapita.html", "trofeo.html", "banda.html", "llaveros.html", "medallas.html", "logo.html", "admin.html",
                  "calidad/", "licencia.html"]
-SHELL_MARCA = {"index.html", "colecciones.html", "makes.html"}
+SHELL_MARCA = {"index.html", "colecciones.html", "makes.html", "calidad/"}
 
 
 @pytest.mark.spec("IDV-006", "WEB-014")
