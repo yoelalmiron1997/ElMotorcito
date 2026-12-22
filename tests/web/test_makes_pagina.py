@@ -311,3 +311,151 @@ def test_error_reintentar_onlang_y_ergonomia_responsive(browser, base_url):
 
     assert not errores, errores
     ctx.close()
+
+
+def abrir_con_feedback(browser, base_url, auth_mock, fb_mock=None, ancho=1280, alto=800, script_extra=""):
+    makes = hacer_makes_demo()[:2]
+    extra = script_extra
+    if fb_mock is not None:
+        extra = f"window.__EDEN_FEEDBACK_MOCK = {json.dumps(fb_mock)};" + extra
+    return abrir(browser, base_url, auth_mock, makes, ancho=ancho, alto=alto, script_extra=extra)
+
+
+def hacer_feedback_demo():
+    tipos = ["idea", "error", "comentario"]
+    herrs = ["macetas", "mate", "general", "trofeo", "llaveros", "chapita", "medallas", "topper"]
+    items = []
+    for i in range(1, 9):
+        items.append({
+            "id": i,
+            "autor": "otro",
+            "nombre": f"Persona {i}",
+            "tipo": tipos[(i - 1) % len(tipos)],
+            "herramienta": herrs[(i - 1) % len(herrs)],
+            "estado": "resuelto" if i == 7 else "abierto",
+            "texto": f"Sugerencia número {i} para mejorar el generador",
+            "creado": f"2026-12-{10 + i:02d}T12:00:00Z",
+        })
+    return items
+
+
+@pytest.mark.spec("CUE-018")
+def test_feedback_rail_sin_cuentas_y_visitante_rls(browser, base_url):
+    ctx, pg, errores = abrir_con_feedback(browser, base_url, {"role": "sin-cuentas"}, hacer_feedback_demo())
+    pg.wait_for_selector(f"{T % 'makes-page-sin-cuentas'}:not([hidden])")
+    assert not pg.locator(T % "fb-rail").is_visible()
+    assert not errores, errores
+    ctx.close()
+
+    # Visitante: ve fb-rail-ingresar y NO dispara consulta a feedback (RLS D9)
+    ctx, pg, errores = abrir_con_feedback(
+        browser,
+        base_url,
+        {"role": "visitante"},
+        hacer_feedback_demo(),
+        script_extra="window.__EDEN_FEEDBACK_COLGADO = true;",
+    )
+    pg.wait_for_selector(T % "fb-rail-ingresar")
+    assert pg.locator(T % "fb-rail-lista").count() == 0
+    assert pg.evaluate("() => window.__EDEN_FEEDBACK_COLGADO === true")
+    pg.locator(T % "fb-rail-btn-ingresar").click()
+    pg.wait_for_selector("dialog[open] [data-testid=login-email]")
+    assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("CUE-018")
+def test_feedback_rail_lista_orden_voto_y_sync_modal(browser, base_url):
+    ctx, pg, errores = abrir_con_feedback(
+        browser,
+        base_url,
+        {"role": "usuario", "id": "yo-fb", "email": "fb@ejemplo.test"},
+        hacer_feedback_demo(),
+    )
+    pg.wait_for_selector(T % "fb-rail-lista")
+
+    # Hasta 6 ítems reales con tags tipo, herramienta y estado abierto/resuelto
+    assert pg.locator(f"{T % 'fb-rail-lista'} > li").count() == 6
+    item7_txt = pg.locator(T % "fb-rail-item-7").inner_text()
+    assert "Resuelto" in item7_txt
+    assert "Idea" in item7_txt
+    assert "Medallas" in item7_txt
+    item8_txt = pg.locator(T % "fb-rail-item-8").inner_text()
+    assert "Abierto" in item8_txt
+    assert "Algo no anda" in item8_txt
+
+    # Votar "Me sumo" en ítem 3 (estaba último entre los 6 visibles) -> pasa a primero en "votadas"
+    btn_voto = pg.locator(T % "fb-rail-votar-3")
+    assert btn_voto.get_attribute("aria-pressed") == "false"
+    btn_voto.click()
+    pg.wait_for_function(
+        "() => document.querySelector('[data-testid=fb-rail-votar-3]')?.getAttribute('aria-pressed') === 'true'"
+    )
+    assert "1" in btn_voto.inner_text()
+
+    # Ordenar por más votadas (ítem 3 primero) vs más recientes (ítem 8 primero)
+    primero_votadas = pg.locator(f"{T % 'fb-rail-lista'} > li").first.get_attribute("data-testid")
+    assert primero_votadas == "fb-rail-item-3", primero_votadas
+
+    pg.locator(T % "fb-rail-orden").select_option("recientes")
+    primero_recientes = pg.locator(f"{T % 'fb-rail-lista'} > li").first.get_attribute("data-testid")
+    assert primero_recientes == "fb-rail-item-8", primero_recientes
+
+    # Publicar desde el modal completo sincroniza al instante vía motorcito:feedback-cambio
+    pg.locator(T % "fb-rail-publicar").click()
+    pg.wait_for_selector(f"{T % 'feedback'}[open]")
+    pg.locator(T % "fb-texto").fill("Nueva idea sincronizada desde el modal")
+    pg.locator(T % "fb-enviar").click()
+    pg.wait_for_function(
+        "() => document.querySelector('[data-testid=fb-rail-lista]')?.innerText.includes('Nueva idea sincronizada desde el modal')"
+    )
+    pg.locator(f"{T % 'feedback'} [data-close]").click()
+
+    # Ver todo también abre el modal
+    pg.locator(T % "fb-rail-ver-todo").click()
+    pg.wait_for_selector(f"{T % 'feedback'}[open]")
+    assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("CUE-018")
+def test_feedback_rail_timeout_reintentar_onlang_y_ergonomia(browser, base_url):
+    ctx, pg, errores = abrir_con_feedback(
+        browser,
+        base_url,
+        {"role": "usuario", "id": "yo-fb", "email": "fb@ejemplo.test"},
+        hacer_feedback_demo(),
+        ancho=390,
+        alto=844,
+        script_extra="window.__EDEN_ESPERA_BASE_MS = 120; window.__EDEN_FEEDBACK_COLGADO = true;",
+    )
+    pg.wait_for_selector(T % "fb-rail-reintentar")
+
+    # Cambio a EN re-traduce el aviso de timeout y el botón Reintentar
+    pg.locator(T % "btn-idioma").click()
+    pg.wait_for_function("() => document.querySelector('[data-testid=fb-rail-reintentar]')?.textContent.includes('Retry')")
+    assert "connection timed out" in pg.locator(T % "fb-rail").inner_text()
+
+    # Reintentar recupera la lista en EN
+    pg.locator(T % "fb-rail-reintentar").click()
+    pg.wait_for_selector(T % "fb-rail-lista")
+    assert "Upvote" in pg.locator(T % "fb-rail-votar-8").inner_text()
+    assert "Post idea" in pg.locator(T % "fb-rail-publicar").inner_text()
+
+    # Ergonomía 390x844: botones y select >= 44 px y sin desborde horizontal
+    bajos = pg.evaluate("""() => {
+      const mal = [];
+      const sels = '[data-testid=fb-rail-orden], [data-testid^=fb-rail-votar-], [data-testid=fb-rail-publicar], [data-testid=fb-rail-ver-todo]';
+      for (const el of document.querySelectorAll(sels)) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 && r.height === 0) continue;
+        if (r.height < 43.5 || r.width < 43.5) {
+          mal.push((el.dataset.testid || el.tagName) + ':' + Math.round(r.width) + 'x' + Math.round(r.height));
+        }
+      }
+      return mal;
+    }""")
+    assert not bajos, f"Controles < 44 px en fb-rail (390x844): {bajos}"
+    assert pg.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+    assert not errores, errores
+    ctx.close()
