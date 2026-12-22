@@ -268,6 +268,8 @@ export async function estilizar4(img, { barra = "rehacer", usuario = "", fuenteI
   let B = null, modo = barra;
   // sin barra en la imagen: se agrega una solo si hay un usuario para escribir
   if (modo === "rehacer" && !hallada) modo = textoUsuario(usuario) ? "agregar" : "sin";
+  // con barra pero sin usuario escrito: mientras tanto queda la de la imagen (no una barra vacía)
+  if (modo === "rehacer" && hallada && !textoUsuario(usuario)) modo = "imagen";
   if ((modo === "rehacer" || modo === "sin") && hallada) {
     // se borra la barra de la imagen (lo que tapaba del dibujo queda tapado por la barra nueva)
     for (let y = hallada.y; y < h; y++) for (let x = 0; x < w; x++) lab[y * w + x] = -1;

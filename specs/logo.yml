@@ -179,3 +179,16 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+  - id: LOG-013
+    titulo: Con o sin argolla, a la vista
+    descripcion: >
+      En el paso 2 (Personalizá) hay una sección "Argolla" con "Con argolla" y "Sin argolla", sin tener que
+      abrir los Ajustes de impresión. Es el mismo control que "Agujero para la argolla": sin argolla el
+      llavero sale sin agujero ni lengüeta (sirve de imán, pin o adorno) y se puede volver a poner.
+    criterio: >
+      En el modo de 4 colores con una insignia, "Sin argolla" deja el llavero más corto, sin agujero en el
+      reporte, con mallas cerradas y la casilla de Ajustes destildada; "Con argolla" la vuelve a poner y
+      deshacer también.
+    prioridad: media
+    nivel: web
+    estado: activa

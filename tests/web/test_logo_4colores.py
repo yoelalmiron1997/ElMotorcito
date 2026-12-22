@@ -173,3 +173,35 @@ def test_barra_de_instagram_rehecha(browser, base_url, tmp_path):
     assert 2 <= len(set(ext)) <= 4, ext
     assert not errores, errores
     ctx.close()
+
+
+@pytest.mark.spec("LOG-013")
+def test_con_o_sin_argolla(browser, base_url, tmp_path):
+    ctx, pg, errores = abrir4(browser, base_url)
+    subir4(pg, insignia(tmp_path / "insignia.jpg", barra=False))
+    listo(pg)
+    con = pg.evaluate(W + ".summary")
+    assert con["agujero"] > 0, con
+    ir(pg, 2)
+    assert pg.locator(T % "argolla-con").get_attribute("aria-pressed") == "true"
+    pg.locator(T % "argolla-sin").click()
+    listo(pg)
+    sin = pg.evaluate(W + ".summary")
+    assert sin["valid"] and sin["agujero"] == 0 and sin["agujeroTipo"] == "no", sin
+    assert sin["largo"] < con["largo"] - 2, (sin["largo"], con["largo"])
+    assert pg.locator(T % "argolla-sin").get_attribute("aria-pressed") == "true"
+    assert not pg.locator(T % "chk-agujero").is_checked()
+    assert pg.locator(T % "argolla-hint").inner_text()
+    revisar_mallas(pg.evaluate(MALLAS))
+    # deshacer la vuelve a poner; y el botón también
+    pg.locator(T % "deshacer").click()
+    listo(pg)
+    assert pg.evaluate(W + ".summary.agujero") > 0
+    assert pg.locator(T % "argolla-con").get_attribute("aria-pressed") == "true"
+    pg.locator(T % "argolla-sin").click()
+    listo(pg)
+    pg.locator(T % "argolla-con").click()
+    listo(pg)
+    assert pg.evaluate(W + ".summary.agujero") > 0 and pg.locator(T % "chk-agujero").is_checked()
+    assert not errores, errores
+    ctx.close()

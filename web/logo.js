@@ -400,7 +400,7 @@ function ui() {
   const conAgujero = !!state.prep?.agujeroDibujado;
   $("forma-hint").textContent = libre
     ? "La pieza sigue el borde del dibujo, sin círculo alrededor. Ideal para stickers con forma, textos y figuras." +
-      (conAgujero ? " El dibujo ya trae un agujero arriba: se usa ese." : " Se le agrega una argolla arriba para colgarlo.")
+      (!$("holeOn").checked ? "" : conAgujero ? " El dibujo ya trae un agujero arriba: se usa ese." : " Se le agrega una argolla arriba para colgarlo.")
     : "Un disco con aro oscuro. Si el dibujo no es redondo, entra entero adentro del círculo, sin deformarse.";
   $("lbl-diam").textContent = libre ? "Lado más largo" : "Diámetro";
   $("lbl-outline").textContent = libre ? "Borde" : "Contorno";
@@ -743,6 +743,10 @@ function pintarMinis() {
 // ---- tamaño rápido: 4, 5 o 6 cm; la medida exacta del motor (Ajustes) no se redondea
 function uiTamano() {
   const d = +$("diam").value, libre = state.forma === "contorno";
+  // argolla: con o sin (el mismo control que "Agujero para la argolla" de Ajustes)
+  const conArgolla = $("holeOn").checked;
+  for (const b of document.querySelectorAll("[data-argolla]")) b.setAttribute("aria-pressed", String((b.dataset.argolla === "con") === conArgolla));
+  $("argolla-hint").textContent = conArgolla ? "" : t("lg.ring_none_hint");
   for (const b of document.querySelectorAll("[data-mm]")) b.setAttribute("aria-pressed", String(+b.dataset.mm === d));
   const s = state.summary;
   const real = !s ? "" : libre ? `Medida real: ${num(s.ancho, 0)} × ${num(s.largo, 0)} mm (el lado más largo, ${d} mm)` : `Diámetro: ${d} mm`;
@@ -947,6 +951,14 @@ function montarEditor() {
   $("zoom-menos").addEventListener("click", () => zoom(1 / 1.2));
   $("vista-reset").addEventListener("click", () => { zoom2d = 1; if (state.vista === "3d") viewer.fit(); else pintarPlano(); });
   $("deshacer").addEventListener("click", deshacer);
+  for (const b of document.querySelectorAll("[data-argolla]")) b.addEventListener("click", () => {
+    const on = b.dataset.argolla === "con";
+    if ($("holeOn").checked === on) return;
+    $("holeOn").checked = on;
+    $("holeOn").dispatchEvent(new Event("change"));
+    uiTamano();
+    ui();
+  });
   for (const b of document.querySelectorAll("[data-mm]")) b.addEventListener("click", () => {
     if (+$("diam").value === +b.dataset.mm) return;
     cambio();
@@ -1095,7 +1107,7 @@ function pintar4() {
     else if (i.barra === "agregar") msg = i.texto?.texto ? t("lg4.bar_added", { u: i.texto.texto }) : t("lg4.bar_need_user");
     else if (state.barra4 === "sin" && i.barraHallada) msg = t("lg4.bar_removed");
     else if (state.barra4 === "imagen") msg = i.barraHallada ? t("lg4.bar_kept") : t("lg4.bar_none_found");
-    else if (state.barra4 === "rehacer" && !i.barraHallada) msg = t("lg4.bar_need_user");
+    else if (state.barra4 === "rehacer") msg = t("lg4.bar_need_user");
   }
   // alto real de las letras del usuario (mm): con menos de 3,5 mm se cierran sus huecos
   const sm = state.summary, txt = i?.texto;
