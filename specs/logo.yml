@@ -192,3 +192,21 @@ specs:
     prioridad: media
     nivel: web
     estado: activa
+  - id: LOG-014
+    titulo: Ajustar la detección de los 4 colores, viendo el resultado
+    descripcion: >
+      En el modo de 4 colores, "Ajustar detección" abre una ventana con la vista del logo en 4 colores y seis
+      controles que se ven al instante: fondo que se saca, sombras a negro, grises a blanco, la frontera entre
+      rojo y amarillo, limpiar manchitas y bordes prolijos, cada uno con su explicación; "Ver original" compara
+      con la foto. "Aplicar" rearma el llavero con esos ajustes (se puede deshacer y viajan en el borrador),
+      "Restablecer" vuelve a los de fábrica y la × cierra sin cambiar nada. Al entrar en 4 colores la pieza es
+      un logo: de entrada sin argolla (se puede poner). Cuando una imagen subida tiene muchos colores, el
+      aviso ofrece primero pasarla a los 4 colores fijos.
+    criterio: >
+      Con la insignia inventada, la vista sale solo con los 4 colores; subir "Sombras a negro" agrega negro;
+      "Ver original" muestra la foto; la × no cambia los ajustes; aplicar cambia los ajustes y el llavero sigue
+      con a lo sumo 4 filamentos; deshacer vuelve a los anteriores; con la foto en el modo de siempre, el aviso
+      de muchos colores lleva al modo de 4 colores, sin argolla.
+    prioridad: alta
+    nivel: web
+    estado: activa

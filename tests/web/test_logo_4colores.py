@@ -180,28 +180,119 @@ def test_con_o_sin_argolla(browser, base_url, tmp_path):
     ctx, pg, errores = abrir4(browser, base_url)
     subir4(pg, insignia(tmp_path / "insignia.jpg", barra=False))
     listo(pg)
-    con = pg.evaluate(W + ".summary")
-    assert con["agujero"] > 0, con
-    ir(pg, 2)
-    assert pg.locator(T % "argolla-con").get_attribute("aria-pressed") == "true"
-    pg.locator(T % "argolla-sin").click()
-    listo(pg)
+    # en 4 colores es un logo: de entrada sin argolla
     sin = pg.evaluate(W + ".summary")
     assert sin["valid"] and sin["agujero"] == 0 and sin["agujeroTipo"] == "no", sin
-    assert sin["largo"] < con["largo"] - 2, (sin["largo"], con["largo"])
+    ir(pg, 2)
     assert pg.locator(T % "argolla-sin").get_attribute("aria-pressed") == "true"
     assert not pg.locator(T % "chk-agujero").is_checked()
     assert pg.locator(T % "argolla-hint").inner_text()
     revisar_mallas(pg.evaluate(MALLAS))
-    # deshacer la vuelve a poner; y el botón también
-    pg.locator(T % "deshacer").click()
-    listo(pg)
-    assert pg.evaluate(W + ".summary.agujero") > 0
-    assert pg.locator(T % "argolla-con").get_attribute("aria-pressed") == "true"
-    pg.locator(T % "argolla-sin").click()
-    listo(pg)
     pg.locator(T % "argolla-con").click()
     listo(pg)
-    assert pg.evaluate(W + ".summary.agujero") > 0 and pg.locator(T % "chk-agujero").is_checked()
+    con = pg.evaluate(W + ".summary")
+    assert con["agujero"] > 0 and con["largo"] > sin["largo"] + 2, (con, sin)
+    assert pg.locator(T % "argolla-con").get_attribute("aria-pressed") == "true"
+    assert pg.locator(T % "chk-agujero").is_checked()
+    # deshacer la vuelve a sacar; y el botón también
+    pg.locator(T % "deshacer").click()
+    listo(pg)
+    assert pg.evaluate(W + ".summary.agujero") == 0
+    assert pg.locator(T % "argolla-sin").get_attribute("aria-pressed") == "true"
+    pg.locator(T % "argolla-con").click()
+    listo(pg)
+    pg.locator(T % "argolla-sin").click()
+    listo(pg)
+    assert pg.evaluate(W + ".summary.agujero") == 0 and not pg.locator(T % "chk-agujero").is_checked()
+    revisar_mallas(pg.evaluate(MALLAS))
     assert not errores, errores
+    ctx.close()
+
+
+def colores_de(pg):
+    """Cuántos píxeles de cada uno de los 4 hay en la vista de la ventana de ajustes."""
+    return pg.evaluate("""() => { const c = document.querySelector('#dlg4-cv'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      const n = {}; for (let i = 0; i < d.length; i += 4) { const k = d[i] + ',' + d[i + 1] + ',' + d[i + 2]; n[k] = (n[k] || 0) + 1; } return n; }""")
+
+
+@pytest.mark.spec("LOG-014")
+def test_ajustar_deteccion(browser, base_url, tmp_path):
+    ctx, pg, errores = abrir4(browser, base_url)
+    subir4(pg, insignia(tmp_path / "insignia.jpg", barra=True))
+    listo(pg)
+    antes = pg.evaluate(W + ".prep.pal")
+    pg.locator(T % "btn-ajustar4").click()
+    dlg = pg.locator(T % "dlg-ajustes4")
+    assert dlg.is_visible()
+    pg.wait_for_function("document.querySelector('#dlg4-cv').dataset.listo", timeout=30000)
+    fijos = pg.evaluate("async () => (await import('./logo4.js')).PALETA4")
+    clave = lambda c: ",".join(map(str, c))
+    base = colores_de(pg)
+    assert set(base) <= {clave(c) for c in fijos}, list(base)[:8]        # la vista ya está en los 4
+    negro0 = base.get(clave(fijos[1]), 0)
+
+    def mover(k, v):
+        n = pg.evaluate("+document.querySelector('#dlg4-cv').dataset.listo")
+        pg.locator(T % ("aj4-" + k)).fill(str(v))
+        pg.wait_for_function("(n) => +document.querySelector('#dlg4-cv').dataset.listo > n", arg=n, timeout=30000)
+
+    # más sombras a negro: hay más negro en la vista, y el valor se ve al lado del control
+    mover("negro", 0.2)
+    assert colores_de(pg).get(clave(fijos[1]), 0) > negro0 * 1.05
+    assert "20" in pg.locator("#o-aj4-negro").inner_text()
+    # ver el original y volver
+    n = pg.evaluate("+document.querySelector('#dlg4-cv').dataset.listo")
+    pg.locator(T % "dlg4-original").click()
+    pg.wait_for_function("(n) => +document.querySelector('#dlg4-cv').dataset.listo > n", arg=n, timeout=30000)
+    assert len(colores_de(pg)) > 50                                      # la foto tiene muchos colores
+    pg.locator(T % "dlg4-original").click()
+    # cerrar con la × no cambia nada
+    pg.locator("#dlg4 [data-close]").click()
+    assert not dlg.is_visible()
+    assert pg.evaluate(W + ".ajustes4.negro") == 0
+    # restablecer, mover y aplicar: se vuelve a armar con los ajustes nuevos, y deshacer los saca
+    pg.locator(T % "btn-ajustar4").click()
+    assert pg.locator(T % "aj4-negro").input_value() == "0"
+    mover("negro", 0.2)
+    pg.locator(T % "aj4-reset").click()
+    assert pg.locator(T % "aj4-negro").input_value() == "0"
+    mover("fondo", 1.4)
+    mover("negro", 0.12)
+    n = pg.evaluate(W + ".builds")
+    pg.locator(T % "aj4-listo").click()
+    esperar(pg, n)
+    listo(pg)
+    a = pg.evaluate(W + ".ajustes4")
+    assert a["negro"] == 0.12 and a["fondo"] == 1.4, a
+    s = pg.evaluate(W + ".summary")
+    assert s["valid"] and len(s["filamentos"]) <= 4
+    assert all(c in fijos for c in pg.evaluate(W + ".prep.pal"))
+    pg.locator(T % "deshacer").click()
+    listo(pg)
+    assert pg.evaluate(W + ".ajustes4.negro") == 0
+    assert pg.evaluate(W + ".prep.pal") == antes
+    assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("LOG-014")
+def test_muchos_colores_ofrece_4_fijos(browser, base_url, tmp_path):
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s;" % json.dumps({"role": "sin-cuentas"}))
+    pg = ctx.new_page()
+    pg.goto(base_url + "logo.html")
+    pg.wait_for_function(W + " && " + W + ".ready", timeout=READY_MS)
+    esperar(pg, 0)
+    subir4(pg, insignia(tmp_path / "foto.jpg", barra=True))
+    listo(pg)
+    assert pg.evaluate(W + ".estilo4") is False
+    assert pg.locator(T % "simplificacion").is_visible()
+    n = pg.evaluate(W + ".builds")
+    pg.locator(T % "simplif-4").click()
+    esperar(pg, n)
+    listo(pg)
+    assert pg.evaluate(W + ".estilo4") is True and "estilo=4" in pg.url
+    assert not pg.locator(T % "simplificacion").is_visible()
+    s = pg.evaluate(W + ".summary")
+    assert s["valid"] and s["agujero"] == 0 and {f["bobina"] for f in s["filamentos"]} <= FIJOS, s
     ctx.close()
