@@ -247,3 +247,182 @@ def test_mas_de_ocho_fotos_ver_mas(browser, base_url):
     assert "(11 fotos)" in pg.locator(T % "makes-fotos-n").inner_text()
     assert not errores, errores
     ctx.close()
+
+
+# ----------------------------------------------------------------- Etapa 2 PR 2: helpers reutilizables
+def _abrir_pagina(browser, base_url, mock, makes=(), pagina="index.html"):
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    ctx.add_init_script(
+        "try { localStorage.setItem('tb-idioma', 'es'); localStorage.removeItem('tb-recientes'); } catch (e) {}"
+        "window.__EDEN_AUTH_MOCK = %s; window.__EDEN_MAKES_MOCK = %s;"
+        % (json.dumps(mock), json.dumps(list(makes)))
+    )
+    pg = ctx.new_page()
+    errores = []
+    pg.on("pageerror", lambda e: errores.append(str(e)))
+    pg.goto(base_url + pagina)
+    return ctx, pg, errores
+
+
+@pytest.mark.spec("MAK-001", "MAK-002")
+def test_listar_todos_multi_herramienta_y_ocultos_por_rol(browser, base_url):
+    semilla = [
+        {"id": 10, "herramienta": "medallas", "autor": "otro", "nombre": "Ana", "foto": PIXEL, "miniatura": PIXEL,
+         "creado": "2026-01-01T10:00:00Z"},
+        {"id": 11, "herramienta": "llaveros", "autor": "otro", "nombre": "Beto", "foto": PIXEL, "miniatura": PIXEL,
+         "creado": "2026-01-02T10:00:00Z"},
+        {"id": 12, "herramienta": "mate", "autor": "mock", "nombre": "Yo oculto", "foto": PIXEL, "miniatura": PIXEL,
+         "oculto": True, "denuncias": 3, "creado": "2026-01-03T10:00:00Z"},
+        {"id": 13, "herramienta": "sopa", "autor": "otro", "nombre": "Otro oculto", "foto": PIXEL, "miniatura": PIXEL,
+         "oculto": True, "denuncias": 3, "creado": "2026-01-04T10:00:00Z"},
+        {"id": 14, "herramienta": "topper", "autor": None, "nombre": "Nulo oculto", "foto": PIXEL, "miniatura": PIXEL,
+         "oculto": True, "denuncias": 3, "creado": "2026-01-05T10:00:00Z"},
+    ]
+    # visitante: sólo públicos, ordenados desc y con límite respetado
+    ctx, pg, errores = _abrir_pagina(browser, base_url, {"role": "visitante"}, semilla)
+    res_vis = pg.evaluate("""async () => {
+      const m = await import('./makes.js');
+      const todos = await m.datos.listarTodos();
+      const uno = await m.datos.listarTodos({ limite: 1 });
+      return { ids: todos.map((x) => x.id), tools: todos.map((x) => x.herramienta),
+               urls: todos.every((x) => !!x.fotoUrl && !!x.miniUrl), uno: uno.map((x) => x.id) };
+    }""")
+    assert res_vis["ids"] == [11, 10]
+    assert res_vis["tools"] == ["llaveros", "medallas"]
+    assert res_vis["urls"] is True and res_vis["uno"] == [11]
+    assert not errores, errores
+    ctx.close()
+
+    # usuario: públicos + oculto propio (no los ajenos ni autor nulo)
+    ctx, pg, errores = _abrir_pagina(browser, base_url, {"role": "usuario"}, semilla)
+    ids_usr = pg.evaluate("""async () => {
+      const m = await import('./makes.js');
+      return (await m.datos.listarTodos()).map((x) => x.id);
+    }""")
+    assert ids_usr == [12, 11, 10]
+    assert not errores, errores
+    ctx.close()
+
+    # admin: ve todos, incluidos los ocultos de otros y autor nulo
+    ctx, pg, errores = _abrir_pagina(browser, base_url, {"role": "admin"}, semilla)
+    ids_adm = pg.evaluate("""async () => {
+      const m = await import('./makes.js');
+      return (await m.datos.listarTodos()).map((x) => x.id);
+    }""")
+    assert ids_adm == [14, 13, 12, 11, 10]
+    assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("MAK-001", "MAK-003")
+def test_dialogo_subir_make_selector_herramienta_y_visor_link(browser, base_url, tmp_path):
+    # en un generador no aparece el selector de herramienta ni el link al generador
+    ctx, pg, errores = abrir(browser, base_url, {"role": "usuario"}, AJENAS[:1])
+    pg.wait_for_selector("[data-testid=make-0]")
+    pg.locator(T % "makes-subir").click()
+    assert pg.locator(T % "makes-herramienta").count() == 0
+    pg.keyboard.press("Escape")
+    pg.locator(T % "make-0").click()
+    assert pg.locator("[data-abrir-generador]").count() == 0
+    assert not errores, errores
+    ctx.close()
+
+    # visitante: crearDialogoSubirMake.abrir() pide ingresar
+    ctx, pg, errores = _abrir_pagina(browser, base_url, {"role": "visitante"}, [])
+    pg.evaluate("""async () => {
+      const m = await import('./makes.js');
+      window.__subir = m.crearDialogoSubirMake({ selectorHerramienta: true });
+      window.__subir.abrir({ herramienta: 'mate' });
+    }""")
+    pg.wait_for_selector("[data-testid=login][open]")
+    assert not errores, errores
+    ctx.close()
+
+    # usuario: elige herramienta, sube sin EXIF, cambia idioma, respeta tope 5/día y abre generador desde visor
+    semilla_4 = [{"herramienta": "mate", "autor": "mock", "nombre": "Yo", "foto": PIXEL, "miniatura": PIXEL,
+                  "creado": "2999-01-01T00:00:00Z"} for _ in range(4)]
+    ctx, pg, errores = _abrir_pagina(browser, base_url, {"role": "usuario"}, semilla_4)
+    archivo = tmp_path / "pieza_selector.jpg"
+    archivo.write_bytes(foto_con_gps())
+    res_init = pg.evaluate("""async () => {
+      const m = await import('./makes.js');
+      window.__subidos = [];
+      window.__subir = m.crearDialogoSubirMake({
+        selectorHerramienta: true,
+        obtenerImpresoraDefault: () => 'Prusa MK4S',
+        onSubido: (creado, h) => window.__subidos.push({ h, id: creado.id }),
+      });
+      window.__visor = m.crearVisorMake({ mostrarLinkGenerador: true });
+      window.__subir.abrir({ herramienta: 'mate', texto: 'Probando selector', estrellasIniciales: 4 });
+      const sel = document.querySelector('[data-testid=makes-herramienta]');
+      return {
+        exportsOk: [m.iniciales, m.estrellasHTML, m.votosHTML, m.confirmar].every((f) => typeof f === 'function'),
+        opciones: sel.options.length,
+        valor: sel.value,
+        impresora: document.querySelector('[data-testid=makes-impresora]').value,
+        texto: document.querySelector('[data-testid=makes-texto]').value,
+        estrella4: document.querySelector('[data-testid=makes-estrellas-4]').getAttribute('aria-checked'),
+      };
+    }""")
+    assert res_init["exportsOk"] is True
+    assert res_init["opciones"] == 10 and res_init["valor"] == "mate"
+    assert res_init["impresora"] == "Prusa MK4S" and res_init["texto"] == "Probando selector"
+    assert res_init["estrella4"] == "true"
+
+    # al cambiar idioma se traducen las opciones del select
+    etiqueta_en = pg.evaluate("""async () => {
+      const i = await import('./i18n.js');
+      i.setLang('en', { save: false });
+      const opt = [...document.querySelector('[data-testid=makes-herramienta]').options].find((o) => o.value === 'medallas');
+      const txt = opt.textContent;
+      i.setLang('es', { save: false });
+      return txt;
+    }""")
+    assert etiqueta_en == "Medals"
+
+    # cambia la herramienta a trofeo y sube la foto con GPS
+    pg.locator(T % "makes-herramienta").select_option("trofeo")
+    pg.locator(T % "makes-archivo").set_input_files(str(archivo))
+    pg.wait_for_selector("[data-testid=makes-previa] img")
+    pg.locator(T % "makes-publicar").click()
+    pg.wait_for_function("!document.querySelector('[data-testid=makes-dialogo]').open", timeout=READY_MS)
+    subido = pg.evaluate("""async () => {
+      const m = await import('./makes.js');
+      const todos = await m.datos.listarTodos();
+      const nuevo = todos.find((x) => x.herramienta === 'trofeo');
+      return { cb: window.__subidos, nuevo };
+    }""")
+    assert len(subido["cb"]) == 1 and subido["cb"][0]["h"] == "trofeo"
+    nuevo = subido["nuevo"]
+    assert nuevo["estrellas"] == 4 and nuevo["impresora"] == "Prusa MK4S"
+    jpg = base64.b64decode(nuevo["foto"].split(",")[1])
+    im = Image.open(io.BytesIO(jpg))
+    assert im.format == "JPEG" and max(im.size) == 1600
+    assert not im.getexif() and b"Exif" not in jpg[:2000] and b"MarcaDeCelular" not in jpg
+    mini = Image.open(io.BytesIO(base64.b64decode(nuevo["miniatura"].split(",")[1])))
+    assert max(mini.size) == 480
+
+    # sexta foto global en 24 h (4 mate + 1 trofeo ya subidas) avisa el límite
+    pg.evaluate("window.__subir.abrir({ herramienta: 'logo' });")
+    pg.locator(T % "makes-archivo").set_input_files(str(archivo))
+    pg.wait_for_selector("[data-testid=makes-previa] img")
+    pg.locator(T % "makes-publicar").click()
+    pg.wait_for_selector("[data-testid=makes-error]:not([hidden])")
+    assert "5 fotos hoy" in pg.locator(T % "makes-error").inner_text()
+    pg.keyboard.press("Escape")
+
+    # visor con mostrarLinkGenerador muestra enlace y registra reciente sin navegar
+    pg.evaluate("""async () => {
+      const m = await import('./makes.js');
+      const nuevo = (await m.datos.listarTodos()).find((x) => x.herramienta === 'trofeo');
+      window.__visor.abrir(nuevo, new Map());
+      const a = document.querySelector('[data-abrir-generador]');
+      a.addEventListener('click', (e) => e.preventDefault());
+    }""")
+    link = pg.locator("[data-abrir-generador='trofeo']")
+    assert link.is_visible() and link.get_attribute("href") == "trofeo.html"
+    link.click()
+    recientes = pg.evaluate("JSON.parse(localStorage.getItem('tb-recientes') || '[]').map((r) => r.id)")
+    assert recientes[0] == "trofeo"
+    assert not errores, errores
+    ctx.close()
