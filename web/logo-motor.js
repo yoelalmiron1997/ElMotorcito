@@ -1541,6 +1541,53 @@ function prepare(imgs, k, resamplers, opciones = {}) {
   return { pal, dark, nucleo, sides, ext, redondo: sides[0].info.redondo, agujeroDibujado: !!sides[0].sil.hole };
 }
 
+// distancia euclídea (en celdas) de cada celda a la celda "semilla" más cercana (Felzenszwalb).
+// semilla[i] = 1 donde la distancia es 0. Devuelve distancias al cuadrado.
+function distancia2(semilla, N) {
+  const INF = 1e12, D = new Float64Array(N * N), f = new Float64Array(N), d = new Float64Array(N);
+  const v = new Int32Array(N), z = new Float64Array(N + 1);
+  const pasada = (n) => {
+    let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
+    for (let q = 1; q < n; q++) {
+      let s2 = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+      while (s2 <= z[k]) { k--; s2 = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); }
+      k++; v[k] = q; z[k] = s2; z[k + 1] = INF;
+    }
+    k = 0;
+    for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) * (q - v[k]) + f[v[k]]; }
+  };
+  for (let i = 0; i < N * N; i++) D[i] = semilla[i] ? 0 : INF;
+  for (let x = 0; x < N; x++) { for (let y = 0; y < N; y++) f[y] = D[y * N + x]; pasada(N); for (let y = 0; y < N; y++) D[y * N + x] = d[y]; }
+  for (let y = 0; y < N; y++) { for (let x = 0; x < N; x++) f[x] = D[y * N + x]; pasada(N); for (let x = 0; x < N; x++) D[y * N + x] = d[x]; }
+  return D;
+}
+
+// En relieve, lo más angosto que ANCHO_RELIEVE (mm) no sube: una pared alta de 0,3 mm se quiebra o
+// se despega al imprimir. Se abre la máscara del color (erosión + dilatación con radio ANCHO/2) y lo
+// que sobrevive sube; el resto (contornos finos, letras chicas, puntitos) queda al ras, con su color.
+// Devuelve dos campos con el mismo borde entre ellos: [alto, bajo].
+const ANCHO_RELIEVE = 1.0;
+function partirRelieve(m, N, cell) {
+  const r = ANCHO_RELIEVE / 2 / cell, n = N * N;
+  const fuera = new Uint8Array(n);
+  for (let i = 0; i < n; i++) fuera[i] = m[i] > 0 ? 0 : 1;
+  const dFuera = distancia2(fuera, N);
+  const nucleo = new Uint8Array(n);
+  let hay = false;
+  for (let i = 0; i < n; i++) if (dFuera[i] > r * r) { nucleo[i] = 1; hay = true; }
+  if (!hay) return [null, m];
+  const dNuc = distancia2(nucleo, N);
+  const alto = new Float32Array(n), bajo = new Float32Array(n);
+  let resto = false;
+  for (let i = 0; i < n; i++) {
+    const g = (r + 0.5) - Math.sqrt(dNuc[i]);         // > 0 dentro de lo que sobrevive a la apertura
+    alto[i] = Math.min(m[i], g);
+    bajo[i] = Math.min(m[i], -g);
+    if (bajo[i] > 0) resto = true;
+  }
+  return [alto, resto ? bajo : null];
+}
+
 // p.modo: "plano" (todo al ras, los colores en las últimas capas de cada cara) o
 // "relieve" (en el frente los detalles sobresalen p.relieve mm sobre el fondo; con
 // p.escalonado el color oscuro (contornos) sube la mitad, como un sticker en capas).
@@ -1578,11 +1625,19 @@ function generate(prep, p) {
       if (!any) continue;
       const m = campoDe(ci, F, fuera);
       let z1 = z0 + p.tColor;
-      if (nm === "frente" && p.modo === "relieve" && ci !== bg)
-        z1 += p.relieve * (p.escalonado && ci === prep.dark ? 0.5 : 1);
-      alto = Math.max(alto, z1);
-      const mesh = extrude(contours(m, N, org, cell, tol), z0, z1);
-      if (mesh.t.length) parts.push({ name: `${nm}_color${prep.ext[ci]}`, ext: prep.ext[ci], ci, mesh });
+      const sube = nm === "frente" && p.modo === "relieve" && ci !== bg;
+      if (sube) z1 += p.relieve * (p.escalonado && ci === prep.dark ? 0.5 : 1);
+      // en relieve, lo angosto queda al ras (no sube): ver partirRelieve
+      const [mAlto, mBajo] = sube ? partirRelieve(m, N, cell) : [m, null];
+      if (mAlto) {
+        alto = Math.max(alto, z1);
+        const mesh = extrude(contours(mAlto, N, org, cell, tol), z0, z1);
+        if (mesh.t.length) parts.push({ name: `${nm}_color${prep.ext[ci]}`, ext: prep.ext[ci], ci, mesh });
+      }
+      if (mBajo) {
+        const mesh = extrude(contours(mBajo, N, org, cell, tol), z0, z0 + p.tColor);
+        if (mesh.t.length) parts.push({ name: `${nm}_color${prep.ext[ci]}_ras`, ext: prep.ext[ci], ci, mesh });
+      }
     }
   }
   return { G, parts, total: alto };
@@ -1611,4 +1666,4 @@ function porFilamento(parts) {
   return [...by.values()].sort((a, b) => a.ext - b.ext);
 }
 
-export { SRC, prepare, generate, buildGrids, autoScale, collides, holeGeom, threeMF, stl, zip, volumen, porFilamento };
+export { SRC, ANCHO_RELIEVE, partirRelieve, prepare, generate, buildGrids, autoScale, collides, holeGeom, threeMF, stl, zip, volumen, porFilamento };

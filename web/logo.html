@@ -105,6 +105,7 @@
               <label class="lg4-usuario" id="lg4-usuario-row"><span data-i18n="lg4.user">Tu usuario</span>
                 <input type="text" id="inp-usuario4" data-testid="inp-usuario4" maxlength="30" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="@tu.usuario"></label>
               <p class="lg-aviso" id="lg4-info" data-testid="lg4-info" aria-live="polite"></p>
+              <button type="button" class="lg4-ajustar" id="btn-ajustar4" data-testid="btn-ajustar4" data-i18n="lg4.tune">Ajustar detección</button>
             </div>
           </div>
           <p class="hint small" id="formatos" data-testid="formatos" data-i18n="lg.formats">PNG, JPG o WEBP. Ideal: un logo de hasta 4 colores planos, sin degradados. Podés tocar, arrastrar y soltar, o usar el teclado.</p>
@@ -113,7 +114,8 @@
             <p data-i18n-html="lg.simplif_msg"><strong>Tu imagen tiene degradados o más de <span id="simplif-k">4</span> colores.</strong> Así queda con los colores que se pueden imprimir:</p>
             <div class="lg-simplif-cmp"><figure><canvas id="cv-orig" width="240" height="240"></canvas><figcaption data-i18n="lg.orig">Original</figcaption></figure>
               <figure><canvas id="cv-red" width="240" height="240"></canvas><figcaption data-i18n="lg.for_print">Para imprimir</figcaption></figure></div>
-            <div class="lg-simplif-acc"><button type="button" class="primary" id="simplif-ok" data-testid="simplif-aplicar" data-i18n="lg.use_this">Usar esta versión</button>
+            <div class="lg-simplif-acc"><button type="button" class="primary" id="simplif-4" data-testid="simplif-4" data-i18n="lg4.use_four">Mejor: 4 colores fijos (rojo, amarillo, blanco y negro)</button>
+              <button type="button" id="simplif-ok" data-testid="simplif-aplicar" data-i18n="lg.use_this">Usar esta versión</button>
               <button type="button" id="simplif-no" data-testid="simplif-cancelar" data-i18n="lg.cancel_prev">Cancelar y volver al anterior</button></div>
           </div>
           <details class="lg-ia" data-testid="ayuda-chatgpt">
@@ -325,6 +327,45 @@
       </div>
     </section>
   </main>
+  <dialog class="modal" id="dlg4" data-testid="dlg-ajustes4" aria-labelledby="dlg4-t">
+    <div class="modal-box wide lg4-dlg">
+      <button type="button" class="modal-x" aria-label="Cerrar" data-i18n-aria="common.close" data-close>×</button>
+      <h2 id="dlg4-t" data-i18n="lg4.tune">Ajustar detección</h2>
+      <p class="hint small" data-i18n="lg4.tune_hint">Mové los controles hasta que quede igual a tu logo: el resultado se ve al instante. Tocá «Ver original» para comparar.</p>
+      <div class="lg4-dlg-vista"><canvas id="dlg4-cv" data-testid="dlg4-vista" width="320" height="320"></canvas>
+        <button type="button" id="dlg4-orig" data-testid="dlg4-original" aria-pressed="false" data-i18n="lg4.see_orig">Ver original</button></div>
+      <div class="lg4-dlg-sl">
+        <div class="lg4-aj"><label class="slider"><span data-i18n="lg4.aj_bg">Fondo que se saca</span>
+          <input type="range" id="aj4-fondo" data-testid="aj4-fondo">
+          <output id="o-aj4-fondo"></output></label>
+          <small class="hint" data-i18n="lg4.aj_bg_h">Más alto: saca más del fondo y su sombra. Más bajo: si se come el borde del logo.</small></div>
+        <div class="lg4-aj"><label class="slider"><span data-i18n="lg4.aj_black">Sombras a negro</span>
+          <input type="range" id="aj4-negro" data-testid="aj4-negro">
+          <output id="o-aj4-negro"></output></label>
+          <small class="hint" data-i18n="lg4.aj_black_h">Más alto: más sombras pasan a negro. Más bajo: quedan del color que oscurecen.</small></div>
+        <div class="lg4-aj"><label class="slider"><span data-i18n="lg4.aj_gray">Grises a blanco</span>
+          <input type="range" id="aj4-gris" data-testid="aj4-gris">
+          <output id="o-aj4-gris"></output></label>
+          <small class="hint" data-i18n="lg4.aj_gray_h">Más bajo: más grises pasan a blanco. Más alto: pasan a negro.</small></div>
+        <div class="lg4-aj"><label class="slider"><span data-i18n="lg4.aj_hue">Rojo ↔ amarillo</span>
+          <input type="range" id="aj4-tono" data-testid="aj4-tono">
+          <output id="o-aj4-tono"></output></label>
+          <small class="hint" data-i18n="lg4.aj_hue_h">Más alto: los naranjas pasan a rojo. Más bajo: pasan a amarillo.</small></div>
+        <div class="lg4-aj"><label class="slider"><span data-i18n="lg4.aj_clean">Limpiar manchitas</span>
+          <input type="range" id="aj4-limpieza" data-testid="aj4-limpieza">
+          <output id="o-aj4-limpieza"></output></label>
+          <small class="hint" data-i18n="lg4.aj_clean_h">Más alto: borra puntitos sueltos más grandes.</small></div>
+        <div class="lg4-aj"><label class="slider"><span data-i18n="lg4.aj_smooth">Bordes prolijos</span>
+          <input type="range" id="aj4-suave" data-testid="aj4-suave">
+          <output id="o-aj4-suave"></output></label>
+          <small class="hint" data-i18n="lg4.aj_smooth_h">Más alto: bordes más parejos (y menos detalle fino).</small></div>
+      </div>
+      <div class="lg4-dlg-acc">
+        <button type="button" id="aj4-reset" data-testid="aj4-reset" data-i18n="lg4.tune_reset">Restablecer</button>
+        <button type="button" class="primary" id="aj4-listo" data-testid="aj4-listo" data-i18n="lg4.tune_apply">Aplicar</button>
+      </div>
+    </div>
+  </dialog>
 
   <footer class="foot">
     <p data-testid="licencia" data-i18n-html="gen.footer_license">© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados.

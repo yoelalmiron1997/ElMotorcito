@@ -1155,3 +1155,19 @@ html[data-theme="dark"] .tp-fuente img { filter: invert(1); }
 .lg4-usuario { display: grid; gap: 4px; font-size: 13.5px; font-weight: 600; }
 .lg4-usuario[hidden] { display: none; }
 .lg4-usuario input { font: inherit; min-height: 44px; padding: 0 12px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.lg4-ajustar { justify-self: start; min-height: 44px; padding: 0 16px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.lg4-dlg { width: 760px; max-height: calc(100dvh - 32px); overflow: auto; }
+.lg4-dlg-vista { position: relative; display: grid; place-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 8px; }
+.lg4-dlg-vista canvas { max-width: 100%; max-height: 46dvh; width: auto; height: auto; }
+.lg4-dlg-vista button { position: absolute; top: 8px; right: 8px; min-height: 44px; padding: 0 14px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; }
+.lg4-dlg-vista button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); }
+.lg4-dlg-sl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+.lg4-aj { display: grid; gap: 2px; }
+.lg4-aj .hint { font-size: 12.5px; }
+.lg4-dlg-acc { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.lg4-dlg-acc button { min-height: 44px; padding: 0 18px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; }
+.lg4-dlg-acc button.primary { background: var(--color-primary); color: var(--color-on-primary); border-color: transparent; }
+@media (max-width: 640px) { .lg4-dlg-sl { grid-template-columns: 1fr; } .lg4-dlg { padding: 16px; } }
+.lg4-dlg-acc { position: sticky; bottom: -24px; margin: 0 -24px -24px; padding: 12px 24px 16px; background: var(--surface); border-top: 1px solid var(--line); }
+.lg4-dlg-vista canvas { max-height: 40dvh; }
+@media (max-width: 640px) { .lg4-dlg-acc { bottom: -16px; margin: 0 -16px -16px; padding: 12px 16px 14px; } }

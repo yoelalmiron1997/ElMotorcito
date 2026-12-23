@@ -9,7 +9,7 @@ import * as M from "./logo-motor.js";
 import { montarMakes } from "./makes.js";
 import { PLA_BASIC, RANURAS, cargarAms, guardarAms, asignar, nombreDe } from "./ams.js";
 import { dorsoContacto, normalizarInstagram, avisoLegible } from "./logo-dorso.js";
-import { estilizar4, COLORES4, PALETA4, textoUsuario } from "./logo4.js";
+import { estilizar4, AJUSTES4, aCanvas, COLORES4, PALETA4, textoUsuario } from "./logo4.js";
 import { DESTINOS, guardarMarca, planDeMarca } from "./marca-reuso.js";
 import { Viewer, SCENES } from "./viewer.js";
 import { mountAccount, openLogin } from "./auth-ui.js";
@@ -38,7 +38,7 @@ const state = { ready: true, busy: false, prep: null, imgs: [null, null], summar
   rev: 0, builtRev: -1, historial: [],
   // "Logo en 4 colores": la imagen pasa a rojo, amarillo, blanco y negro (y la barra de Instagram
   // se rehace en esos colores). Se entra con ?estilo=4 o eligiéndolo en el paso 1.
-  estilo4: new URLSearchParams(location.search).get("estilo") === "4", barra4: "rehacer", usuario4: "", info4: null };
+  estilo4: new URLSearchParams(location.search).get("estilo") === "4", barra4: "rehacer", usuario4: "", info4: null, ajustes4: { ...AJUSTES4 } };
 window.__logo = state;
 
 // ------------------------------------------------------------------ visor
@@ -239,9 +239,9 @@ let cache4 = null;
 async function frenteMotor() {
   const im = state.imgs[0];
   if (!state.estilo4 || !im) return im;
-  const clave = [state.barra4, textoUsuario(state.usuario4)].join("|");
+  const clave = [state.barra4, textoUsuario(state.usuario4), JSON.stringify(state.ajustes4)].join("|");
   if (!cache4 || cache4.im !== im || cache4.clave !== clave) {
-    const r = await estilizar4(im, { barra: state.barra4, usuario: state.usuario4 });
+    const r = await estilizar4(im, { barra: state.barra4, usuario: state.usuario4, ajustes: state.ajustes4 });
     cache4 = { im, clave, img: { canvas: r.canvas, data: r.data, nombre: im.nombre }, info: r.info };
   }
   state.info4 = cache4.info;
@@ -251,7 +251,7 @@ async function frenteMotor() {
 async function dorsoMotor() {
   const d = await ladoDorso();
   if (!d || !state.estilo4 || state.dorso !== "imagen") return d;
-  const r = await estilizar4(d, { barra: "imagen" });             // el dorso subido, también en 4 colores
+  const r = await estilizar4(d, { barra: "imagen", ajustes: state.ajustes4 });             // el dorso subido, también en 4 colores
   return { canvas: r.canvas, data: r.data, nombre: d.nombre };
 }
 
@@ -641,7 +641,7 @@ function foto() {
   for (const el of document.querySelectorAll(".panel input, .panel select, .panel textarea"))
     if (el.id && el.type !== "file") v[el.id] = el.type === "checkbox" ? el.checked : el.value;
   return { v, modo: state.modo, forma: state.forma, dorso: state.dorso, dorsoIg: state.dorsoIg, dorsoTexto: state.dorsoTexto,
-    ams: state.ams.map((r) => ({ ...r })), ranura: [...state.ranura], estilo4: state.estilo4, barra4: state.barra4, usuario4: state.usuario4 };
+    ams: state.ams.map((r) => ({ ...r })), ranura: [...state.ranura], estilo4: state.estilo4, barra4: state.barra4, usuario4: state.usuario4, ajustes4: { ...state.ajustes4 } };
 }
 let ultimaFoto = 0;
 function cambio() {
@@ -660,7 +660,7 @@ async function deshacer() {
   if (!f) return;
   for (const [id, val] of Object.entries(f.v)) { const el = $(id); if (!el) continue; if (el.type === "checkbox") el.checked = val; else el.value = val; }
   Object.assign(state, { modo: f.modo, forma: f.forma, dorso: f.dorso, dorsoIg: f.dorsoIg, dorsoTexto: f.dorsoTexto, ams: f.ams, ranura: f.ranura,
-    estilo4: !!f.estilo4, barra4: f.barra4 || "rehacer", usuario4: f.usuario4 || "" });
+    estilo4: !!f.estilo4, barra4: f.barra4 || "rehacer", usuario4: f.usuario4 || "", ajustes4: { ...AJUSTES4, ...(f.ajustes4 || {}) } });
   pintar4();
   for (const k of Object.keys(SL)) $("o-" + k).textContent = sliderText(k);
   guardarAms(state.ams);
@@ -929,7 +929,7 @@ async function recuperarBorrador() {
     for (const i of [0, 1]) if (b.imgs[i]) await cargarImagen(i, b.imgs[i].src, b.imgs[i].nombre);
   } catch { return false; }
   for (const [id, val] of Object.entries(b.v || {})) { const el = $(id); if (!el) continue; if (el.type === "checkbox") el.checked = val; else el.value = val; }
-  Object.assign(state, { estilo4: !!b.estilo4, barra4: b.barra4 || "rehacer", usuario4: b.usuario4 || "" });
+  Object.assign(state, { estilo4: !!b.estilo4, barra4: b.barra4 || "rehacer", usuario4: b.usuario4 || "", ajustes4: { ...AJUSTES4, ...(b.ajustes4 || {}) } });
   pintar4();
   Object.assign(state, { modo: b.modo, forma: b.forma, dorso: b.dorso, dorsoIg: b.dorsoIg || "", dorsoTexto: b.dorsoTexto || "",
     esEjemplo: !!b.esEjemplo, dorsoEjemplo: !!b.dorsoEjemplo, formaAuto: false });
@@ -1143,10 +1143,16 @@ async function cambiar4(fn) {
   if (state.estilo4) ams4();
   if (state.imgs[0]) await analizar();
 }
-for (const b of document.querySelectorAll("[data-estilo]")) b.addEventListener("click", () => {
-  const quiere = b.dataset.estilo === "4";
-  if (quiere !== state.estilo4) cambiar4(() => { state.estilo4 = quiere; state.formaAuto = true; });
-});
+function elegir4(quiere) {
+  if (quiere === state.estilo4) return;
+  if (quiere) { $("simplif").hidden = true; state.previo = null; }   // en 4 colores ya se reduce sola
+  cambiar4(() => {
+    state.estilo4 = quiere; state.formaAuto = true;
+    if (quiere) $("holeOn").checked = false;             // en 4 colores es un logo: de entrada sin argolla
+  });
+}
+for (const b of document.querySelectorAll("[data-estilo]")) b.addEventListener("click", () => elegir4(b.dataset.estilo === "4"));
+$("simplif-4").addEventListener("click", () => elegir4(true));
 for (const b of document.querySelectorAll("[data-barra]")) b.addEventListener("click", () => {
   if (b.dataset.barra !== state.barra4) cambiar4(() => { state.barra4 = b.dataset.barra; });
 });
@@ -1156,8 +1162,67 @@ $("inp-usuario4").addEventListener("input", (e) => {
   clearTimeout(tUsuario4);
   tUsuario4 = setTimeout(() => cambiar4(() => {}), 450);
 });
+// ---- ventana "Ajustar detección": se mueven los criterios y se ve el resultado al instante
+const AJ4 = {               // control → [mín, máx, paso, cómo se muestra]
+  fondo: [0.4, 2.5, 0.05, (v) => fmtNum(Math.round(v * 100)) + " %"],
+  negro: [-0.08, 0.2, 0.01, (v) => (v > 0 ? "+" : "") + fmtNum(Math.round(v * 100))],
+  gris: [0.15, 0.8, 0.01, (v) => fmtNum(Math.round(v * 100)) + " %"],
+  tono: [12, 45, 1, (v) => fmtNum(v) + "°"],
+  limpieza: [0, 6, 0.5, (v) => "×" + fmtNum(v, { maximumFractionDigits: 1 })],
+  suave: [0, 4, 1, (v) => fmtNum(v)],
+};
+let aj4 = null, tAj4 = null, original4 = false, nAj4 = 0;
+for (const [k, [mn, mx, paso]] of Object.entries(AJ4)) Object.assign($("aj4-" + k), { min: mn, max: mx, step: paso });
+function pintarAj4() {
+  for (const [k, [, , , txt]] of Object.entries(AJ4)) {
+    $("aj4-" + k).value = aj4[k];
+    $("o-aj4-" + k).textContent = txt(+aj4[k]);
+  }
+}
+async function vistaAj4() {
+  const im = state.imgs[0], cv = $("dlg4-cv");
+  if (!im) return;
+  const n = ++nAj4;
+  const fuente = original4 ? aCanvas(im) : (await estilizar4(im, { barra: state.barra4, usuario: state.usuario4, ajustes: aj4 })).canvas;
+  if (n !== nAj4) return;                         // ya hay otra vista más nueva
+  const lado = 640, k = Math.min(lado / fuente.width, lado / fuente.height);
+  cv.width = Math.round(fuente.width * k); cv.height = Math.round(fuente.height * k);
+  const x = cv.getContext("2d");
+  x.imageSmoothingEnabled = original4;
+  x.clearRect(0, 0, cv.width, cv.height);
+  x.drawImage(fuente, 0, 0, cv.width, cv.height);
+  cv.dataset.listo = String(n);
+}
+$("btn-ajustar4").addEventListener("click", () => {
+  if (!state.imgs[0]) return;
+  aj4 = { ...state.ajustes4 };
+  original4 = false;
+  $("dlg4-orig").setAttribute("aria-pressed", "false");
+  pintarAj4();
+  $("dlg4").showModal();
+  vistaAj4();
+});
+for (const k of Object.keys(AJ4)) $("aj4-" + k).addEventListener("input", (e) => {
+  aj4[k] = +e.target.value;
+  $("o-aj4-" + k).textContent = AJ4[k][3](aj4[k]);
+  clearTimeout(tAj4);
+  tAj4 = setTimeout(vistaAj4, 120);
+});
+$("dlg4-orig").addEventListener("click", () => {
+  original4 = !original4;
+  $("dlg4-orig").setAttribute("aria-pressed", String(original4));
+  vistaAj4();
+});
+$("aj4-reset").addEventListener("click", () => { aj4 = { ...AJUSTES4 }; pintarAj4(); vistaAj4(); });
+$("aj4-listo").addEventListener("click", () => {
+  const nuevo = { ...aj4 };
+  $("dlg4").close();
+  if (JSON.stringify(nuevo) !== JSON.stringify(state.ajustes4)) cambiar4(() => { state.ajustes4 = nuevo; });
+});
+for (const b of $("dlg4").querySelectorAll("[data-close]")) b.addEventListener("click", () => $("dlg4").close());
+
 pintar4();
-if (state.estilo4) ams4();
+if (state.estilo4) { ams4(); $("holeOn").checked = false; }
 onLang(pintar4);
 
 montarMakes("logo");                             // makes y comentarios, debajo del visor
