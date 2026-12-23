@@ -32,10 +32,12 @@ Sitio estático en GitHub Pages (`web/`, armado con `tools/build_site.py`, que c
 Tailwind CSS v3 en `_site/tailwind.css` sin CDN en runtime). Páginas de generadores:
 `macetas.html`, `mate.html`, `sopa.html`, `topper.html`, `chapita.html`, `trofeo.html`,
 `banda.html`, `llaveros.html`, `medallas.html` y `logo.html`; además `index.html` (Explorar),
-`colecciones.html` (Mis Colecciones), `admin.html`, `calidad/` y `licencia.html`. App Shell
-compartido (`web/shell.js`) para Explorar y Mis Colecciones con menú lateral en escritorio,
+`colecciones.html` (Mis Colecciones), `makes.html` (Makes de la comunidad), `admin.html`,
+`calidad/` (`calidad/index.html`) y `licencia.html` (16 páginas con la marca). App Shell
+compartido (`web/shell.js`) para Explorar, Mis Colecciones, Makes de la comunidad y Tablero de
+Calidad (con resolución relativa de rutas para subcarpetas), con menú lateral en escritorio,
 barra superior (`⌘K`, impresora local, feedback, tema, idioma **ES / EN** y cuenta) y barra
-inferior fija en celular; modales para Planes (`#planes`) y Ayuda (`#ayuda` / `#como-funciona`).
+inferior fija de 5 accesos en celular (Explorar, Colecciones, Makes, Planes, Ayuda); modales para Planes (`#planes`) y Ayuda (`#ayuda` / `#como-funciona`).
 Cuentas con Supabase (`auth.js`, `auth-ui.js`; esquema y permisos en `supabase/esquema.sql`):
 roles usuario, Pro/Premium y admin; si no hay cuentas configuradas, todo es libre. Modo claro
 y oscuro (`theme.js`) e internacionalización ES/EN (`i18n.js`). Tests: pytest para los motores,
@@ -64,13 +66,23 @@ CI falla si una spec activa no tiene tests. Repositorio: `yoelalmiron1997/ElMoto
 - La marca de agua "Eden3D" en las piezas y en el panel de Pro es un nombre interno de la
   marca anterior; su cambio es una decisión pendiente.
 - Historial en cada generador (deshacer y rehacer).
-- Makes de la comunidad: fotos de piezas impresas; subir requiere cuenta, hasta 5 por día,
-  se borran EXIF/GPS antes de subir y con 3 denuncias se oculta sola y decide el admin.
-- Feedback: botón en el topbar del App Shell y en las páginas de los generadores para dejar
-  ideas, avisar errores, votar y responder.
-- Tablero de calidad interno (`calidad/`): solo para administradores con cuentas configuradas
-  (enlazado en el menú y en la cuenta únicamente para admins); sin cuentas configuradas queda
-  abierto y no muestra los links (`CUE-005`). Muestra la matriz specs → tests y su historial.
+- Makes de la comunidad (`makes.html`, `makes-pagina.js`): feed público multi-herramienta con
+  fotos reales de los 10 generadores, filtros reales (herramienta, impresora dinámica, búsqueda
+  y orden por recientes, más votados o estrellas) y enlace directo al generador origen
+  (`Abrir base →`), además de la galería debajo de cada generador. Subir requiere cuenta
+  (eligiendo herramienta en `makes.html`), hasta 5 fotos por día en total, se borran EXIF/GPS
+  antes de subir y con 3 denuncias se oculta sola y decide el admin.
+- Feedback (`feedback.js`, `makes-feedback-rail.js`): botón en el topbar del App Shell y en las
+  páginas de los generadores para dejar ideas, avisar errores, votar (`Me sumo`) y responder. En
+  `makes.html` incluye además el rail derecho de Feedback e Ideas visible solo con sesión iniciada
+  por RLS (`public.feedback` restringido a `authenticated`, D9; los visitantes ven el aviso para
+  ingresar y sin cuentas configuradas el rail se oculta).
+- Tablero de calidad interno (`calidad/index.html`): migrado al App Shell compartido y Tailwind
+  compilado (con `⌘K` sincronizado con la matriz e historial reciente de ejecuciones desde
+  `data.json`), manteniendo `solo-admin` con cuentas configuradas (enlazado en el menú y en la
+  cuenta únicamente para admins; `q-denegado` para no-admins sin fetchear `data.json`); sin
+  cuentas configuradas queda abierto y no muestra los links (`CUE-005`, D4). Muestra los 6 KPIs,
+  la matriz specs → tests y su historial.
 - HTML/CSS/JS sin framework de interfaz, módulos ES; Tailwind CSS v3 se compila únicamente
   durante el build (`tools/build_site.py` → `tailwind.css`) consumiendo `web/tokens.css`, sin
   CDN ni dependencias nuevas en runtime.
@@ -86,7 +98,7 @@ CI falla si una spec activa no tiene tests. Repositorio: `yoelalmiron1997/ElMoto
   cambia por un emoji o ícono, y sólo se usa con los colores de la tabla "Logo" de `DESIGN.md`,
   en la versión que corresponde al fondo.
 - Identidad visual: azul (primario `#0095F6` en claro, `#00A8FF` en oscuro), claro y oscuro,
-  App-first. El detalle está en `DESIGN.md`; todas las páginas lo usan, con las esquinas redondeadas de
+  App-first. El detalle está en `DESIGN.md`; las 16 páginas lo usan, con las esquinas redondeadas de
   la marca (4, 8 y 12 px) y las imágenes de perfil de la marca en azul.
 - Redes: Instagram propio de El Motorcito, https://www.instagram.com/elmotorcito3d/ (@elmotorcito3d), enlazado
   en el pie de todas las páginas, en "Contacto" de la portada y en Premium. YouTube sigue siendo el de TecnoBear,

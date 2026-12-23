@@ -18,30 +18,42 @@ export const PALETA4 = COLORES4.map((c) => c.rgb);
 
 const MAX = 1200;                  // lado máximo de trabajo (el motor usa 1000)
 
+// Ajustes finos de la detección (la ventana "Ajustar detección"). Los valores por defecto son los
+// que andan con la mayoría de los logos; cada uno mueve un solo criterio.
+//   fondo:    cuánto se parece algo al fondo para sacarlo (×, 0,4 a 2,5)
+//   negro:    cuánta sombra pasa a negro (se suma a los umbrales de luz, −0,08 a +0,2)
+//   gris:     de qué luz para arriba un gris es blanco (0,15 a 0,8)
+//   tono:     la frontera entre rojo y amarillo, en grados (12 a 45)
+//   limpieza: el tamaño mínimo de una manchita (×, 0 a 6)
+//   suave:    pasadas para emprolijar los bordes (0 a 4)
+export const AJUSTES4 = Object.freeze({ fondo: 1, negro: 0, gris: 0.4, tono: 26, limpieza: 1, suave: 2 });
+const conDef = (a) => ({ ...AJUSTES4, ...(a || {}) });
+
 // ------------------------------------------------------------------ cada píxel a uno de los 4
 // Por tono y luz (no por distancia RGB): las sombras del rojo siguen siendo rojo, los brillos del
 // blanco siguen siendo blanco, el naranja y el rosa van a rojo, los azules y verdes a blanco o
 // negro según qué tan claros sean.
-export function clasificar(r, g, b) {
+export function clasificar(r, g, b, A = AJUSTES4) {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
   const l = (mx + mn) / 510, d = (mx - mn) / 255;
   const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1) || 1);
-  if (l < 0.11) return NEGRO;
+  const N = A.negro;
+  if (l < 0.11 + N) return NEGRO;
   // sin color (blancos, grises, sombras sobre blanco, negros): por luz
-  if (s < 0.3 || d < 0.17) return l > 0.4 ? BLANCO : NEGRO;
+  if (s < 0.3 || d < 0.17) return l > Math.max(A.gris, 0.11 + N) ? BLANCO : NEGRO;
   let h;
   if (mx === r) h = ((g - b) / (mx - mn)) * 60; else if (mx === g) h = ((b - r) / (mx - mn)) * 60 + 120; else h = ((r - g) / (mx - mn)) * 60 + 240;
   if (h < 0) h += 360;
   // con color: el costado oscuro de una letra roja sigue siendo rojo; el de una estrella, amarillo
-  if (h >= 26 && h <= 80) return l < 0.16 ? NEGRO : AMARILLO;
-  if (h < 26 || h >= 285) return l < 0.13 ? NEGRO : ROJO;
+  if (h >= A.tono && h <= 80) return l < 0.16 + N ? NEGRO : AMARILLO;
+  if (h < A.tono || h >= 285) return l < 0.13 + N ? NEGRO : ROJO;
   return l > 0.6 ? BLANCO : NEGRO;          // verdes, celestes, azules, violetas
 }
 
 // ------------------------------------------------------------------ fondo
 // El fondo es lo que toca los bordes de la imagen y se parece al color de los bordes (una
 // pared gris con su sombra, un fondo blanco o transparente). Se recorre desde los bordes.
-export function fondoDe(data, w, h) {
+export function fondoDe(data, w, h, F = 1) {
   const n = w * h, px = data.data;
   const borde = [];
   for (let x = 0; x < w; x++) borde.push(x, (h - 1) * w + x);
@@ -50,7 +62,7 @@ export function fondoDe(data, w, h) {
   const med = [0, 1, 2].map((c) => { const v = borde.map((k) => px[k * 4 + c]).sort((a, b) => a - b); return v[v.length >> 1]; });
   const dist = (k) => Math.abs(px[k * 4] - med[0]) + Math.abs(px[k * 4 + 1] - med[1]) + Math.abs(px[k * 4 + 2] - med[2]);
   const db = borde.map(dist).sort((a, b) => a - b);
-  const tol = Math.max(48, Math.min(150, db[Math.floor(db.length * 0.95)] * 1.4 + 30));
+  const tol = Math.max(48, Math.min(150, db[Math.floor(db.length * 0.95)] * 1.4 + 30)) * F;
   const satMed = (Math.max(...med) - Math.min(...med)) / 255;
   const sat = (k) => (Math.max(px[k * 4], px[k * 4 + 1], px[k * 4 + 2]) - Math.min(px[k * 4], px[k * 4 + 1], px[k * 4 + 2])) / 255;
   // se avanza a un vecino si se parece al fondo, o (en un fondo gris) si es gris y cambia de a
@@ -61,7 +73,7 @@ export function fondoDe(data, w, h) {
     if (dist(k) <= tol && (satMed >= 0.15 || sat(k) < 0.16)) return true;
     if (satMed < 0.15 && desde >= 0 && sat(k) < 0.14) {
       const paso = Math.abs(px[k * 4] - px[desde * 4]) + Math.abs(px[k * 4 + 1] - px[desde * 4 + 1]) + Math.abs(px[k * 4 + 2] - px[desde * 4 + 2]);
-      return paso <= 9;
+      return paso <= 9 * F;
     }
     return false;
   };
@@ -119,16 +131,16 @@ function sinIslas(lab, w, h, fijo, minimo) {
   return lab;
 }
 
-function etiquetar(data, w, h, fondo) {
+function etiquetar(data, w, h, fondo, A = AJUSTES4) {
   const px = data.data, lab = new Int8Array(w * h);
-  for (let k = 0; k < w * h; k++) lab[k] = fondo[k] ? -1 : clasificar(px[k * 4], px[k * 4 + 1], px[k * 4 + 2]);
+  for (let k = 0; k < w * h; k++) lab[k] = fondo[k] ? -1 : clasificar(px[k * 4], px[k * 4 + 1], px[k * 4 + 2], A);
   return lab;
 }
 
-function limpiar(lab, w, h, fondo) {
-  let L = mayoria(lab, w, h, fondo);
-  L = mayoria(L, w, h, fondo);
-  return sinIslas(L, w, h, fondo, Math.max(12, Math.round(w * h * 0.00012)));
+function limpiar(lab, w, h, fondo, A = AJUSTES4) {
+  let L = lab;
+  for (let i = 0; i < Math.round(A.suave); i++) L = mayoria(L, w, h, fondo);
+  return A.limpieza > 0 ? sinIslas(L, w, h, fondo, Math.max(4, Math.round(w * h * 0.00012 * A.limpieza))) : L;
 }
 
 // ------------------------------------------------------------------ la barra de abajo
@@ -231,7 +243,7 @@ export function dibujarBarra(cx, B, usuario, fuente) {
 }
 
 // ------------------------------------------------------------------ todo junto
-function aCanvas(img) {
+export function aCanvas(img) {
   const src = img.canvas;
   const k = Math.min(1, MAX / Math.max(src.width, src.height));
   const c = document.createElement("canvas");
@@ -258,13 +270,14 @@ function pintarEtiquetas(lab, w, h) {
  * img: { canvas } (la imagen subida). Devuelve el logo en 4 colores sobre fondo blanco, listo
  * para el motor del llavero, y qué se encontró (barra, colores usados).
  */
-export async function estilizar4(img, { barra = "rehacer", usuario = "", fuenteId = "anton" } = {}) {
+export async function estilizar4(img, { barra = "rehacer", usuario = "", fuenteId = "anton", ajustes = null } = {}) {
+  const A = conDef(ajustes);
   let c = aCanvas(img);
   let w = c.width, h = c.height;
   const data0 = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h);
-  const fondo = fondoDe(data0, w, h);
+  const fondo = fondoDe(data0, w, h, A.fondo);
   const hallada = detectarBarra(fondo, w, h);
-  let lab = limpiar(etiquetar(data0, w, h, fondo), w, h, fondo);
+  let lab = limpiar(etiquetar(data0, w, h, fondo, A), w, h, fondo, A);
   let B = null, modo = barra;
   // sin barra en la imagen: se agrega una solo si hay un usuario para escribir
   if (modo === "rehacer" && !hallada) modo = textoUsuario(usuario) ? "agregar" : "sin";
@@ -304,7 +317,7 @@ export async function estilizar4(img, { barra = "rehacer", usuario = "", fuenteI
       const enBarra = x >= B.x - 1 && x <= B.x + B.w + 1 && y >= B.y - 1 && y <= B.y + B.h + 1;
       fuera[k] = !enBarra && (y >= h || lab[k] < 0) ? 1 : 0;
     }
-    const l2 = mayoria(etiquetar(d, w, altoFinal, fuera), w, altoFinal, nada);
+    const l2 = mayoria(etiquetar(d, w, altoFinal, fuera, A), w, altoFinal, nada);
     const p = pintarEtiquetas(l2, w, altoFinal);
     cx.drawImage(p.c, 0, 0);
   }
