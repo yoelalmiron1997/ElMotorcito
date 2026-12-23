@@ -1,6 +1,6 @@
 # Encargo: Pantallas App-first — Etapa 2 (Makes + Feedback global y Tablero de Calidad)
 
-Fecha: 2026-12-21 · Pedido por: dueño del producto · Estado: en diseño
+Fecha: 2026-12-21 · Pedido por: dueño del producto · Estado: integrado
 Idea de origen: `docs/ideas/2026-12-20-pantallas-app-first.md` · Issue: #75 (depende de Etapa 1, ya integrada en `307c107`)
 
 ## Cómo está hoy (medido en `Mantra-Development` @ `307c107`)

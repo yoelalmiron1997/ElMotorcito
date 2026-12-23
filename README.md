@@ -20,10 +20,12 @@ la impresora. Todo corre en el navegador: no hay que instalar nada.
 ## Novedades
 
 * **Interfaz App-first — Explorar (`index.html`)**: entrás directo al catálogo de los 10 generadores, con buscador instantáneo (`⌘K` / `Ctrl+K`), filtros por necesidad, ordenamiento (relevancia, A–Z, Z–A, categoría) y acceso rápido en el menú a tus últimos 3 generadores (**Recientes**).
-* **App Shell compartido (`web/shell.js`)**: menú lateral fijo en escritorio, barra superior con selector de **impresora 3D local** (`localStorage`), selector de idioma **ES / EN** (`web/i18n.js`), tema claro/oscuro, feedback y cuenta; en celular, menú desplegable y barra inferior fija (Explorar, Colecciones, Planes, Ayuda).
+* **App Shell compartido (`web/shell.js`)**: menú lateral fijo en escritorio, barra superior con selector de **impresora 3D local** (`localStorage`), selector de idioma **ES / EN** (`web/i18n.js`), tema claro/oscuro, feedback y cuenta; en celular, menú desplegable y barra inferior fija de **5 accesos** (Explorar, Colecciones, Makes, Planes, Ayuda). Incluye resolución automática de rutas relativas para subcarpetas (`calidad/`).
 * **Mis Colecciones (`colecciones.html`)**: vista unificada para administrar tus diseños guardados en las 9 herramientas con colección (tope real **n / 45**, hasta 5 por herramienta; `logo.html` todavía no tiene colección), con resumen real de guardados y descargas de hoy, filtros, búsqueda, reapertura directa en el estudio (`?diseno=1`) y borrado con confirmación en dos toques.
+* **Makes de la comunidad (`makes.html`)**: feed público multi-herramienta con fotos reales de piezas impresas en los 10 generadores, filtros reales (herramienta, impresora, búsqueda y orden por recientes, más votados o estrellas), enlace directo al generador origen (`Abrir base →`, que actualiza **Recientes**), subida de foto eligiendo herramienta (con borrado automático de EXIF/GPS y tope de 5 por día) y **rail derecho de Feedback e Ideas** visible solo con sesión iniciada por RLS (`public.feedback` restringido a `authenticated`; visitantes ven el feed público de Makes y un aviso para ingresar).
+* **Tablero de Calidad en App Shell (`calidad/index.html`)**: migrado al App Shell compartido y Tailwind compilado (con `⌘K` sincronizado con la matriz de trazabilidad e historial reciente de ejecuciones), manteniendo el control **`solo-admin`** cuando hay cuentas configuradas (`CUE-005`; abierto si no hay cuentas configuradas).
 * **Planes y Ayuda en modales**: toda la información de Gratis / Premium (`#planes`) y Cómo funciona / preguntas frecuentes (`#ayuda` / `#como-funciona`), con tutoriales y licencia, a un clic desde cualquier vista del App Shell.
-* **Idioma español / inglés (`ES / EN`)**: selector en la barra superior que traduce la interfaz y recuerda la preferencia en el navegador (y en tu perfil si tenés cuenta).
+* **Idioma español / inglés (`ES / EN`)**: selector en la barra superior que traduce la interfaz (ahora en las **16 páginas** de la marca) y recuerda la preferencia en el navegador (y en tu perfil si tenés cuenta).
 
 ## Generadores
 
@@ -40,7 +42,7 @@ la impresora. Todo corre en el navegador: no hay que instalar nada.
 | Medallas | Tandas de medallas con estrellas, texto adelante y atrás | [medallas.html](https://yoelalmiron1997.github.io/ElMotorcito/medallas.html) |
 | Llavero desde tu logo | Llavero de dos caras a partir de una imagen | [logo.html](https://yoelalmiron1997.github.io/ElMotorcito/logo.html) |
 
-Y además: **[Mis Colecciones](https://yoelalmiron1997.github.io/ElMotorcito/colecciones.html)** para ver y reabrir tus diseños guardados, y el **[tablero de calidad](https://yoelalmiron1997.github.io/ElMotorcito/calidad/)** (enlazado en el menú solo para administradores) con cada requisito y los tests que lo verifican.
+Y además: **[Mis Colecciones](https://yoelalmiron1997.github.io/ElMotorcito/colecciones.html)** para ver y reabrir tus diseños guardados, **[Makes de la comunidad](https://yoelalmiron1997.github.io/ElMotorcito/makes.html)** para explorar fotos reales impresas y votar feedback, y el **[tablero de calidad](https://yoelalmiron1997.github.io/ElMotorcito/calidad/)** (enlazado en el menú solo para administradores) con cada requisito y los tests que lo verifican.
 
 ## Cuentas, planes y comunidad
 
@@ -57,10 +59,8 @@ Y además: **[Mis Colecciones](https://yoelalmiron1997.github.io/ElMotorcito/col
 * **Preferencias locales e idioma**: selector de impresora 3D e historial de los últimos 3 generadores
   (**Recientes**) en `localStorage`, más selector de idioma **ES / EN** en la barra superior.
 * **Historial** en cada generador: deshacer y rehacer los cambios.
-* **Makes de la comunidad**: en cada generador, fotos de lo que otros imprimieron. Para subir hace falta una cuenta
-  (hasta 5 por día); la foto se achica y se le borran los datos EXIF/GPS antes de subirla;
-  con 3 denuncias se oculta sola y el admin decide.
-* **Feedback**: botón en el topbar de Explorar y Mis Colecciones (y en las demás páginas) para dejar ideas, avisar errores, votar y responder.
+* **Makes de la comunidad (`makes.html`)**: feed público multi-herramienta con fotos de lo que otros imprimieron en los 10 generadores, filtros reales por herramienta/impresora y orden, más la sección de Makes debajo de cada generador. Para subir hace falta una cuenta (hasta 5 por día en total entre todas las herramientas, eligiendo herramienta en `makes.html`); la foto se achica y se le borran los datos EXIF/GPS antes de subirla; con 3 denuncias se oculta sola y el admin decide.
+* **Feedback**: botón en el topbar del App Shell (y en las demás páginas) para dejar ideas, avisar errores, votar y responder. En `makes.html` además hay un rail derecho de Feedback e Ideas visible únicamente con sesión iniciada (por RLS, `public.feedback` solo permite lectura con sesión).
 
 ## Macetas
 
@@ -317,8 +317,9 @@ engine/          motor paramétrico en Python puro (el mismo que usa Grasshopper
                  banda_core.py / banda_web.py: motor de la Banda de recibida
                  llavero_core.py / medalla_core.py: Llaveros y Medallas
 web/             página estática: App Shell (shell.js), Explorar (index.html), Mis Colecciones
-                 (colecciones.html), i18n ES/EN (i18n.js), impresora/recientes (impresoras.js),
-                 visor three.js + motor corriendo en el navegador (Pyodide)
+                 (colecciones.html), Makes de la comunidad (makes.html + makes-pagina.js +
+                 makes-feedback-rail.js), Tablero de Calidad (calidad/), i18n ES/EN (i18n.js),
+                 impresora/recientes (impresoras.js), visor three.js + motor corriendo en el navegador (Pyodide)
 supabase/        esquema de la base: cuentas, planes, colecciones, feedback y makes
 specs/           requisitos con ID (Spec-Driven Development)
 tests/motor/     pytest: geometría, autorriego (booleanas exactas), exportación, licencia
@@ -343,7 +344,7 @@ claro y oscuro a la vez: [web/marca/index.html](web/marca/index.html). Las varia
 Dos guardas de la batería cuidan que la marca no se ensucie (`tests/motor/test_guardas_marca.py`): ningún color de
 interfaz fuera de `web/tokens.css` (lo único que se permite está en la tabla `EXCEPCIONES`, con su motivo: la pieza
 3D, el visor, el botón de Google y las paletas de las imágenes de perfil) y el nombre TecnoBear solo en los enlaces a las redes, la
-clave del cotizador y el copyright. `tests/web/test_contraste_paginas.py` mide el contraste (AA) de las 15 páginas
+clave del cotizador y el copyright. `tests/web/test_contraste_paginas.py` mide el contraste (AA) de las 16 páginas
 en los dos temas y que ninguna desborde a 390 px. Las esquinas son las de `DESIGN.md` (4, 8 y 12 px y la píldora, desde
 `--radius-*` de `web/tokens.css`, sin recortes en diagonal) y `tests/web/test_esquinas.py` mira lo pintado: el anillo de
 foco entero en los botones principales y ningún texto metido en una esquina.
