@@ -210,3 +210,17 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+  - id: LOG-015
+    titulo: En relieve, lo angosto queda al ras
+    descripcion: >
+      En "En relieve" solo sube lo que tiene al menos 1 mm de ancho (dos pasadas de una boquilla de 0,4 con
+      margen). Los contornos finos, las letras chicas y los puntitos quedan al ras con su color, en vez de
+      paredes altas y finitas que se quiebran o se despegan al imprimir. Las mallas siguen cerradas y el frente
+      cubre todo el núcleo.
+    criterio: >
+      Sobre un campo con una línea de 0,4 mm y un cuadrado de 3 mm, lo que sube tiene el cuadrado y no la
+      línea; con la insignia inventada en relieve, el negro fino queda en una pieza al ras de la altura del
+      color, lo que sube no tiene partes de menos de 1 mm de ancho y las mallas son cerradas.
+    prioridad: alta
+    nivel: web
+    estado: activa

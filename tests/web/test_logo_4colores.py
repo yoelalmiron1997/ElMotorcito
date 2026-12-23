@@ -296,3 +296,86 @@ def test_muchos_colores_ofrece_4_fijos(browser, base_url, tmp_path):
     s = pg.evaluate(W + ".summary")
     assert s["valid"] and s["agujero"] == 0 and {f["bobina"] for f in s["filamentos"]} <= FIJOS, s
     ctx.close()
+
+
+@pytest.mark.spec("LOG-015")
+def test_relieve_sin_paredes_finitas(browser, base_url, tmp_path):
+    ctx, pg, errores = abrir4(browser, base_url)
+    # el criterio, sobre un campo armado a mano (celda de 0,1 mm): línea de 0,4 mm y cuadrado de 3 mm
+    r = pg.evaluate("""async () => {
+      const M = await import('./logo-motor.js');
+      const N = 100, m = new Float32Array(N * N).fill(-1);
+      for (let y = 10; y < 90; y++) for (let x = 10; x < 14; x++) m[y * N + x] = 1;      // línea 0,4 mm
+      for (let y = 30; y < 60; y++) for (let x = 50; x < 80; x++) m[y * N + x] = 1;      // cuadrado 3 mm
+      const [alto, bajo] = M.partirRelieve(m, N, 0.1);
+      const en = (f, x, y) => f && f[y * N + x] > 0;
+      return { ancho: M.ANCHO_RELIEVE, cuadrado: en(alto, 65, 45), borde: en(alto, 50, 45), linea: en(alto, 12, 50),
+               lineaAbajo: en(bajo, 12, 50), cuadradoAbajo: en(bajo, 65, 45) };
+    }""")
+    assert r["ancho"] == 1.0
+    assert r["cuadrado"] and r["borde"] and not r["linea"], r
+    assert r["lineaAbajo"] and not r["cuadradoAbajo"], r
+
+    # con la insignia en relieve: lo fino queda al ras y lo que sube tiene al menos 1 mm de ancho
+    subir4(pg, insignia(tmp_path / "insignia.jpg", barra=True))
+    pg.locator(T % "inp-usuario4").fill("hola.mundo")
+    listo(pg)
+    ir(pg, 2)
+    pg.locator(T % "modo-relieve").click()
+    listo(pg)
+    assert pg.evaluate(W + ".summary.modo") == "relieve"
+    res = pg.evaluate("""async () => {
+      const M = await import('./logo-motor.js'), st = window.__logo, o = { ...st.builtOpts, cell: 0.1 };
+      const r = M.generate(st.prep, o), out = [];
+      const z0 = r.parts.find(p => p.name === 'nucleo').mesh.v.reduce((m, v, i) => i % 3 === 2 ? Math.max(m, v) : m, -1e9);
+      for (const p of r.parts) {
+        if (!p.name.startsWith('frente')) continue;
+        let zmax = -1e9; for (let i = 2; i < p.mesh.v.length; i += 3) zmax = Math.max(zmax, p.mesh.v[i]);
+        // ancho mínimo de lo que sube: se rasteriza el polígono a 0,05 mm y se mide su distancia interior
+        out.push({ name: p.name, sube: zmax > z0 + o.tColor + 0.01, alto: zmax - z0, t: p.mesh.t.length });
+      }
+      return { out, tColor: o.tColor, relieve: o.relieve };
+    }""")
+    partes = {p["name"]: p for p in res["out"]}
+    ras = [p for p in res["out"] if p["name"].endswith("_ras")]
+    assert ras, partes                                                   # hay detalles finos al ras
+    for p in ras:
+        assert not p["sube"] and abs(p["alto"] - res["tColor"]) < 0.01, p
+    assert any(p["sube"] for p in res["out"]), partes
+    revisar_mallas(pg.evaluate(MALLAS))
+    # lo que sube, abierto otra vez con el mismo radio, no pierde nada: no tiene partes de menos de 1 mm
+    resto = pg.evaluate("""async () => {
+      const M = await import('./logo-motor.js'), st = window.__logo;
+      const r = M.generate(st.prep, { ...st.builtOpts, cell: 0.1 });
+      const zs = r.parts.filter(p => p.name.startsWith('frente') && !p.name.endsWith('_ras'));
+      let peor = 0;
+      for (const p of zs) {
+        // se rasteriza la tapa de arriba a 0,1 mm y se vuelve a partir: lo que cae al ras tiene que ser casi nada
+        const v = p.mesh.v; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, zt = -1e9;
+        for (let i = 0; i < v.length; i += 3) { x0 = Math.min(x0, v[i]); x1 = Math.max(x1, v[i]); y0 = Math.min(y0, v[i + 1]); y1 = Math.max(y1, v[i + 1]); zt = Math.max(zt, v[i + 2]); }
+        if (zt <= 0) continue;
+        const c = 0.1, N = Math.ceil(Math.max(x1 - x0, y1 - y0) / c) + 4, m = new Float32Array(N * N).fill(-1);
+        const t = p.mesh.t;
+        for (let i = 0; i < t.length; i += 3) {
+          const a = t[i] * 3, b = t[i + 1] * 3, d = t[i + 2] * 3;
+          if (Math.abs(v[a + 2] - zt) > 1e-4 || Math.abs(v[b + 2] - zt) > 1e-4 || Math.abs(v[d + 2] - zt) > 1e-4) continue;
+          const ax = v[a], ay = v[a + 1], bx = v[b], by = v[b + 1], dx = v[d], dy = v[d + 1];
+          const area = (bx - ax) * (dy - ay) - (dx - ax) * (by - ay); if (Math.abs(area) < 1e-12) continue;
+          const gx0 = Math.floor((Math.min(ax, bx, dx) - x0) / c), gx1 = Math.ceil((Math.max(ax, bx, dx) - x0) / c);
+          const gy0 = Math.floor((Math.min(ay, by, dy) - y0) / c), gy1 = Math.ceil((Math.max(ay, by, dy) - y0) / c);
+          for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) {
+            const px = x0 + (gx + 0.5) * c, py = y0 + (gy + 0.5) * c;
+            const w1 = ((bx - px) * (dy - py) - (dx - px) * (by - py)) / area, w2 = ((dx - px) * (ay - py) - (ax - px) * (dy - py)) / area;
+            if (w1 >= 0 && w2 >= 0 && w1 + w2 <= 1) m[(gy + 2) * N + gx + 2] = 1;
+          }
+        }
+        const [, bajo] = M.partirRelieve(m, N, c);
+        let tot = 0, fino = 0;
+        for (let i = 0; i < m.length; i++) { if (m[i] > 0) tot++; if (bajo && bajo[i] > 0) fino++; }
+        if (tot) peor = Math.max(peor, fino / tot);
+      }
+      return peor;
+    }""")
+    assert resto < 0.03, resto
+    assert not errores, errores
+    ctx.close()
