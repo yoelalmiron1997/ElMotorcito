@@ -12,6 +12,7 @@ import { PLA_BASIC } from "./ams.js";
 // los 4 colores (de las bobinas PLA Basic) y el orden de sus índices
 const BOBINAS = ["Blanco jade", "Negro", "Rojo", "Amarillo girasol"];
 export const BLANCO = 0, NEGRO = 1, ROJO = 2, AMARILLO = 3;
+const OTRO = 4;                    // verdes, celestes, azules, violetas: se deciden por zona (ver zonasOtras)
 const aRGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 export const COLORES4 = BOBINAS.map((n) => ({ nombre: n, hex: PLA_BASIC.find((x) => x[0] === n)[1], rgb: aRGB(PLA_BASIC.find((x) => x[0] === n)[1]) }));
 export const PALETA4 = COLORES4.map((c) => c.rgb);
@@ -34,6 +35,11 @@ const conDef = (a) => ({ ...AJUSTES4, ...(a || {}) });
 // blanco siguen siendo blanco, el naranja y el rosa van a rojo, los azules y verdes a blanco o
 // negro según qué tan claros sean.
 export function clasificar(r, g, b, A = AJUSTES4) {
+  const c = clasificarCrudo(r, g, b, A);
+  if (c !== OTRO) return c;
+  return (Math.max(r, g, b) + Math.min(r, g, b)) / 510 > 0.6 ? BLANCO : NEGRO;
+}
+function clasificarCrudo(r, g, b, A = AJUSTES4) {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
   const l = (mx + mn) / 510, d = (mx - mn) / 255;
   const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1) || 1);
@@ -47,7 +53,7 @@ export function clasificar(r, g, b, A = AJUSTES4) {
   // con color: el costado oscuro de una letra roja sigue siendo rojo; el de una estrella, amarillo
   if (h >= A.tono && h <= 80) return l < 0.16 + N ? NEGRO : AMARILLO;
   if (h < A.tono || h >= 285) return l < 0.13 + N ? NEGRO : ROJO;
-  return l > 0.6 ? BLANCO : NEGRO;          // verdes, celestes, azules, violetas
+  return OTRO;                               // verdes, celestes, azules, violetas
 }
 
 // ------------------------------------------------------------------ fondo
@@ -133,8 +139,48 @@ function sinIslas(lab, w, h, fijo, minimo) {
 
 function etiquetar(data, w, h, fondo, A = AJUSTES4) {
   const px = data.data, lab = new Int8Array(w * h);
-  for (let k = 0; k < w * h; k++) lab[k] = fondo[k] ? -1 : clasificar(px[k * 4], px[k * 4 + 1], px[k * 4 + 2], A);
+  let hay = false;
+  for (let k = 0; k < w * h; k++) {
+    lab[k] = fondo[k] ? -1 : clasificarCrudo(px[k * 4], px[k * 4 + 1], px[k * 4 + 2], A);
+    if (lab[k] === OTRO) hay = true;
+  }
+  if (hay) zonasOtras(lab, px, w, h);
   return lab;
+}
+
+// Un color que no es ninguno de los 4 (el celeste de un fondo, un verde) no se decide píxel por píxel
+// (cerca del umbral sale una lluvia de puntitos blancos y negros): cada zona pareja va entera a
+// blanco o a negro. Gana el que más contrasta con lo que la rodea (un fondo celeste con letras y aro
+// negros pasa a blanco; con letras blancas, a negro); si la rodean los dos parecido, decide su luz.
+// Las zonas chiquitas (ruido de la foto) toman el color de su alrededor.
+function zonasOtras(lab, px, w, h) {
+  const n = w * h, vista = new Uint8Array(n), pila = new Int32Array(n), zona = [];
+  const chica = Math.max(30, Math.round(n * 0.0004));
+  for (let s0 = 0; s0 < n; s0++) {
+    if (lab[s0] !== OTRO || vista[s0]) continue;
+    let top = 0, luz = 0, bl = 0, ng = 0, otros = 0;
+    zona.length = 0;
+    vista[s0] = 1; pila[top++] = s0;
+    while (top) {
+      const k = pila[--top], x = k % w;
+      zona.push(k);
+      luz += (Math.max(px[k * 4], px[k * 4 + 1], px[k * 4 + 2]) + Math.min(px[k * 4], px[k * 4 + 1], px[k * 4 + 2])) / 510;
+      for (const q of [x > 0 ? k - 1 : -1, x < w - 1 ? k + 1 : -1, k - w, k + w]) {
+        if (q < 0 || q >= n) continue;
+        const v = lab[q];
+        if (v === OTRO) { if (!vista[q]) { vista[q] = 1; pila[top++] = q; } }
+        else if (v === BLANCO || v === -1) bl++;
+        else if (v === NEGRO) ng++;
+        else otros++;
+      }
+    }
+    let c;
+    if (zona.length < chica) c = ng > bl ? NEGRO : bl > 0 || ng > 0 ? BLANCO : luz / zona.length > 0.5 ? BLANCO : NEGRO;
+    else if (ng >= 1.5 * bl && ng > 0) c = BLANCO;
+    else if (bl >= 1.5 * ng && bl > 0) c = NEGRO;
+    else c = luz / zona.length > 0.5 ? BLANCO : NEGRO;
+    for (const k of zona) lab[k] = c;
+  }
 }
 
 function limpiar(lab, w, h, fondo, A = AJUSTES4) {
