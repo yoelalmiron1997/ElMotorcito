@@ -715,8 +715,12 @@ function colorFondo(img) {
     }
   return acc.map((v) => v / n);
 }
-function normalizeLogo(img, resample) {
+function normalizeLogo(img, resample, plano = false) {
   const { width: w, height: h, data } = img;
+  if (plano) {                                            // un dorso generado: entra entero, sin recortar
+    const lado = Math.max(w, h), box = { x0: (w - lado) / 2, y0: (h - lado) / 2, lado };
+    return aRgb(resample ? resample(box) : nearestResample(img, box));
+  }
   const f = colorFondo(img);
   let x0 = w, x1 = -1, y0 = h, y1 = -1;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -730,7 +734,9 @@ function normalizeLogo(img, resample) {
   const cx = (x0 + x1 + 1) / 2, cy = (y0 + y1 + 1) / 2;
   const box = { x0: cx - lado / 2, y0: cy - lado / 2, lado };
   // resample(box) -> RGBA SRC*SRC (en navegador lo hace un canvas con suavizado)
-  const sq = resample ? resample(box) : nearestResample(img, box);
+  return aRgb(resample ? resample(box) : nearestResample(img, box));
+}
+function aRgb(sq) {
   const rgb = new Uint8Array(SRC * SRC * 3), valid = new Uint8Array(SRC * SRC).fill(1);
   for (let k = 0; k < SRC * SRC; k++) {
     const i = k * 4, a = sq[i + 3] / 255;
@@ -1150,6 +1156,8 @@ function buildGridsLibre(p, sides, dark) {
   const grids = sides.map(() => new Int8Array(n).fill(-1)), solid = new Uint8Array(n);
   const mapas = sides.map((sd_, si) => {
     if (si === 0) return (x, y) => [px(x), py(y)];
+    // un dorso generado: la imagen entera es la caja de la pieza (su lado = el lado más largo), espejada
+    if (sd_.plano) { const k2 = SRC / Math.max(ancho, altoD); return (x, y) => [SRC / 2 - x * k2, SRC / 2 - y * k2]; }
     // el dorso: su dibujo encajado en la caja del frente, espejado
     const [cx0, cy0, cx1, cy1] = sd_.sil.bb, l2 = Math.max(cx1 - cx0 + 1, cy1 - cy0 + 1);
     const k2 = l2 / Math.max(ancho, altoD), qx = (cx0 + cx1 + 1) / 2, qy = (cy0 + cy1 + 1) / 2;
@@ -1164,7 +1172,7 @@ function buildGridsLibre(p, sides, dark) {
       if (banda[k] > 0 || (si === 0 && sd[k] > 0)) { grids[si][k] = dark; return; }
       const [X, Y] = mapas[si](x, y), xi = Math.floor(X), yi = Math.floor(Y);
       const v = xi < 0 || yi < 0 || xi >= SRC || yi >= SRC ? s.info.bg : s.lab[yi * SRC + xi];
-      grids[si][k] = v < 0 || (si > 0 && s.sil.fuera[yi * SRC + xi]) ? (si > 0 ? s.info.bg : dark) : v;
+      grids[si][k] = v < 0 || (si > 0 && !s.plano && s.sil.fuera[yi * SRC + xi]) ? (si > 0 ? s.info.bg : dark) : v;
     });
   }
   const minCeldas = Math.max(3, Math.round(MANCHA_MM2 / (cell * cell)));
@@ -1504,7 +1512,10 @@ async function zip(files) {
 // cual, sin k-means (solo quedan los que aparecen). opciones.nucleo = "borde": el núcleo (que se ve
 // en el canto) va del color del borde del dibujo en vez del más oscuro.
 function prepare(imgs, k, resamplers, opciones = {}) {
-  const logos = imgs.map((im, i) => normalizeLogo(im, resamplers && resamplers[i]));
+  // opciones.planos[i]: esa imagen es un dorso dibujado acá (texto, Instagram) del tamaño de la pieza:
+  // no se recorta ni se le busca silueta; en la forma Silueta llena toda la pieza
+  const planos = opciones.planos || [];
+  const logos = imgs.map((im, i) => normalizeLogo(im, resamplers && resamplers[i], !!planos[i]));
   let pal;
   if (opciones.paleta) {
     pal = opciones.paleta.map((c) => c.slice());
@@ -1519,7 +1530,7 @@ function prepare(imgs, k, resamplers, opciones = {}) {
   const lum = c => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
   const dark = pal.reduce((b, c, i) => lum(c) < lum(pal[b]) ? i : b, 0);
   const labs = logos.map(L => labelize(L, pal));
-  const sides = labs.map((lab, i) => { const info = analyzeRing(lab, dark); return { lab, info, sample: sampler(lab, info), mirror: i === 1, sil: silueta(lab) }; });
+  const sides = labs.map((lab, i) => { const info = analyzeRing(lab, dark); return { lab, info, sample: sampler(lab, info), mirror: i === 1, sil: silueta(lab), plano: !!planos[i] }; });
   // filamentos: 1 = fondo del frente, 2 = oscuro, luego por área
   const area = pal.map(() => 0); for (const lab of labs) for (let i = 0; i < lab.length; i++) if (lab[i] >= 0) area[lab[i]]++;
   const bg = sides[0].info.bg;
