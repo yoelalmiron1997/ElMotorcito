@@ -239,3 +239,32 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+  - id: LOG-017
+    titulo: Los colores que no son de los 4 se deciden por zona
+    descripcion: >
+      En el modo de 4 colores, un color que no es rojo, amarillo, blanco ni negro (el celeste de un fondo, un
+      verde, un azul) no se decide píxel por píxel, que cerca del umbral deja una lluvia de puntitos: cada zona
+      pareja de ese color pasa entera a blanco o a negro. Gana el que más contrasta con lo que la rodea (un
+      fondo celeste con aro, letras e ícono negros pasa a blanco; con letras blancas sin borde, a negro); si la
+      rodean los dos parecido decide su luz, y las zonas chiquitas (ruido) toman el color de alrededor.
+    criterio: >
+      Con una insignia inventada de fondo celeste con aro y letras negras, el celeste sale blanco y parejo (sin
+      puntitos negros); con un disco celeste y letras blancas sin borde, sale negro y las letras siguen blancas
+      y enteras; el ejemplo del llavero en 4 colores sale válido con los colores de antes.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: LOG-018
+    titulo: Las letras chicas conservan su forma
+    descripcion: >
+      El borde entre dos colores se mide adentro de cada celda de la grilla (4×4 puntos por celda, solo en las
+      celdas de borde y solo entre los colores que la grilla limpia ya tiene ahí), así el contorno sigue el
+      dibujo y no la escalera de la grilla: las letras chicas no salen "gorditas" ni se les cierran los huecos.
+      En el modo de 4 colores, el hueco de una letra (la R, la A, la O) se decide por contraste como cualquier
+      zona; solo el ruido de unos pocos píxeles toma el color de alrededor.
+    criterio: >
+      Una O de 2,4 mm con trazo de 0,6 mm en un logo de 60 mm sale con el hueco abierto y su parte negra a
+      menos de 18 puntos del ideal; en 4 colores, el hueco de una O chica negra sobre celeste queda blanco.
+    prioridad: alta
+    nivel: web
+    estado: activa
