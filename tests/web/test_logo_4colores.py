@@ -406,7 +406,12 @@ ZONAS = """async () => {
       const j = L.PALETA4.findIndex((c) => c[0] === p[0] && c[1] === p[1] && c[2] === p[2]); if (j >= 0) n[j]++; }
     return n;
   };
+  // 3) una "O" chica negra sobre celeste: su hueco (≈ 110 px) es celeste rodeado de negro
+  const o = hacer((x) => { x.fillStyle = celeste; x.fillRect(0, 0, 600, 600);
+    x.fillStyle = '#000'; x.beginPath(); x.arc(300, 300, 14, 0, 7); x.fill();
+    x.fillStyle = celeste; x.beginPath(); x.arc(300, 300, 6, 0, 7); x.fill(); });
   return {
+    hueco: await cuenta(o, 297, 297, 303, 303),
     celesteA: await cuenta(a, 120, 120, 200, 200),     // zona celeste, lejos de las letras
     celesteB: await cuenta(b, 120, 380, 480, 460),     // zona celeste del disco
     letrasB: await cuenta(b, 170, 275, 430, 325),      // adentro de la franja blanca
@@ -423,6 +428,7 @@ def test_colores_de_afuera_por_zona(browser, base_url):
     assert a[bl] > 0 and a[ng] == 0, r                 # celeste rodeado de negro → blanco, sin puntitos
     assert b[ng] > 0 and b[bl] == 0, r                 # celeste alrededor de blanco → negro, parejo
     assert t[bl] > 0 and t[ng] == 0, r                 # las letras blancas siguen enteras
+    assert r["hueco"][bl] > 0 and r["hueco"][ng] == 0, r   # el hueco de una letra chica no se cierra
     # el ejemplo del llavero (fondo celeste) en 4 colores sale válido, con blanco, negro y rojo
     s = pg.evaluate(W + ".summary")
     assert s["valid"] and {f["bobina"] for f in s["filamentos"]} == {"Blanco jade", "Negro", "Rojo"}, s

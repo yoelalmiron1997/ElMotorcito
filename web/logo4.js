@@ -155,7 +155,8 @@ function etiquetar(data, w, h, fondo, A = AJUSTES4) {
 // Las zonas chiquitas (ruido de la foto) toman el color de su alrededor.
 function zonasOtras(lab, px, w, h) {
   const n = w * h, vista = new Uint8Array(n), pila = new Int32Array(n), zona = [];
-  const chica = Math.max(30, Math.round(n * 0.0004));
+  // ruido de la foto: unos pocos píxeles (el hueco de una R o de una A es más grande y se decide por contraste)
+  const chica = Math.max(12, Math.round(n * 0.00001));
   for (let s0 = 0; s0 < n; s0++) {
     if (lab[s0] !== OTRO || vista[s0]) continue;
     let top = 0, luz = 0, bl = 0, ng = 0, otros = 0;

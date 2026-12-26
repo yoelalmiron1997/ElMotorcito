@@ -254,3 +254,17 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+  - id: LOG-018
+    titulo: Las letras chicas conservan su forma
+    descripcion: >
+      El borde entre dos colores se mide adentro de cada celda de la grilla (4×4 puntos por celda, solo en las
+      celdas de borde y solo entre los colores que la grilla limpia ya tiene ahí), así el contorno sigue el
+      dibujo y no la escalera de la grilla: las letras chicas no salen "gorditas" ni se les cierran los huecos.
+      En el modo de 4 colores, el hueco de una letra (la R, la A, la O) se decide por contraste como cualquier
+      zona; solo el ruido de unos pocos píxeles toma el color de alrededor.
+    criterio: >
+      Una O de 2,4 mm con trazo de 0,6 mm en un logo de 60 mm sale con el hueco abierto y su parte negra a
+      menos de 18 puntos del ideal; en 4 colores, el hueco de una O chica negra sobre celeste queda blanco.
+    prioridad: alta
+    nivel: web
+    estado: activa

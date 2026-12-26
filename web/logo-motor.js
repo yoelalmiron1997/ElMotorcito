@@ -1070,8 +1070,10 @@ function buildGrids(p, sides, dark) {
   // color de menos de ~0,6 mm² pasa al color que la rodea (cada una es una retracción más)
   const minCeldas = Math.max(3, Math.round(MANCHA_MM2 / (cell * cell)));
   const smooth = grids.map(g => sinManchas(sinPuntos(g, N, N, 8), N, minCeldas));
+  // el color del dibujo en cualquier punto (mm), para medir cuánto de cada color cae en una celda
+  const muestra = sides.map((s, si) => (x, y) => s.sample((s.mirror ? -x : x) / (Rin * p.scales[si]), y / (Rin * p.scales[si])));
   return { N, org, cell, grids: smooth, solid, hole: H, R, ro: p.hole.on ? H.r : 0, Rin, rim: p.hole.on ? H.ro : 0,
-    afueraD, bandaD, forma: "circulo", ancho: 2 * R, alto: 2 * R };
+    afueraD, bandaD, forma: "circulo", ancho: 2 * R, alto: 2 * R, muestra };
 }
 
 // ---------- 4b. forma "contorno": la pieza sigue la silueta del dibujo ----------
@@ -1177,6 +1179,12 @@ function buildGridsLibre(p, sides, dark) {
   }
   const minCeldas = Math.max(3, Math.round(MANCHA_MM2 / (cell * cell)));
   const smooth = grids.map((g) => sinManchas(sinPuntos(g, N, N, 8), N, minCeldas));
+  const muestra = sides.map((s, si) => (x, y) => {
+    const [X, Y] = mapas[si](x, y), xi = Math.floor(X), yi = Math.floor(Y);
+    if (xi < 0 || yi < 0 || xi >= SRC || yi >= SRC) return s.info.bg;
+    const v = s.lab[yi * SRC + xi];
+    return v < 0 || (si > 0 && !s.plano && s.sil.fuera[yi * SRC + xi]) ? (si > 0 ? s.info.bg : dark) : v;
+  });
   const afueraD = new Float32Array(n);
   for (let k = 0; k < n; k++) afueraD[k] = -forma[k];
   // medidas reales de la pieza
@@ -1187,7 +1195,7 @@ function buildGridsLibre(p, sides, dark) {
   }
   return { N, org, cell, grids: smooth, solid, forma: "contorno", campo: forma, afueraD, bandaD: banda,
     hole: hole || { x: 0, y: 0, r: 0, ro: 0, tipo: "no" }, R: 0, ro: hole ? hole.r : 0,
-    ancho: mx1 - mx0 + cell, alto: my1 - my0 + cell };
+    ancho: mx1 - mx0 + cell, alto: my1 - my0 + cell, muestra };
 }
 
 // la mancha de color más chica que se imprime: 0,12 mm² (≈ 0,35 × 0,35 mm, lo que deja una boquilla
@@ -1274,10 +1282,46 @@ function campoAfuera(G) {
   for (let q = 0; q < N * N; q++) f[q] = Math.min(1, Math.max(0, 0.5 + afueraD[q] * k));
   return f;
 }
-function camposColores(G, g, k, dark) {
-  const { N, cell, bandaD } = G;
+// Cuánto de cada color cae en cada celda, medido en SUB×SUB puntos: el borde entre colores queda donde
+// está en el dibujo y no en la escalera de la grilla (las letras chicas salen con su forma, no
+// "gorditas"). Solo cuentan los colores que la grilla ya limpia tiene alrededor de esa celda, así no
+// vuelven las manchitas que se sacaron.
+const SUB = 4;
+function cobertura(G, g, k, muestra) {
+  const { N, cell, org, bandaD } = G;
   const I = Array.from({ length: k }, () => new Float32Array(N * N));
-  for (let i = 0; i < g.length; i++) if (g[i] >= 0) I[g[i]][i] = 1;
+  const cnt = new Float32Array(k), ok = new Uint8Array(k);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const q = j * N + i, v = g[q];
+    if (v < 0) continue;
+    // borde entre colores: alguna vecina de otro color (si no, la celda es entera de v)
+    let mezcla = false;
+    ok.fill(0); ok[v] = 1;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const a = i + di, b = j + dj;
+      if (a < 0 || b < 0 || a >= N || b >= N) continue;
+      const w = g[b * N + a];
+      if (w >= 0 && w !== v) { ok[w] = 1; mezcla = true; }
+    }
+    if (!mezcla || bandaD[q] > 0) { I[v][q] = 1; continue; }
+    cnt.fill(0);
+    const x0 = org + i * cell, y0 = org + j * cell;
+    for (let sj = 0; sj < SUB; sj++) for (let si = 0; si < SUB; si++) {
+      const c = muestra(x0 + (si + 0.5) * cell / SUB, y0 + (sj + 0.5) * cell / SUB);
+      cnt[c >= 0 && c < k && ok[c] ? c : v]++;
+    }
+    for (let c = 0; c < k; c++) if (cnt[c]) I[c][q] = cnt[c] / (SUB * SUB);
+  }
+  return I;
+}
+function camposColores(G, g, k, dark, si = 0) {
+  const { N, cell, bandaD } = G;
+  let I;
+  if (G.muestra && G.muestra[si]) I = cobertura(G, g, k, G.muestra[si]);
+  else {
+    I = Array.from({ length: k }, () => new Float32Array(N * N));
+    for (let i = 0; i < g.length; i++) if (g[i] >= 0) I[g[i]][i] = 1;
+  }
   const F = I.map(x => difuminar(x, N));
   // el aro de afuera, el borde extra y el borde del agujero (color oscuro) salen de su forma exacta
   const kk = 0.5 / cell;
@@ -1295,7 +1339,10 @@ function campoDe(ci, F, fuera) {
   for (let i = 0; i < n; i++) {
     let m = fuera[i];
     for (let j = 0; j < F.length; j++) if (j !== ci && F[j][i] > m) m = F[j][i];
-    out[i] = F[ci][i] - m;
+    const d = F[ci][i] - m;
+    // casi empate (la cobertura da fracciones justas, p. ej. un borde recto justo en el centro de una fila
+    // de celdas): va afuera con un margen, así el contorno no pasa pegado a los nodos y no se degenera
+    out[i] = d > -0.01 && d < 0.01 ? -0.01 : d;
   }
   return out;
 }
@@ -1305,7 +1352,13 @@ function campoDe(ci, F, fuera) {
 function contours(F, N, org, cell, tol) {
   const W = N + 2;
   const V = new Float32Array(W * W).fill(-1);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) V[(j + 1) * W + i + 1] = F[j * N + i];
+  // con un temblor mínimo y fijo por nodo: dos bordes de colores no quedan exactamente alineados (un
+  // borde recto que cae justo entre filas daba puntos de anillos distintos en la misma recta, y earcut
+  // armaba triángulos chatos que dejaban la malla abierta). Mueve el borde menos de una milésima de mm.
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const h = (((i * 73856093) ^ (j * 19349663)) >>> 0) % 1000 / 1000 - 0.5;
+    V[(j + 1) * W + i + 1] = F[j * N + i] + h * 2e-4;
+  }
   const B = new Uint8Array(W * W);
   for (let q = 0; q < V.length; q++) B[q] = V[q] > 0 ? 1 : 0;
   // puntos medios de aristas: id horizontal (i,j)-(i+1,j): 2*(j*W+i); vertical (i,j)-(i,j+1): 2*(j*W+i)+1
@@ -1339,7 +1392,8 @@ function contours(F, N, org, cell, tol) {
     // arista horizontal (i,j)-(i+1,j) o vertical (i,j)-(i,j+1): el cero del campo, interpolado
     const a = V[j * W + i], b = (id & 1) ? V[(j + 1) * W + i] : V[j * W + i + 1];
     let t = a / (a - b);
-    if (!(t >= 0.02 && t <= 0.98)) t = t < 0.02 || t !== t ? 0.02 : 0.98;
+    // pegado a un nodo: se corre al 2 % (con un temblor por arista, para no alinear puntos de anillos distintos)
+    if (!(t >= 0.02 && t <= 0.98)) t = (t < 0.02 || t !== t ? 0.02 : 0.98) + ((id * 2654435761) >>> 0) % 1000 * 1e-6;
     const gx = (id & 1) ? i : i + t, gy = (id & 1) ? j + t : j;
     return [org + (gx - 1 + 0.5) * cell, org + (gy - 1 + 0.5) * cell];
   };
@@ -1410,9 +1464,34 @@ function simplify(l) { // saca puntos colineales (exacto, no mueve bordes compar
 }
 
 // ---------- 6. extrusión a malla ----------
+// área de un anillo (mm², con signo)
+function areaAnillo(r) {
+  let a = 0;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] - r[i][0]) * (r[j][1] + r[i][1]);
+  return a / 2;
+}
+function sinAlineados(r) {
+  let out = r;
+  for (let pasada = 0; pasada < 3; pasada++) {
+    const n = out.length, q = [];
+    for (let i = 0; i < n; i++) {
+      const A = out[(i + n - 1) % n], B = out[i], C = out[(i + 1) % n];
+      const cr = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]);
+      const rep = Math.abs(B[0] - A[0]) < 1e-9 && Math.abs(B[1] - A[1]) < 1e-9;
+      if (!rep && Math.abs(cr) > 1e-10) q.push(B);
+    }
+    if (q.length === out.length || q.length < 3) return q.length < 3 ? out : q;
+    out = q;
+  }
+  return out;
+}
+const AREA_MIN = 0.004;          // mm²: una tira de ancho casi cero (sale de un empate entre colores) no se extruye
 function extrude(polys, z0, z1, mesh) {
   mesh = mesh || { v: [], t: [] };
-  for (const P of polys) {
+  for (const P0 of polys) {
+    if (Math.abs(areaAnillo(P0.outer)) < AREA_MIN) continue;
+    // sin puntos alineados ni repetidos: earcut los saca de la tapa y las paredes no, y quedaría abierta
+    const P = { outer: sinAlineados(P0.outer), holes: P0.holes.filter((h) => Math.abs(areaAnillo(h)) >= AREA_MIN).map(sinAlineados) };
     const rings = [P.outer, ...P.holes];
     const flat = [], holeIdx = [];
     for (const r of rings) { if (r !== P.outer) holeIdx.push(flat.length / 2); for (const p of r) flat.push(p[0], p[1]); }
@@ -1629,7 +1708,7 @@ function generate(prep, p) {
   let alto = zf + p.tColor;
   for (const [nm, si, z0] of capas) {
     const g = G.grids[si];
-    const F = camposColores(G, g, prep.pal.length, prep.dark);
+    const F = camposColores(G, g, prep.pal.length, prep.dark, si);
     for (let ci = 0; ci < prep.pal.length; ci++) {
       let any = false;
       for (let i = 0; i < g.length; i++) if (g[i] === ci) { any = true; break; }
