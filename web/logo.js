@@ -271,7 +271,7 @@ async function analizar() {
   try {
     const lista = [await frenteMotor(), await dorsoMotor()].filter(Boolean);
     state.prep = M.prepare(lista.map((x) => x.data), +$("k").value, lista.map((x) => recortador(x.canvas)),
-      state.estilo4 ? { paleta: PALETA4, nucleo: "borde" } : {});
+      { ...(state.estilo4 ? { paleta: PALETA4, nucleo: "borde" } : {}), planos: lista.map((x) => !!x.plano) });
     // cada color del dibujo a la ranura del AMS más parecida (se puede cambiar)
     state.ranura = asignar(state.prep.pal, state.ams);
     // forma sugerida al cargar un frente nuevo: redondo → círculo; otra forma → su contorno
@@ -803,6 +803,42 @@ function restaurarColores() {
 
 // ---- dorso: Sin dorso, Instagram, Texto o Imagen (cada uno con su borrador)
 let coloresCache = null;
+// proporción del dibujo del frente (ancho y alto de lo que no es fondo), para el dorso en Silueta
+let cajaCache = null;
+function cajaFrente() {
+  const im = state.estilo4 && cache4?.img ? cache4.img : state.imgs[0];
+  if (cajaCache && cajaCache.im === im) return cajaCache.caja;
+  const P = M.prepare([im.data], 2, [recortador(im.canvas)]);
+  const S = P.sides[0].sil, [x0, y0, x1, y1] = S.bb, SRC = M.SRC;
+  const lado = Math.max(x1 - x0 + 1, y1 - y0 + 1), pcx = (x0 + x1 + 1) / 2, pcy = (y0 + y1 + 1) / 2;
+  // la silueta del frente como se ve del dorso (espejada), en una grilla de G×G sobre la imagen del
+  // dorso, con la distancia de cada celda al borde (en fracción del lado): ahí tiene que entrar el texto
+  const G = 200, dentro = new Uint8Array(G * G);
+  for (let v = 0; v < G; v++) for (let u = 0; u < G; u++) {
+    const X = Math.floor(pcx - ((u + 0.5) / G - 0.5) * lado), Y = Math.floor(pcy + ((v + 0.5) / G - 0.5) * lado);
+    let ok = X >= 0 && Y >= 0 && X < SRC && Y < SRC && !S.fuera[Y * SRC + X];
+    if (ok && S.hole && Math.hypot(X - S.hole.x, Y - S.hole.y) < S.hole.r * 1.6) ok = false;
+    dentro[v * G + u] = ok ? 1 : 0;
+  }
+  cajaCache = { im, caja: { ancho: x1 - x0 + 1, alto: y1 - y0 + 1, G, dist: distanciaAdentro(dentro, G) } };
+  return cajaCache.caja;
+}
+// distancia (en celdas, aproximada con chaflán 3-4) de cada celda de adentro al afuera
+function distanciaAdentro(dentro, G) {
+  const D = new Float32Array(G * G);
+  for (let k = 0; k < G * G; k++) D[k] = dentro[k] ? 1e9 : 0;
+  const at = (u, v) => (u < 0 || v < 0 || u >= G || v >= G ? 0 : D[v * G + u]);
+  for (let v = 0; v < G; v++) for (let u = 0; u < G; u++) {
+    const k = v * G + u; if (!D[k]) continue;
+    D[k] = Math.min(D[k], at(u - 1, v) + 3, at(u, v - 1) + 3, at(u - 1, v - 1) + 4, at(u + 1, v - 1) + 4);
+  }
+  for (let v = G - 1; v >= 0; v--) for (let u = G - 1; u >= 0; u--) {
+    const k = v * G + u; if (!D[k]) continue;
+    D[k] = Math.min(D[k], at(u + 1, v) + 3, at(u, v + 1) + 3, at(u + 1, v + 1) + 4, at(u - 1, v + 1) + 4);
+  }
+  for (let k = 0; k < G * G; k++) D[k] /= 3 * G;              // en fracción del lado de la imagen
+  return D;
+}
 function coloresFrente() {
   if (state.estilo4) return { fondo: COLORES4[0].hex, tinta: COLORES4[1].hex };
   const im = state.imgs[0], k = +$("k").value;
@@ -816,9 +852,11 @@ async function ladoDorso() {
   if (state.dorso === "imagen") { state.dorsoGen = null; return state.imgs[1]; }
   if (!state.imgs[0]) return null;
   const c = coloresFrente();
-  const g = await dorsoContacto({ tipo: state.dorso, valor: state.dorso === "instagram" ? state.dorsoIg : state.dorsoTexto, fondo: c.fondo, tinta: c.tinta });
+  // en Silueta el dorso no es un disco: se dibuja del tamaño de la pieza y la llena entera
+  const caja = state.forma === "contorno" ? cajaFrente() : null;
+  const g = await dorsoContacto({ tipo: state.dorso, valor: state.dorso === "instagram" ? state.dorsoIg : state.dorsoTexto, fondo: c.fondo, tinta: c.tinta, caja });
   state.dorsoGen = g;
-  return g ? { canvas: g.canvas, data: g.data, nombre: g.nombre } : null;
+  return g ? { canvas: g.canvas, data: g.data, nombre: g.nombre, plano: !!g.plano } : null;
 }
 function uiDorso() {
   for (const b of document.querySelectorAll("[data-dorso]")) b.setAttribute("aria-pressed", String(b.dataset.dorso === state.dorso));
@@ -1060,7 +1098,12 @@ for (const k of Object.keys(SL)) {
 }
 for (const id of ["holeOn", "escalonado", "holeTipo"]) $(id).addEventListener("change", () => { cambio(); build(); });
 for (const b of document.querySelectorAll("[data-forma]")) {
-  b.addEventListener("click", () => { if (state.forma === b.dataset.forma) return; cambio(); state.forma = b.dataset.forma; ui(); build(true); });
+  b.addEventListener("click", () => {
+    if (state.forma === b.dataset.forma) return;
+    cambio(); state.forma = b.dataset.forma; ui();
+    // un dorso escrito se dibuja distinto en cada forma (disco o del tamaño de la pieza)
+    if (state.dorso === "instagram" || state.dorso === "texto") analizar(); else build(true);
+  });
 }
 $("auto").addEventListener("change", () => { cambio(); ui(); build(); });
 for (const b of document.querySelectorAll("[data-modo]")) {

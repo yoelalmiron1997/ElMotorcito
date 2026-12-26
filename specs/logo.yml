@@ -224,3 +224,18 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+  - id: LOG-016
+    titulo: El dorso escrito en Silueta llena la pieza
+    descripcion: >
+      Con la forma Silueta, el dorso de Texto o de Instagram ya no es un disco con aro metido en la pieza (su
+      aro asomaba por los costados y el agujero cortaba el ícono): se dibuja del tamaño de la pieza, todo del
+      color de fondo, y el texto va lo más grande que entra adentro de la silueta del frente vista desde atrás,
+      con aire al borde y lejos del agujero. Para Instagram se elige el ícono al lado o arriba del usuario,
+      el que deja la letra más grande. En la forma Circular sigue el disco con su aro.
+    criterio: >
+      Con un sticker inventado apaisado con agujero dibujado, en Silueta el dorso de texto y el de Instagram
+      salen del tamaño de la pieza, sin avisos, con el color del texto a 1,2 mm o más del borde de la pieza
+      fuera de la franja del contorno, y con mallas cerradas; al pasar a Circular vuelve el disco.
+    prioridad: alta
+    nivel: web
+    estado: activa
