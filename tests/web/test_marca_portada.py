@@ -263,3 +263,17 @@ def test_el_instagram_de_el_motorcito_en_toda_la_web(browser, base_url):
         for f in archivos:
             if f.endswith((".html", ".js", ".css")):
                 assert "tecnobearr" not in open(os.path.join(raiz, f), encoding="utf-8").read().lower(), f
+
+
+@pytest.mark.spec("IDV-008")
+@pytest.mark.parametrize("ancho", [1887, 1360, 390])
+def test_buscador_lupa_y_atajo_centrados(browser, base_url, ancho):
+    """La lupa y el ⌘K del buscador van centrados en la altura del campo (antes quedaban pegados arriba)."""
+    ctx, page = abrir(browser, base_url, ancho)
+    d = page.evaluate("""() => { const q = document.querySelector('[data-testid=buscar]'), l = q.closest('label');
+        const c = (e) => { const b = e.getBoundingClientRect(); return b.height ? (b.top + b.bottom) / 2 : null; };
+        return { campo: c(q), lupa: c(l.querySelector('svg')), atajo: c(l.querySelector('kbd')) }; }""")
+    assert abs(d["lupa"] - d["campo"]) <= 1.5, d
+    if d["atajo"] is not None:                      # el ⌘K solo se ve en pantallas anchas
+        assert abs(d["atajo"] - d["campo"]) <= 1.5, d
+    ctx.close()
