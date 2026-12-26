@@ -417,11 +417,11 @@ export function montarShell({
       </a>
       <label class="order-last w-full md:order-none md:w-auto md:flex-1 md:min-w-0 md:max-w-md relative flex items-center">
         <span class="sr-only" data-i18n="home.search_sr">Buscar productos</span>
-        <span class="absolute left-3 text-text-muted pointer-events-none">${ico("lupa", "w-4 h-4")}</span>
+        <span class="absolute left-3 inset-y-0 flex items-center text-text-muted pointer-events-none">${ico("lupa", "w-4 h-4")}</span>
         <input type="search" id="tb-q" data-testid="buscar" autocomplete="off"
           placeholder="${esc(placeholderBuscar)}" value="${esc(valorBuscar)}" data-i18n-placeholder="home.search_ph"${ariaDescBuscar}
           class="w-full min-w-0 min-h-[44px] pl-9 pr-3 lg:pr-12 rounded-md border border-border bg-input text-text text-sm placeholder:text-text-muted focus-ring">
-        <kbd class="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-sm border border-border bg-panel font-mono text-[11px] text-text-muted absolute right-2.5 pointer-events-none" aria-hidden="true">⌘K</kbd>
+        <kbd class="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-sm border border-border bg-panel font-mono text-[11px] text-text-muted absolute right-2.5 inset-y-0 my-auto h-5 pointer-events-none" aria-hidden="true">⌘K</kbd>
       </label>
       <div class="hidden md:flex items-center gap-1.5 lg:gap-2 shrink-0 ml-auto">
         <label class="sr-only" for="shell-impresora" data-i18n="auth.printer">Tu impresora 3D</label>
