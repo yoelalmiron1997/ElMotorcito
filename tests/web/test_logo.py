@@ -626,3 +626,75 @@ def test_letras_chicas_con_su_forma(browser, base_url, tmp_path):
     assert abs(trazo - ideal) < 0.18, (trazo, ideal)            # y el trazo tiene su grosor
     assert not errores, errores
     ctx.close()
+
+
+@pytest.mark.spec("LOG-019")
+def test_contorno_a_la_vista(browser, base_url):
+    ctx, pg, errores = abrir_vacio(browser, base_url)
+    pg.wait_for_function(W + ".builds >= 1 && !" + W + ".busy", timeout=READY_MS)
+    ir(pg, 2)
+    assert pg.locator(T % "contorno-normal").get_attribute("aria-pressed") == "true"
+    assert pg.locator(T % "sl-contorno").is_visible()                 # a la vista, sin abrir Ajustes
+    n = pg.evaluate(W + ".builds")
+    pg.locator(T % "contorno-grueso").click()
+    esperar(pg, n)
+    G = pg.evaluate("(async () => { const M = await import('./logo-motor.js'), st = window.__logo; const g = M.generate(st.prep, st.builtOpts).G; return [g.R, g.Rin]; })()")
+    assert abs(G[0] - G[1] - 1.2) < 1e-6, G
+    assert pg.locator(T % "contorno-grueso").get_attribute("aria-pressed") == "true"
+    n = pg.evaluate(W + ".builds")
+    pg.evaluate("() => { const s = document.querySelector('#outline'); s.value = 1.0; s.dispatchEvent(new Event('input')); s.dispatchEvent(new Event('change')); }")
+    esperar(pg, n)
+    assert pg.evaluate(W + ".builtOpts.outline") == 1.0
+    assert all(pg.locator(T % k).get_attribute("aria-pressed") == "false" for k in ("contorno-fino", "contorno-normal", "contorno-grueso", "contorno-extra"))
+    n = pg.evaluate(W + ".builds")
+    pg.locator(T % "deshacer").click()
+    esperar(pg, n)
+    assert pg.evaluate(W + ".builtOpts.outline") == 1.2
+    assert pg.locator(T % "contorno-grueso").get_attribute("aria-pressed") == "true"
+    assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("LOG-019")
+def test_huecos_finos_entre_letras(browser, base_url, tmp_path):
+    """Un hueco de 0,2 mm entre dos barras negras y una línea de 0,2 mm siguen en el archivo."""
+    from PIL import Image, ImageDraw
+    S = 1000
+    im = Image.new("RGB", (S, S), (255, 255, 255))
+    d = ImageDraw.Draw(im)
+    d.ellipse((0, 0, S - 1, S - 1), fill=(0, 0, 0))
+    d.ellipse((30, 30, S - 31, S - 31), fill=(255, 255, 255))
+    ctx, pg, errores = abrir_vacio(browser, base_url)
+    ruta = tmp_path / "barras.png"
+    # se dibuja en mm del llavero: se mide la escala del dibujo con un primer intento y se rehace
+    im.save(ruta)
+    subir(pg, str(ruta))
+    mm = pg.evaluate("(async () => { const M = await import('./logo-motor.js'), st = window.__logo; const g = M.generate(st.prep, st.builtOpts).G; return g.Rin * st.builtOpts.scales[0] / (" + str(S) + " / 2); })()")
+    px = 1 / mm                                                   # px del dibujo por mm del llavero
+    c = S // 2
+    hueco, linea = 0.15 * px, 0.15 * px
+    d.rectangle((c - 200, c - 120, c - hueco / 2, c - 60), fill=(0, 0, 0))
+    d.rectangle((c + hueco / 2, c - 120, c + 200, c - 60), fill=(0, 0, 0))
+    d.rectangle((c - linea / 2, c + 40, c + linea / 2, c + 160), fill=(0, 0, 0))
+    ruta2 = tmp_path / "barras2.png"
+    im.save(ruta2)
+    subir(pg, str(ruta2))
+    celda = pg.evaluate(W + ".celdas.archivo")
+    assert celda <= 0.06
+    def oscuro(x, y):
+        return pg.evaluate("""async ([x, y, celda]) => { const M = await import('./logo-motor.js'), st = window.__logo;
+          const g = M.generate(st.prep, { ...st.builtOpts, cell: celda });
+          for (const p of g.parts.filter(p => p.name.startsWith('frente') && p.ci === st.prep.dark)) {
+            const v = p.mesh.v, t = p.mesh.t; let zt = -1e9; for (let i = 2; i < v.length; i += 3) zt = Math.max(zt, v[i]);
+            for (let i = 0; i < t.length; i += 3) { const a = t[i]*3, b = t[i+1]*3, d = t[i+2]*3;
+              if (Math.abs(v[a+2]-zt) > 1e-4 || Math.abs(v[b+2]-zt) > 1e-4 || Math.abs(v[d+2]-zt) > 1e-4) continue;
+              const ar = (v[b]-v[a])*(v[d+1]-v[a+1])-(v[d]-v[a])*(v[b+1]-v[a+1]); if (Math.abs(ar) < 1e-12) continue;
+              const w1 = ((v[b]-x)*(v[d+1]-y)-(v[d]-x)*(v[b+1]-y))/ar, w2 = ((v[d]-x)*(v[a+1]-y)-(v[a]-x)*(v[d+1]-y))/ar;
+              if (w1 >= 0 && w2 >= 0 && w1 + w2 <= 1) return true; } }
+          return false; }""", [x, y, celda])
+    yb = 90 * mm                                                  # centro de las barras (y hacia arriba)
+    assert oscuro(-1.0, yb) and oscuro(1.0, yb)                   # las barras están
+    assert not oscuro(0, yb)                                      # y el hueco de 0,2 mm sigue abierto
+    assert oscuro(0, -100 * mm)                                   # la línea de 0,2 mm está
+    assert not errores, errores
+    ctx.close()

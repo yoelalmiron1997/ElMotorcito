@@ -268,3 +268,17 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+  - id: LOG-019
+    titulo: Contorno a la vista y más detalle entre letras
+    descripcion: >
+      En Personalizá hay una sección "Contorno" (en Silueta, "Borde") con atajos Fino (0,5 mm), Normal (0,8),
+      Grueso (1,2) y Muy grueso (1,8) y el deslizador para ajustarlo fino (0,4 a 2 mm); el atajo que coincide
+      queda marcado y se puede deshacer. La grilla del archivo pasa de 0,08 a 0,06 mm y la de la vista de 0,12 a
+      0,09 mm, para que los huecos finos entre letras y los trazos finos no se cierren.
+    criterio: >
+      "Grueso" deja el aro de 1,2 mm (el radio de adentro 1,2 mm menos que el de afuera); mover el deslizador a
+      1 mm no marca ningún atajo; deshacer vuelve al anterior; con un dibujo de prueba, un hueco de 0,15 mm entre
+      dos barras negras queda abierto y una línea de 0,15 mm queda en el archivo.
+    prioridad: alta
+    nivel: web
+    estado: activa
