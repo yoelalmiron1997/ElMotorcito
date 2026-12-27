@@ -385,7 +385,8 @@ def test_separar_piezas(browser, base_url):
     soil = [z for k, z in zs if k < 0][0]
     plant = [z for k, z in zs if k >= 0][0]
     assert 0 < soil < plant
-    page.wait_for_timeout(300)
+    # los rótulos se arman en un cuadro de animación: se espera a que estén (con una CI lenta, 300 ms no alcanzaba)
+    page.wait_for_function("(window.__eden.viewer.labels || []).length >= 4", timeout=15_000)
     labels = page.evaluate("window.__eden.viewer.labels")
     for t in ("Maceta", "Plato con rosca", "Agua de reserva", "Echeveria"):
         assert t in labels, (t, labels)

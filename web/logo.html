@@ -168,6 +168,19 @@
           </div>
           <p class="hint small" id="argolla-hint" data-testid="argolla-hint"></p>
         </fieldset>
+        <fieldset class="sec" data-sec="contorno">
+          <legend id="lg-contorno" data-i18n="lg.edge">Contorno</legend>
+          <div class="seg" id="contornos" role="radiogroup" aria-label="Grosor del contorno" data-i18n-aria="lg.edge_aria" data-testid="contornos">
+            <button type="button" role="radio" data-contorno="0.5" data-testid="contorno-fino" aria-pressed="false" data-i18n="lg.edge_thin">Fino</button>
+            <button type="button" role="radio" data-contorno="0.8" data-testid="contorno-normal" aria-pressed="true" data-i18n="lg.edge_normal">Normal</button>
+            <button type="button" role="radio" data-contorno="1.2" data-testid="contorno-grueso" aria-pressed="false" data-i18n="lg.edge_thick">Grueso</button>
+            <button type="button" role="radio" data-contorno="1.8" data-testid="contorno-extra" aria-pressed="false" data-i18n="lg.edge_extra">Muy grueso</button>
+          </div>
+          <label class="slider" id="outline-row" title="El aro oscuro de afuera"><span id="lbl-outline" data-i18n="llav.outline">Contorno</span>
+            <input type="range" id="outline" data-testid="sl-contorno" min="0.4" max="2" step="0.1" value="0.8">
+            <output id="o-outline">0,8 mm</output></label>
+          <p class="hint small" id="contorno-hint" data-testid="contorno-hint"></p>
+        </fieldset>
         <fieldset class="sec" data-sec="estilo">
           <legend data-i18n="lg.finish">Acabado</legend>
         <div class="seg lg-acabado" id="modo" role="radiogroup" aria-label="Acabado: plano o en relieve" data-i18n-aria="lg.finish" data-testid="sel-modo">
@@ -223,9 +236,6 @@
         <label class="slider"><span id="lbl-diam" data-i18n="med.diameter">Diámetro</span>
           <input type="range" id="diam" data-testid="sl-diametro" min="40" max="80" step="1" value="60">
           <output id="o-diam">60 mm</output></label>
-        <label class="slider" id="outline-row" title="El aro oscuro de afuera"><span id="lbl-outline" data-i18n="llav.outline">Contorno</span>
-          <input type="range" id="outline" data-testid="sl-contorno" min="0.4" max="2" step="0.1" value="0.8">
-          <output id="o-outline">0,8 mm</output></label>
         <label class="slider" title="Las capas de cada cara que llevan los colores" data-i18n-title="lg.color_layers_t"><span data-i18n="llav.color_layer">Capa de color</span>
           <input type="range" id="tColor" data-testid="sl-capa" min="0.4" max="1.2" step="0.2" value="0.6">
           <output id="o-tColor">0,6 mm</output></label>

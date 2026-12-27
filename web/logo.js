@@ -24,8 +24,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const num = (v, d = 1) => (+v).toFixed(d).replace(".", ",");
 const DENSIDAD_PLA = 1.24;       // g/cm³
-const CELDA_VISTA = 0.12;        // mm (vista); el archivo sale a 0,08 mm (letras chicas con sus huecos)
-const CELDA_ARCHIVO = 0.08;
+const CELDA_VISTA = 0.09;        // mm (vista); el archivo sale a 0,06 mm (los huecos finos entre letras)
+const CELDA_ARCHIVO = 0.06;
 
 // estado visible para los tests e2e (window.__logo)
 const state = { ready: true, busy: false, prep: null, imgs: [null, null], summary: null, builds: 0, errors: [],
@@ -40,6 +40,7 @@ const state = { ready: true, busy: false, prep: null, imgs: [null, null], summar
   // se rehace en esos colores). Se entra con ?estilo=4 o eligiéndolo en el paso 1.
   estilo4: new URLSearchParams(location.search).get("estilo") === "4", barra4: "rehacer", usuario4: "", info4: null, ajustes4: { ...AJUSTES4 } };
 window.__logo = state;
+state.celdas = { vista: CELDA_VISTA, archivo: CELDA_ARCHIVO };
 
 // ------------------------------------------------------------------ visor
 const viewer = new Viewer($("viewer"));
@@ -747,6 +748,11 @@ function uiTamano() {
   const conArgolla = $("holeOn").checked;
   for (const b of document.querySelectorAll("[data-argolla]")) b.setAttribute("aria-pressed", String((b.dataset.argolla === "con") === conArgolla));
   $("argolla-hint").textContent = conArgolla ? "" : t("lg.ring_none_hint");
+  // contorno: los botones son atajos del deslizador; el que coincide queda marcado
+  const o = +$("outline").value, libreC = state.forma === "contorno";
+  for (const b of document.querySelectorAll("[data-contorno]")) b.setAttribute("aria-pressed", String(Math.abs(+b.dataset.contorno - o) < 0.05));
+  $("lg-contorno").textContent = libreC ? t("lg.edge_free") : t("lg.edge");
+  $("contorno-hint").textContent = libreC ? t("lg.edge_free_hint") : t("lg.edge_hint");
   for (const b of document.querySelectorAll("[data-mm]")) b.setAttribute("aria-pressed", String(+b.dataset.mm === d));
   const s = state.summary;
   const real = !s ? "" : libre ? `Medida real: ${num(s.ancho, 0)} × ${num(s.largo, 0)} mm (el lado más largo, ${d} mm)` : `Diámetro: ${d} mm`;
@@ -989,6 +995,14 @@ function montarEditor() {
   $("zoom-menos").addEventListener("click", () => zoom(1 / 1.2));
   $("vista-reset").addEventListener("click", () => { zoom2d = 1; if (state.vista === "3d") viewer.fit(); else pintarPlano(); });
   $("deshacer").addEventListener("click", deshacer);
+  for (const b of document.querySelectorAll("[data-contorno]")) b.addEventListener("click", () => {
+    const v = +b.dataset.contorno;
+    if (Math.abs(+$("outline").value - v) < 1e-6) return;
+    $("outline").value = v;
+    $("outline").dispatchEvent(new Event("input"));
+    $("outline").dispatchEvent(new Event("change"));
+    uiTamano();
+  });
   for (const b of document.querySelectorAll("[data-argolla]")) b.addEventListener("click", () => {
     const on = b.dataset.argolla === "con";
     if ($("holeOn").checked === on) return;
