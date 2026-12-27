@@ -576,3 +576,53 @@ def test_letras_chicas_con_sus_huecos(browser, base_url, tmp_path):
     revisar_mallas(pg.evaluate(MALLAS))
     assert not errores, errores
     ctx.close()
+
+
+TAPA_NEGRA = """async ([cx, cy, r]) => {
+  // de la malla del frente, qué parte de un círculo (mm) queda del color oscuro, medido en una grilla fina
+  const M = await import('./logo-motor.js'), st = window.__logo;
+  const g = M.generate(st.prep, { ...st.builtOpts, cell: 0.08 });
+  const pts = []; for (let y = -r; y <= r; y += 0.02) for (let x = -r; x <= r; x += 0.02) if (x * x + y * y <= r * r) pts.push([cx + x, cy + y]);
+  const dentro = new Uint8Array(pts.length);
+  for (const p of g.parts.filter(p => p.name.startsWith('frente') && p.ci === st.prep.dark)) {
+    const v = p.mesh.v, t = p.mesh.t; let zt = -1e9; for (let i = 2; i < v.length; i += 3) zt = Math.max(zt, v[i]);
+    for (let i = 0; i < t.length; i += 3) {
+      const a = t[i] * 3, b = t[i + 1] * 3, d = t[i + 2] * 3;
+      if (Math.abs(v[a + 2] - zt) > 1e-4 || Math.abs(v[b + 2] - zt) > 1e-4 || Math.abs(v[d + 2] - zt) > 1e-4) continue;
+      const ar = (v[b] - v[a]) * (v[d + 1] - v[a + 1]) - (v[d] - v[a]) * (v[b + 1] - v[a + 1]); if (Math.abs(ar) < 1e-12) continue;
+      pts.forEach(([px, py], k) => { if (dentro[k]) return;
+        const w1 = ((v[b] - px) * (v[d + 1] - py) - (v[d] - px) * (v[b + 1] - py)) / ar, w2 = ((v[d] - px) * (v[a + 1] - py) - (v[a] - px) * (v[d + 1] - py)) / ar;
+        if (w1 >= 0 && w2 >= 0 && w1 + w2 <= 1) dentro[k] = 1; });
+    }
+  }
+  return dentro.reduce((s, x) => s + x, 0) / pts.length;
+}"""
+
+
+@pytest.mark.spec("LOG-018")
+def test_letras_chicas_con_su_forma(browser, base_url, tmp_path):
+    """Una "O" de 2,4 mm (trazo de 0,6 mm) en un logo de 60 mm: el hueco sigue abierto y el trazo
+    tiene su ancho (el borde entre colores se mide adentro de cada celda, no en la escalera)."""
+    from PIL import Image, ImageDraw
+    S = 1000                                                    # 1000 px ≈ 60 mm → 16,7 px/mm
+    im = Image.new("RGB", (S, S), (255, 255, 255))
+    d = ImageDraw.Draw(im)
+    d.ellipse((0, 0, S - 1, S - 1), fill=(0, 0, 0))
+    d.ellipse((40, 40, S - 41, S - 41), fill=(255, 255, 255))
+    c, ro, ri = S // 2, 20, 10                                  # O de 2,4 mm con hueco de 1,2 mm
+    d.ellipse((c - ro, c - ro, c + ro, c + ro), fill=(0, 0, 0))
+    d.ellipse((c - ri, c - ri, c + ri, c + ri), fill=(255, 255, 255))
+    ruta = tmp_path / "o.png"
+    im.save(ruta)
+    ctx, pg, errores = abrir_vacio(browser, base_url)
+    subir(pg, str(ruta))
+    s = pg.evaluate(W + ".summary")
+    assert s["valid"] and s["forma"] == "circulo", s
+    mm = s["ancho"] / S                                         # mm por px del dibujo
+    hueco = pg.evaluate(TAPA_NEGRA, [0, 0, ri * mm * 0.6])
+    trazo = pg.evaluate(TAPA_NEGRA, [0, 0, ro * mm])
+    ideal = 1 - (ri / ro) ** 2                                  # parte negra del círculo de afuera
+    assert hueco < 0.1, hueco                                   # el hueco de la O sigue abierto
+    assert abs(trazo - ideal) < 0.18, (trazo, ideal)            # y el trazo tiene su grosor
+    assert not errores, errores
+    ctx.close()

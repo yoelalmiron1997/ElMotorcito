@@ -379,3 +379,59 @@ def test_relieve_sin_paredes_finitas(browser, base_url, tmp_path):
     assert resto < 0.03, resto
     assert not errores, errores
     ctx.close()
+
+
+ZONAS = """async () => {
+  const L = await import('./logo4.js');
+  const hacer = (dibujar) => { const c = document.createElement('canvas'); c.width = c.height = 600;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 600, 600); dibujar(x);
+    // ruido de foto: cada píxel ± 14
+    const d = x.getImageData(0, 0, 600, 600);
+    for (let i = 0; i < d.data.length; i += 4) { const r = ((i * 2654435761) >>> 0) % 29 - 14;
+      for (let j = 0; j < 3; j++) d.data[i + j] = Math.max(0, Math.min(255, d.data[i + j] + r)); }
+    x.putImageData(d, 0, 0); return { canvas: c }; };
+  const celeste = 'rgb(60,200,245)';
+  // 1) fondo celeste con aro negro y letras negras
+  const a = hacer((x) => { x.fillStyle = '#000'; x.beginPath(); x.arc(300, 300, 280, 0, 7); x.fill();
+    x.fillStyle = celeste; x.beginPath(); x.arc(300, 300, 255, 0, 7); x.fill();
+    x.fillStyle = '#000'; x.font = 'bold 120px sans-serif'; x.textAlign = 'center'; x.fillText('AB', 300, 340); });
+  // 2) disco celeste con letras blancas sin borde
+  const b = hacer((x) => { x.fillStyle = celeste; x.beginPath(); x.arc(300, 300, 280, 0, 7); x.fill();
+    x.fillStyle = '#fff'; x.fillRect(150, 260, 300, 80); });
+  const cuenta = async (img, x0, y0, x1, y1) => {
+    const r = await L.estilizar4(img, { barra: 'sin' }), d = r.data, W = d.width, n = [0, 0, 0, 0];
+    const k = W / 600;
+    for (let y = Math.round(y0 * k); y < Math.round(y1 * k); y++) for (let x = Math.round(x0 * k); x < Math.round(x1 * k); x++) {
+      const i = (y * W + x) * 4, p = [d.data[i], d.data[i + 1], d.data[i + 2]];
+      const j = L.PALETA4.findIndex((c) => c[0] === p[0] && c[1] === p[1] && c[2] === p[2]); if (j >= 0) n[j]++; }
+    return n;
+  };
+  // 3) una "O" chica negra sobre celeste: su hueco (≈ 110 px) es celeste rodeado de negro
+  const o = hacer((x) => { x.fillStyle = celeste; x.fillRect(0, 0, 600, 600);
+    x.fillStyle = '#000'; x.beginPath(); x.arc(300, 300, 14, 0, 7); x.fill();
+    x.fillStyle = celeste; x.beginPath(); x.arc(300, 300, 6, 0, 7); x.fill(); });
+  return {
+    hueco: await cuenta(o, 297, 297, 303, 303),
+    celesteA: await cuenta(a, 120, 120, 200, 200),     // zona celeste, lejos de las letras
+    celesteB: await cuenta(b, 120, 380, 480, 460),     // zona celeste del disco
+    letrasB: await cuenta(b, 170, 275, 430, 325),      // adentro de la franja blanca
+  };
+}"""
+
+
+@pytest.mark.spec("LOG-017")
+def test_colores_de_afuera_por_zona(browser, base_url):
+    ctx, pg, errores = abrir4(browser, base_url)
+    r = pg.evaluate(ZONAS)
+    bl, ng = 0, 1
+    a, b, t = r["celesteA"], r["celesteB"], r["letrasB"]
+    assert a[bl] > 0 and a[ng] == 0, r                 # celeste rodeado de negro → blanco, sin puntitos
+    assert b[ng] > 0 and b[bl] == 0, r                 # celeste alrededor de blanco → negro, parejo
+    assert t[bl] > 0 and t[ng] == 0, r                 # las letras blancas siguen enteras
+    assert r["hueco"][bl] > 0 and r["hueco"][ng] == 0, r   # el hueco de una letra chica no se cierra
+    # el ejemplo del llavero (fondo celeste) en 4 colores sale válido, con blanco, negro y rojo
+    s = pg.evaluate(W + ".summary")
+    assert s["valid"] and {f["bobina"] for f in s["filamentos"]} == {"Blanco jade", "Negro", "Rojo"}, s
+    revisar_mallas(pg.evaluate(MALLAS))
+    assert not errores, errores
+    ctx.close()
