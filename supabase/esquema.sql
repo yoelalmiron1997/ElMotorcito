@@ -192,8 +192,8 @@ returns boolean language sql stable security definer set search_path = public as
 $$;
 
 -- 'taller' (Taller 3D): sus descargas siguen la misma regla que cualquier herramienta (gratis:
--- 5 por día; Premium sin límite). PENDIENTE de aplicar en la base: sin esto, la descarga del
--- taller con cuenta real falla con 'herramienta_invalida' (y no sale el archivo).
+-- 5 por día; Premium sin límite). Aplicado en la base el 2026-12-28 (migración herramienta_taller):
+-- sin esto, la descarga del taller con cuenta real fallaba con 'herramienta_invalida'.
 create or replace function public.herramienta_valida(h text)
 returns boolean language sql immutable as $$
   select h in ('macetas', 'mate', 'sopa', 'topper', 'chapita', 'trofeo', 'banda', 'llaveros', 'medallas', 'logo', 'taller');
