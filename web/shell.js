@@ -368,6 +368,7 @@ export function montarShell({
       <nav class="grid gap-1" aria-label="Principal" data-i18n-aria="home.nav_aria">
         <a href="${esc(resolverHrefShell("./", baseHref))}" data-testid="nav-explorar" class="${clsNav(paginaActiva === "explorar")}"${attrActivo(paginaActiva === "explorar")}>${ico("brujula")}<span data-i18n="nav.explore">Explorar</span></a>
         <a href="${esc(resolverHrefShell("colecciones.html", baseHref))}" data-testid="nav-colecciones" class="${clsNav(paginaActiva === "colecciones")}"${attrActivo(paginaActiva === "colecciones")}>${ico("coleccion")}<span data-i18n="nav.collections">Mis Colecciones</span></a>
+        <a href="${esc(resolverHrefShell("taller.html", baseHref))}" data-testid="nav-taller" class="${clsNav(paginaActiva === "taller")}"${attrActivo(paginaActiva === "taller")}>${ico("cubo")}<span data-i18n="nav.taller">Taller 3D</span></a>
         <a href="${esc(resolverHrefShell("makes.html", baseHref))}" data-testid="nav-makes" class="${clsNav(paginaActiva === "makes")}"${attrActivo(paginaActiva === "makes")}>${ico("comunidad")}<span data-i18n="nav.makes">Makes de la comunidad</span></a>
         <div class="solo-admin">
           <a href="${esc(resolverHrefShell("calidad/", baseHref))}" data-testid="link-calidad" class="${clsNav(paginaActiva === "calidad")}"${attrActivo(paginaActiva === "calidad")}>${ico("calidad")}<span data-i18n="nav.quality">Calidad</span></a>
@@ -480,6 +481,7 @@ export function montarShell({
         <nav class="grid gap-1" aria-label="Menú móvil" data-i18n-aria="home.mobile_nav_aria">
           <a href="${esc(resolverHrefShell("./", baseHref))}" data-testid="drawer-explorar" class="${clsNav(paginaActiva === "explorar")}"${attrActivo(paginaActiva === "explorar")}>${ico("brujula")}<span data-i18n="nav.explore">Explorar</span></a>
           <a href="${esc(resolverHrefShell("colecciones.html", baseHref))}" data-testid="drawer-colecciones" class="${clsNav(paginaActiva === "colecciones")}"${attrActivo(paginaActiva === "colecciones")}>${ico("coleccion")}<span data-i18n="nav.collections">Mis Colecciones</span></a>
+          <a href="${esc(resolverHrefShell("taller.html", baseHref))}" data-testid="drawer-taller" class="${clsNav(paginaActiva === "taller")}"${attrActivo(paginaActiva === "taller")}>${ico("cubo")}<span data-i18n="nav.taller">Taller 3D</span></a>
           <a href="${esc(resolverHrefShell("makes.html", baseHref))}" data-testid="drawer-makes" class="${clsNav(paginaActiva === "makes")}"${attrActivo(paginaActiva === "makes")}>${ico("comunidad")}<span data-i18n="nav.makes">Makes de la comunidad</span></a>
           <div class="solo-admin">
             <a href="${esc(resolverHrefShell("calidad/", baseHref))}" data-testid="drawer-calidad" class="${clsNav(paginaActiva === "calidad")}"${attrActivo(paginaActiva === "calidad")}>${ico("calidad")}<span data-i18n="nav.quality">Calidad</span></a>
