@@ -782,3 +782,21 @@ def test_anadir_al_taller_desde_la_coleccion_del_generador(browser, base_url):
     gen.wait_for_function(W + " && " + W + ".listo && " + W + ".previa", timeout=READY_MS)
     assert gen.evaluate(W + ".previa.items.map((i) => i.nombre)") == ["Base", "Texto LUNA"]
     ctx.close()
+
+
+@pytest.mark.spec("TAL-014")
+def test_taller_en_el_menu(browser, base_url):
+    for ancho, tid in ((1360, "nav-taller"), (390, "drawer-taller")):
+        ctx = browser.new_context(viewport={"width": ancho, "height": 900})
+        ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s;" % json.dumps({"role": "sin-cuentas"}))
+        pg = ctx.new_page()
+        pg.goto(base_url + "index.html")
+        if ancho < 600:
+            pg.locator("[data-testid=btn-menu]").first.click()
+        link = pg.locator("[data-testid=%s]" % tid)
+        link.wait_for(state="visible", timeout=10_000)
+        assert link.get_attribute("href").endswith("taller.html")
+        link.click()
+        pg.wait_for_url(re.compile(r"taller\.html"))
+        pg.wait_for_function("window.__taller && window.__taller.listo", timeout=READY_MS)
+        ctx.close()

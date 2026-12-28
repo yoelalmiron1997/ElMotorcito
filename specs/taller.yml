@@ -151,3 +151,15 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+  - id: TAL-014
+    titulo: El Taller 3D tiene su lugar en el menú
+    descripcion: >
+      En el menú de la izquierda (y en el menú del celular) hay "Taller 3D", entre Mis Colecciones y Makes
+      de la comunidad: abre la mesa directo, para armar con formas y texto, subir un STL o 3MF o traer piezas
+      de la colección, sin pasar por un generador.
+    criterio: >
+      En el catálogo, "Taller 3D" se ve en el menú y lleva a taller.html, que abre con la mesa lista; en el
+      celular está en el menú desplegable.
+    prioridad: media
+    nivel: web
+    estado: activa
