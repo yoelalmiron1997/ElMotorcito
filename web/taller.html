@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es" data-i18n-title="taller.seo_title" data-i18n-desc="taller.seo_desc">
+<head>
+  <meta charset="utf-8">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#041527">
+  <script>var t;try{t=localStorage.getItem("tb-tema")}catch(e){}t=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;for(var m=document.querySelectorAll('meta[name=theme-color]'),i=0;i<m.length;i++)m[i].content=t==="dark"?"#041527":"#F7F9FB"</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taller 3D · El Motorcito</title>
+  <meta name="description" content="Juntá piezas de los generadores, formas, texto y archivos propios en una mesa y acomodalas sin saber modelar.">
+  <meta name="copyright" content="© El Motorcito — Yoel Almirón. Todos los derechos reservados.">
+  <meta property="og:site_name" content="El Motorcito">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:title" content="Taller 3D · El Motorcito">
+  <meta property="og:description" content="Juntá piezas de los generadores, formas, texto y archivos propios en una mesa y acomodalas sin saber modelar.">
+  <meta property="og:image" content="https://yoelalmiron1997.github.io/ElMotorcito/assets/marca/elmotorcito-isotipo-claro-512.png">
+  <link rel="icon" href="assets/marca/favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/marca/elmotorcito-favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js",
+                   "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body class="taller-pagina">
+  <header class="top tl-top">
+    <a class="brand" href="./" aria-label="Herramientas de El Motorcito, inicio" data-i18n-aria="nav.home_tools_aria" data-testid="link-home">
+      <span class="brand-logo marca-iso" aria-hidden="true"></span><span class="brand-tb">El Motorcito</span><span class="brand-sub" data-i18n="taller.sub">Taller 3D</span>
+    </a>
+    <label class="tl-nombre"><span class="visually-hidden" data-i18n="taller.project_name">Nombre del proyecto</span>
+      <input id="tl-nombre" data-testid="tl-nombre" maxlength="60" autocomplete="off" spellcheck="false"></label>
+    <p class="tl-guardado" id="tl-guardado" data-testid="tl-guardado" role="status" aria-live="polite"></p>
+    <button type="button" class="primary tl-exportar" id="tl-exportar" data-testid="tl-exportar" data-i18n="taller.export">Exportar</button>
+    <nav class="nav">
+      <span id="account" class="account"></span>
+    </nav>
+  </header>
+
+  <main class="tl" data-testid="taller" data-panel="">
+    <nav class="tl-rail" aria-label="Agregar a la mesa" data-i18n-aria="taller.rail_aria" data-testid="tl-rail">
+      <button type="button" data-panel="agregar" data-testid="tl-agregar" class="tl-rail-agregar"><span class="tl-ico" aria-hidden="true">＋</span><span data-i18n="taller.add">Agregar</span></button>
+      <button type="button" data-panel="formas" data-testid="tl-formas"><span class="tl-ico" aria-hidden="true">⬢</span><span data-i18n="taller.shapes">Formas</span></button>
+      <button type="button" data-panel="texto" data-testid="tl-texto"><span class="tl-ico tl-ico-t" aria-hidden="true">T</span><span data-i18n="taller.text">Texto</span></button>
+      <button type="button" data-panel="coleccion" data-testid="tl-coleccion"><span class="tl-ico" aria-hidden="true">▭</span><span data-i18n="taller.collection">Colección</span></button>
+      <button type="button" data-panel="importar" data-testid="tl-importar"><span class="tl-ico" aria-hidden="true">⇪</span><span data-i18n="taller.import">Importar</span></button>
+      <button type="button" data-panel="mesas" data-testid="tl-mesas" class="tl-rail-mesas"><span class="tl-ico" aria-hidden="true">▦</span><span data-i18n="taller.tables">Mesas</span></button>
+    </nav>
+
+    <aside class="tl-cajon" id="tl-cajon" data-testid="tl-cajon" hidden>
+      <div class="tl-cajon-cab"><h2 id="tl-cajon-titulo"></h2>
+        <button type="button" class="tl-x" data-testid="tl-cajon-cerrar" data-cerrar-cajon aria-label="Cerrar" data-i18n-aria="common.close">×</button></div>
+      <div id="tl-cajon-cuerpo"></div>
+    </aside>
+
+    <section class="tl-escena" aria-label="Mesa de trabajo" data-i18n-aria="taller.stage_aria">
+      <div class="tl-barra" id="tl-barra" role="toolbar" aria-label="Acciones" data-i18n-aria="taller.toolbar_aria" data-testid="tl-barra">
+        <div class="tl-grupo">
+          <button type="button" data-acc="deshacer" data-testid="tl-deshacer" aria-label="Deshacer" data-i18n-aria="hist.undo" disabled>↶</button>
+          <button type="button" data-acc="rehacer" data-testid="tl-rehacer" aria-label="Rehacer" data-i18n-aria="hist.redo" disabled>↷</button>
+        </div>
+        <div class="tl-grupo tl-modos" role="radiogroup" aria-label="Herramienta" data-i18n-aria="taller.tool_aria">
+          <button type="button" role="radio" data-modo="mover" data-testid="tl-modo-mover" aria-checked="true"><span aria-hidden="true">✥</span><span data-i18n="taller.move">Mover</span></button>
+          <button type="button" role="radio" data-modo="elevar" data-testid="tl-modo-elevar" aria-checked="false"><span aria-hidden="true">⇕</span><span data-i18n="taller.lift">Elevar</span></button>
+          <button type="button" role="radio" data-modo="girar" data-testid="tl-modo-girar" aria-checked="false"><span aria-hidden="true">⟳</span><span data-i18n="taller.rotate">Girar</span></button>
+          <button type="button" role="radio" data-modo="escalar" data-testid="tl-modo-escalar" aria-checked="false"><span aria-hidden="true">⤢</span><span data-i18n="taller.scale">Escalar</span></button>
+        </div>
+        <div class="tl-grupo">
+          <button type="button" data-acc="alinear" data-testid="tl-alinear" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">☰</span><span data-i18n="taller.align">Alinear</span></button>
+          <button type="button" data-acc="agrupar" data-testid="tl-agrupar"><span aria-hidden="true">⧉</span><span data-i18n="taller.group">Agrupar</span></button>
+        </div>
+        <div class="tl-menu" id="tl-menu-alinear" data-testid="tl-menu-alinear" role="menu" hidden>
+          <button type="button" role="menuitem" data-acc="apoyar-base" data-testid="tl-apoyar-base" data-i18n="taller.rest_base">Apoyar en la mesa</button>
+          <button type="button" role="menuitem" data-acc="apoyar-encima" data-testid="tl-apoyar-encima" data-i18n="taller.rest_on">Apoyar encima de…</button>
+          <button type="button" role="menuitem" data-acc="centrar" data-testid="tl-centrar" data-i18n="taller.center_x">Centrar con…</button>
+        </div>
+      </div>
+
+      <div class="tl-vista" id="tl-vista" data-testid="tl-vista"></div>
+      <p class="tl-vacia" id="tl-vacia" data-testid="tl-vacia" hidden></p>
+
+      <div class="tl-vistas" role="toolbar" aria-label="Vistas" data-i18n-aria="taller.views_aria" data-testid="tl-vistas">
+        <button type="button" data-vista="libre" data-testid="tl-vista-libre" data-i18n="taller.v_free">Libre</button>
+        <button type="button" data-vista="frente" data-testid="tl-vista-frente" data-i18n="taller.v_front">Frente</button>
+        <button type="button" data-vista="arriba" data-testid="tl-vista-arriba" data-i18n="taller.v_top">Arriba</button>
+        <button type="button" data-vista="lado" data-testid="tl-vista-lado" data-i18n="taller.v_side">Lado</button>
+        <button type="button" data-vista="encuadrar" data-testid="tl-encuadrar" aria-label="Encuadrar todo" data-i18n-aria="taller.frame_all">⛶</button>
+        <label class="tl-liviano"><input type="checkbox" id="tl-liviano" data-testid="tl-liviano"> <span data-i18n="taller.light">Liviano</span></label>
+      </div>
+
+      <div class="tl-pie">
+        <label class="tl-ajuste"><span data-i18n="taller.snap">Ajuste</span>
+          <select id="tl-ajuste" data-testid="tl-ajuste">
+            <option value="0.5">0,5 mm</option><option value="1" selected>1 mm</option><option value="5">5 mm</option>
+            <option value="0" data-i18n="taller.snap_off">Sin ajuste</option>
+          </select></label>
+        <div class="tl-zoom">
+          <button type="button" data-zoom="0.8" data-testid="tl-zoom-menos" aria-label="Alejar" data-i18n-aria="taller.zoom_out">−</button>
+          <button type="button" data-zoom="1.25" data-testid="tl-zoom-mas" aria-label="Acercar" data-i18n-aria="taller.zoom_in">+</button>
+        </div>
+      </div>
+
+      <div class="tl-previa" id="tl-previa" data-testid="tl-previa" hidden></div>
+      <div class="visor-falla" id="tl-falla" data-testid="visor-falla" hidden>
+        <strong data-i18n="viewer.webgl_err_title">No pudimos abrir la vista 3D</strong>
+        <p data-i18n="taller.fail_text">Tu mesa sigue guardada: podés reintentar sin perder nada.</p>
+        <div class="visor-falla-acc"><button type="button" class="primary" data-testid="visor-reintentar" id="tl-reintentar" data-i18n="taller.retry">Reintentar</button></div>
+      </div>
+    </section>
+
+    <aside class="tl-props" id="tl-props" aria-label="Propiedades y piezas" data-i18n-aria="taller.props_aria" data-testid="tl-props">
+      <div class="tl-asa" aria-hidden="true"></div>
+      <section id="tl-sel" data-testid="tl-sel"></section>
+      <section class="tl-piezas">
+        <h2 data-i18n="taller.pieces">Piezas</h2>
+        <ul id="tl-lista" data-testid="tl-lista" class="tl-lista"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <input type="file" id="tl-archivo" data-testid="tl-archivo" accept=".stl,.3mf" hidden>
+  <dialog class="modal tl-dialogo" id="tl-dialogo" data-testid="tl-dialogo"><div class="modal-box" id="tl-dialogo-cuerpo"></div></dialog>
+
+  <script type="module" src="taller.js"></script>
+</body>
+</html>

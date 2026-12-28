@@ -25,7 +25,7 @@ import { t, onLang } from "./i18n.js";
 
 const MAX_PASOS = 100;
 
-export function montarHistorial({ controles, extra = null, refrescar = () => {}, generar, version, ocupado, viewer }) {
+export function montarHistorial({ controles, extra = null, refrescar = () => {}, generar, version, ocupado, viewer, taller = null }) {
   let pila = [];            // [{ c: {id: valor}, x: {...}, clave }]
   let pos = -1;
   let origen = null;
@@ -132,7 +132,8 @@ export function montarHistorial({ controles, extra = null, refrescar = () => {},
   bar.innerHTML = `
     <button type="button" data-h="deshacer" data-testid="btn-deshacer">↶</button>
     <button type="button" data-h="rehacer" data-testid="btn-rehacer">↷</button>
-    <button type="button" data-h="cero" data-testid="btn-default"></button>`;
+    <button type="button" data-h="cero" data-testid="btn-default"></button>
+    <button type="button" data-h="taller" data-testid="btn-taller" class="btn-taller"></button>`;
   const pintarI18n = () => {
     bar.setAttribute("aria-label", t("hist.aria"));
     const bU = bar.querySelector("[data-h=deshacer]");
@@ -141,13 +142,15 @@ export function montarHistorial({ controles, extra = null, refrescar = () => {},
     bR.title = t("hist.redo_title"); bR.setAttribute("aria-label", t("hist.redo"));
     const bC = bar.querySelector("[data-h=cero]");
     bC.title = t("hist.default_title"); bC.textContent = t("hist.default");
+    const bT = bar.querySelector("[data-h=taller]");
+    bT.title = t("hist.taller_title"); bT.textContent = t("hist.taller");
   };
   pintarI18n();
   onLang(pintarI18n);
   bar.addEventListener("click", (ev) => {
     const b = ev.target.closest("button[data-h]");
     if (!b || b.disabled) return;
-    ({ deshacer, rehacer, cero: deCero })[b.dataset.h]();
+    ({ deshacer, rehacer, cero: deCero, taller: () => abrirEnTaller() })[b.dataset.h]();
   });
   if (host) host.appendChild(bar);
 
@@ -155,6 +158,7 @@ export function montarHistorial({ controles, extra = null, refrescar = () => {},
     bar.querySelector("[data-h=deshacer]").disabled = pos <= 0;
     bar.querySelector("[data-h=rehacer]").disabled = pos >= pila.length - 1;
     bar.querySelector("[data-h=cero]").disabled = !origen || (pila[pos] && pila[pos].clave === origen.clave);
+    bar.querySelector("[data-h=taller]").disabled = !visto || ocupado();
   }
   pintar();
 
@@ -185,6 +189,24 @@ export function montarHistorial({ controles, extra = null, refrescar = () => {},
     aplicar(paso);
   };
   const herramienta = herramientaDeLaPagina();
+  // «Abrir en Taller 3D»: una copia de lo que se ve (el generador queda como está). Si el
+  // generador está conectado al taller, van también sus valores para volver a armarla.
+  const abrirEnTaller = async (navegar = true) => {
+    if (!visto || ocupado()) return null;
+    const { enviarAlTaller } = await import("./taller-entrada.js");
+    const extraT = taller ? taller() : {};
+    return enviarAlTaller({ herramienta, titulo: extraT.titulo || t("tool." + herramienta), opts: extraT.opts || null, viewer, navegar });
+  };
+  // desde la colección: abre el diseño, espera a que se arme y lo manda al taller
+  const alTaller = (datos) => new Promise((res, rej) => {
+    const antes = version();
+    abrirDiseno(datos);
+    const t0 = Date.now();
+    const espera = setInterval(() => {
+      if (version() !== antes && !ocupado()) { clearInterval(espera); abrirEnTaller().then(res, rej); }
+      else if (Date.now() - t0 > 90000) { clearInterval(espera); rej(new Error(t("hist.taller_timeout"))); }
+    }, 200);
+  });
   // handoff desde Mis Colecciones (?diseno=1): se lee y limpia una sola vez al cargar
   let disenoPendiente = null;
   const url = new URL(location.href);
@@ -193,13 +215,13 @@ export function montarHistorial({ controles, extra = null, refrescar = () => {},
     url.searchParams.delete("diseno");
     history.replaceState(null, "", url.pathname + (url.search || "") + url.hash);
   }
-  const coleccion = montarColecciones({ herramienta, viewer, barra: bar, abrir: abrirDiseno,
+  const coleccion = montarColecciones({ herramienta, viewer, barra: bar, abrir: abrirDiseno, alTaller,
     capturar: () => { const p = capturar(); return { c: p.c, x: p.x }; } });
   montarCupo(herramienta);
   montarMakes(herramienta);                      // makes y comentarios, debajo del visor
 
   return {
-    deshacer, rehacer, deCero, coleccion,
+    deshacer, rehacer, deCero, coleccion, abrirEnTaller,
     get pasos() { return pila.length; },
     get posicion() { return pos; },
     get origen() { return origen; },

@@ -89,7 +89,7 @@ function setBusy(on, text = t("gen.calculating")) {
   $("busy").hidden = !on;
   $("busy-text").textContent = text;
   const ok = !on && !!state.summary?.valid;
-  for (const id of ["dl3mf", "dlstl", "photo"]) $(id).disabled = !ok;
+  for (const id of ["dl3mf", "dlstl", "photo", "lg-taller"]) $(id).disabled = !ok;
 }
 const espera = () => new Promise((r) => setTimeout(r, 20));
 
@@ -1126,6 +1126,13 @@ for (const b of document.querySelectorAll("[data-modo]")) {
 $("dl3mf").addEventListener("click", () => download("3mf"));
 $("dlstl").addEventListener("click", () => download("stl"));
 botonesPremium(state, [{ el: $("photo"), que: "El render (foto)", accion: () => takePhoto() }]);
+// «Abrir una copia en el Taller 3D»: lo que se ve, con sus colores; el llavero no cambia
+$("lg-taller").addEventListener("click", async () => {
+  if (!state.summary?.valid || state.busy) return;
+  const { enviarAlTaller } = await import("./taller-entrada.js");
+  try { await enviarAlTaller({ herramienta: "logo", titulo: t("lg.taller_title"), viewer }); }
+  catch (e) { setStatus(e.message, "err"); }
+});
 $("scenes").addEventListener("click", (ev) => {
   const b = ev.target.closest("button[data-k]");
   if (!b) return;

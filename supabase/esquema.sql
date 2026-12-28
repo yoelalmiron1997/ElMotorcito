@@ -191,9 +191,12 @@ returns boolean language sql stable security definer set search_path = public as
   select exists (select 1 from public.perfiles where id = auth.uid() and rol in ('pro', 'admin'));
 $$;
 
+-- 'taller' (Taller 3D): sus descargas siguen la misma regla que cualquier herramienta (gratis:
+-- 5 por día; Premium sin límite). PENDIENTE de aplicar en la base: sin esto, la descarga del
+-- taller con cuenta real falla con 'herramienta_invalida' (y no sale el archivo).
 create or replace function public.herramienta_valida(h text)
 returns boolean language sql immutable as $$
-  select h in ('macetas', 'mate', 'sopa', 'topper', 'chapita', 'trofeo', 'banda', 'llaveros', 'medallas', 'logo');
+  select h in ('macetas', 'mate', 'sopa', 'topper', 'chapita', 'trofeo', 'banda', 'llaveros', 'medallas', 'logo', 'taller');
 $$;
 
 create or replace function public.hoy_ar()
