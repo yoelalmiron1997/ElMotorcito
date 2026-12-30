@@ -73,3 +73,32 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+  - id: CHA-006
+    titulo: El teléfono del lado de atrás
+    descripcion: >
+      "Atrás" (hasta 18 caracteres, por ejemplo el teléfono) va en el dorso de la chapita, lo más grande que
+      entra sin pisar el borde ni la argolla, espejado para que se lea al darla vuelta. Se imprime en las
+      primeras 3 capas (0,6 mm), con la chapita acostada como siempre: en "Dos colores · misma capa (AMS)" las
+      letras de atrás son del color de las letras (pieza LETRAS) y quedan al ras; en un color o con cambio a
+      mano quedan hundidas. Entre lo hundido de arriba y el dorso queda al menos 0,8 mm de placa entera. Si las
+      letras de atrás quedan de menos de 3 mm, se avisa.
+    criterio: >
+      Con "Roma" y atrás "11 5555 1234", en un color hay una sola pieza cerrada y el texto de atrás hundido
+      (en las primeras capas no hay placa donde hay letra); con AMS, LETRAS trae también las letras de atrás
+      (de 0 a 0,6 mm) y la placa no tiene nada debajo de ellas; el texto de atrás está espejado (una "L" se ve
+      al revés desde arriba), adentro de la placa con margen y lejos de la argolla; sin texto atrás todo queda
+      igual que antes; más de 18 caracteres se rechaza en español.
+    prioridad: alta
+    nivel: motor
+    estado: activa
+  - id: CHA-007
+    titulo: Escribir el texto de atrás en la página
+    descripcion: >
+      En la sección Nombre hay "Atrás (opcional)" con su ayuda: dice si va de color (AMS) o hundido. Escribir
+      ahí rearma la chapita y el reporte cuenta el texto de atrás, cómo sale y su alto.
+    criterio: >
+      Escribir "11 5555 1234" en Atrás rearma con el texto de atrás en el reporte; con dos colores al ras la
+      ayuda dice que va de color y LETRAS existe; en un color dice hundido; borrarlo lo saca; sin errores en la consola.
+    prioridad: alta
+    nivel: web
+    estado: activa

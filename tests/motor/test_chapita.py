@@ -144,3 +144,59 @@ def test_3mf_para_bambu_con_filamentos(impresora, centro):
     assert '<object id="%s">' % t.group(1) in cfg
     partes = re.findall(r'<part id="(\d+)".*?key="name" value="(\w+)".*?key="extruder" value="(\d)"', cfg)
     assert [(n, e) for _, n, e in partes] == [("CHAPITA", "1"), ("LETRAS", "2")]
+
+
+# ----------------------------------------------------------------- CHA-006
+def _z_rango(V):
+    zs = [v[2] for v in V]
+    return min(zs), max(zs)
+
+
+@pytest.mark.spec("CHA-006")
+@pytest.mark.parametrize("colores", ["uno", "ams", "doble"])
+def test_telefono_atras(colores):
+    r = chapita(nombre="Roma", dorso="11 5555 1234", colores=colores)
+    rep, g, B, D = r["reporte"], r["grilla"], r["placa"], r["dorso"]
+    assert rep["dorso"] == "11 5555 1234" and rep["dorso_letra_mm"] >= 3.0, rep
+    assert rep["dorso_modo"] == ("color" if colores == "ams" else "grabado")
+    for nombre, V, F in r["piezas"]:
+        assert ew.mesh_check(F)["closed"], nombre
+    # adentro de la placa con margen y lejos de la argolla
+    Din = tc.edt(B, g.nx, g.ny, 0)
+    oj = rep["ojal"]
+    lim = (cc.MARGEN / g.res) ** 2
+    hay = 0
+    for j in range(g.ny):
+        for i in range(g.nx):
+            if D[j][i]:
+                hay += 1
+                assert Din[j][i] >= lim * 0.8
+                x, y = g.x0 + (i + 0.5) * g.res, g.y0 + (j + 0.5) * g.res
+                assert (x - oj["x"]) ** 2 + (y - oj["y"]) ** 2 > oj["r_ojal"] ** 2
+    assert hay > 200
+    piezas = {n: V for n, V, _ in r["piezas"]}
+    if colores == "ams":
+        assert _z_rango(piezas["LETRAS"])[0] == pytest.approx(0.0, abs=1e-6)   # las letras de atrás, de color
+    # la placa empieza en z=0 igual (las letras de atrás no la levantan)
+    assert _z_rango(piezas["CHAPITA"])[0] == pytest.approx(0.0, abs=1e-6)
+    o = cc.opciones({"dorso": "x", "colores": colores})
+    if colores == "ams":                                     # 0,8 mm de placa entera en el medio
+        assert o["grosor"] - o["relieve"] - cc.DORSO_MM >= 0.8 - 1e-9
+
+
+@pytest.mark.spec("CHA-006")
+def test_dorso_espejado_y_sin_dorso_igual():
+    # una "L" vista desde arriba queda al revés: su palo vertical a la derecha del pie
+    r = chapita(nombre="Roma", dorso="L", forma="circulo")
+    g, D = r["grilla"], r["dorso"]
+    cols = [i for j in range(g.ny) for i in range(g.nx) if D[j][i]]
+    filas = [j for j in range(g.ny) for i in range(g.nx) if D[j][i]]
+    y_mid = (min(filas) + max(filas)) / 2
+    arriba = [i for j in range(g.ny) for i in range(g.nx) if D[j][i] and j > y_mid + (max(filas) - min(filas)) * 0.25]
+    x_mid = (min(cols) + max(cols)) / 2
+    assert sum(arriba) / len(arriba) > x_mid                 # el palo de la L (arriba) quedó a la derecha
+    # sin dorso todo igual que antes
+    a, b = chapita(nombre="Roma"), chapita(nombre="Roma", dorso="")
+    assert a["reporte"]["triangulos"] == b["reporte"]["triangulos"] and b["dorso"] is None
+    with pytest.raises(ValueError, match="atrás"):
+        cc.construir({"nombre": "Roma", "dorso": "1" * 19})
