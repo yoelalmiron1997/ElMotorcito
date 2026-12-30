@@ -338,16 +338,19 @@ def test_relieve_sin_paredes_finitas(browser, base_url, tmp_path):
     }""")
     partes = {p["name"]: p for p in res["out"]}
     ras = [p for p in res["out"] if p["name"].endswith("_ras")]
-    assert ras, partes                                                   # hay detalles finos al ras
+    medio = [p for p in res["out"] if p["name"].endswith("_medio")]
+    assert ras or medio, partes                                          # hay detalles finos aparte
     for p in ras:
         assert not p["sube"] and abs(p["alto"] - res["tColor"]) < 0.01, p
+    for p in medio:                                                      # lo de 0,3 a 1 mm sube poco
+        assert p["sube"] and p["alto"] - res["tColor"] <= 0.6 + 0.01, p
     assert any(p["sube"] for p in res["out"]), partes
     revisar_mallas(pg.evaluate(MALLAS))
     # lo que sube, abierto otra vez con el mismo radio, no pierde nada: no tiene partes de menos de 1 mm
     resto = pg.evaluate("""async () => {
       const M = await import('./logo-motor.js'), st = window.__logo;
       const r = M.generate(st.prep, { ...st.builtOpts, cell: 0.1 });
-      const zs = r.parts.filter(p => p.name.startsWith('frente') && !p.name.endsWith('_ras'));
+      const zs = r.parts.filter(p => p.name.startsWith('frente') && !p.name.endsWith('_ras') && !p.name.endsWith('_medio'));
       let peor = 0;
       for (const p of zs) {
         // se rasteriza la tapa de arriba a 0,1 mm y se vuelve a partir: lo que cae al ras tiene que ser casi nada
@@ -432,6 +435,45 @@ def test_colores_de_afuera_por_zona(browser, base_url):
     # el ejemplo del llavero (fondo celeste) en 4 colores sale válido, con blanco, negro y rojo
     s = pg.evaluate(W + ".summary")
     assert s["valid"] and {f["bobina"] for f in s["filamentos"]} == {"Blanco jade", "Negro", "Rojo"}, s
+    revisar_mallas(pg.evaluate(MALLAS))
+    assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("LOG-020")
+def test_letras_chicas_suben_en_relieve(browser, base_url):
+    ctx, pg, errores = abrir4(browser, base_url)
+    r = pg.evaluate("""async () => {
+      const M = await import('./logo-motor.js');
+      const N = 120, c = 0.05, m = new Float32Array(N * N).fill(-1);
+      const caja = (x0, x1, y0, y1) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) m[y * N + x] = 1; };
+      caja(10, 20, 10, 110);                // línea de 0,5 mm
+      caja(30, 34, 10, 110);                // línea de 0,2 mm
+      caja(50, 110, 30, 90);                // cuadrado de 3 mm
+      const [alto, resto] = M.partirRelieve(m, N, c);
+      const [medio, ras] = M.partirRelieve(resto, N, c, M.ANCHO_MEDIO);
+      const en = (f, x, y) => !!f && f[y * N + x] > 0;
+      return { medida: [M.ANCHO_MEDIO, M.RELIEVE_MEDIO], cuadrado: en(alto, 80, 60), l5alto: en(alto, 15, 60), l5medio: en(medio, 15, 60),
+               l2medio: en(medio, 32, 60), l2ras: en(ras, 32, 60) };
+    }""")
+    assert r["medida"] == [0.3, 0.6], r
+    assert r["cuadrado"] and not r["l5alto"] and r["l5medio"], r
+    assert not r["l2medio"] and r["l2ras"], r
+    # el ejemplo (Costa Acuática) en relieve: las letras chicas suben un poco, con mallas cerradas
+    n = pg.evaluate(W + ".builds")
+    pg.locator(T % "estilo-auto").click()
+    esperar(pg, n)
+    listo(pg)
+    ir(pg, 2)
+    pg.locator(T % "modo-relieve").click()
+    listo(pg)
+    partes = pg.evaluate("""async () => { const M = await import('./logo-motor.js'), st = window.__logo;
+      const g = M.generate(st.prep, st.builtOpts), o = st.builtOpts;
+      const base = g.parts.find(p => p.name === 'nucleo').mesh.v.reduce((m, v, i) => i % 3 === 2 ? Math.max(m, v) : m, -1e9) + o.tColor;
+      return g.parts.filter(p => p.name.endsWith('_medio')).map(p => { let z = -1e9; for (let i = 2; i < p.mesh.v.length; i += 3) z = Math.max(z, p.mesh.v[i]); return [p.name, z - base, p.mesh.t.length]; }); }""")
+    assert partes and any(t > 300 for _, _, t in partes), partes
+    for nombre, sube, _ in partes:
+        assert 0.05 < sube <= 0.6 + 1e-6, (nombre, sube)
     revisar_mallas(pg.evaluate(MALLAS))
     assert not errores, errores
     ctx.close()

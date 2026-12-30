@@ -1657,8 +1657,12 @@ function distancia2(semilla, N) {
 // que sobrevive sube; el resto (contornos finos, letras chicas, puntitos) queda al ras, con su color.
 // Devuelve dos campos con el mismo borde entre ellos: [alto, bajo].
 const ANCHO_RELIEVE = 1.0;
-function partirRelieve(m, N, cell) {
-  const r = ANCHO_RELIEVE / 2 / cell, n = N * N;
+// Entre 0,3 y 1 mm de ancho (letras chicas, contornos de letras) sube igual, pero a lo sumo 0,6 mm
+// (3 capas): se ve el relieve y la pared no queda alta y finita (Bambu Studio, con Arachne, imprime
+// paredes de 0,3 mm con boquilla de 0,4). Lo de menos de 0,3 mm queda al ras.
+const ANCHO_MEDIO = 0.3, RELIEVE_MEDIO = 0.6;
+function partirRelieve(m, N, cell, ancho = ANCHO_RELIEVE) {
+  const r = ancho / 2 / cell, n = N * N;
   const fuera = new Uint8Array(n);
   for (let i = 0; i < n; i++) fuera[i] = m[i] > 0 ? 0 : 1;
   const dFuera = distancia2(fuera, N);
@@ -1717,8 +1721,15 @@ function generate(prep, p) {
       let z1 = z0 + p.tColor;
       const sube = nm === "frente" && p.modo === "relieve" && ci !== bg;
       if (sube) z1 += p.relieve * (p.escalonado && ci === prep.dark ? 0.5 : 1);
-      // en relieve, lo angosto queda al ras (no sube): ver partirRelieve
-      const [mAlto, mBajo] = sube ? partirRelieve(m, N, cell) : [m, null];
+      // en relieve: lo ancho sube entero, lo angosto sube menos y lo finito queda al ras (ver partirRelieve)
+      const [mAlto, resto] = sube ? partirRelieve(m, N, cell) : [m, null];
+      const [mMedio, mBajo] = resto ? partirRelieve(resto, N, cell, ANCHO_MEDIO) : [null, null];
+      if (mMedio) {
+        const zm = z0 + p.tColor + Math.min(z1 - z0 - p.tColor, RELIEVE_MEDIO);
+        alto = Math.max(alto, zm);
+        const mesh = extrude(contours(mMedio, N, org, cell, tol), z0, zm);
+        if (mesh.t.length) parts.push({ name: `${nm}_color${prep.ext[ci]}_medio`, ext: prep.ext[ci], ci, mesh });
+      }
       if (mAlto) {
         alto = Math.max(alto, z1);
         const mesh = extrude(contours(mAlto, N, org, cell, tol), z0, z1);
@@ -1756,4 +1767,4 @@ function porFilamento(parts) {
   return [...by.values()].sort((a, b) => a.ext - b.ext);
 }
 
-export { SRC, ANCHO_RELIEVE, partirRelieve, prepare, generate, buildGrids, autoScale, collides, holeGeom, threeMF, stl, zip, volumen, porFilamento, earcut, extrude };
+export { SRC, ANCHO_RELIEVE, ANCHO_MEDIO, RELIEVE_MEDIO, partirRelieve, prepare, generate, buildGrids, autoScale, collides, holeGeom, threeMF, stl, zip, volumen, porFilamento, earcut, extrude };
