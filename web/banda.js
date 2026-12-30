@@ -21,7 +21,7 @@ const num = (v, d = 1) => fmtNum(+v, { minimumFractionDigits: d, maximumFraction
 
 // estado visible para los tests e2e (window.__banda)
 const state = { ready: false, busy: false, info: null, summary: null, parts: [], builds: 0, errors: [],
-  auth: null, scene: "estudio", modo: "collar" };
+  auth: null, scene: "estudio", modo: "collar", tipo: "banda" };
 window.__banda = state;
 
 // ------------------------------------------------------------------ worker
@@ -68,6 +68,7 @@ const ANIMADAS = new Set(["persona", "pared"]);
 const HINTS = {
   persona: "La soga pasa por todas las cuentas y la banda queda puesta de costado, del hombro a la cadera.",
   pared: "La soga pasa por todas las cuentas y la banda queda colgada de dos clavos, con el texto abajo.",
+  persona_collar: "La soga pasa por todas las cuentas y el collar queda puesto al cuello, con el texto sobre el pecho.",
 };
 
 // normales con quiebre: las caras planas y los bordes vivos (bolsillo de la letra, tapas)
@@ -126,7 +127,7 @@ const COLORES = { "c-disco": "DISCO", "c-letras": "LETRAS", "c-corazon": "CORAZO
 
 function opts() {
   const o = { texto: $("texto").value.trim(), separador: $("separador").value, relleno: $("relleno").value,
-    caras: $("caras").value, fuente: $("fuente").value, vista: state.modo };
+    caras: $("caras").value, fuente: $("fuente").value, vista: state.modo, tipo: state.tipo };
   for (const k of Object.keys(SL)) o[k] = +$(k).value;
   return o;
 }
@@ -157,12 +158,12 @@ function showReport(s) {
   const discos = (s.discos || []).map((d) => `${esc(d.letra)}${d.cantidad > 1 ? " ×" + d.cantidad : ""}`).join(" · ");
   const M = s.medidas_mm || {};
   const facts = s.valid ? [
-    ["Collar", `${num(s.largo_cm, 0)} cm de largo · ${s.cuentas} cuentas`, "f-collar"],
+    [t("ban.fact_" + (s.tipo || "banda")), `${num(s.largo_cm, s.tipo === "pulsera" ? 1 : 0)} cm de largo · ${s.cuentas} cuentas`, "f-collar"],
     ["Discos", `${s.total_discos}: ${discos}`, "f-discos"],
     ["Corazones", String(s.corazones), "f-corazones"],
     ["Pelotitas", String(s.pelotitas), "f-pelotitas"],
     ["Letra", `${num(s.letra_mm)} mm · incrustada ${num(s.profundidad_mm)} mm ${s.caras === "dos" ? "en las dos caras" : "en una cara"}`, "f-letra"],
-    ["Hilo", `elástico o cordón de hasta Ø ${num(s.agujero_mm - 1)} mm, unos ${s.hilo_cm} cm`, "f-hilo"],
+    ["Hilo", `elástico o cordón de hasta Ø ${num(s.agujero_mm - Math.min(1, s.agujero_mm * 0.35))} mm, unos ${s.hilo_cm} cm`, "f-hilo"],
     ["Piezas", [M.DISCO && `disco ${Math.round(M.DISCO[0])} × ${num(M.DISCO[2])} mm`,
       M.CORAZON && `corazón ${Math.round(M.CORAZON[0])} × ${Math.round(M.CORAZON[1])} × ${num(M.CORAZON[2])} mm`,
       M.PELOTITA && `pelotita Ø ${Math.round(M.PELOTITA[0])} mm`].filter(Boolean).join(" · "), "f-piezas", "minor"],
@@ -250,7 +251,7 @@ function mostrarAnimada(r, refit) {
   }
   $("repetir").hidden = false;
   $("hint-modo").hidden = false;
-  $("hint-modo").textContent = HINTS[r.summary.vista];
+  $("hint-modo").textContent = HINTS[r.summary.vista === "persona" && r.summary.tipo === "collar" ? "persona_collar" : r.summary.vista];
 }
 
 function salirAnimada() {
@@ -345,6 +346,30 @@ function sections() {
   }
 }
 
+// BAN-006: banda, collar o pulsera. Cada tipo tiene su rango y sus medidas por defecto; la pulsera
+// no se muestra "puesta" (el maniquí no tiene brazos): pasa a la mesa.
+const PASOS = { banda: { largo: 5, agujero: 0.5 }, collar: { largo: 1, agujero: 0.1 }, pulsera: { largo: 0.5, agujero: 0.1 } };
+function aplicarTipo(tipo, { valores = true } = {}) {
+  const I = state.info;
+  if (!I || !I.limites_tipo || !I.limites_tipo[tipo]) return;
+  state.tipo = tipo;
+  const lim = I.limites_tipo[tipo], def = { ...I.defecto, ...(I.defecto_tipo[tipo] || {}) };
+  for (const k of ["largo", "diametro", "agujero"]) {
+    const el = $(k);
+    el.min = lim[k][0]; el.max = lim[k][1];
+    el.step = (PASOS[tipo] || {})[k] || 1;
+    if (valores) el.value = def[k];
+  }
+  if (valores) $("profundidad").value = def.profundidad;
+  for (const k of Object.keys(SL)) $("o-" + k).textContent = sliderText(k);
+  for (const b of $("tipo").querySelectorAll("button[data-tipo]")) b.setAttribute("aria-pressed", String(b.dataset.tipo === tipo));
+  $("tipo-hint").textContent = t("ban.type_hint_" + tipo);
+  $("tipo-hint").dataset.i18n = "ban.type_hint_" + tipo;
+  const puesta = $("vistas-modo").querySelector("[data-modo=persona]");
+  puesta.hidden = tipo === "pulsera";
+  if (tipo === "pulsera" && state.modo === "persona") { state.modo = "collar"; modoButtons(); }
+}
+
 function sliderText(k) {
   const [d, u, pre = ""] = SL[k];
   return pre + num($(k).value, d) + u;
@@ -388,6 +413,12 @@ for (const k of Object.keys(SL)) {
   $(k).addEventListener("input", () => { $("o-" + k).textContent = sliderText(k); });
   $(k).addEventListener("change", () => build());
 }
+$("tipo").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-tipo]");
+  if (!b || b.dataset.tipo === state.tipo || !state.ready) return;
+  aplicarTipo(b.dataset.tipo);
+  build();
+});
 $("vistas-modo").addEventListener("click", (ev) => {
   const b = ev.target.closest("button[data-modo]");
   if (!b || b.dataset.modo === state.modo) return;
@@ -429,6 +460,8 @@ window.__cotizador = montarCotizador({
 window.__historial = montarHistorial({
   controles: () => ["texto", "separador", "fuente", "relleno", "caras", ...Object.keys(SL)],
   refrescar: () => contarLetras(),
+  // el tipo (banda, collar o pulsera) cambia los rangos de los sliders: se restaura entre las dos pasadas
+  extra: { capturar: () => state.tipo, restaurar: (tp) => aplicarTipo(tp || "banda", { valores: false }) },
   generar: () => build(),
   version: () => state.builds,
   ocupado: () => state.busy,

@@ -39,6 +39,9 @@ def info():
             "caras": [{"id": k, "nombre": n} for k, n in bc.CARAS],
             "fuentes": [{"id": f, "nombre": n} for f, n in bc.FUENTES],
             "defecto": dict(bc.DEFECTO),
+            "tipos": [{"id": k, "nombre": n} for k, n in bc.TIPOS],
+            "limites_tipo": {t: {k: list(v) for k, v in L.items()} for t, L in bc.LIMITES_TIPO.items()},
+            "defecto_tipo": {t: dict(d) for t, d in bc.DEFECTO_TIPO.items()},
             "limites": {k: (list(v) if isinstance(v, tuple) else v) for k, v in bc.LIMITES.items()},
             "license": LICENSE_NOTE}
 
@@ -58,7 +61,8 @@ def _nombre_letra(ch):
 def _sku(o):
     t = unicodedata.normalize("NFKD", o["texto"]).encode("ascii", "ignore").decode("ascii")
     t = re.sub(r"[^A-Za-z0-9]+", "-", t).strip("-")[:28] or "Texto"
-    return "Banda-%s-%dcm" % (t, int(round(o["largo"])))
+    pre = {"collar": "Collar", "pulsera": "Pulsera"}.get(o.get("tipo"), "Banda")
+    return "%s-%s-%dcm" % (pre, t, int(round(o["largo"])))
 
 
 def _sobre_mesa(V):

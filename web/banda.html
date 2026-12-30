@@ -71,6 +71,12 @@
 
       <fieldset class="sec" data-sec="collar">
         <legend data-i18n="ban.necklace_legend">Collar</legend>
+        <div class="seg seg3" id="tipo" role="radiogroup" aria-label="Qué querés armar" data-i18n-aria="ban.type_aria" data-testid="tipo">
+          <button type="button" role="radio" data-tipo="banda" data-testid="tipo-banda" aria-pressed="true" data-i18n="ban.type_banda">Banda</button>
+          <button type="button" role="radio" data-tipo="collar" data-testid="tipo-collar" aria-pressed="false" data-i18n="ban.type_collar">Collar</button>
+          <button type="button" role="radio" data-tipo="pulsera" data-testid="tipo-pulsera" aria-pressed="false" data-i18n="ban.type_pulsera">Pulsera</button>
+        </div>
+        <p class="hint small" id="tipo-hint" data-testid="tipo-hint" data-i18n="ban.type_hint_banda">Banda de recibida: del hombro a la cadera.</p>
         <label><span data-i18n="ban.rest_necklace">Resto del collar</span>
           <select id="relleno" data-testid="sel-relleno" disabled></select>
         </label>
