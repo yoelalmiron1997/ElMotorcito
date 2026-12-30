@@ -15,7 +15,7 @@ import pytest
 from web_helpers import CONTRASTE, READY_MS
 
 HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo"]
-PAGINAS = ["index.html", "colecciones.html", "makes.html"] + [h + ".html" for h in HERRAMIENTAS] + ["admin.html", "calidad/", "licencia.html"]
+PAGINAS = ["index.html", "herramientas.html", "colecciones.html", "makes.html"] + [h + ".html" for h in HERRAMIENTAS] + ["admin.html", "calidad/", "licencia.html"]
 # con motor: el estado que dice que el primer resultado ya está dibujado
 CON_MOTOR = {"macetas.html": "__eden", "llaveros.html": "__llaveros", "mate.html": "__mate"}
 SIN_FOTOS = re.compile(r"\.(webp|jpe?g|glb|hdr)(\?|$)")
@@ -83,7 +83,7 @@ def abrir(browser, base_url, pagina):
         # la pantalla de carga se desvanece y se saca hasta 0,7 s después del primer resultado: medir mientras
         # se desvanece daba el título "Cargando el motor…" con contraste 1:1 (falla intermitente en CI)
         page.wait_for_function("() => !document.querySelector('.carga')", timeout=READY_MS)
-    elif pagina == "index.html":
+    elif pagina == "herramientas.html":
         page.wait_for_selector("[data-testid=tool-macetas]")
     elif pagina == "makes.html":
         page.wait_for_selector("[data-testid=makes-page-card-1]")
@@ -180,7 +180,7 @@ def test_el_ingreso_y_el_aviso_de_error_se_leen_en_los_dos_temas(browser, base_u
     ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'visitante'};")
     page = ctx.new_page()
     page.route(SIN_FOTOS, lambda r: r.abort())
-    page.goto(base_url + "index.html")
+    page.goto(base_url + "herramientas.html")
     page.locator("[data-testid=btn-ingresar]").click()
     page.wait_for_selector("dialog[open] [data-testid=login-email]")
     page.locator("[data-testid=login-toggle]").click()                  # "Crear cuenta": el formulario más largo

@@ -16,7 +16,7 @@ from web_helpers import READY_MS
 def test_el_inicio_precarga_el_motor(browser, base_url):
     ctx = browser.new_context()
     pg = ctx.new_page()
-    pg.goto(base_url + "index.html")
+    pg.goto(base_url + "herramientas.html")
     pg.wait_for_function("document.querySelectorAll('link[rel=prefetch]').length >= 6", timeout=20_000)
     hrefs = pg.evaluate("[...document.querySelectorAll('link[rel=prefetch]')].map(l => l.getAttribute('href'))")
     assert "vendor/pyodide/pyodide.asm.wasm" in hrefs and "vendor/three/three.module.js" in hrefs

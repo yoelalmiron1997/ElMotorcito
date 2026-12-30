@@ -208,7 +208,10 @@ def test_cada_herramienta_directa_bajo_la_ruta_base(browser, base_pages, h):
     assert pg.locator(T % "link-home").get_attribute("href") in ("./", "index.html")
     pg.locator(T % "link-home").click()
     pg.wait_for_url(base_pages + "*")
-    assert pg.url.startswith(base_pages) and pg.locator("#productos").count() == 1
+    assert pg.url.startswith(base_pages) and pg.locator(T % "inicio-titulo").count() == 1    # la home
+    pg.locator(T % "inicio-cta").click()                                                  # y de ahí al catálogo
+    pg.wait_for_url("**/herramientas.html")
+    assert pg.locator("#productos").count() == 1
     for viejo in ("herramientas", "categorias"):                              # las secciones de antes
         assert pg.locator("#" + viejo).count() == 1
     assert not [u for u in rotos if "/ElMotorcito/" in u], rotos

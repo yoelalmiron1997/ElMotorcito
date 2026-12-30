@@ -1,0 +1,85 @@
+/* © 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
+   Inicio (index.html): la home de presentación. Complementa tokens.css, style.css, tailwind.css
+   y home.css (botones .tb-btn, pie y redes). Solo colores y radios de tokens.css. */
+
+.inicio .in-eyebrow {
+  font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--color-primary-text);
+}
+.inicio .in-h1 {
+  font-size: clamp(32px, 5.2vw, 52px); line-height: 1.08; font-weight: 700; letter-spacing: -0.025em;
+  text-wrap: balance; max-width: 16ch;
+}
+.inicio .in-h2 {
+  font-size: clamp(24px, 3vw, 32px); line-height: 1.2; font-weight: 700; letter-spacing: -0.02em;
+  text-wrap: balance; max-width: 24ch;
+}
+
+/* ---------------------------------------------------------------- hero */
+.inicio .in-hero {
+  display: grid; gap: 40px; align-items: center;
+  padding: 48px 0 56px;
+}
+@media (min-width: 1024px) {
+  .inicio .in-hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); padding: 72px 0 80px; gap: 56px; }
+}
+.inicio .in-hero-txt { display: grid; gap: 20px; justify-items: start; }
+.inicio .in-sub { font-size: 17px; line-height: 1.6; max-width: 52ch; }
+.inicio .in-acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+.inicio .in-cta { min-height: 52px; padding: 0 22px; font-size: 16px; }
+.inicio .in-cta-sec { min-height: 52px; padding: 0 20px; font-size: 16px; }
+.inicio .in-datos { font-size: 13px; }
+
+.inicio .in-mosaico { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.inicio .in-foto {
+  overflow: hidden; border-radius: var(--radius-lg); border: 1px solid var(--color-border);
+  background: var(--color-panel); aspect-ratio: 16 / 9;
+}
+.inicio .in-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 640px) {
+  .inicio .in-foto:nth-child(2), .inicio .in-foto:nth-child(4) { transform: translateY(24px); }
+  .inicio .in-mosaico { padding-bottom: 24px; }
+}
+
+/* ---------------------------------------------------------------- secciones */
+.inicio .in-seccion {
+  display: grid; gap: 12px; padding: 56px 0;
+  border-top: 1px solid var(--color-border);
+}
+.inicio .in-pasos, .inicio .in-razones {
+  display: grid; gap: 16px; margin-top: 20px;
+}
+@media (min-width: 768px) {
+  .inicio .in-pasos, .inicio .in-razones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.inicio .in-paso {
+  display: grid; align-content: start; gap: 8px; padding: 24px;
+  border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-panel);
+}
+.inicio .in-paso-num {
+  font-size: 28px; font-weight: 500; line-height: 1; color: var(--color-primary-text);
+  margin-bottom: 8px; font-variant-numeric: tabular-nums;
+}
+.inicio .in-razon {
+  display: grid; align-content: start; gap: 6px; padding: 4px 0 4px 16px;
+  border-left: 2px solid var(--color-primary);
+}
+
+/* ---------------------------------------------------------------- cierre */
+.inicio .in-final {
+  display: grid; justify-items: start; gap: 12px; margin: 8px 0 24px; padding: 40px 32px;
+  border-radius: var(--radius-lg); border: 1px solid var(--color-border); background: var(--color-panel);
+}
+.inicio .in-final .in-cta { margin-top: 8px; }
+
+@media (max-width: 639px) {
+  .inicio .in-hero { padding: 32px 0 40px; gap: 28px; }
+  .inicio .in-acciones { display: grid; width: 100%; }
+  .inicio .in-acciones .tb-btn { justify-content: center; width: 100%; }
+  .inicio .in-final { padding: 28px 20px; }
+  .inicio .in-final .in-cta { width: 100%; justify-content: center; }
+  .inicio .in-seccion { padding: 40px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inicio .in-foto { transform: none !important; }
+}
