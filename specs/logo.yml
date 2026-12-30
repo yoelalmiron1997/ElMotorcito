@@ -297,3 +297,16 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+  - id: LOG-021
+    titulo: Curvas lisas en las letras
+    descripcion: >
+      La imagen se trabaja a 1600 px (antes 1000): se agranda suave (bilineal) y después se separa por color,
+      así el borde entre dos colores cae entre píxeles y sigue la curva del dibujo en vez de la escalerita de
+      la foto. Las letras en relieve quedan con sus curvas y sus palos derechos.
+    criterio: >
+      Un círculo rojo de 220 px dibujado con antialias en un logo de 400 px sale en el archivo con el borde a
+      menos de 0,017 mm de desvío típico y menos de 0,085 mm entre el punto más adentro y el más afuera (con
+      1000 px daba 0,020 y 0,103).
+    prioridad: alta
+    nivel: web
+    estado: activa
