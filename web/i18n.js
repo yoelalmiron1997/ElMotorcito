@@ -1143,7 +1143,7 @@ export const DICT = {
 
     // --- visor 3D y pantalla de carga ---
     "viewer.webgl_err_title": "No pudimos abrir la vista 3D",
-    "viewer.webgl_err_desc": "Tu diseño sigue acá y lo podés descargar igual. Puede ser el navegador o la placa de video: probá de nuevo o seguí sin la vista 3D.",
+    "viewer.webgl_err_desc": "Tu diseño sigue acá y lo podés descargar igual. Puede ser el navegador o la placa de video: probá de nuevo o seguí sin la vista 3D. En Firefox, Edge, Brave u Opera, fijate que esté activada la «aceleración por hardware» en la configuración.",
     "viewer.keep_2d": "Seguir en 2D",
     "viewer.shrink_aria": "Volver al tamaño normal",
     "viewer.shrink_html": "✕ Achicar <kbd>Esc</kbd>",
@@ -2944,7 +2944,7 @@ export const DICT = {
 
     // --- 3D viewer & loading screen ---
     "viewer.webgl_err_title": "Could not open 3D view",
-    "viewer.webgl_err_desc": "Your design is still here and you can download it anyway. It may be your browser or graphics card: try again or continue without 3D view.",
+    "viewer.webgl_err_desc": "Your design is still here and you can download it anyway. It may be your browser or graphics card: try again or continue without 3D view. On Firefox, Edge, Brave or Opera, check that “hardware acceleration” is turned on in the settings.",
     "viewer.keep_2d": "Continue in 2D",
     "viewer.shrink_aria": "Return to normal size",
     "viewer.shrink_html": "✕ Shrink <kbd>Esc</kbd>",

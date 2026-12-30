@@ -53,8 +53,16 @@ def abrir(browser, base_url, ruta):
 @pytest.mark.parametrize("herramienta", GENERADORES)
 def test_el_generador_carga_arma_y_descarga(browser, base_url, herramienta):
     ctx, pg = abrir(browser, base_url, herramienta + ".html")
-    esperar(pg, "[data-testid=visor] canvas", "sin visor 3D")
     esperar(pg, LISTO, "el motor no llegó a la primera pieza")
+    # la vista 3D: con WebGL se ve; sin WebGL (placa de video o aceleración apagada) avisa y se descarga igual
+    webgl = pg.evaluate("(() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })()")
+    if herramienta == "logo":
+        pg.locator("[data-testid=ver-3d]").click()
+    if webgl:
+        esperar(pg, "[data-testid=visor] canvas", "sin visor 3D")
+    else:
+        esperar(pg, "[data-testid=visor-falla]", "sin WebGL y sin aviso")
+        assert "aceleración por hardware" in pg.locator("[data-testid=visor-falla]").inner_text()
     assert not pg.locator("[data-testid=motor-no-carga]").is_visible()
     if herramienta == "logo":                       # editor guiado: las descargas están en el paso 3
         pg.locator("[data-testid=paso-descarga]").click()
@@ -75,10 +83,14 @@ def test_el_generador_carga_arma_y_descarga(browser, base_url, herramienta):
 @pytest.mark.parametrize("ruta,listo", [("", "[data-testid=inicio-titulo]"), ("herramientas.html", "[data-testid=card-logo]"),
                                          ("colecciones.html", "[data-testid=nav-colecciones]"),
                                          ("makes.html", "[data-testid=nav-makes]"),
-                                         ("taller.html", "[data-testid=visor] canvas, canvas")])
+                                         ("taller.html", "() => [...document.querySelectorAll('canvas, [data-testid=visor-falla]')]"
+                                                         ".some((e) => e.offsetParent !== null)")])
 def test_las_paginas_abren_sin_errores(browser, base_url, ruta, listo):
     ctx, pg = abrir(browser, base_url, ruta)
-    pg.wait_for_selector(listo, timeout=60_000)
+    if listo.startswith("()"):
+        pg.wait_for_function(listo, timeout=60_000)
+    else:
+        pg.wait_for_selector(listo, timeout=60_000)
     pg.wait_for_timeout(800)
     assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
     assert not pg.errores, pg.errores
