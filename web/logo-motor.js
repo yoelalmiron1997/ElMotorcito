@@ -735,16 +735,18 @@ function normalizeLogo(img, resample, plano = false) {
   const lado = Math.max(x1 - x0 + 1, y1 - y0 + 1) * 1.04;
   const cx = (x0 + x1 + 1) / 2, cy = (y0 + y1 + 1) / 2;
   const box = { x0: cx - lado / 2, y0: cy - lado / 2, lado };
-  // resample(box) -> RGBA SRC*SRC (en navegador lo hace un canvas con suavizado)
-  return aRgb(resample ? resample(box) : nearestResample(img, box));
+  // resample(box) -> RGBA SRC*SRC (en navegador lo hace un canvas con suavizado). Lo que cae fuera de
+  // la imagen (el margen, o un dibujo que llega al borde) es del color del fondo de la imagen: con un
+  // fondo negro no aparece un borde blanco que no está en el dibujo
+  return aRgb(resample ? resample(box) : nearestResample(img, box), f);
 }
-function aRgb(sq) {
+function aRgb(sq, fondo = [255, 255, 255]) {
   const rgb = new Uint8Array(SRC * SRC * 3), valid = new Uint8Array(SRC * SRC).fill(1);
   for (let k = 0; k < SRC * SRC; k++) {
     const i = k * 4, a = sq[i + 3] / 255;
-    rgb[k * 3] = sq[i] * a + 255 * (1 - a);
-    rgb[k * 3 + 1] = sq[i + 1] * a + 255 * (1 - a);
-    rgb[k * 3 + 2] = sq[i + 2] * a + 255 * (1 - a);
+    rgb[k * 3] = sq[i] * a + fondo[0] * (1 - a);
+    rgb[k * 3 + 1] = sq[i + 1] * a + fondo[1] * (1 - a);
+    rgb[k * 3 + 2] = sq[i + 2] * a + fondo[2] * (1 - a);
   }
   return { rgb, valid };
 }
@@ -753,7 +755,7 @@ function nearestResample(img, b) {
   for (let y = 0; y < SRC; y++) for (let x = 0; x < SRC; x++) {
     const sx = Math.floor(b.x0 + (x + 0.5) * b.lado / SRC), sy = Math.floor(b.y0 + (y + 0.5) * b.lado / SRC);
     const di = (y * SRC + x) * 4;
-    if (sx < 0 || sy < 0 || sx >= img.width || sy >= img.height) { out[di] = out[di + 1] = out[di + 2] = out[di + 3] = 255; continue; }
+    if (sx < 0 || sy < 0 || sx >= img.width || sy >= img.height) { out[di] = out[di + 1] = out[di + 2] = 255; out[di + 3] = 0; continue; }
     const si = (sy * img.width + sx) * 4;
     for (let j = 0; j < 4; j++) out[di + j] = img.data[si + j];
   }
@@ -927,9 +929,10 @@ function analyzeRing(lab, dark) {
       if (v === dark) { conAro++; break; }
     }
   }
-  const redondo = conAro >= 0.85 * A;
-  if (redondo) return { table, bg, redondo };
+  // (si el oscuro es el fondo mismo de la imagen —un dibujo sobre negro— no es un aro: no es redondo)
   const borde = bordeMayoria(lab);
+  const redondo = conAro >= 0.85 * A && dark !== borde;
+  if (redondo) return { table, bg, redondo };
   let rmax = 0.3;
   for (let y = 0; y < SRC; y++) for (let x = 0; x < SRC; x++) {
     const v = lab[y * SRC + x];
@@ -1610,7 +1613,7 @@ function prepare(imgs, k, resamplers, opciones = {}) {
   // orden: oscuro primero para detectar aro
   const lum = c => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
   const dark = pal.reduce((b, c, i) => lum(c) < lum(pal[b]) ? i : b, 0);
-  const labs = logos.map(L => labelize(L, pal));
+  const labs = logos.map(L => engrosarFinos(labelize(L, pal)));
   const sides = labs.map((lab, i) => { const info = analyzeRing(lab, dark); return { lab, info, sample: sampler(lab, info), mirror: i === 1, sil: silueta(lab), plano: !!planos[i] }; });
   // filamentos: 1 = fondo del frente, 2 = oscuro, luego por área
   const area = pal.map(() => 0); for (const lab of labs) for (let i = 0; i < lab.length; i++) if (lab[i] >= 0) area[lab[i]]++;
@@ -1631,6 +1634,79 @@ function prepare(imgs, k, resamplers, opciones = {}) {
   }
   // forma sugerida: un sticker redondo va en círculo; cualquier otra forma sigue su contorno
   return { pal, dark, nucleo, sides, ext, redondo: sides[0].info.redondo, agujeroDibujado: !!sides[0].sil.hole };
+}
+
+// Líneas finitas del dibujo (el hilo de una caña de pescar, un contorno de un píxel): lo de un color
+// más angosto que FINO_PX de ancho se engorda ENGROSA_PX de cada lado, solo sobre el fondo de la
+// imagen (no pisa otros colores). A 60 mm: lo de menos de ~0,4 mm pasa a tener ~0,3 mm más y se
+// imprime, en vez de salir cortado en puntitos o perderse.
+const FINO_PX = Math.round(SRC * 0.0068), ENGROSA_PX = Math.round(SRC * 0.0025);
+// ventana cuadrada de lado 2r+1 (separable, con sumas acumuladas: O(n) para cualquier r).
+// todos = true: la celda queda en 1 si TODA la ventana es 1 (erosión); si no, si ALGUNA lo es (dilatación)
+function ventana(M, r, todos) {
+  const n = SRC * SRC, A = new Uint8Array(n), B = new Uint8Array(n), acc = new Int32Array(SRC + 1), lado = 2 * r + 1;
+  for (let y = 0; y < SRC; y++) {
+    const o = y * SRC;
+    for (let x = 0; x < SRC; x++) acc[x + 1] = acc[x] + M[o + x];
+    for (let x = 0; x < SRC; x++) {
+      const a = Math.max(0, x - r), b = Math.min(SRC, x + r + 1), sum = acc[b] - acc[a];
+      A[o + x] = todos ? (sum === lado ? 1 : 0) : (sum > 0 ? 1 : 0);
+    }
+  }
+  for (let x = 0; x < SRC; x++) {
+    acc[0] = 0;
+    for (let y = 0; y < SRC; y++) acc[y + 1] = acc[y] + A[y * SRC + x];
+    for (let y = 0; y < SRC; y++) {
+      const a = Math.max(0, y - r), b = Math.min(SRC, y + r + 1), sum = acc[b] - acc[a];
+      B[y * SRC + x] = todos ? (sum === lado ? 1 : 0) : (sum > 0 ? 1 : 0);
+    }
+  }
+  return B;
+}
+function engrosarFinos(lab) {
+  const n = SRC * SRC, fondo = bordeMayoria(lab);
+  let k = 0;
+  for (let i = 0; i < n; i++) if (lab[i] >= k) k = lab[i] + 1;
+  const r = Math.max(1, Math.round(FINO_PX / 2)), g = ENGROSA_PX;
+  for (let c = 0; c < k; c++) {
+    if (c === fondo) continue;
+    const M = new Uint8Array(n);
+    let hay = 0;
+    for (let i = 0; i < n; i++) if (lab[i] === c) { M[i] = 1; hay++; }
+    if (hay < 10) continue;
+    // apertura (erosión + dilatación): lo que no sobrevive es lo fino de ese color
+    const abierto = ventana(ventana(M, r, true), r, false);
+    const fino = new Uint8Array(n);
+    let nf = 0;
+    for (let i = 0; i < n; i++) if (M[i] && !abierto[i]) { fino[i] = 1; nf++; }
+    if (nf < 3) continue;
+    // solo las líneas (tramos finos largos): las puntitas y esquinas de un dibujo no se engordan
+    const largo = FINO_PX * 6, vis = new Uint8Array(n), pila = new Int32Array(n), zona = new Int32Array(n);
+    for (let s0 = 0; s0 < n; s0++) {
+      if (!fino[s0] || vis[s0]) continue;
+      let top = 0, nz = 0; vis[s0] = 1; pila[top++] = s0;
+      let x0 = SRC, x1 = -1, y0 = SRC, y1 = -1;
+      while (top) {
+        const q = pila[--top], x = q % SRC, y = (q - x) / SRC;
+        zona[nz++] = q;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        for (let dy = -1; dy <= 1; dy++) {
+          const yy = y + dy;
+          if (yy < 0 || yy >= SRC) continue;
+          for (let dx = -1; dx <= 1; dx++) {
+            const xx = x + dx;
+            if (xx < 0 || xx >= SRC) continue;
+            const v = yy * SRC + xx;
+            if (fino[v] && !vis[v]) { vis[v] = 1; pila[top++] = v; }
+          }
+        }
+      }
+      if (Math.max(x1 - x0, y1 - y0) < largo) for (let t = 0; t < nz; t++) fino[zona[t]] = 0;
+    }
+    const crece = ventana(fino, g, false);
+    for (let i = 0; i < n; i++) if (crece[i] && lab[i] === fondo) lab[i] = c;
+  }
+  return lab;
 }
 
 // distancia euclídea (en celdas) de cada celda a la celda "semilla" más cercana (Felzenszwalb).

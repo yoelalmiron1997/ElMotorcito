@@ -310,3 +310,19 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+  - id: LOG-022
+    titulo: Dibujos sobre fondo oscuro y líneas finitas
+    descripcion: >
+      Lo que cae afuera de la imagen (el margen alrededor del dibujo, o un dibujo que llega al borde) toma el
+      color del fondo de la imagen, no blanco: un dibujo sobre negro no suma un color blanco que no tiene. Si el
+      color oscuro es el fondo mismo, no se lo toma como el aro de un sticker redondo: el dibujo entra entero en
+      el disco sin deformarse. Las líneas finitas de un color (de menos de ~0,4 mm a 60 mm, como el hilo de
+      una caña) se engordan ~0,15 mm de cada lado sobre el fondo, para que se impriman; las puntitas y esquinas
+      del dibujo no.
+    criterio: >
+      Un dibujo rojo sobre negro que llega al borde de la imagen sale con dos colores (negro y rojo), sin
+      blanco, en Circular sin tomarse por redondo; una línea vertical de 1 px en una imagen de 400 px queda
+      entera en el archivo (sin cortes) y de al menos 0,3 mm de ancho; un bloque rojo no cambia de tamaño.
+    prioridad: alta
+    nivel: web
+    estado: activa
