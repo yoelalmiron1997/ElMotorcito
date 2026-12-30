@@ -5,11 +5,13 @@ TROFEOS PARA EVENTOS — una figura parada sobre una base con el texto del event
 ===============================================================================
 Dos piezas que encastran, cada una impresa en la posición que mejor sale:
 
-    FIGURA  estrella, llama, rayo, copa, hojas, pelota o un número / letra; se imprime
+    FIGURA  estrella, copa, copa alta, guante de arquero, pelota con cintas, llama, rayo,
+            hojas, pelota o un número / letra; se imprime
             acostada (sin soportes) y abajo tiene una espiga que entra en la base. Puede
             llevar un borde en relieve y un texto corto ("1°", "MVP").
-    BASE    un bloque (recto o escalonado) con la ranura arriba para la espiga y, al
-            frente, el texto del evento en dos líneas, en relieve o grabado. Se imprime parada.
+    BASE    un bloque (recto, escalonado o con edificios en el frente) con la ranura arriba
+            para la espiga y, al frente, el texto del evento en dos líneas, en relieve o
+            grabado. Se imprime parada.
 
 En dos colores los detalles de la figura (DETALLE) y el texto de la base (TEXTO) salen
 como piezas aparte (cambio de filamento en la figura / AMS en la base).
@@ -25,9 +27,10 @@ import mate_fuentes
 import topper_core as tc
 
 TAU = 2.0 * math.pi
-FIGURAS = [("estrella", "Estrella"), ("copa", "Copa"), ("llama", "Llama"), ("rayo", "Rayo"),
+FIGURAS = [("estrella", "Estrella"), ("copa", "Copa"), ("copa_alta", "Copa alta"), ("guante", "Guante"),
+           ("pelota_cintas", "Pelota con cintas"), ("llama", "Llama"), ("rayo", "Rayo"),
            ("hojas", "Hojas"), ("pelota", "Pelota"), ("numero", "Número o letra")]
-BASES = [("escalonada", "Escalonada"), ("recta", "Recta")]
+BASES = [("escalonada", "Escalonada"), ("recta", "Recta"), ("edificios", "Con edificios")]
 TEXTOS = [("relieve", "En relieve"), ("grabado", "Grabado")]
 COLORES = [("uno", "Un color"), ("dos", "Dos colores (detalles y texto aparte)")]
 DEFECTO = {"figura": "estrella", "caracter": "1", "texto_figura": "", "fuente_figura": "archivo_black",
@@ -183,7 +186,58 @@ def _pentagono(cx, cy, R, giro=90.0):
 
 # hasta dónde sube la espiga adentro de la figura (en la copa y las hojas sólo hasta el pie,
 # que es ancho: si no, se vería detrás del tallito)
-CUELLO = {"copa": 0.06, "hojas": 0.1, "rayo": 0.14}
+CUELLO = {"copa": 0.06, "hojas": 0.1, "rayo": 0.14, "copa_alta": 0.07, "guante": 0.12, "pelota_cintas": 0.06}
+
+
+def _capsula(ax, ay, bx, by, w, n=12):
+    """Un trazo de ancho w con puntas redondas, de (ax, ay) a (bx, by) (antihorario)."""
+    a = math.atan2(by - ay, bx - ax)
+    r = w / 2.0
+    P = [(bx + r * math.cos(a - math.pi / 2 + math.pi * k / n), by + r * math.sin(a - math.pi / 2 + math.pi * k / n))
+         for k in range(n + 1)]
+    P += [(ax + r * math.cos(a + math.pi / 2 + math.pi * k / n), ay + r * math.sin(a + math.pi / 2 + math.pi * k / n))
+          for k in range(n + 1)]
+    return P
+
+
+def _cinta(p0, p1, p2, p3, w0, w1, n=40):
+    """Una cinta: la curva de Bézier p0..p3 con ancho que va de w0 a w1 (puntas cortadas)."""
+    C = [p0] + _bezier(p0, p1, p2, p3, n)
+    izq, der = [], []
+    for k, (x, y) in enumerate(C):
+        a, b = C[max(0, k - 1)], C[min(len(C) - 1, k + 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dy) or 1.0
+        w = (w0 + (w1 - w0) * k / (len(C) - 1)) / 2.0
+        izq.append((x - dy / L * w, y + dx / L * w))
+        der.append((x + dy / L * w, y - dx / L * w))
+    return der + izq[::-1]
+
+
+def _figura_nueva(tipo):
+    """Las figuras armadas con piezas (y para arriba, de 0 a 100): (llenos, centro del texto, x del pie)."""
+    if tipo == "copa_alta":
+        # la copa grande de los torneos: boca ancha con labio, cuerpo en cono, cuello y pie con vuelo
+        der = [(88, 100), (88, 95), (85, 92), (71, 62), (60, 45), (57, 40), (56, 24), (60, 19), (67, 13),
+               (71, 7), (72, 0)]
+        P = der + [(100 - x, y) for x, y in reversed(der)]
+        return [P], (50.0, 76.0), 50.0
+    if tipo == "guante":
+        # guante de arquero de frente: puño, palma, cuatro dedos y el pulgar abierto
+        P = [_rect_redondo(31, 0, 69, 22, 3.0),
+             _rect_redondo(24, 18, 76, 64, 9.0),
+             _capsula(31.5, 56, 31.5, 89, 11.0), _capsula(44.5, 56, 44.5, 97, 11.0),
+             _capsula(57.5, 56, 57.5, 94, 11.0), _capsula(70, 54, 70, 83, 10.5),
+             _capsula(31, 30, 10, 57, 13.0), _rect_redondo(24, 22, 40, 44, 6.0)]
+        return P, (50.0, 39.0), 50.0
+    if tipo == "pelota_cintas":
+        # la pelota arriba, sostenida por tres cintas que se cruzan y salen de un pie
+        P = [_circ(50, 78, 22, 120), _rect_redondo(33, 0, 67, 9, 2.0),
+             _cinta((42, 6), (8, 26), (14, 50), (37, 64), 8.0, 7.0),
+             _cinta((58, 6), (92, 26), (86, 50), (63, 64), 8.0, 7.0),
+             _cinta((50, 6), (66, 24), (34, 40), (50, 60), 7.5, 6.5)]
+        return P, (50.0, 78.0), 50.0
+    return None
 
 # cada silueta: (llenos, huecos, centro del texto (x, y), x del pie) en coordenadas SVG (y abajo)
 SILUETAS = {
@@ -211,6 +265,9 @@ def _silueta(tipo, o):
         llenos, huecos, centro, pie = P, [], (0.0, -0.06), 0.0
     elif tipo == "pelota":
         llenos, huecos, centro, pie = [_circ(0, 0, 1.0, 160)], [], (0.0, 0.0), 0.0
+    elif tipo in ("copa_alta", "guante", "pelota_cintas"):
+        llenos, centro, pie = _figura_nueva(tipo)
+        huecos = []
     elif tipo == "numero":
         P, bb = _texto(o["caracter"], o["fuente_figura"])
         llenos, huecos, centro, pie = P, [], ((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2), (bb[0] + bb[2]) / 2
@@ -471,6 +528,12 @@ def _malla_base(o, b, wt, t):
     P2 = _texto(o["linea2"], o["fuente"]) if o["linea2"] else None
     mx, my = max(3.5, rb + 1.0), 2.6
     u0, u1, v0, v1 = -BW / 2 + mx, BW / 2 - mx, hz + my, BH - my
+    # con edificios: arriba del frente una ciudad en relieve (del color del texto) y el texto abajo
+    ciudad = []
+    if o["base"] == "edificios":
+        alto_c = (v1 - v0) * 0.46
+        ciudad = _skyline(u0, u1, v1 - alto_c, v1)
+        v1 = v1 - alto_c - max(1.6, 0.06 * (BH - hz))
     k2, sep = 0.62, 0.22
     lineas = [x for x in (P1, P2) if x]
     rel = [1.0, k2] if len(lineas) == 2 else [1.0]
@@ -486,6 +549,7 @@ def _malla_base(o, b, wt, t):
         h = alto * q
         txt += _colocar(P, bb, h / (bb[3] - bb[1]), 0.0, v - h / 2)
         v -= h + sep * alto
+    txt += ciudad
     res = 0.12 if o["calidad"] == "preview" else 0.075
     g = tc.Grilla(-BW / 2 - 1, hz - 1, BW / 2 + 1, BH + 1, res)
     M = g.llenar(txt)
@@ -507,6 +571,44 @@ def _malla_base(o, b, wt, t):
         letras = frente(lT, -0.01, r)                        # en relieve, para adelante
     base = _juntar(*partes)
     return base, letras, {"letra": alto, "rf": rf, "grilla": g, "texto": M, "ranura": ranura, "redondeo": rb}
+
+
+def _skyline(u0, u1, v0, v1):
+    """Una ciudad (edificios de alturas distintas, con ventanas) entre u0..u1 y v0..v1: un solo
+    polígono de contorno (antihorario) y las ventanas como huecos (horario)."""
+    W, H = u1 - u0, v1 - v0
+    # (ancho, alto) relativos de cada edificio, de izquierda a derecha (fijos: siempre la misma ciudad)
+    perfil = [(0.07, 0.42), (0.06, 0.62), (0.09, 0.5), (0.05, 0.78), (0.08, 0.58), (0.07, 1.0),
+              (0.06, 0.7), (0.1, 0.46), (0.05, 0.86), (0.08, 0.6), (0.06, 0.74), (0.07, 0.5),
+              (0.08, 0.66), (0.08, 0.4)]
+    total = sum(a for a, _ in perfil)
+    base = 0.14 * H                                   # la vereda: une todos los edificios
+    P = [(u1, v0), (u1, v0 + base)]
+    x = u1
+    for a, h in reversed(perfil):
+        w = a / total * W
+        P += [(x, v0 + base + (H - base) * h), (x - w, v0 + base + (H - base) * h)]
+        x -= w
+    P += [(u0, v0 + base), (u0, v0)]
+    # sacar puntos repetidos seguidos
+    Q = [P[0]]
+    for p in P[1:]:
+        if abs(p[0] - Q[-1][0]) > 1e-9 or abs(p[1] - Q[-1][1]) > 1e-9:
+            Q.append(p)
+    huecos = []
+    x = u0
+    for a, h in perfil:                               # ventanas: una columna en los edificios anchos
+        w = a / total * W
+        top = v0 + base + (H - base) * h
+        vw = min(w * 0.32, 2.2)
+        if w > 4.0 and top - (v0 + base) > 7.0:
+            cx = x + w / 2
+            yv = top - 3.0
+            while yv - 2.0 > v0 + base + 1.2:
+                huecos.append([(cx - vw / 2, yv), (cx - vw / 2, yv - 2.0), (cx + vw / 2, yv - 2.0), (cx + vw / 2, yv)])
+                yv -= 3.6
+        x += w
+    return [Q] + huecos
 
 
 def _campo_rect(g, R):

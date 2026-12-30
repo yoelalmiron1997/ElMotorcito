@@ -86,3 +86,30 @@ specs:
     prioridad: alta
     nivel: motor
     estado: activa
+  - id: TRO-007
+    titulo: Copa alta, guante de arquero y pelota con cintas
+    descripcion: >
+      Tres figuras más, como las de los torneos: "Copa alta" (boca ancha con labio, cuerpo en cono, cuello y
+      pie con vuelo), "Guante" (guante de arquero de frente: puño, palma, cuatro dedos y el pulgar abierto,
+      para la valla menos vencida) y "Pelota con cintas" (la pelota arriba, sostenida por tres cintas que se
+      cruzan y salen de un pie, para la goleadora o goleador). Igual que las otras: acostadas sin soportes,
+      con su espiga, borde en relieve y un texto corto (en la copa, la palma y la pelota).
+    criterio: >
+      Cada una sale en una sola pieza cerrada del alto pedido, con la espiga entera adentro del pie; el texto
+      corto entra en la copa, en la palma del guante y en la pelota; con dos colores sale el DETALLE; la página
+      muestra las tres con su miniatura.
+    prioridad: alta
+    nivel: motor
+    estado: activa
+  - id: TRO-008
+    titulo: Base con edificios
+    descripcion: >
+      La base "Con edificios" lleva arriba del frente una ciudad (edificios de alturas distintas sobre una
+      vereda que los une, con ventanas en los anchos) del color del texto, en relieve o grabada como el texto,
+      y el texto del evento debajo, lo más grande que entra. Sin escalón abajo.
+    criterio: >
+      Con "Con edificios" la base sale cerrada y sin escalón, la pieza TEXTO trae la ciudad (más área que
+      sin ella con el mismo texto) arriba del texto, y el texto queda debajo de la ciudad sin tocarla.
+    prioridad: media
+    nivel: motor
+    estado: activa
