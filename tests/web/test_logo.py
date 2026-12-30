@@ -726,3 +726,44 @@ def test_curvas_lisas(browser, base_url, tmp_path):
     assert m["sd"] < 0.017 and m["rango"] < 0.085, m
     assert not errores, errores
     ctx.close()
+
+
+@pytest.mark.spec("LOG-022")
+def test_fondo_negro_y_lineas_finas(browser, base_url, tmp_path):
+    from PIL import Image, ImageDraw
+    L = 400
+    im = Image.new("RGB", (L, L), (0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle((60, 220, 200, 300), fill=(230, 70, 70))           # un bloque
+    d.rectangle((0, 300, 120, 399), fill=(230, 70, 70))            # llega al borde de la imagen
+    d.line((300, 80, 300, 330), fill=(230, 70, 70), width=1)        # el hilo: 1 px
+    ruta = tmp_path / "negro.png"
+    im.save(ruta)
+    ctx, pg, errores = abrir_vacio(browser, base_url)
+    subir(pg, str(ruta))
+    prep = pg.evaluate("(() => { const p = window.__logo.prep; return { pal: p.pal, redondo: p.redondo }; })()")
+    assert len(prep["pal"]) == 2 and all(max(c) < 250 for c in prep["pal"]), prep   # sin blanco
+    assert not prep["redondo"]
+    ir(pg, 2)
+    if pg.evaluate(W + ".forma") != "circulo":
+        n = pg.evaluate(W + ".builds")
+        pg.locator("[data-forma=circulo]").first.click()
+        esperar(pg, n)
+    # el hilo: en el archivo, entero de punta a punta y de 0,3 mm o más
+    r = pg.evaluate("""async () => { const M = await import('./logo-motor.js'), st = window.__logo;
+      const g = M.generate(st.prep, { ...st.builtOpts, cell: st.celdas.archivo }), G = g.G;
+      const rojo = st.prep.pal.findIndex(c => c[0] > 150), grid = G.grids[0];
+      // columnas con rojo a la derecha del bloque: la del hilo
+      const cols = new Map();
+      for (let j = 0; j < G.N; j++) for (let i = 0; i < G.N; i++) {
+        const x = G.org + (i + 0.5) * G.cell; if (x < 4) continue;
+        if (grid[j * G.N + i] === rojo) { const c = cols.get(i) || []; c.push(j); cols.set(i, c); }
+      }
+      const ancho = cols.size * G.cell;
+      let hueco = 0;
+      for (const js of cols.values()) { js.sort((a, b) => a - b); for (let k = 1; k < js.length; k++) hueco = Math.max(hueco, js[k] - js[k - 1] - 1); }
+      const largo = Math.max(...[...cols.values()].map(js => js.length)) * G.cell;
+      return { ancho, hueco, largo }; }""")
+    assert r["ancho"] >= 0.3 and r["largo"] > 20 and r["hueco"] == 0, r
+    assert not errores, errores
+    ctx.close()
