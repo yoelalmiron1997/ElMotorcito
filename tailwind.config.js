@@ -9,6 +9,8 @@ module.exports = {
   corePlugins: { preflight: false },
   content: [
     "./web/index.html",
+    "./web/herramientas.html",
+    "./web/inicio.js",
     "./web/colecciones.html",
     "./web/makes.html",
     "./web/calidad/index.html",

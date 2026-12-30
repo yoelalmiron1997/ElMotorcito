@@ -250,7 +250,7 @@ def test_mas_de_ocho_fotos_ver_mas(browser, base_url):
 
 
 # ----------------------------------------------------------------- Etapa 2 PR 2: helpers reutilizables
-def _abrir_pagina(browser, base_url, mock, makes=(), pagina="index.html"):
+def _abrir_pagina(browser, base_url, mock, makes=(), pagina="herramientas.html"):
     ctx = browser.new_context(viewport={"width": 1280, "height": 900})
     ctx.add_init_script(
         "try { localStorage.setItem('tb-idioma', 'es'); localStorage.removeItem('tb-recientes'); } catch (e) {}"

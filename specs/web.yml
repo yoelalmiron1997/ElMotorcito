@@ -440,7 +440,7 @@ specs:
   - id: WEB-034
     titulo: Explorar App-first con búsqueda, filtros y orden
     descripcion: >
-      La portada (index.html) entra directo al Catálogo de Generadores con las 10 herramientas
+      Explorar (herramientas.html; hasta WEB-040 era la portada) muestra el Catálogo de Generadores con las 10 herramientas
       reales, sus miniaturas locales 16:9, buscador (⌘K), filtros por necesidad y selector de
       orden, preservando las anclas #herramientas, #categorias y #productos y la recuperación del
       estado al volver con Atrás. No inicia Pyodide ni WebGL en la portada.
@@ -448,7 +448,7 @@ specs:
       Los 16 casos de tests/web/datos/busqueda.json (BUS-01..BUS-16), el atajo ⌘K, los filtros y el
       ordenamiento funcionan en Explorar; las tarjetas usan miniaturas 16:9 y abren cada estudio
       registrando recientes; volver con Atrás restaura búsqueda, filtro, orden y posición; sin
-      worker ni contexto WebGL en index.html.
+      worker ni contexto WebGL en herramientas.html.
     prioridad: alta
     nivel: web
     estado: activa
@@ -525,6 +525,27 @@ specs:
       inferior miden al menos 44 px y no desbordan en ES ni en EN; desde calidad/ los enlaces del
       shell (Explorar, Colecciones, Makes, recientes y licencia.html dentro de modal-planes y
       modal-ayuda) resuelven con prefijo ../ sin 404.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-040
+    titulo: Home de presentación antes del catálogo
+    descripcion: >
+      Quien entra al sitio (index.html) ve primero una home que explica qué es El Motorcito y
+      cómo funciona en tres pasos (elegir, personalizar en 3D, bajar e imprimir), con un botón
+      principal "Probar un generador gratis" que lleva al catálogo, que pasa a herramientas.html.
+      Explorar en el menú, el buscador y el plan Gratis llevan al catálogo; el logo y "Inicio"
+      de los generadores, a la home. Los links viejos al catálogo (?q=…, #herramientas,
+      #productos, #categorias) siguen funcionando.
+    criterio: >
+      index.html muestra inicio-titulo, inicio-cta, los tres paso-1..3 y las tres razones, con el
+      contador igual a la cantidad de herramientas; inicio-cta e inicio-cta-final llevan a
+      herramientas.html; nav-explorar apunta a herramientas.html y Enter en el buscador abre
+      herramientas.html?q=…; index.html?q=maceta e index.html#herramientas terminan en
+      herramientas.html conservando la búsqueda o el ancla; en 390×844 no hay desborde
+      horizontal y el botón principal mide al menos 44 px; ES y EN sin claves faltantes y sin
+      errores de consola; no inicia Pyodide ni WebGL.
     prioridad: alta
     nivel: web
     estado: activa

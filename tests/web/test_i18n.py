@@ -37,13 +37,13 @@ def test_diccionarios_es_y_en_parejos():
 @pytest.mark.spec("WEB-037")
 def test_idioma_primera_visita_navegador(browser, base_url):
     """Primera visita: en-US arranca en EN; otro idioma (fr-FR) queda en ES."""
-    page_en = open_app(browser, base_url, path="index.html", locale="en-US")
+    page_en = open_app(browser, base_url, path="herramientas.html", locale="en-US")
     assert page_en.locator("html").get_attribute("lang") == "en"
     assert page_en.get_by_test_id("btn-idioma").inner_text().strip() == "EN"
     assert "Generator Catalog" in page_en.get_by_test_id("home-titulo").inner_text()
     assert page_en.console_errors == []
 
-    page_fr = open_app(browser, base_url, path="index.html", locale="fr-FR")
+    page_fr = open_app(browser, base_url, path="herramientas.html", locale="fr-FR")
     assert page_fr.locator("html").get_attribute("lang") == "es"
     assert page_fr.get_by_test_id("btn-idioma").inner_text().strip() == "ES"
     assert "Catálogo de Generadores" in page_fr.get_by_test_id("home-titulo").inner_text()
@@ -53,7 +53,7 @@ def test_idioma_primera_visita_navegador(browser, base_url):
 @pytest.mark.spec("WEB-037")
 def test_cambiar_idioma_y_recordar_en_todas_las_paginas(browser, base_url):
     """Cambiar a EN en la portada, recargar y recorrer generadores, admin, calidad y licencia."""
-    page = open_app(browser, base_url, path="index.html", locale="es-AR")
+    page = open_app(browser, base_url, path="herramientas.html", locale="es-AR")
     assert page.locator("html").get_attribute("lang") == "es"
     assert "Catálogo de Generadores" in page.get_by_test_id("home-titulo").inner_text()
 
@@ -74,6 +74,7 @@ def test_cambiar_idioma_y_recordar_en_todas_las_paginas(browser, base_url):
 
     # Todas las páginas mantienen EN, muestran el selector y no tienen errores de consola
     paginas = [
+        ("", "3D generators for your printer"),
         ("chapita.html", "Collar pet tags"),
         ("llaveros.html", "Name keychains"),
         ("medallas.html", "Medals"),
@@ -124,7 +125,7 @@ def test_idioma_se_guarda_en_perfil_con_cuenta(browser, base_url):
         'window.__EDEN_AUTH_MOCK = { role: "usuario", email: "u@eden3d.test", user_metadata: { idioma: "en" } };'
     )
     page = ctx.new_page()
-    page.goto(base_url + "index.html")
+    page.goto(base_url + "herramientas.html")
     page.wait_for_selector("[data-testid=btn-cuenta]")
     assert page.locator("html").get_attribute("lang") == "en"
     assert "Generator Catalog" in page.get_by_test_id("home-titulo").inner_text()
@@ -140,7 +141,7 @@ def test_shell_traduce_modales_widget_recientes_y_drawer(browser, base_url):
         'localStorage.setItem("tb-recientes", JSON.stringify([{ id: "macetas", ts: 1 }]));'
     )
     page = ctx.new_page()
-    page.goto(base_url + "index.html")
+    page.goto(base_url + "herramientas.html")
     page.wait_for_selector("[data-testid=btn-idioma]")
 
     assert page.get_by_test_id("cta-nuevo").inner_text().strip() == "New design"

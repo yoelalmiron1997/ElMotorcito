@@ -116,7 +116,7 @@ def abrir(browser, base_url, pagina, rol, ancho=1360):
     page.on("pageerror", lambda e: errores.append(str(e)))
     page.goto(base_url + pagina)
     page.wait_for_selector("[data-testid=btn-ingresar]" if rol == "visitante" else "[data-testid=btn-cuenta]")
-    if pagina == "index.html":
+    if pagina == "herramientas.html":
         page.wait_for_selector("[data-testid=tool-macetas]")
     page.evaluate("""() => { document.head.insertAdjacentHTML('beforeend',
         '<style>* { transition: none !important; animation-duration: 0s !important } .tb-entra { opacity: 1 !important; translate: none !important }</style>'); }""")
@@ -154,18 +154,18 @@ def sin_recortes(page, donde, raiz="body"):
 def test_portada_foco_entero_radios_y_nada_recortado(browser, base_url):
     """Portada, sin sesión: el anillo de "Crear llavero con mi logo", "Quiero Premium" y el botón principal del
     ingreso, en los dos temas; los radios de DESIGN.md; y el texto de cada botón, etiqueta, tarjeta y diálogo."""
-    ctx, page, errores = abrir(browser, base_url, "index.html", "visitante")
+    ctx, page, errores = abrir(browser, base_url, "herramientas.html", "visitante")
     page.keyboard.press("Tab")                                           # el teclado activa :focus-visible
     for t in ("light", "dark"):
         tema(page, t)
-        info = anillo(page, "[data-testid=accion-logo]", "index.html " + t)
+        info = anillo(page, "[data-testid=accion-logo]", "herramientas.html " + t)
         assert info["radio"] == MD, ("accion-logo", "el botón principal de la portada tiene 8 px", info["radio"])
         page.evaluate("document.activeElement.blur()")
-        anillo(page, ".tb-filtro", "index.html filtro " + t)                   # las píldoras del catálogo
+        anillo(page, ".tb-filtro", "herramientas.html filtro " + t)                   # las píldoras del catálogo
         page.evaluate("document.activeElement.blur()")
-        assert anillo(page, "a.tb-saltar", "index.html saltar al contenido " + t)["radio"] == MD
+        assert anillo(page, "a.tb-saltar", "herramientas.html saltar al contenido " + t)["radio"] == MD
         page.evaluate("document.activeElement.blur()")
-    sin_esquinas_rectas(page, "index.html")
+    sin_esquinas_rectas(page, "herramientas.html")
     r = page.evaluate(RADIOS, [".tb-card", ".tb-btn", "#tb-q", ".tb-filtro", ".tb-card-accion", ".tb-red",
                                ".tb .acc-btn", "#tb-orden"])
     esperado = {".tb-card": LG, ".tb-btn": MD, "#tb-q": MD, ".tb-filtro": PILDORA,
@@ -177,7 +177,7 @@ def test_portada_foco_entero_radios_y_nada_recortado(browser, base_url):
         page.set_viewport_size({"width": ancho, "height": 900 if ancho > 600 else 844})
         for t in ("light", "dark"):
             tema(page, t)
-            sin_recortes(page, "index.html %d %s" % (ancho, t))
+            sin_recortes(page, "herramientas.html %d %s" % (ancho, t))
     # modal-planes: radios y anillo de Quiero Premium
     page.set_viewport_size({"width": 1360, "height": 900})
     page.locator("[data-testid=nav-planes]").click()

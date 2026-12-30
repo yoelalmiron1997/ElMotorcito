@@ -790,7 +790,7 @@ def test_taller_en_el_menu(browser, base_url):
         ctx = browser.new_context(viewport={"width": ancho, "height": 900})
         ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s;" % json.dumps({"role": "sin-cuentas"}))
         pg = ctx.new_page()
-        pg.goto(base_url + "index.html")
+        pg.goto(base_url + "herramientas.html")
         if ancho < 600:
             pg.locator("[data-testid=btn-menu]").first.click()
         link = pg.locator("[data-testid=%s]" % tid)

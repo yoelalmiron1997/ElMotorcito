@@ -85,7 +85,7 @@ def test_tarjeta_llaveros_en_el_inicio(browser, base_url):
     ctx = browser.new_context(viewport={"width": 1280, "height": 900})
     pg = ctx.new_page()
     pg.add_init_script("try { localStorage.setItem('tb-popup-macetas', '1') } catch (e) {}")
-    pg.goto(base_url)
+    pg.goto(base_url + "herramientas.html")
     card = pg.locator(T % "tool-llaveros")
     assert card.is_visible() and "Llaveros con nombre" in card.inner_text()
     pg.wait_for_function("document.querySelector('[data-testid=tool-imagen-llaveros]').naturalWidth > 0")

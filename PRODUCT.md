@@ -25,13 +25,14 @@ Cada generador tiene un motor paramétrico propio que corre en el navegador (Pyo
 Web Worker) y garantiza piezas imprimibles: mallas cerradas, encastres con holgura, todo
 unido en una pieza. No son plantillas sueltas: el archivo sale calculado para lo que
 pediste. Y es transparente: el tablero de calidad muestra cada requisito y los tests que lo
-verifican. La interfaz es App-first: se entra directo al catálogo, no a una landing.
+verifican. Al entrar hay una home corta (qué es y cómo funciona en tres pasos, con un botón
+"Probar un generador gratis"); el resto es App-first: el catálogo y cada generador se usan como una app.
 
 ## Operating Context
 Sitio estático en GitHub Pages (`web/`, armado con `tools/build_site.py`, que compila
 Tailwind CSS v3 en `_site/tailwind.css` sin CDN en runtime). Páginas de generadores:
 `macetas.html`, `mate.html`, `sopa.html`, `topper.html`, `chapita.html`, `trofeo.html`,
-`banda.html`, `llaveros.html`, `medallas.html` y `logo.html`; además `index.html` (Explorar),
+`banda.html`, `llaveros.html`, `medallas.html` y `logo.html`; además `index.html` (Inicio, la home), `herramientas.html` (Explorar),
 `colecciones.html` (Mis Colecciones), `makes.html` (Makes de la comunidad), `admin.html`,
 `calidad/` (`calidad/index.html`) y `licencia.html` (16 páginas con la marca). App Shell
 compartido (`web/shell.js`) para Explorar, Mis Colecciones, Makes de la comunidad y Tablero de
@@ -50,7 +51,7 @@ CI falla si una spec activa no tiene tests. Repositorio: `yoelalmiron1997/ElMoto
   Banda de recibida (collar de cuentas), Llaveros con nombre (por cantidad), Medallas (por
   cantidad) y Llavero desde tu logo (a partir de una imagen). No se inventan ni se quitan
   generadores sin decisión del dueño.
-- Explorar App-first (`index.html`, `home.js`): buscador en tiempo real con `⌘K` / `Ctrl+K`,
+- Explorar App-first (`herramientas.html`, `home.js`; la home es `index.html` con `inicio.js`): buscador en tiempo real con `⌘K` / `Ctrl+K`,
   filtros por necesidad, ordenamiento (relevancia, A–Z, Z–A, categoría) y acceso a los
   últimos 3 generadores usados (`Recientes` en `localStorage`, `impresoras.js`).
 - Cuentas: registro con email o con Google. Plan gratis: 5 descargas por día en cada
