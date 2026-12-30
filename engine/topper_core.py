@@ -53,6 +53,9 @@ ADORNOS = [("ninguno", "Sin adorno"), ("estrellas", "Estrellas"), ("corazon", "C
            ("globo", "Globo"), ("hojas", "Ramitas de hojas"), ("rayitos", "Rayitos"),
            ("filete", "Filete abajo")]
 TRAZO = 2.0             # mm: lo más fino de un adorno (tallos, hilo del globo, filete)
+RES_VISTA, RES_ARCHIVO = 0.24, 0.16  # mm de la grilla: la vista y el archivo (las letras se miden adentro de la celda)
+ANCHO_MIN = 1.0         # mm: lo más angosto de la pieza (uniones entre letras, trazos finos)
+REFUERZO = 0.3          # mm que se engorda hacia afuera lo que quedó más angosto que ANCHO_MIN
 
 
 def _f(v, d, lo, hi):
@@ -369,6 +372,42 @@ class Grilla(object):
     def vacia(self):
         return [bytearray(self.nx) for _ in range(self.ny)]
 
+    def cubetas(self, polys):
+        """Los bordes de los polígonos repartidos por fila de la grilla (para spans)."""
+        r, y0 = self.res, self.y0
+        filas = {}
+        for P in polys:
+            for a, b in zip(P, P[1:] + P[:1]):
+                if a[1] == b[1]:
+                    continue
+                j0 = int(math.floor((min(a[1], b[1]) - y0) / r))
+                j1 = int(math.floor((max(a[1], b[1]) - y0) / r))
+                for j in range(max(0, j0), min(self.ny - 1, j1) + 1):
+                    filas.setdefault(j, []).append((a, b))
+        return filas
+
+    def spans(self, polys, ys, bordes=None):
+        """Tramos (x0, x1) adentro (nonzero) de los polígonos en cada altura de `ys`."""
+        if bordes is None:
+            bordes = [(a, b) for P in polys for a, b in zip(P, P[1:] + P[:1]) if a[1] != b[1]]
+        out = []
+        for y in ys:
+            cr = []
+            for (ax, ay), (bx, by) in bordes:
+                if (ay > y) != (by > y):
+                    cr.append((ax + (y - ay) * (bx - ax) / (by - ay), 1 if by > ay else -1))
+            cr.sort()
+            w, tr = 0, []
+            for k in range(len(cr) - 1):
+                w += cr[k][1]
+                if w != 0 and cr[k + 1][0] > cr[k][0]:
+                    if tr and abs(tr[-1][1] - cr[k][0]) < 1e-12:
+                        tr[-1] = (tr[-1][0], cr[k + 1][0])
+                    else:
+                        tr.append((cr[k][0], cr[k + 1][0]))
+            out.append(tr)
+        return out
+
     def llenar(self, polys, M=None):
         """Relleno nonzero de los polígonos (centros de celda)."""
         M = M if M is not None else self.vacia()
@@ -671,6 +710,30 @@ def reforzar_lineas(M, g, lineas):
     return out
 
 
+def reforzar_finos(S, A, g, ancho=ANCHO_MIN, crecer=REFUERZO):
+    """Lo de la pieza más angosto que `ancho` (un trazo fino, la unión entre dos letras que apenas
+    se tocan) se engorda `crecer` mm, solo hacia el fondo de afuera: no tapa los huecos de las
+    letras. Devuelve cuántas celdas se sumaron."""
+    nx, ny, r = g.nx, g.ny, g.res
+    rad = ancho / 2 / r
+    Din = edt(S, nx, ny, 0, rad + 2)
+    nucleo = [bytearray(1 if v > rad * rad else 0 for v in fila) for fila in Din]
+    Dn = edt(nucleo, nx, ny, 1, rad + 2)
+    fino = [bytearray(1 if (S[j][i] and Dn[j][i] > (rad + 0.5) ** 2) else 0 for i in range(nx)) for j in range(ny)]
+    if not any(any(f) for f in fino):
+        return 0
+    lim = (crecer / r + 0.5) ** 2
+    Df = edt(fino, nx, ny, 1, crecer / r + 2)
+    n = 0
+    for j in range(ny):
+        Sj, Aj, Dj = S[j], A[j], Df[j]
+        for i in range(nx):
+            if not Sj[i] and Aj[i] and Dj[i] <= lim:
+                Sj[i] = 1
+                n += 1
+    return n
+
+
 def unir(M, g):
     """Une todas las regiones a la más grande con puentes cortos. -> cantidad de puentes."""
     L, n, tam = componentes(M, g.nx, g.ny)
@@ -758,6 +821,71 @@ def unir(M, g):
 # ===========================================================================
 # CONTORNOS → sólidos
 # ===========================================================================
+SUB = 4                 # sub-filas por celda para medir cuánto de cada celda del borde es letra
+
+
+def _unir_tramos(listas):
+    tr = sorted(t for L in listas for t in L)
+    out = []
+    for a, b in tr:
+        if out and a <= out[-1][1]:
+            if b > out[-1][1]:
+                out[-1] = (out[-1][0], b)
+        else:
+            out.append((a, b))
+    return out
+
+
+def campo_fino(polys, M, g, tope=8, aparte=()):
+    """Como campo(M), pero en las celdas del borde la distancia sale de cuánto de la celda cubren
+    los polígonos (medido en SUB sub-filas, con el largo exacto de cada tramo): el borde cae donde
+    está la letra y no en la escalera de la grilla. Las letras salen con su curva y los huecos
+    chicos (la panza de una "e") con su forma."""
+    nx, ny, r = g.nx, g.ny, g.res
+    x0 = g.x0
+    import bisect
+    # lejos del borde basta el signo (el contorno solo cruza entre celdas del borde)
+    lejos = tope * r
+    f = [[lejos if v else -lejos for v in fila] for fila in M]
+    cub_p = g.cubetas(polys)
+    cub_a = [g.cubetas([P]) for P in aparte]
+    # bordes por fila: buscar tramos solo cerca de donde haya polígonos
+    for j in range(ny):
+        Mj = M[j]
+        arriba = M[j + 1] if j + 1 < ny else None
+        abajo = M[j - 1] if j > 0 else None
+        borde = [i for i in range(nx)
+                 if (i > 0 and Mj[i - 1] != Mj[i]) or (i + 1 < nx and Mj[i + 1] != Mj[i])
+                 or (arriba is not None and arriba[i] != Mj[i]) or (abajo is not None and abajo[i] != Mj[i])]
+        if not borde:
+            continue
+        yc = g.y0 + (j + 0.5) * r
+        ys = [yc + ((k + 0.5) / SUB - 0.5) * r for k in range(SUB)]
+        filas = g.spans(None, ys, cub_p.get(j, []))
+        if aparte:                 # los adornos se suman cada uno solo (como en llenar)
+            otras = [g.spans(None, ys, ca.get(j, [])) for ca in cub_a]
+            filas = [_unir_tramos([fila] + [o_[k] for o_ in otras]) for k, fila in enumerate(filas)]
+        inicios = [[a for a, _ in tr] for tr in filas]
+        fj = f[j]
+        for i in borde:
+            ca = x0 + i * r
+            cb = ca + r
+            cub = 0.0
+            for tr, ini in zip(filas, inicios):
+                k = bisect.bisect_right(ini, cb) - 1
+                while k >= 0:
+                    a, b = tr[k]
+                    if b <= ca:
+                        break
+                    cub += min(b, cb) - max(a, ca)
+                    k -= 1
+            c = cub / (r * SUB)
+            v = (c - 0.5) * r
+            # el signo lo manda la cobertura; el valor no se aleja de lo que dice la grilla
+            fj[i] = v if v != 0 else -1e-6
+    return f
+
+
 def campo(M, g, tope=None):
     """Distancia firmada (mm) desde el borde de la región: + adentro. Con `tope` (celdas), la
     distancia sólo es exacta cerca del borde y lejos queda en ±tope (alcanza para sacar el
@@ -997,7 +1125,7 @@ def afuera(M, g):
     return A
 
 
-def engordar(T, g, c, cierre=CIERRE, A=None):
+def engordar(T, g, c, cierre=CIERRE, A=None, H=None):
     """Contorno de c mm alrededor de las letras: cierra primero las luces entre letras
     (cierre morfológico) para unirlas sin engordarlas de más; los huecos de las letras
     quedan abiertos."""
@@ -1010,9 +1138,37 @@ def engordar(T, g, c, cierre=CIERRE, A=None):
     E = edt(G, g.nx, g.ny, 0, cierre / r + 2)   # se le saca el cierre de vuelta
     lim2 = (cierre / r) ** 2
     A = afuera(T, g) if A is None else A
-    S = [bytearray(1 if (T[j][i] or (E[j][i] > lim2 and A[j][i])) else 0 for i in range(g.nx))
+    # las panzas casi cerradas de las letras (la "e", la "l" de las cursivas, que se abren por un
+    # hilito) no se rellenan: se busca qué queda encerrado si se cierra esa boca y ahí no se engorda
+    H = panzas(T, g) if H is None else H
+    S = [bytearray(1 if (T[j][i] or (E[j][i] > lim2 and A[j][i] and not H[j][i])) else 0 for i in range(g.nx))
          for j in range(g.ny)]
     return S
+
+
+BOCA = 0.6              # mm: la boca más ancha de una panza de letra que se considera "casi cerrada"
+PANZA_MIN = 0.15        # mm²: lo más chico que se cuida como panza
+
+
+def panzas(T, g, boca=BOCA):
+    """Fondo que queda encerrado por las letras si se cierran las bocas de hasta `boca` mm (las
+    panzas de una "e" cursiva): esas celdas, sin las bocas mismas."""
+    nx, ny, r = g.nx, g.ny, g.res
+    rad = boca / 2 / r
+    D = edt(T, nx, ny, 1, rad + 2)
+    G = [bytearray(1 if v <= (rad + 0.5) ** 2 else 0 for v in fila) for fila in D]
+    E = edt(G, nx, ny, 0, rad + 2)
+    C = [bytearray(1 if (T[j][i] or E[j][i] > (rad + 0.5) ** 2) else 0 for i in range(nx)) for j in range(ny)]
+    Ac = afuera(C, g)
+    H = [bytearray(1 if (not C[j][i] and not Ac[j][i]) else 0 for i in range(nx)) for j in range(ny)]
+    L, n, tam = componentes(H, nx, ny)
+    minimo = PANZA_MIN / (r * r)
+    for j in range(ny):
+        Hj, Lj = H[j], L[j]
+        for i in range(nx):
+            if Hj[i] and tam[Lj[i]] < minimo:
+                Hj[i] = 0
+    return H
 
 
 def huecos_abiertos(T, S, g, A=None):
@@ -1118,14 +1274,17 @@ def opciones_numero(opts):
 def _pieza(polys, grupos, mpoly, o, ext, nombres=("TOPPER", "LETRAS"), extra=()):
     """Lo común del topper y del número: grilla, contorno (sin tapar los huecos), marco,
     apoyos entre líneas, puentes, contornos suaves, palitos y las partes de color."""
-    res = 0.24 if o["calidad"] == "preview" else 0.16
+    res = RES_VISTA if o["calidad"] == "preview" else RES_ARCHIVO
     pad = o["contorno"] + CIERRE + MARCO_ANCHO + 3.0
     g = Grilla(ext[0] - pad, ext[1] - pad, ext[2] + pad, ext[3] + pad, res)
     T = g.llenar(polys)
     for P in extra:            # cada adorno se suma solo: encimado a una letra no le abre un hueco
         g.llenar([P], T)
     fondo = afuera(T, g)
-    S = engordar(T, g, o["contorno"], A=fondo)
+    H = panzas(T, g)
+    S = engordar(T, g, o["contorno"], A=fondo, H=H)
+    # el fondo donde se puede crecer: el de afuera sin las panzas de las letras
+    libre = [bytearray(1 if (a and not h) else 0 for a, h in zip(fa, fh)) for fa, fh in zip(fondo, H)]
     if mpoly:
         A = g.llenar([mpoly])
         lim = (MARCO_ANCHO / res + 0.5) ** 2
@@ -1147,10 +1306,43 @@ def _pieza(polys, grupos, mpoly, o, ext, nombres=("TOPPER", "LETRAS"), extra=())
             lineas_m.append(Li)
     apoyos = reforzar_lineas(S, g, lineas_m)
     puentes = unir(S, g)
-    f = campo(S, g, tope=8)                  # el contorno sale del cero: alcanza cerca del borde
-    eps = 0.03 if o["calidad"] == "normal" else 0.035
-    lz = [_simplificar(_suave(P), eps) for P in lazos(f, g)]
-    lz = [P for P in lz if abs(_area(P)) > 0.3]
+    finos = reforzar_finos(S, libre, g)
+    # lejos del borde alcanza el signo: todas las celdas del borde se miden abajo
+    lejos = 8 * g.res
+    f = [[lejos if v else -lejos for v in fila] for fila in S]
+    # donde el borde de la pieza es el de las letras (los huecos de las letras, o sin contorno),
+    # sale de la letra misma, medido adentro de cada celda: curva exacta y huecos chicos abiertos
+    fl = campo_fino(polys, T, g, tope=8, aparte=extra)
+    # el resto del borde (el contorno engordado) sale de la grilla: se le saca la escalera
+    # promediando la pieza alrededor de cada celda del borde (gaussiana 5×5), y donde el borde es
+    # el de las letras se usa la letra misma
+    W5 = (1, 4, 6, 4, 1)
+    for j in range(2, g.ny - 2):
+        Sj, Tj = S[j], T[j]
+        Sa, Sb = S[j - 1], S[j + 1]
+        fj, flj = f[j], fl[j]
+        filas5 = (S[j - 2], Sa, Sj, Sb, S[j + 2])
+        filasT = (T[j - 2], T[j - 1], Tj, T[j + 1], T[j + 2])
+        for i in range(2, g.nx - 2):
+            v = Sj[i]
+            if Sj[i - 1] == v and Sj[i + 1] == v and Sa[i] == v and Sb[i] == v:
+                continue                                      # no es borde
+            igual = all(Fs[i + d] == Ft[i + d] for Fs, Ft in zip(filas5[1:4], filasT[1:4]) for d in (-1, 0, 1))
+            if igual:
+                fj[i] = flj[i]
+                continue
+            acc = 0
+            for wy, F_ in zip(W5, filas5):
+                acc += wy * (F_[i - 2] + 4 * F_[i - 1] + 6 * F_[i] + 4 * F_[i + 1] + F_[i + 2])
+            m = acc / 256.0 - 0.5
+            # el signo no cambia (la pieza es la que es: no se abren ni cierran uniones), solo dónde cae el borde
+            fj[i] = (m if (m > 0) == bool(v) else (1e-3 if v else -1e-3)) * g.res * 2.2
+    eps = 0.02 if o["calidad"] == "normal" else 0.03
+    # el suavizado solo en lo que sale de la grilla (el contorno engordado); las letras ya son exactas
+    lz = [_simplificar(P, eps) for P in lazos(f, g)]
+    # afuera: lo de menos de 0,3 mm² (polvo); huecos: se quedan desde 0,08 mm² (la panza de una "e")
+    lz = [P for P in lz if (_area(P) > 0.3 if _area(P) > 0 else -_area(P) > 0.08)]
+    huecos_pieza = sum(1 for P in lz if _area(P) < 0)
     z1 = o["grosor"]
     ams = o["estilo"] == "ams"
     zc = z1 - o["letras"] if ams else z1           # hasta dónde va la base entera
@@ -1164,18 +1356,17 @@ def _pieza(polys, grupos, mpoly, o, ext, nombres=("TOPPER", "LETRAS"), extra=())
         Fb.extend((a + off, b + off, c + off) for a, b, c in F)
     piezas = []
     if o["estilo"] != "simple":
-        fl = campo(T, g, tope=8)
         # al ras (AMS) las letras y el anillo que las rodea comparten el borde: sin suavizar,
         # así calzan justo (y el anillo, que puede ser finito entre letras, no se cruza)
-        ll = [_simplificar(P if ams else _suave(P), eps) for P in lazos(fl, g)]
-        ll = [P for P in ll if abs(_area(P)) > 0.2]
+        ll = [_simplificar(P, eps) for P in lazos(fl, g)]
+        ll = [P for P in ll if (_area(P) > 0.2 if _area(P) > 0 else -_area(P) > 0.08)]
         if ams:
             # el borde (la base sin las letras) completa las últimas capas, al ras de las
             # letras: su distancia firmada es min(adentro de la pieza, afuera de las letras),
             # así el borde de cada letra cae justo donde el de la parte de las letras
             fr = [[min(a, -b) for a, b in zip(fa, fb)] for fa, fb in zip(f, fl)]
             lr = [_simplificar(P, eps) for P in lazos(fr, g)]
-            lr = [P for P in lr if abs(_area(P)) > 0.2]
+            lr = [P for P in lr if (_area(P) > 0.2 if _area(P) > 0 else -_area(P) > 0.08)]
             Vr, Fr = extruir(lr, zc - 0.01, z1)
             off = len(Vb)
             Vb.extend(Vr)
@@ -1196,7 +1387,7 @@ def _pieza(polys, grupos, mpoly, o, ext, nombres=("TOPPER", "LETRAS"), extra=())
            "letras_mm": o["letras"] if o["estilo"] != "simple" else 0.0,
            "cambio_mm": round(z1, 2) if o["estilo"] == "doble" else None,
            "capa_color_mm": round(o["letras"], 2) if ams else None,
-           "huecos": huecos, "huecos_abiertos": abiertos,
+           "huecos": huecos, "huecos_abiertos": abiertos, "reforzados_mm2": round(finos * res * res, 1), "huecos_pieza": huecos_pieza,
            "medidas_mm": [round(max(xs_) - min(xs_), 1), round(max(ys_) - min(ys_), 1),
                           round(max(zs_) - min(zs_), 2)],
            "triangulos": sum(len(F) for _, _, F in piezas), "res_mm": res, "palos": palos}
