@@ -399,3 +399,110 @@ def test_vista_previa_mas_fina_y_rapida():
     assert time.time() - t < 3.0
     assert r["reporte"]["res_mm"] == pytest.approx(0.24)
     assert tc.construir({"calidad": "normal"})["reporte"]["res_mm"] == pytest.approx(0.16)
+
+
+# ----------------------------------------------------------------- TOP-016
+def _huecos_tapa(V, F):
+    from collections import Counter
+    zt = max(v[2] for v in V)
+    E = Counter()
+    for t in F:
+        if all(abs(V[k][2] - zt) < 1e-6 for k in t):
+            a, b, c = t
+            for u, w in ((a, b), (b, c), (c, a)):
+                E[(u, w)] += 1
+    sig = {u: w for (u, w) in E if (w, u) not in E}
+    vis, neg = set(), 0
+    for u in list(sig):
+        if u in vis:
+            continue
+        L, k = [], u
+        while k not in vis and k in sig:
+            vis.add(k)
+            L.append(V[k])
+            k = sig[k]
+        if sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(L, L[1:] + L[:1])) < 0:
+            neg += 1
+    return neg
+
+
+@pytest.mark.spec("TOP-016")
+def test_letras_de_color_exactas():
+    r = tc.construir({"lineas": [{"texto": "O", "fuente": "archivo_black"}], "estilo": "doble",
+                      "calidad": "normal", "ancho": 60, "palitos": 1})
+    for _, V, F in r["piezas"]:
+        assert ew.mesh_check(F)["closed"]
+    # la letra de color contra la tipografía: el mismo armado que usa el topper
+    o = tc.opciones({"lineas": [{"texto": "O", "fuente": "archivo_black"}], "ancho": 60})
+    polys, _, _, _ = tc.maquetar(o["lineas"], o["ancho"], True)
+    a_letra = abs(sum(tc._area(P) for P in polys))
+    V, F = dict((n, (V, F)) for n, V, F in r["piezas"])["LETRAS"]
+    z = max(v[2] for v in V)
+    a_malla = 0.0
+    for t in F:
+        if all(abs(V[k][2] - z) < 1e-6 for k in t):
+            (ax, ay, _), (bx, by, _), (cx, cy, _) = (V[k] for k in t)
+            a_malla += ((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)) / 2
+    assert abs(a_malla - a_letra) < 0.01 * a_letra, (a_malla, a_letra)
+    # cada vértice de la tapa de la letra cae sobre el borde de la tipografía (a menos de 0,03 mm)
+    segs = [(P[i], P[(i + 1) % len(P)]) for P in polys for i in range(len(P))]
+
+    def dist(px, py):
+        m = 1e9
+        for (ax, ay), (bx, by) in segs:
+            dx, dy = bx - ax, by - ay
+            t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy or 1e-12)))
+            m = min(m, math.hypot(ax + t * dx - px, ay + t * dy - py))
+        return m
+    borde = [v for v in V if abs(v[2] - z) < 1e-6][::7]
+    assert max(dist(x, y) for x, y, _ in borde) < 0.03
+
+
+@pytest.mark.spec("TOP-016")
+def test_panzas_abiertas_en_cursiva():
+    r = tc.construir({"lineas": [{"texto": "Feliz Cumpleaños", "fuente": "great_vibes"}], "calidad": "normal",
+                      "palitos": 1})
+    V, F = r["piezas"][0][1], r["piezas"][0][2]
+    assert ew.mesh_check(F)["closed"]
+    # antes salían 15 huecos (las panzas de la "e" y la "l" se rellenaban); ahora 17
+    assert _huecos_tapa(V, F) >= 17
+    assert r["reporte"]["huecos_pieza"] >= 17
+    # la panza de la "e" de Feliz: fondo protegido y sin pieza
+    H = tc.panzas(r["letras"], r["grilla"])
+    assert sum(sum(f) for f in H) > 0
+    S = r["region"]
+    assert not any(S[j][i] for j in range(r["grilla"].ny) for i in range(r["grilla"].nx) if H[j][i])
+
+
+@pytest.mark.spec("TOP-016")
+def test_uniones_finas_reforzadas():
+    g = tc.Grilla(-10, -10, 10, 10, 0.1)
+    S = g.llenar([[(-8, -3), (-2, -3), (-2, 3), (-8, 3)],          # un bloque
+                  [(-2, -0.25), (6, -0.25), (6, 0.25), (-2, 0.25)],  # una barra de 0,5 mm
+                  [(6, -3), (9, -3), (9, 3), (6, 3)]])               # otro bloque
+    # un hueco al lado de la barra (encerrado): no se tapa
+    H = [(-1, 1.0), (3, 1.0), (3, 2.0), (-1, 2.0)]
+    marco = g.llenar([[(-1.5, 0.6), (3.5, 0.6), (3.5, 2.6), (-1.5, 2.6)]])
+    hueco = g.llenar([H])
+    for j in range(g.ny):
+        for i in range(g.nx):
+            if marco[j][i] and not hueco[j][i]:
+                S[j][i] = 1
+    A = tc.afuera(S, g)
+    n = tc.reforzar_finos(S, A, g)
+    assert n > 0
+    # la barra ahora: de 0,5 a ≥ 1 mm de ancho en x = 5 (lejos del hueco)
+    i = int((5 - g.x0) / g.res)
+    col = [S[j][i] for j in range(g.ny)]
+    assert sum(col) * g.res >= 1.0 - 1e-9
+    assert not any(S[j][ii] for j in range(g.ny) for ii in range(g.nx) if hueco[j][ii])
+
+
+@pytest.mark.spec("TOP-016")
+def test_menos_triangulos_y_cerrado():
+    for est in ("simple", "doble", "ams"):
+        r = tc.construir({"calidad": "normal", "estilo": est})
+        for _, V, F in r["piezas"]:
+            assert ew.mesh_check(F)["closed"], est
+    # el de siempre, de un color: antes 13.192 triángulos
+    assert tc.construir({"calidad": "normal"})["reporte"]["triangulos"] < 13192
