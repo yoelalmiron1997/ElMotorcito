@@ -528,3 +528,22 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+
+  - id: WEB-041
+    titulo: Los generadores andan en Chrome, Edge, Brave, Opera y Firefox, y si el navegador frena el motor lo dice
+    descripcion: >
+      Cada generador carga el motor, arma la primera pieza y descarga el archivo en Chromium (la base
+      de Chrome, Edge, Brave y Opera) y en Firefox. El job «Navegadores» de la CI repite la prueba en
+      Firefox, Microsoft Edge y Google Chrome reales. Si el navegador no tiene WebAssembly o el motor
+      no arranca, la pantalla de carga no se queda girando: avisa qué revisar (Edge con «seguridad
+      mejorada», escudos de Brave, bloqueador de Opera) y ofrece reintentar; si en 40 s Python no
+      cargó, avisa que tarda más de lo normal.
+    criterio: >
+      tests/web/test_navegadores.py pasa en chromium y en el job Navegadores con firefox, msedge y
+      chrome: los 10 generadores llegan a la primera pieza y descargan 3MF/STL sin errores de
+      página, y las páginas del shell abren sin desborde; sin WebAssembly aparece motor-no-carga
+      con el consejo y motor-reintentar; con la carga de Python frenada aparece el aviso de demora
+      y reintentar recarga la página.
+    prioridad: alta
+    nivel: web
+    estado: activa

@@ -1134,6 +1134,11 @@ export const DICT = {
     "viewer.v_tres4_t": "Vista en perspectiva",
     "carga.svg_aria": "Una impresora 3D imprimiendo la pieza",
     "carga.err_load": "No se pudo cargar el motor",
+    "carga.err_wasm": "Tu navegador no deja correr el motor (falta WebAssembly)",
+    "carga.err_hint": "El motor no pudo arrancar en este navegador.",
+    "carga.slow": "Está tardando más de lo normal.",
+    "carga.tip_navegador": "Si usás Edge, sacá este sitio de «Seguridad mejorada» (Configuración › Privacidad). En Brave u Opera, probá bajando los escudos o el bloqueador para este sitio. También anda en Chrome y Firefox actualizados.",
+    "carga.retry": "Reintentar",
 
     // --- común de generadores ---
     "gen.nav_home": "Inicio",
@@ -2898,6 +2903,11 @@ export const DICT = {
     "viewer.v_tres4_t": "Perspective view",
     "carga.svg_aria": "A 3D printer printing the part",
     "carga.err_load": "Could not load the engine",
+    "carga.err_wasm": "Your browser does not let the engine run (WebAssembly is missing)",
+    "carga.err_hint": "The engine could not start in this browser.",
+    "carga.slow": "This is taking longer than usual.",
+    "carga.tip_navegador": "On Edge, remove this site from “Enhanced security” (Settings › Privacy). On Brave or Opera, try lowering the shields or the ad blocker for this site. It also works on up-to-date Chrome and Firefox.",
+    "carga.retry": "Retry",
 
     // --- common generator UI ---
     "gen.nav_home": "Home",

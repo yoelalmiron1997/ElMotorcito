@@ -516,6 +516,10 @@ dialog.modal::backdrop { background: rgba(0, 0, 0, .78); }
 .carga-error .carga-titulo { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal;
   font: 600 15px/1.1 var(--font-ui); color: var(--err-ink); }
 .carga-error .carga-svg * { animation-play-state: paused; }
+.carga-aviso { display: grid; gap: 8px; justify-items: center; max-width: 380px; margin: 10px auto 0; text-align: center;
+  font: 400 13px/1.45 var(--font-ui); color: var(--color-text); pointer-events: auto; }
+.carga-aviso p { margin: 0; }
+.carga-aviso .btn { min-height: 44px; }
 @media (prefers-reduced-motion: reduce) {
   .carga-crece { animation: none; transform: scaleY(.6); }
   .carga-portico { animation: none; transform: translateY(40px); }
