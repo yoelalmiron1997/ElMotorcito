@@ -108,7 +108,7 @@ pintarLlavero();
 const SL = { ancho: [0, " mm"], borde: [1, " mm"], grosor: [1, " mm"], relieve: [1, " mm"], agujero: [1, " mm"] };
 
 function opts() {
-  const o = { forma: state.forma, nombre: $("nombre").value.trim(), linea2: $("linea2").value.trim(), fuente: $("fuente").value,
+  const o = { forma: state.forma, nombre: $("nombre").value.trim(), linea2: $("linea2").value.trim(), dorso: $("dorso").value.trim(), fuente: $("fuente").value,
     texto: $("texto").value, colores: $("colores").value, patitas: $("patitas").checked, impresora: $("impresora").value };
   for (const k of Object.keys(SL)) o[k] = +$(k).value;
   return o;
@@ -137,11 +137,16 @@ function colores(s) {
 
 function showReport(s) {
   $("sku").textContent = s.sku || "—";
+  // cómo sale lo de atrás: de color con AMS (misma capa), si no hundido
+  const hd = $("dorso-hint");
+  hd.hidden = !$("dorso").value.trim();
+  hd.textContent = $("colores").value === "ams" ? t("chapita.back_color") : t("chapita.back_engraved");
   const facts = s.valid ? [
     [t("gen.measures"), `${Math.round(s.medidas_mm[0])} × ${Math.round(s.medidas_mm[1])} × ${num(s.medidas_mm[2])} mm`, "f-medidas"],
     [t("chapita.f_letter"), t("chapita.f_letter_val", { mm: num(s.letra_mm) }), "f-letra"],
     [t("gen.letters"), s.texto === "grabado" ? t("chapita.f_engraved", { mm: num(s.relieve_mm) })
       : (s.capa_color_mm ? t("chapita.f_flush", { mm: num(s.relieve_mm) }) : t("chapita.f_raised", { mm: num(s.relieve_mm) })), "f-texto"],
+    ...(s.dorso ? [[t("chapita.f_back"), t(s.dorso_modo === "color" ? "chapita.f_back_color" : "chapita.f_back_engraved", { mm: num(s.dorso_letra_mm) }), "f-dorso"]] : []),
     [t("gen.hole"), t("chapita.f_hole_val", { mm: num(s.agujero_mm) }), "f-agujero", "minor"],
     ...colores(s),
     [t("chapita.f_time"), `${s.seconds} s`, "f-tiempo", "minor"],
@@ -330,7 +335,7 @@ onLang(() => {
 });
 
 let tTexto = null;
-for (const id of ["nombre", "linea2"]) $(id).addEventListener("input", () => { clearTimeout(tTexto); tTexto = setTimeout(build, 600); });
+for (const id of ["nombre", "linea2", "dorso"]) $(id).addEventListener("input", () => { clearTimeout(tTexto); tTexto = setTimeout(build, 600); });
 // con una Bambu con AMS / AMS lite (A1 mini) la chapita sale plana: placa y letras en la misma capa
 function colorDeImpresora(imp, actual) {
   if (imp === "a1mini" || imp === "bambu") return "ams";
@@ -388,7 +393,7 @@ window.__cotizador = montarCotizador({
 
 // historial: deshacer / rehacer (Ctrl+Z), vista inicial y "Default"
 window.__historial = montarHistorial({
-  controles: () => ["ancho", "nombre", "linea2", "fuente", "impresora", "texto", "colores", "patitas", ...Object.keys(SL)],
+  controles: () => ["ancho", "nombre", "linea2", "dorso", "fuente", "impresora", "texto", "colores", "patitas", ...Object.keys(SL)],
   extra: { capturar: () => ({ forma: state.forma }), restaurar: (x) => { state.forma = x.forma; formaButtons(); } },
   refrescar: () => ui(),
   generar: () => build(),

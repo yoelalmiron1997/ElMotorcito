@@ -96,3 +96,40 @@ def test_tarjeta_chapita_en_el_inicio(browser, base_url):
     assert pg.locator(T % "popup-chapita").is_visible()
     assert pg.locator(T % "abrir-chapita").get_attribute("href") == "chapita.html"
     ctx.close()
+
+
+@pytest.mark.spec("CHA-007")
+def test_telefono_atras_en_la_pagina(browser, base_url):
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True)
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s;" % json.dumps({"role": "sin-cuentas"}))
+    pg = ctx.new_page()
+    errores = []
+    pg.on("console", lambda m: errores.append(m.text) if m.type == "error" else None)
+    pg.on("pageerror", lambda e: errores.append(str(e)))
+    pg.goto(base_url + "chapita.html")
+    pg.wait_for_function("window.__chapita && window.__chapita.builds >= 1 && !window.__chapita.busy", timeout=READY_MS)
+    assert not pg.locator(T % "dorso-hint").is_visible()
+    n = pg.evaluate("window.__chapita.builds")
+    pg.locator(T % "inp-dorso").fill("11 5555 1234")
+    esperar(pg, n)
+    s = pg.evaluate("window.__chapita.summary")
+    assert s["valid"] and s["dorso"] == "11 5555 1234" and s["dorso_modo"] == "color", s
+    assert s["dorso_letra_mm"] >= 3.0
+    assert "11 5555 1234" not in pg.locator(T % "f-letra").inner_text()
+    assert "de color" in pg.locator(T % "f-dorso").inner_text()
+    assert pg.locator(T % "dorso-hint").is_visible() and "color" in pg.locator(T % "dorso-hint").inner_text()
+    assert pg.evaluate("window.__chapita.viewer.meshes") == ["CHAPITA", "LETRAS"]
+    # en un color va hundido
+    n = pg.evaluate("window.__chapita.builds")
+    pg.locator(T % "sel-colores").select_option("uno")
+    esperar(pg, n)
+    assert pg.evaluate("window.__chapita.summary.dorso_modo") == "grabado"
+    assert "hundido" in pg.locator(T % "dorso-hint").inner_text()
+    # borrarlo lo saca
+    n = pg.evaluate("window.__chapita.builds")
+    pg.locator(T % "inp-dorso").fill("")
+    esperar(pg, n)
+    assert pg.evaluate("window.__chapita.summary.dorso") is None
+    assert not pg.locator(T % "f-dorso").count() and not pg.locator(T % "dorso-hint").is_visible()
+    assert not errores, errores
+    ctx.close()

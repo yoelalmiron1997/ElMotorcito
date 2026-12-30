@@ -7,7 +7,8 @@ Se imprime acostada. La forma (hueso, gato, corazón, círculo, óvalo, pescado,
 estrella, escudo, casita, nube o cara de perro) lleva
 arriba una argolla con su agujero para la argollita del collar; el nombre (y una segunda
 línea opcional, por ejemplo el teléfono) va en el centro, del tamaño más grande que entra
-sin pisar el borde ni las patitas.
+sin pisar el borde ni las patitas. Opcional: un texto en el dorso (el teléfono), que se lee
+dado vuelta y se imprime en las primeras capas: de color con AMS, si no grabado.
 
     Letras en "relieve" (arriba de la base) o "grabado" (hundidas en la placa).
     Colores: "uno"; "doble" (relieve en dos alturas: pausa y cambio de filamento a mano);
@@ -33,11 +34,13 @@ COLORES = [("uno", "Un color"), ("doble", "Dos colores · letras más altas (pau
 IMPRESORAS = [("a1mini", "Bambu Lab A1 mini (AMS lite)", 180.0), ("bambu", "Bambu Lab A1 / P1 / X1 (AMS)", 256.0),
               ("otra", "Otra impresora", 220.0)]
 CON_PATITAS = ("hueso", "ovalo")
-DEFECTO = {"forma": "hueso", "nombre": "Roma", "linea2": "", "fuente": "lilita_one", "ancho": 45.0,
+DEFECTO = {"forma": "hueso", "nombre": "Roma", "linea2": "", "dorso": "", "fuente": "lilita_one", "ancho": 45.0,
            "grosor": 3.0, "relieve": 1.0, "texto": "relieve", "colores": "uno", "borde": 1.4,
            "patitas": True, "agujero": 4.5, "calidad": "preview", "impresora": "a1mini"}
 LIMITES = {"ancho": (28.0, 70.0), "grosor": (2.0, 5.0), "relieve": (0.6, 2.0), "borde": (0.0, 3.0),
-           "agujero": (3.0, 7.0), "caracteres": 14, "caracteres2": 18}
+           "agujero": (3.0, 7.0), "caracteres": 14, "caracteres2": 18, "caracteres_dorso": 18}
+DORSO_MM = 0.6          # mm del texto del dorso (3 capas de 0,2): de color con AMS, si no hundido
+DORSO_LETRA_MIN = 3.0   # mm: el dorso se lee de cerca (un teléfono), pero más chico no se lee
 MARGEN = 1.2            # mm entre las letras y el borde o las patitas
 LETRA_MIN = 4.0         # mm: más chica, la letra no se lee bien impresa
 
@@ -70,9 +73,14 @@ def opciones(o):
         raise ValueError("El nombre puede tener hasta %d letras" % LIMITES["caracteres"])
     if len(o["linea2"]) > LIMITES["caracteres2"]:
         raise ValueError("La segunda línea puede tener hasta %d caracteres" % LIMITES["caracteres2"])
+    o["dorso"] = " ".join(str(o.get("dorso") or "").split())
+    if len(o["dorso"]) > LIMITES["caracteres_dorso"]:
+        raise ValueError("El texto de atrás puede tener hasta %d caracteres" % LIMITES["caracteres_dorso"])
     for k in ("ancho", "grosor", "relieve", "borde", "agujero"):
         o[k] = _f(o.get(k), DEFECTO[k], *LIMITES[k])
-    o["relieve"] = min(o["relieve"], o["grosor"] - 0.8) if o["colores"] == "ams" or o["texto"] == "grabado" else o["relieve"]
+    # entre lo hundido de arriba y el texto de atrás queda al menos 0,8 mm de placa entera
+    piso = 0.8 + (DORSO_MM if o["dorso"] else 0.0)
+    o["relieve"] = min(o["relieve"], o["grosor"] - piso) if o["colores"] == "ams" or o["texto"] == "grabado" else o["relieve"]
     o["patitas"] = bool(o.get("patitas")) and o["forma"] in CON_PATITAS
     if o.get("impresora") not in [k for k, _, _ in IMPRESORAS]:
         o["impresora"] = DEFECTO["impresora"]
@@ -213,6 +221,15 @@ def _colocar(P, bb, s, cx, cy):
     return [[((x - mx) * s + cx, (y - my) * s + cy) for x, y in Q] for Q in P]
 
 
+def _con_dorso(m, extra):
+    """Suma a una malla (V, F) otra (las primeras capas del dorso), si hay."""
+    if not extra:
+        return m
+    (V, F), (V2, F2) = m, extra
+    off = len(V)
+    return V + V2, F + [(a + off, b + off, c + off) for a, b, c in F2]
+
+
 def _suavizar(f, pasadas=2):
     """Filtro [1 2 1]/4 en x e y sobre la distancia firmada: saca la escalerita de la grilla
     y el contorno sale liso (las paredes de la chapita no quedan rayadas)."""
@@ -310,6 +327,39 @@ def construir(opts):
     alto = lo
     TXT = maquetar(alto)
     T = g.llenar(TXT + PAT)
+    # el dorso: el texto lo más grande que entra (sin patitas atrás), espejado para que se lea dado vuelta
+    alto_d, TB = None, None
+    if o["dorso"]:
+        PD, bbd = _texto(o["dorso"], o["fuente"])
+        hd = bbd[3] - bbd[1]
+        lim_dorso = (MARGEN / res) ** 2
+
+        def entra_dorso(pl):
+            M = g.llenar(pl)
+            for j in range(g.ny):
+                Mj = M[j]
+                if not any(Mj):
+                    continue
+                Dj, Zj = Din[j], zona_ojal[j]
+                for i in range(g.nx):
+                    if Mj[i] and (Dj[i] < lim_dorso or Zj[i]):
+                        return False
+            return True
+        espejo = lambda pl: [[(2 * tcx - x, y) for x, y in Q[::-1]] for Q in pl]
+        lo, hi = 1.0, (ext[3] - ext[1])
+        for _ in range(18):
+            mid = (lo + hi) / 2
+            if entra_dorso(espejo(_colocar(PD, bbd, mid / hd, tcx, tcy))):
+                lo = mid
+            else:
+                hi = mid
+        alto_d = lo
+        TB = g.llenar(espejo(_colocar(PD, bbd, alto_d / hd, tcx, tcy)))
+        for j in range(g.ny):
+            TBj, Bj = TB[j], B[j]
+            for i in range(g.nx):
+                if TBj[i] and not Bj[i]:
+                    TBj[i] = 0
     # lo que va de color / en relieve: letras, patitas y el borde
     if borde > 0:
         lim = (borde / res) ** 2
@@ -330,8 +380,19 @@ def construir(opts):
     lB, lT = lazos(fB, 0.08), lazos(fT, 0.04)
     h, r = o["grosor"], o["relieve"]
     piezas = []
+    # con dorso, las primeras capas son la placa sin las letras de atrás (y, con AMS, las letras de color)
+    z0 = 0.0
+    dorso_color = bool(TB) and o["colores"] == "ams"
+    base_dorso = None
+    if TB:
+        fTB = _suavizar(tc.campo(TB, g, tope=8))
+        lD = lazos([[min(a, -b) for a, b in zip(fa, fb)] for fa, fb in zip(fB, fTB)], 0.04)
+        Vd, Fd = tc.extruir(lD, 0.0, DORSO_MM)
+        base_dorso = (Vd, Fd)
+        lTB = lazos(fTB, 0.04)
+        z0 = DORSO_MM - 0.01
     if o["texto"] == "relieve" and o["colores"] != "ams":
-        Vb, Fb = tc.extruir(lB, 0.0, h)
+        Vb, Fb = _con_dorso(tc.extruir(lB, z0, h), base_dorso)
         Vt, Ft = tc.extruir(lT, h - 0.01, h + r)
         if o["colores"] == "uno":
             off = len(Vb)
@@ -343,12 +404,14 @@ def construir(opts):
         zc = h - r
         fr = [[min(a, -b) for a, b in zip(fa, fb)] for fa, fb in zip(fB, fT)]
         lR = lazos(fr, 0.04)
-        Vb, Fb = tc.extruir(lB, 0.0, zc)
+        Vb, Fb = _con_dorso(tc.extruir(lB, z0, zc), base_dorso)
         Vr, Fr = tc.extruir(lR, zc - 0.01, h)
         off = len(Vb)
         Vb, Fb = Vb + Vr, Fb + [(a + off, b + off, c + off) for a, b, c in Fr]
         if o["colores"] == "ams":
             Vt, Ft = tc.extruir(lT, zc, h)
+            if dorso_color:                                    # las letras de atrás, del mismo color
+                Vt, Ft = _con_dorso((Vt, Ft), tc.extruir(lTB, 0.0, DORSO_MM))
             piezas = [("CHAPITA", Vb, Fb), ("LETRAS", Vt, Ft)]
         else:
             piezas = [("CHAPITA", Vb, Fb)]
@@ -356,9 +419,13 @@ def construir(opts):
     ys = [v[1] for _, V, _ in piezas for v in V]
     zs = [v[2] for _, V, _ in piezas for v in V]
     avisos = []
+    if alto_d is not None and alto_d < DORSO_LETRA_MIN:
+        avisos.append("El texto de atrás queda de %.1f mm: con menos caracteres o una chapita más grande se lee mejor" % alto_d)
     if alto < LETRA_MIN:
         avisos.append("La letra queda de %.1f mm: con un nombre más corto, otra tipografía o una chapita más grande se lee mejor" % alto)
     rep = {"forma": o["forma"], "nombre": o["nombre"], "linea2": o["linea2"], "fuente": o["fuente"],
+           "dorso": o["dorso"] or None, "dorso_letra_mm": round(alto_d, 1) if alto_d is not None else None,
+           "dorso_modo": (("color" if dorso_color else "grabado") if o["dorso"] else None),
            "texto": o["texto"], "colores": o["colores"], "patitas": o["patitas"], "borde_mm": borde,
            "letra_mm": round(alto, 1), "agujero_mm": round(o["agujero"], 1),
            "grosor_mm": h, "relieve_mm": r,
@@ -369,4 +436,4 @@ def construir(opts):
            "medidas_mm": [round(max(xs) - min(xs), 1), round(max(ys) - min(ys), 1), round(max(zs) - min(zs), 2)],
            "triangulos": sum(len(F) for _, _, F in piezas), "res_mm": res, "avisos": avisos,
            "ojal": {"x": 0.0, "y": round(ay, 3), "r_agujero": ra, "r_ojal": re}}
-    return {"piezas": piezas, "reporte": rep, "grilla": g, "placa": B, "letras": T}
+    return {"piezas": piezas, "reporte": rep, "grilla": g, "placa": B, "letras": T, "dorso": TB}
