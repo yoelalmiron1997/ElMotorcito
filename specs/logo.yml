@@ -211,16 +211,16 @@ specs:
     nivel: web
     estado: activa
   - id: LOG-015
-    titulo: En relieve, lo angosto queda al ras
+    titulo: En relieve, lo angosto no sube entero
     descripcion: >
-      En "En relieve" solo sube lo que tiene al menos 1 mm de ancho (dos pasadas de una boquilla de 0,4 con
-      margen). Los contornos finos, las letras chicas y los puntitos quedan al ras con su color, en vez de
-      paredes altas y finitas que se quiebran o se despegan al imprimir. Las mallas siguen cerradas y el frente
-      cubre todo el núcleo.
+      En "En relieve" sube entero lo que tiene al menos 1 mm de ancho (dos pasadas de una boquilla de 0,4 con
+      margen). Lo de 0,3 a 1 mm (letras chicas, contornos de letras) sube a lo sumo 0,6 mm (ver LOG-020) y lo
+      de menos de 0,3 mm queda al ras con su color, en vez de paredes altas y finitas que se quiebran o se
+      despegan al imprimir. Las mallas siguen cerradas y el frente cubre todo el núcleo.
     criterio: >
       Sobre un campo con una línea de 0,4 mm y un cuadrado de 3 mm, lo que sube tiene el cuadrado y no la
-      línea; con la insignia inventada en relieve, el negro fino queda en una pieza al ras de la altura del
-      color, lo que sube no tiene partes de menos de 1 mm de ancho y las mallas son cerradas.
+      línea; con la insignia inventada en relieve, lo fino queda en piezas aparte (al ras o a lo sumo 0,6 mm
+      más alto), lo que sube entero no tiene partes de menos de 1 mm de ancho y las mallas son cerradas.
     prioridad: alta
     nivel: web
     estado: activa
@@ -279,6 +279,21 @@ specs:
       "Grueso" deja el aro de 1,2 mm (el radio de adentro 1,2 mm menos que el de afuera); mover el deslizador a
       1 mm no marca ningún atajo; deshacer vuelve al anterior; con un dibujo de prueba, un hueco de 0,15 mm entre
       dos barras negras queda abierto y una línea de 0,15 mm queda en el archivo.
+    prioridad: alta
+    nivel: web
+    estado: activa
+  - id: LOG-020
+    titulo: En relieve, las letras chicas también suben
+    descripcion: >
+      Las letras chicas y los contornos finos (de 0,3 a 1 mm de trazo, como "SANTA TERESITA" en el ejemplo)
+      ya no quedan al ras en "En relieve": suben hasta 0,6 mm (3 capas), o menos si el relieve elegido es
+      menor, así se notan al tacto y a la vista sin ser paredes altas y finitas. Lo de menos de 0,3 mm queda al
+      ras (menos de lo que imprime Bambu Studio con una boquilla de 0,4).
+    criterio: >
+      Sobre un campo con una línea de 0,5 mm, una de 0,2 mm y un cuadrado de 3 mm: el cuadrado sube entero, la
+      línea de 0,5 mm queda en la parte que sube poco y la de 0,2 mm al ras; en el ejemplo del llavero en
+      relieve, el color de las letras chicas tiene una pieza que sube (de hasta 0,6 mm) y las mallas son
+      cerradas.
     prioridad: alta
     nivel: web
     estado: activa
