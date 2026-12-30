@@ -698,3 +698,31 @@ def test_huecos_finos_entre_letras(browser, base_url, tmp_path):
     assert oscuro(0, -100 * mm)                                   # la línea de 0,2 mm está
     assert not errores, errores
     ctx.close()
+
+
+@pytest.mark.spec("LOG-021")
+def test_curvas_lisas(browser, base_url, tmp_path):
+    from PIL import Image, ImageDraw
+    S, W = 4, 400                                              # se dibuja grande y se achica: antialias real
+    im = Image.new("RGB", (W * S, W * S), (255, 255, 255))
+    d = ImageDraw.Draw(im)
+    d.ellipse((0, 0, W * S - 1, W * S - 1), fill=(0, 0, 0))
+    d.ellipse((12 * S, 12 * S, (W - 12) * S, (W - 12) * S), fill=(255, 255, 255))
+    c, r = W * S / 2, 110 * S
+    d.ellipse((c - r, c - r, c + r, c + r), fill=(220, 30, 30))
+    ruta = tmp_path / "disco.png"
+    im.resize((W, W), Image.LANCZOS).save(ruta)
+    ctx, pg, errores = abrir_vacio(browser, base_url)
+    subir(pg, str(ruta))
+    m = pg.evaluate("""async () => { const M = await import('./logo-motor.js'), st = window.__logo;
+      const g = M.generate(st.prep, { ...st.builtOpts, cell: st.celdas.archivo });
+      const rojo = st.prep.pal.findIndex(c => c[0] > 150 && c[1] < 100);
+      const p = g.parts.find(p => p.name.startsWith('frente') && p.ci === rojo);
+      const v = p.mesh.v; let zt = -1e9; for (let i = 2; i < v.length; i += 3) zt = Math.max(zt, v[i]);
+      const R = []; for (let i = 0; i < v.length; i += 3) if (Math.abs(v[i + 2] - zt) < 1e-4) R.push(Math.hypot(v[i], v[i + 1]));
+      const mu = R.reduce((a, b) => a + b, 0) / R.length, sd = Math.sqrt(R.reduce((a, b) => a + (b - mu) ** 2, 0) / R.length);
+      return { SRC: M.SRC, n: R.length, sd, rango: Math.max(...R) - Math.min(...R) }; }""")
+    assert m["SRC"] >= 1600 and m["n"] > 100, m
+    assert m["sd"] < 0.017 and m["rango"] < 0.085, m
+    assert not errores, errores
+    ctx.close()

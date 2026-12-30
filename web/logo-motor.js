@@ -696,7 +696,9 @@ return earcut;
 
 /* ---------------- fin de earcut ---------------- */
 
-const SRC = 1000; // resolución de trabajo del logo (px): a 60 mm, 0,06 mm por píxel (letras chicas con sus huecos)
+const SRC = 1600; // resolución de trabajo del logo (px): a 60 mm, 0,04 mm por píxel. La imagen se agranda
+// suave (bilineal) y después se separa por color: el borde entre colores cae entre píxeles y sale liso, sin
+// la escalerita de la foto (las letras en relieve quedan con su curva).
 
 // ---------- 1. imagen -> cuadrado normalizado (sin deformar) ----------
 // img: {width,height,data(RGBA)}; devuelve {rgb:Uint8Array(SRC*SRC*3), valid:Uint8Array}
