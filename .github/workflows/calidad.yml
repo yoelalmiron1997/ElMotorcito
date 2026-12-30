@@ -213,7 +213,7 @@ jobs:
     needs: cambios
     if: ${{ !cancelled() && needs.cambios.outputs.baterias != 'false' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -247,9 +247,10 @@ jobs:
       - name: Prueba de navegadores
         env:
           EDEN3D_SITE: _site
+          NAV_ESPERA_MS: "120000"
         run: |
           if [ "${{ matrix.navegador }}" = "firefox" ]; then ARGS="--browser firefox"; else ARGS="--browser chromium --browser-channel ${{ matrix.navegador }}"; fi
-          python -m pytest tests/web/test_navegadores.py -q $ARGS --screenshot only-on-failure --output test-results-nav
+          python -m pytest tests/web/test_navegadores.py -v -rf $ARGS --screenshot only-on-failure --output test-results-nav
 
       - name: Guardar capturas de fallas
         if: always()

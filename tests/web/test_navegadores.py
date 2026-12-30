@@ -4,10 +4,33 @@
 Edge, Brave y Opera) y el job «Navegadores» de la CI la repite en Firefox, Edge y Chrome reales.
 Cada generador tiene que cargar el motor, armar la primera pieza y descargar el archivo."""
 import json
+import os
 
 import pytest
 
 from web_helpers import READY_MS
+
+# en el job de navegadores se corta antes: si no carga en 2 min, que diga por qué y siga con el próximo
+ESPERA = int(os.environ.get("NAV_ESPERA_MS", READY_MS))
+DIAG = """() => { const s = window.__logo || window.__llaveros || window.__mate || window.__eden || window.__topper
+  || window.__chapita || window.__trofeo || window.__medallas || window.__banda || window.__sopa || {};
+  const c = document.querySelector('[data-testid=carga]');
+  return { ready: s.ready, busy: s.busy, builds: s.builds, errores: s.errors, paso: c && c.dataset.paso,
+    estado: (document.querySelector('[data-testid=estado]') || {}).textContent,
+    canvas: !!document.querySelector('[data-testid=visor] canvas'), wasm: typeof WebAssembly,
+    webgl: (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return String(e); } })(),
+    ua: navigator.userAgent }; }"""
+
+
+def esperar(pg, fn, que, **kw):
+    try:
+        if fn.startswith("["):
+            pg.wait_for_selector(fn, timeout=ESPERA)
+        else:
+            pg.wait_for_function(fn, timeout=ESPERA, **kw)
+    except Exception as e:                                   # el diagnóstico va en el error
+        raise AssertionError("%s: %s\nestado: %s\nconsola: %s\nerrores: %s" % (
+            que, str(e).splitlines()[0], pg.evaluate(DIAG), pg.consola[-25:], pg.errores)) from None
 
 GENERADORES = ["logo", "llaveros", "mate", "macetas", "topper", "chapita", "trofeo", "medallas", "banda", "sopa"]
 LISTO = """() => { const s = window.__logo || window.__llaveros || window.__mate || window.__eden || window.__topper
@@ -19,8 +42,9 @@ def abrir(browser, base_url, ruta):
     ctx = browser.new_context(viewport={"width": 1280, "height": 860}, accept_downloads=True)
     ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s;" % json.dumps({"role": "sin-cuentas"}))
     pg = ctx.new_page()
-    pg.errores = []
+    pg.errores, pg.consola = [], []
     pg.on("pageerror", lambda e: pg.errores.append(str(e)))
+    pg.on("console", lambda m: pg.consola.append("%s: %s" % (m.type, m.text[:300])))
     pg.goto(base_url + ruta)
     return ctx, pg
 
@@ -29,8 +53,8 @@ def abrir(browser, base_url, ruta):
 @pytest.mark.parametrize("herramienta", GENERADORES)
 def test_el_generador_carga_arma_y_descarga(browser, base_url, herramienta):
     ctx, pg = abrir(browser, base_url, herramienta + ".html")
-    pg.wait_for_selector("[data-testid=visor] canvas", timeout=READY_MS)
-    pg.wait_for_function(LISTO, timeout=READY_MS)
+    esperar(pg, "[data-testid=visor] canvas", "sin visor 3D")
+    esperar(pg, LISTO, "el motor no llegó a la primera pieza")
     assert not pg.locator("[data-testid=motor-no-carga]").is_visible()
     if herramienta == "logo":                       # editor guiado: las descargas están en el paso 3
         pg.locator("[data-testid=paso-descarga]").click()
