@@ -32,7 +32,7 @@ class _Handler(http.server.SimpleHTTPRequestHandler):
 @pytest.fixture(scope="session")
 def site_dir():
     d = os.environ.get("EDEN3D_SITE")
-    if d and os.path.isfile(os.path.join(d, "index.html")):
+    if d and os.path.isfile(os.path.join(d, "herramientas.html")):
         return d
     d = os.path.join(tempfile.mkdtemp(prefix="eden3d_site_"), "site")
     subprocess.check_call([sys.executable, os.path.join(REPO, "tools", "build_site.py"),

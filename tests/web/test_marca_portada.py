@@ -34,7 +34,7 @@ def abrir(browser, base_url, ancho, reducido=False, rol="visitante"):
     ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: '%s', email: '%s@ejemplo.test'};" % (rol, rol))
     page = ctx.new_page()
     page.route("**/*.webp", lambda r: r.abort())
-    page.goto(base_url + "index.html")
+    page.goto(base_url + "herramientas.html")
     page.wait_for_selector("[data-testid=btn-ingresar]" if rol == "visitante" else "[data-testid=btn-cuenta]")
     page.wait_for_selector("[data-testid=tool-macetas]")
     # sin transiciones ni apariciones: se lee el color final y no uno intermedio

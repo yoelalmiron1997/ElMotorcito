@@ -19,9 +19,9 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import build_site  # noqa: E402
 
 HERRAMIENTAS = ["macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo"]
-PAGINAS = [p + ".html" for p in HERRAMIENTAS] + ["index.html", "colecciones.html", "makes.html", "admin.html", "calidad/index.html", "licencia.html"]
-CON_OG = [p + ".html" for p in HERRAMIENTAS] + ["index.html", "colecciones.html", "makes.html"]
-TITULOS = {"index.html": "Herramientas de El Motorcito", "colecciones.html": "Mis Colecciones · El Motorcito",
+PAGINAS = [p + ".html" for p in HERRAMIENTAS] + ["index.html", "herramientas.html", "colecciones.html", "makes.html", "admin.html", "calidad/index.html", "licencia.html"]
+CON_OG = [p + ".html" for p in HERRAMIENTAS] + ["index.html", "herramientas.html", "colecciones.html", "makes.html"]
+TITULOS = {"index.html": "El Motorcito: generadores 3D para tu impresora", "herramientas.html": "Herramientas de El Motorcito", "colecciones.html": "Mis Colecciones · El Motorcito",
            "makes.html": "Makes de la comunidad · El Motorcito",
            "admin.html": "Administración · El Motorcito",
            "calidad/index.html": "Calidad · El Motorcito", "licencia.html": "Licencia · El Motorcito"}
@@ -193,7 +193,8 @@ def test_el_script_del_tema_es_el_mismo_en_las_14_y_va_antes_de_pintar():
 def test_tokens_css_va_antes_que_style_css(pagina):
     p = _leer(pagina)
     hojas = [a["href"].rsplit("/", 1)[-1] for a in _enlaces(p, "stylesheet")]
-    esperado = {"index.html": ["tokens.css", "style.css", "tailwind.css", "home.css"],
+    esperado = {"index.html": ["tokens.css", "style.css", "tailwind.css", "home.css", "inicio.css"],
+                "herramientas.html": ["tokens.css", "style.css", "tailwind.css", "home.css"],
                 "colecciones.html": ["tokens.css", "style.css", "tailwind.css"],
                 "makes.html": ["tokens.css", "style.css", "tailwind.css"],
                 "calidad/index.html": ["tokens.css", "style.css", "tailwind.css", "calidad.css"]}

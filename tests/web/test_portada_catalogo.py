@@ -21,7 +21,7 @@ def abrir(browser, base_url, ancho=1366, alto=900, rol="visitante"):
     pg.errores = []
     pg.on("console", lambda m: pg.errores.append(m.text) if m.type == "error" else None)
     pg.on("pageerror", lambda e: pg.errores.append(str(e)))
-    pg.goto(base_url)
+    pg.goto(base_url + "herramientas.html")
     pg.wait_for_selector(T % "card-logo")
     return ctx, pg
 
@@ -266,7 +266,7 @@ def test_modales_planes_y_ayuda_y_deep_links(browser, base_url):
     pg.wait_for_function("!document.querySelector('[data-testid=modal-planes]').open")
     assert pg.evaluate("document.activeElement.dataset.testid") == "nav-planes"
 
-    pg.goto(base_url + "index.html#como-funciona")
+    pg.goto(base_url + "herramientas.html#como-funciona")
     pg.wait_for_selector(T % "modal-ayuda" + "[open]")
     assert pg.locator(T % "faq").is_visible()
     assert pg.locator(T % "cta-tutoriales").is_visible()
@@ -304,7 +304,7 @@ def test_shell_makes_bottom_5_y_aria_current(browser, base_url):
         )
         ctx.add_init_script(f'localStorage.setItem("tb-idioma", "{idioma}");')
         pg = ctx.new_page()
-        pg.goto(base_url)
+        pg.goto(base_url + "herramientas.html")
         pg.wait_for_selector(T % "bottom-makes")
 
         med = pg.evaluate("""() => {
@@ -381,13 +381,13 @@ def test_shell_resuelve_rutas_desde_subcarpeta(browser, base_url):
     assert c["ext"] == "https://example.com"
 
     l = res["links"]
-    assert l["explorar"] == "../"
+    assert l["explorar"] == "../herramientas.html"
     assert l["colecciones"] == "../colecciones.html"
     assert l["makes"] == "../makes.html"
     assert l["calidad"] == "../calidad/"
     assert l["calidadCurrent"] == "page"
     assert l["cta"] == "../logo.html"
-    assert l["planGratis"] == "../#herramientas"
+    assert l["planGratis"] == "../herramientas.html#herramientas"
     assert l["licPlanes"] == ["../licencia.html"]
     assert l["licAyuda"] == ["../licencia.html", "../licencia.html"]
 
