@@ -400,3 +400,27 @@ def test_shell_resuelve_rutas_desde_subcarpeta(browser, base_url):
     assert lic_post["licPlanes"] == ["../licencia.html"]
     assert lic_post["licAyuda"] == ["../licencia.html", "../licencia.html"]
     ctx.close()
+
+
+@pytest.mark.spec("IDV-018")
+@pytest.mark.parametrize("ancho", [1727, 1280, 390])
+def test_tarjetas_parejas(browser, base_url, ancho):
+    ctx, page = abrir(browser, base_url, ancho)
+    page.wait_for_selector("[data-testid=card-mate]")
+    tarjetas = page.evaluate("""() => [...document.querySelectorAll('.tb-card:not([hidden])')].map(c => {
+      const R = (e) => e.getBoundingClientRect(), chips = [...c.querySelectorAll('.tb-card-pers span:not(.tb-sr)')];
+      return { id: c.dataset.id, fila: Math.round(R(c).top), chips: chips.length,
+               cortada: chips.some(s => s.scrollWidth > s.clientWidth + 1 || R(s).right > R(c).right),
+               accion: R(c.querySelector('.tb-card-accion')).top, det: R(c.querySelector('.tb-card-det')).top,
+               accionAbajo: R(c.querySelector('.tb-card-accion')).bottom }; })""")
+    assert len(tarjetas) == 10
+    filas = {}
+    for t in tarjetas:
+        assert t["chips"] <= 4 and not t["cortada"], t
+        assert t["det"] >= t["accionAbajo"] - 1, t               # "Ver detalles" abajo del botón
+        filas.setdefault(t["fila"], []).append(t)
+    for fila in filas.values():
+        a = [t["accion"] for t in fila]
+        d = [t["det"] for t in fila]
+        assert max(a) - min(a) <= 1 and max(d) - min(d) <= 1, fila
+    ctx.close()
