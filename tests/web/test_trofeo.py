@@ -78,3 +78,32 @@ def test_tarjeta_trofeo_en_el_inicio(browser, base_url):
     assert pg.locator(T % "popup-trofeo").is_visible()
     assert pg.locator(T % "abrir-trofeo").get_attribute("href") == "trofeo.html"
     ctx.close()
+
+
+@pytest.mark.spec("TRO-007")
+def test_figuras_de_torneo_en_la_web(browser, base_url):
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s;" % json.dumps({"role": "sin-cuentas"}))
+    pg = ctx.new_page()
+    errores = []
+    pg.on("pageerror", lambda e: errores.append(str(e)))
+    pg.goto(base_url + "trofeo.html")
+    pg.wait_for_function("window.__trofeo && window.__trofeo.builds >= 1 && !window.__trofeo.busy", timeout=READY_MS)
+    for fig in ("copa_alta", "guante", "pelota_cintas"):
+        boton = pg.locator(T % ("figura-" + fig))
+        assert boton.is_visible()
+        # con su miniatura cargada
+        assert pg.evaluate("(f) => { const i = document.querySelector('[data-testid=figura-' + f + '] img'); return !!i && i.complete && i.naturalWidth > 0; }", fig)
+        b = pg.evaluate("window.__trofeo.builds")
+        boton.click()
+        esperar(pg, b)
+        s = pg.evaluate("window.__trofeo.summary")
+        assert s["valid"] and s["figura"] == fig, s
+    # la base con edificios
+    b = pg.evaluate("window.__trofeo.builds")
+    pg.locator(T % "sel-base").select_option("edificios")
+    esperar(pg, b)
+    s = pg.evaluate("window.__trofeo.summary")
+    assert s["valid"] and s["base"] == "edificios", s
+    assert not errores, errores
+    ctx.close()

@@ -208,3 +208,23 @@ specs:
     prioridad: media
     nivel: web
     estado: activa
+  - id: TOP-016
+    titulo: Letras exactas, panzas abiertas y uniones firmes
+    descripcion: >
+      El borde de la pieza que coincide con el de las letras (sus huecos, o todo si no hay contorno) y las
+      letras de color (dos colores) salen de la letra misma, medida adentro de cada celda de la grilla (cuánto
+      de cada celda cubre la letra, en 4 sub-filas): la curva es la de la tipografía y no la escalera de la
+      grilla. El contorno engordado se alisa con un promedio 5×5 solo en el borde, sin cambiar qué es pieza.
+      Las panzas casi cerradas de las cursivas (la "e", la "l", abiertas por una boca de hasta 0,6 mm) ya no
+      se rellenan con el contorno, y los huecos se guardan desde 0,08 mm² (antes 0,3). Lo de la pieza más
+      angosto que 1 mm (uniones entre letras que apenas se tocan, trazos finos) se engorda 0,3 mm hacia
+      afuera, sin tapar huecos.
+    criterio: >
+      Las letras de color de un topper en dos colores con "O" en Archivo Black tienen el área de la letra a
+      menos del 1 % y el borde a menos de 0,03 mm de la tipografía; en "Feliz Cumpleaños" (Great Vibes) la
+      pieza tiene 2 huecos más que antes y una panza de "e" queda abierta; una barra de 0,5 mm pegada a un
+      bloque se engorda a 1 mm o más sin tocar un hueco vecino; todas las mallas cerradas; con menos
+      triángulos que antes.
+    prioridad: alta
+    nivel: motor
+    estado: activa
