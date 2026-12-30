@@ -546,6 +546,9 @@ specs:
       herramientas.html conservando la búsqueda o el ancla; en 390×844 no hay desborde
       horizontal y el botón principal mide al menos 44 px; ES y EN sin claves faltantes y sin
       errores de consola; no inicia Pyodide ni WebGL.
+    prioridad: alta
+    nivel: web
+    estado: activa
 
   - id: WEB-041
     titulo: Los generadores andan en Chrome, Edge, Brave, Opera y Firefox, y si el navegador frena el motor lo dice
