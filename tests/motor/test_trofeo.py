@@ -240,3 +240,54 @@ def test_redondeo_en_la_pagina():
     assert 'id="redondeo"' in html and 'max="8"' in html.split('id="redondeo"')[1][:80]
     assert "redondeo: [1" in js and "f-redondeo" in js
     assert tr.DEFECTO["redondeo"] == 2.0
+
+
+# ----------------------------------------------------------------- TRO-007
+NUEVAS = ["copa_alta", "guante", "pelota_cintas"]
+
+
+@pytest.mark.spec("TRO-007")
+@pytest.mark.parametrize("figura", NUEVAS)
+def test_figuras_de_torneo(figura):
+    assert figura in FIGURAS
+    r = trofeo(figura=figura, colores="dos", texto_figura="1°")
+    rep = r["reporte"]
+    for nombre, V, F in r["piezas"]:
+        assert ew.mesh_check(F)["closed"], (figura, nombre)
+    assert "DETALLE" in [n for n, _, _ in r["piezas"]]
+    assert rep["letra_figura_mm"] >= tr.LETRA_MIN, rep            # el texto corto entra
+    F = r["figura"]
+    g = F["grilla"]
+    _, n, _ = tc.componentes(F["solido"], g.nx, g.ny)
+    assert n == 1
+
+
+# ----------------------------------------------------------------- TRO-008
+def _area_frente(V, F):
+    # área de lo que mira al frente (-y), proyectada en x-z
+    s = 0.0
+    for a, b, c in F:
+        A, B, C = V[a], V[b], V[c]
+        ny = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2])
+        if ny < 0:
+            s += -ny / 2
+    return s
+
+
+@pytest.mark.spec("TRO-008")
+def test_base_con_edificios():
+    a = trofeo(base="recta", colores="dos")
+    b = trofeo(base="edificios", colores="dos")
+    Vb, Fb = pieza(b, "BASE")
+    assert ew.mesh_check(Fb)["closed"]
+    Vt, Ft = pieza(b, "TEXTO")
+    assert ew.mesh_check(Ft)["closed"]
+    assert _area_frente(Vt, Ft) > 1.3 * _area_frente(*pieza(a, "TEXTO"))   # la ciudad suma área
+    # la ciudad arriba y el texto abajo: hay texto en la mitad de abajo y ciudad en la de arriba
+    zs = sorted(v[2] for v in Vt)
+    (_, _), (_, _), (z0, z1) = caja(Vb)
+    assert zs[-1] > z0 + 0.7 * (z1 - z0) and zs[0] < z0 + 0.35 * (z1 - z0)
+    # sin escalón: la base es un solo bloque del ancho pedido
+    o = tr.opciones({"base": "edificios"})
+    (x0, x1), _, _ = caja(Vb)
+    assert x1 - x0 == pytest.approx(o["base_ancho"], abs=0.05)
