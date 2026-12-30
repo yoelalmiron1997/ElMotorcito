@@ -39,7 +39,9 @@ function tarjeta(h, i) {
   const etiqueta = t(`cat.${h.id}.tag`);
   const alt = t(`cat.${h.id}.alt`);
   const pers = t(`cat.${h.id}.pers`).split("|").filter(Boolean);
-  const chips = [...pers.slice(0, 3), ...(h.tags || []).slice(0, 2)];
+  // a lo sumo 4 etiquetas en un renglón: hasta 3 de lo que se elige y los formatos juntos ("3MF · STL")
+  const formatos = (h.tags || []).slice(0, 2).join(" · ");
+  const chips = [...pers.slice(0, 3), ...(formatos ? [formatos] : [])];
   return `
     <li class="tb-card" data-id="${h.id}" data-testid="card-${h.id}">
       <a class="tb-card-foto aspect-video" href="${h.ruta}" tabindex="-1" aria-hidden="true" data-testid="foto-${h.id}">

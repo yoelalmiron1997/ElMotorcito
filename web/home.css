@@ -101,9 +101,14 @@ html:has(body.tb) { scroll-padding-top: 72px; background: var(--color-canvas); }
 .tb-card h3 a:focus-visible { outline: none; }
 .tb-card:has(h3 a:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .tb-card-desc { margin: 0; font-size: 14px; line-height: 1.45; color: var(--tb-muted); flex: 1; }
-.tb-card-pers { margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 5px; }
-.tb-card-pers span { padding: 3px 7px; border-radius: var(--radius-sm); border: 1px solid var(--tb-line); color: var(--tb-text-muted, var(--tb-muted)); }
-.tb-card-pie { position: relative; z-index: 1; display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+/* las etiquetas ocupan siempre el lugar de dos renglones: los botones quedan a la misma altura en
+   todas las tarjetas, entren las etiquetas en uno o en dos */
+.tb-card-pers { margin: 2px 0 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px;
+  min-height: 55px; }
+.tb-card-pers span { padding: 3px 7px; border-radius: var(--radius-sm); border: 1px solid var(--tb-line); color: var(--tb-text-muted, var(--tb-muted));
+  white-space: nowrap; line-height: 1.5; }
+/* el botón principal arriba y "Ver detalles" abajo, igual en todas las tarjetas */
+.tb-card-pie { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 8px; }
 .tb-card-accion { min-height: 44px; padding: 0 14px; }
 .tb-card-det { min-height: 44px; padding: 0 12px; }
 
@@ -160,7 +165,7 @@ html:has(body.tb) { scroll-padding-top: 72px; background: var(--color-canvas); }
 @media (max-width: 640px) {
   .tb-filtros { display: flex; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 6px; scroll-snap-type: x proximity; }
   .tb-filtro { flex: none; scroll-snap-align: start; }
-  .tb-card-pie .tb-btn { flex: 1 1 auto; }
+  .tb-card-pie { align-items: stretch; }
 }
 
 @media (prefers-reduced-motion: reduce) {

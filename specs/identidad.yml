@@ -279,3 +279,17 @@ specs:
     prioridad: media
     nivel: web
     estado: obsoleta
+  - id: IDV-018
+    titulo: Las tarjetas del catálogo, parejas
+    descripcion: >
+      Todas las tarjetas del catálogo se arman igual: hasta 4 etiquetas (hasta 3 de lo que se elige y los
+      formatos juntos, "3MF · STL"), que ocupan siempre el lugar de dos renglones; el botón principal arriba y
+      "Ver detalles" abajo. Así, en una misma fila, los botones quedan a la misma altura en todas, entren las
+      etiquetas en uno o en dos renglones, y ninguna etiqueta se corta.
+    criterio: >
+      A 1727, 1280 y 390 px: cada tarjeta tiene a lo sumo 4 etiquetas, ninguna cortada; "Ver detalles" está
+      debajo del botón principal; en cada fila, el botón principal y "Ver detalles" de todas las tarjetas están
+      a la misma altura (±1 px).
+    prioridad: media
+    nivel: web
+    estado: activa
