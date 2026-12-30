@@ -549,3 +549,19 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+
+  - id: WEB-042
+    titulo: Cancelar una generación en curso
+    descripcion: >
+      Mientras un generador arma la pieza, el cartel de "Calculando…" muestra «Cancelar». Al tocarlo
+      se corta el motor (el worker de Python), se levanta uno nuevo solo y la pieza anterior queda en
+      el visor; el estado dice que se canceló, sin marcarlo como error. Sin nada en curso el botón no
+      aparece, y el arranque del motor no se puede cancelar.
+    criterio: >
+      En topper, mate, trofeo y banda, con un pedido que no vuelve, cancelar-generacion aparece en
+      el cartel, al tocarlo la página deja de estar ocupada, el estado dice «cancelada» sin la clase
+      err, el resumen sigue siendo el de antes, y la siguiente generación termina con una pieza
+      válida; sin generación en curso el botón está oculto.
+    prioridad: alta
+    nivel: web
+    estado: activa
