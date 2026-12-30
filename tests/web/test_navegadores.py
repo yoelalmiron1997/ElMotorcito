@@ -48,7 +48,8 @@ def test_el_generador_carga_arma_y_descarga(browser, base_url, herramienta):
 
 
 @pytest.mark.spec("WEB-041")
-@pytest.mark.parametrize("ruta,listo", [("", "[data-testid=nav-explorar]"), ("colecciones.html", "[data-testid=nav-colecciones]"),
+@pytest.mark.parametrize("ruta,listo", [("", "[data-testid=inicio-titulo]"), ("herramientas.html", "[data-testid=card-logo]"),
+                                         ("colecciones.html", "[data-testid=nav-colecciones]"),
                                          ("makes.html", "[data-testid=nav-makes]"),
                                          ("taller.html", "[data-testid=visor] canvas, canvas")])
 def test_las_paginas_abren_sin_errores(browser, base_url, ruta, listo):

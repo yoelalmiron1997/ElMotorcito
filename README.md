@@ -19,7 +19,8 @@ la impresora. Todo corre en el navegador: no hay que instalar nada.
 
 ## Novedades
 
-* **Interfaz App-first — Explorar (`index.html`)**: entrás directo al catálogo de los 10 generadores, con buscador instantáneo (`⌘K` / `Ctrl+K`), filtros por necesidad, ordenamiento (relevancia, A–Z, Z–A, categoría) y acceso rápido en el menú a tus últimos 3 generadores (**Recientes**).
+* **Home (`index.html`)**: presenta El Motorcito y cómo funciona en tres pasos, con un botón directo al catálogo.
+* **Interfaz App-first — Explorar (`herramientas.html`)**: el catálogo de los 10 generadores, con buscador instantáneo (`⌘K` / `Ctrl+K`), filtros por necesidad, ordenamiento (relevancia, A–Z, Z–A, categoría) y acceso rápido en el menú a tus últimos 3 generadores (**Recientes**).
 * **App Shell compartido (`web/shell.js`)**: menú lateral fijo en escritorio, barra superior con selector de **impresora 3D local** (`localStorage`), selector de idioma **ES / EN** (`web/i18n.js`), tema claro/oscuro, feedback y cuenta; en celular, menú desplegable y barra inferior fija de **5 accesos** (Explorar, Colecciones, Makes, Planes, Ayuda). Incluye resolución automática de rutas relativas para subcarpetas (`calidad/`).
 * **Mis Colecciones (`colecciones.html`)**: vista unificada para administrar tus diseños guardados en las 9 herramientas con colección (tope real **n / 45**, hasta 5 por herramienta; `logo.html` todavía no tiene colección), con resumen real de guardados y descargas de hoy, filtros, búsqueda, reapertura directa en el estudio (`?diseno=1`) y borrado con confirmación en dos toques.
 * **Makes de la comunidad (`makes.html`)**: feed público multi-herramienta con fotos reales de piezas impresas en los 10 generadores, filtros reales (herramienta, impresora, búsqueda y orden por recientes, más votados o estrellas), enlace directo al generador origen (`Abrir base →`, que actualiza **Recientes**), subida de foto eligiendo herramienta (con borrado automático de EXIF/GPS y tope de 5 por día) y **rail derecho de Feedback e Ideas** visible solo con sesión iniciada por RLS (`public.feedback` restringido a `authenticated`; visitantes ven el feed público de Makes y un aviso para ingresar).
@@ -316,7 +317,7 @@ engine/          motor paramétrico en Python puro (el mismo que usa Grasshopper
                  trofeo_core.py / trofeo_web.py: motor de los Trofeos para eventos
                  banda_core.py / banda_web.py: motor de la Banda de recibida
                  llavero_core.py / medalla_core.py: Llaveros y Medallas
-web/             página estática: App Shell (shell.js), Explorar (index.html), Mis Colecciones
+web/             página estática: App Shell (shell.js), Inicio (index.html), Explorar (herramientas.html), Mis Colecciones
                  (colecciones.html), Makes de la comunidad (makes.html + makes-pagina.js +
                  makes-feedback-rail.js), Tablero de Calidad (calidad/), i18n ES/EN (i18n.js),
                  impresora/recientes (impresoras.js), visor three.js + motor corriendo en el navegador (Pyodide)

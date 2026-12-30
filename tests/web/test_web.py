@@ -499,7 +499,7 @@ def test_cambio_de_modelo_mientras_calcula(browser, base_url):
 
 @pytest.mark.spec("WEB-012")
 def test_home_tecnobear(browser, base_url):
-    page = open_app(browser, base_url, path="")
+    page = open_app(browser, base_url, path="herramientas.html")
     assert " ".join(page.locator(T % "home-titulo").inner_text().lower().split()) == "catálogo de generadores"
     page.wait_for_function("(() => { const e = document.querySelector('[data-testid=tool-imagen]');"
                            " return e.complete && e.naturalWidth > 0 && e.currentSrc.includes('miniaturas/macetas'); })()", timeout=15_000)
@@ -629,7 +629,7 @@ def test_modo_claro_y_oscuro(browser, base_url):
     colores = {}
     meta = lambda: page.evaluate("[...document.querySelectorAll('meta[name=theme-color]')].map(m => m.content)")
     for esquema in ("light", "dark"):                    # primera visita: nada guardado
-        page = open_app(browser, base_url, path="", color_scheme=esquema)
+        page = open_app(browser, base_url, path="herramientas.html", color_scheme=esquema)
         btn = page.locator(T % "btn-tema")
         btn.wait_for(state="visible", timeout=10_000)                              # sin pop-up al entrar
         assert page.evaluate("document.documentElement.dataset.theme") == esquema
@@ -637,7 +637,7 @@ def test_modo_claro_y_oscuro(browser, base_url):
         colores[esquema] = fondo(page)
         page.context.close()
     assert colores["light"] != colores["dark"]
-    page = open_app(browser, base_url, path="", color_scheme="light")
+    page = open_app(browser, base_url, path="herramientas.html", color_scheme="light")
     btn = page.locator(T % "btn-tema")
     btn.wait_for(state="visible", timeout=10_000)
     assert page.evaluate("localStorage.getItem('tb-tema')") is None, "mirar la página no guarda el tema"
@@ -662,7 +662,7 @@ def test_modo_claro_y_oscuro(browser, base_url):
     assert fondo(page) == colores["dark"]
     page.context.close()
     # un tema guardado de antes manda sobre el del dispositivo
-    page = open_app(browser, base_url, path="", color_scheme="dark")
+    page = open_app(browser, base_url, path="herramientas.html", color_scheme="dark")
     page.evaluate("localStorage.setItem('tb-tema', 'light')")
     page.reload()
     assert page.evaluate("document.documentElement.dataset.theme") == "light"
@@ -673,7 +673,7 @@ def test_modo_claro_y_oscuro(browser, base_url):
 @pytest.mark.spec("CUE-005", "QA-007")
 def test_calidad_solo_admin(browser, base_url):
     for role, ve in (("visitante", False), ("usuario", False), ("admin", True)):
-        page = open_app(browser, base_url, role=role, path="")
+        page = open_app(browser, base_url, role=role, path="herramientas.html")
         page.wait_for_function("document.querySelector('[data-testid=btn-tema]')")
         assert page.locator(T % "link-calidad").is_visible() is ve, role
         fetches = []
@@ -686,7 +686,7 @@ def test_calidad_solo_admin(browser, base_url):
         if not ve:
             assert not fetches, (role, "no-admin no debe fetchear data.json", fetches)
         page.context.close()
-    page = open_app(browser, base_url, path="")                 # sin cuentas configuradas
+    page = open_app(browser, base_url, path="herramientas.html")                 # sin cuentas configuradas
     assert not page.locator(T % "link-calidad").is_visible()
     page.context.close()
 
@@ -744,7 +744,7 @@ def test_calidad_app_shell_kpis_releases_y_rutas(browser, base_url):
     assert page.locator(T % "spec-QA-007").is_visible()
 
     # Enlaces del Shell desde subcarpeta calidad/ resuelven con ../ sin 404
-    for tid, esp in (("nav-explorar", "../"), ("nav-colecciones", "../colecciones.html"), ("nav-makes", "../makes.html")):
+    for tid, esp in (("nav-explorar", "../herramientas.html"), ("nav-colecciones", "../colecciones.html"), ("nav-makes", "../makes.html")):
         href = page.locator(T % tid).get_attribute("href")
         assert href == esp, (tid, href)
         resp = page.request.get(base_url + "calidad/" + href)
@@ -790,7 +790,7 @@ def open_css():
 
 @pytest.mark.spec("WEB-014", "PLN-003")
 def test_inicio_catalogo_buscador_y_filtros(browser, base_url):
-    page = open_app(browser, base_url, path="", role="visitante")
+    page = open_app(browser, base_url, path="herramientas.html", role="visitante")
     page.evaluate("try { localStorage.setItem('tb-popup-macetas', '1') } catch (e) {}")
     page.reload()
     rutas = {h: page.locator(T % ("ir-" + h)).get_attribute("href") for h in ("macetas", "mate", "sopa", "topper", "chapita", "trofeo", "banda", "llaveros", "medallas", "logo")}
@@ -850,7 +850,7 @@ def test_inicio_celular_y_tablet(browser, base_url):
         ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'visitante'};"
                             "try { localStorage.setItem('tb-popup-macetas', '1') } catch (e) {}")
         page = ctx.new_page()
-        page.goto(base_url)
+        page.goto(base_url + "herramientas.html")
         page.wait_for_function("document.querySelectorAll('.tb-card').length === 10")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), w
         if w < 768:
@@ -968,7 +968,7 @@ def test_perfil_con_foto(browser, base_url, tmp_path):
     from PIL import Image
     foto = tmp_path / "yo.png"
     Image.new("RGB", (300, 200), (200, 40, 40)).save(foto)
-    page = open_app(browser, base_url, role="usuario", path="")
+    page = open_app(browser, base_url, role="usuario", path="herramientas.html")
     page.evaluate("try { localStorage.setItem('tb-popup-macetas', '1') } catch (e) {}")
     page.reload()
     cuenta = page.locator(T % "btn-cuenta")
@@ -1025,7 +1025,7 @@ def test_vista_desde_todos_los_angulos(browser, base_url, path, st, visor):
     page.context.close()
 
 
-def _con_cuenta(browser, base_url, role, path="", seed=None):
+def _con_cuenta(browser, base_url, role, path="herramientas.html", seed=None):
     ctx = browser.new_context(viewport={"width": 1280, "height": 900})
     ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s; window.__EDEN_FEEDBACK_MOCK = %s;"
                         "try { localStorage.setItem('tb-popup-macetas', '1') } catch (e) {}"
@@ -1174,10 +1174,10 @@ def test_feedback_viene_con_la_herramienta_del_generador(browser, base_url, pagi
     page.context.close()
 
 
-PAGINAS_MARCA = ["index.html", "colecciones.html", "makes.html", "macetas.html", "mate.html", "sopa.html", "topper.html",
+PAGINAS_MARCA = ["index.html", "herramientas.html", "colecciones.html", "makes.html", "macetas.html", "mate.html", "sopa.html", "topper.html",
                  "chapita.html", "trofeo.html", "banda.html", "llaveros.html", "medallas.html", "logo.html", "admin.html",
                  "calidad/", "licencia.html"]
-SHELL_MARCA = {"index.html", "colecciones.html", "makes.html", "calidad/"}
+SHELL_MARCA = {"index.html", "herramientas.html", "colecciones.html", "makes.html", "calidad/"}
 
 
 @pytest.mark.spec("IDV-006", "WEB-014")

@@ -39,7 +39,7 @@ def test_captcha_viaja_con_el_ingreso(browser, base_url):
                                  body='{"error":"invalid_grant","msg":"Invalid login credentials"}')
         route.fulfill(status=200, content_type="application/json", body="{}")
     pg.route("https://falso.supabase.co/**", supabase)
-    pg.goto(base_url + "index.html")
+    pg.goto(base_url + "herramientas.html")
     pg.wait_for_selector("[data-testid=btn-ingresar]", timeout=30_000)
     pg.evaluate("import('./auth-ui.js').then((m) => m.openLogin('test'))")
     pg.fill("[data-testid=login-email]", "a@b.com")

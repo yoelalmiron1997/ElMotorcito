@@ -1,5 +1,5 @@
 // © 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
-// App Shell compartido para Explorar (index.html), Mis Colecciones (colecciones.html),
+// App Shell compartido para Inicio (index.html), Explorar (herramientas.html), Mis Colecciones (colecciones.html),
 // Makes de la comunidad (makes.html) y Tablero de Calidad (calidad/index.html).
 // Rellena los slots #shell-rail, #shell-topbar, #shell-drawer y #shell-bottom, monta la
 // cuenta en el topbar (#account), el widget de plan real, recientes y los modales Planes/Ayuda.
@@ -115,7 +115,7 @@ function crearModalPlanes(paginaActiva, base) {
   if (document.getElementById("modal-planes")) return document.getElementById("modal-planes");
   const hrefGratis = paginaActiva === "explorar" && document.getElementById("herramientas")
     ? "#herramientas"
-    : resolverHrefShell("./#herramientas", base);
+    : resolverHrefShell("herramientas.html#herramientas", base);
   const d = document.createElement("dialog");
   d.className = "modal";
   d.id = "modal-planes";
@@ -366,7 +366,7 @@ export function montarShell({
         <span class="ml-auto font-mono text-[11px] px-1.5 py-0.5 rounded-sm border border-border bg-input text-text-muted">App</span>
       </a>
       <nav class="grid gap-1" aria-label="Principal" data-i18n-aria="home.nav_aria">
-        <a href="${esc(resolverHrefShell("./", baseHref))}" data-testid="nav-explorar" class="${clsNav(paginaActiva === "explorar")}"${attrActivo(paginaActiva === "explorar")}>${ico("brujula")}<span data-i18n="nav.explore">Explorar</span></a>
+        <a href="${esc(resolverHrefShell("herramientas.html", baseHref))}" data-testid="nav-explorar" class="${clsNav(paginaActiva === "explorar")}"${attrActivo(paginaActiva === "explorar")}>${ico("brujula")}<span data-i18n="nav.explore">Explorar</span></a>
         <a href="${esc(resolverHrefShell("colecciones.html", baseHref))}" data-testid="nav-colecciones" class="${clsNav(paginaActiva === "colecciones")}"${attrActivo(paginaActiva === "colecciones")}>${ico("coleccion")}<span data-i18n="nav.collections">Mis Colecciones</span></a>
         <a href="${esc(resolverHrefShell("taller.html", baseHref))}" data-testid="nav-taller" class="${clsNav(paginaActiva === "taller")}"${attrActivo(paginaActiva === "taller")}>${ico("cubo")}<span data-i18n="nav.taller">Taller 3D</span></a>
         <a href="${esc(resolverHrefShell("makes.html", baseHref))}" data-testid="nav-makes" class="${clsNav(paginaActiva === "makes")}"${attrActivo(paginaActiva === "makes")}>${ico("comunidad")}<span data-i18n="nav.makes">Makes de la comunidad</span></a>
@@ -479,7 +479,7 @@ export function montarShell({
           </button>
         </div>
         <nav class="grid gap-1" aria-label="Menú móvil" data-i18n-aria="home.mobile_nav_aria">
-          <a href="${esc(resolverHrefShell("./", baseHref))}" data-testid="drawer-explorar" class="${clsNav(paginaActiva === "explorar")}"${attrActivo(paginaActiva === "explorar")}>${ico("brujula")}<span data-i18n="nav.explore">Explorar</span></a>
+          <a href="${esc(resolverHrefShell("herramientas.html", baseHref))}" data-testid="drawer-explorar" class="${clsNav(paginaActiva === "explorar")}"${attrActivo(paginaActiva === "explorar")}>${ico("brujula")}<span data-i18n="nav.explore">Explorar</span></a>
           <a href="${esc(resolverHrefShell("colecciones.html", baseHref))}" data-testid="drawer-colecciones" class="${clsNav(paginaActiva === "colecciones")}"${attrActivo(paginaActiva === "colecciones")}>${ico("coleccion")}<span data-i18n="nav.collections">Mis Colecciones</span></a>
           <a href="${esc(resolverHrefShell("taller.html", baseHref))}" data-testid="drawer-taller" class="${clsNav(paginaActiva === "taller")}"${attrActivo(paginaActiva === "taller")}>${ico("cubo")}<span data-i18n="nav.taller">Taller 3D</span></a>
           <a href="${esc(resolverHrefShell("makes.html", baseHref))}" data-testid="drawer-makes" class="${clsNav(paginaActiva === "makes")}"${attrActivo(paginaActiva === "makes")}>${ico("comunidad")}<span data-i18n="nav.makes">Makes de la comunidad</span></a>
@@ -514,7 +514,7 @@ export function montarShell({
       ? "flex flex-col items-center justify-center px-0.5 min-w-[44px] min-h-[48px] rounded-md text-[10px] leading-tight font-semibold text-primary-text bg-primary-soft no-underline focus-ring"
       : "flex flex-col items-center justify-center px-0.5 min-w-[44px] min-h-[48px] rounded-md text-[10px] leading-tight font-medium text-text-muted hover:text-text bg-transparent border-0 cursor-pointer no-underline focus-ring";
     bottom.innerHTML = `
-      <a href="${esc(resolverHrefShell("./", baseHref))}" data-testid="bottom-explorar" class="${clsBot(paginaActiva === "explorar")}"${attrActivo(paginaActiva === "explorar")}>${ico("brujula", "w-5 h-5")}<span class="truncate max-w-full" data-i18n="nav.explore">Explorar</span></a>
+      <a href="${esc(resolverHrefShell("herramientas.html", baseHref))}" data-testid="bottom-explorar" class="${clsBot(paginaActiva === "explorar")}"${attrActivo(paginaActiva === "explorar")}>${ico("brujula", "w-5 h-5")}<span class="truncate max-w-full" data-i18n="nav.explore">Explorar</span></a>
       <a href="${esc(resolverHrefShell("colecciones.html", baseHref))}" data-testid="bottom-colecciones" class="${clsBot(paginaActiva === "colecciones")}"${attrActivo(paginaActiva === "colecciones")}>${ico("coleccion", "w-5 h-5")}<span class="truncate max-w-full" data-i18n="nav.collections_short">Colecciones</span></a>
       <a href="${esc(resolverHrefShell("makes.html", baseHref))}" data-testid="bottom-makes" class="${clsBot(paginaActiva === "makes")}"${attrActivo(paginaActiva === "makes")}>${ico("comunidad", "w-5 h-5")}<span class="truncate max-w-full" data-i18n="nav.makes_short">Makes</span></a>
       <button type="button" data-testid="bottom-planes" data-abrir-modal="planes" class="${clsBot(false)}">${ico("plan", "w-5 h-5")}<span class="truncate max-w-full" data-i18n="home.nav_plans">Planes</span></button>
@@ -647,7 +647,7 @@ export function montarShell({
         if (e.key === "Enter") {
           e.preventDefault();
           const q = inputBuscar.value.trim();
-          const raizHref = resolverHrefShell("./", baseHref);
+          const raizHref = resolverHrefShell("herramientas.html", baseHref);
           location.href = q ? `${raizHref}?q=${encodeURIComponent(q)}` : raizHref;
         }
       });

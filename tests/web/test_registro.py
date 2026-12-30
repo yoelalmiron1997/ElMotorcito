@@ -14,7 +14,7 @@ def pagina(browser, base_url, mock):
     pg = ctx.new_page()
     errores = []
     pg.on("pageerror", lambda e: errores.append(str(e)))
-    pg.goto(base_url)
+    pg.goto(base_url + "herramientas.html")
     return ctx, pg, errores
 
 
