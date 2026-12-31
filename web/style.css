@@ -1367,3 +1367,9 @@ html[data-theme="dark"] .tp-fuente img { filter: invert(1); }
 .busy-cancelar:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .busy-cancelar[hidden] { display: none; }
 @media (max-width: 640px) { .busy-cancelar { min-height: 44px; } }
+
+/* Opciones de la guía PDF (IDV-019): material y marca, arriba del botón */
+.pdf-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pdf-opciones label { display: grid; gap: 4px; font-size: 12px; color: var(--color-text-muted); }
+.pdf-opciones select, .pdf-opciones input { min-height: 44px; width: 100%; box-sizing: border-box; }
+@media (max-width: 360px) { .pdf-opciones { grid-template-columns: 1fr; } }

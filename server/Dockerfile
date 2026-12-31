@@ -18,7 +18,7 @@ COPY --from=pdf /out/node_modules ./node_modules
 COPY engine ./engine
 COPY server/api.py server/pdf.mjs ./server/
 # sólo lo que arma los PDF; package.json marca los .js como módulos ES para Node
-COPY web/guia.js web/guia-impresion.js web/care.js ./web/
+COPY web/guia.js web/guia-impresion.js web/care.js web/filamentos.js ./web/
 RUN echo '{"type":"module"}' > web/package.json \
  && rm -rf engine/renders engine/__pycache__ \
  && useradd --system --uid 10001 --home /app tecnobear \

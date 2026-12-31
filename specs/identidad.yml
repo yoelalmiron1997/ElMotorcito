@@ -157,15 +157,15 @@ specs:
     titulo: Los PDF usan el nombre y los colores de la marca
     descripcion: >
       La guía de uso de las macetas y las consideraciones de impresión de las demás herramientas (los dos PDF
-      que arma web/guia.js y web/guia-impresion.js, en el navegador y en server/pdf.mjs) dicen El Motorcito y
-      usan los colores del tema claro de la marca, que se leen bien sobre papel blanco. La marca de agua y los
-      colores de la pieza no cambian.
+      que arma web/guia.js y web/guia-impresion.js, en el navegador y en server/pdf.mjs) usan los colores del
+      tema claro de la marca, que se leen bien sobre papel blanco. Desde IDV-019 llevan la marca de quien los
+      arma en lugar de El Motorcito. La marca de agua y los colores de la pieza no cambian.
     criterio: >
       PDF_MARCA (web/guia.js) vale, uso por uso, lo de DESIGN.md: tinta = text, gris = text-muted, azul =
       primary-text, linea = border, claro = panel y acento = primary-pressed; tinta, gris y azul pasan AA (4,5)
       sobre claro y el acento sobre tinta. Ningún color del PDF queda como número suelto en el código. Armados
-      con server/pdf.mjs, los dos PDF traen el encabezado "El Motorcito · Guía de uso" (la guía) y el pie
-      "El Motorcito · <SKU> · © 2026 El Motorcito — Yoel Almirón.", ni TecnoBear ni Eden3D fuera del SKU, el
+      con server/pdf.mjs y una marca, los dos PDF traen el encabezado "<marca> · Guía de uso" (la guía) y el
+      pie "<marca> · <SKU> · © <año> <marca>" (IDV-019), ni TecnoBear ni Eden3D fuera del SKU, el
       SKU y los textos con tildes y eñes bien escritos. Cada color está donde va: sobre la banda, texto claro o
       celeste; sobre el papel, tinta, gris o azul; rellenos de tinta solo en la banda y de celeste solo en su
       franja; todo trazo (marco de la foto incluido) es de línea; y están los seis. Cada página trae un pie con el
@@ -291,5 +291,26 @@ specs:
       debajo del botón principal; en cada fila, el botón principal y "Ver detalles" de todas las tarjetas están
       a la misma altura (±1 px).
     prioridad: media
+    nivel: web
+    estado: activa
+
+  - id: IDV-019
+    titulo: La guía PDF lleva la marca del usuario y el material con el que se imprime
+    descripcion: >
+      La guía PDF es para mandársela al cliente: en lugar de El Motorcito lleva la marca que pone el usuario
+      («Tu marca en el PDF», la misma en todos los generadores; en macetas y mate se toma la marca de agua si
+      no puso otra), en el encabezado y en el pie. Sin marca, el PDF sale sin marca y el pie es sólo el SKU.
+      Arriba del botón «Guía PDF» de cada generador se elige el material (PLA, PETG, ABS, ASA, TPU, PLA o
+      PETG con fibra de carbono, Nylon, Policarbonato), uno por generador: va en los datos de la pieza, con
+      una sección de cómo imprimirlo (temperatura de boquilla y cama, y qué cuidar) y los gramos pasados a
+      ese material.
+    criterio: >
+      Armados con server/pdf.mjs, con marca el encabezado y cada pie llevan la marca y no aparece «El
+      Motorcito»; sin marca no aparece «El Motorcito» ni «©» y el pie es el SKU; con material PA, TPU o PETG
+      el PDF dice el nombre del material, trae «Imprimir en <material>» (o «Cuidado de la maceta
+      (<material>)» en la guía) con la boquilla, y sin material es PLA. La API rechaza una marca de más de 40
+      letras y un material desconocido. En la web, pdf-opciones aparece arriba del botón en los generadores
+      con PDF, recuerda el material de cada generador y la marca, y el PDF descargado los lleva.
+    prioridad: alta
     nivel: web
     estado: activa

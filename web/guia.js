@@ -2,6 +2,7 @@
 // Guía de uso en PDF: la maceta elegida, cómo usar el autorriego con los ml reales,
 // los cuidados de cada planta, la tierra y cómo cuidar la pieza de PLA.
 import { fillMl } from "./care.js";
+import { filamento, gramosDe, marcaPdf } from "./filamentos.js";
 
 // Colores de los PDF (RGB 0-255). El PDF no tiene tema ni CSS y el servidor lo arma en Node, así que
 // los valores van escritos acá: son los del tema claro de DESIGN.md (sobre papel blanco). Los dos PDF
@@ -16,16 +17,19 @@ export const PDF_MARCA = {
 };
 const { tinta: TINTA, gris: GRIS, azul: AZUL, linea: LINEA, claro: CLARO, acento: ACENTO } = PDF_MARCA;
 
-// Pie de página, igual en los dos PDF: el SKU y el copyright no se cortan ni se pisan con el número de página.
-// Va en un renglón si entra ("El Motorcito · SKU · © …"; si no, sin la repetición: el renglón empieza por el
-// SKU) y, si tampoco entra, en dos o más renglones hacia arriba. Quien arma la página resta `alto` al margen
-// de abajo. `sku` y `copia` ya vienen limpios para Helvetica.
+// Pie de página, igual en los dos PDF: el SKU y la marca no se cortan ni se pisan con el número de página.
+// IDV-019: el PDF es para mandárselo al cliente, así que lleva la marca de quien lo arma (la marca de agua
+// que puso), no la de El Motorcito; sin marca, el pie es sólo el SKU. Va en un renglón si entra
+// ("Marca · SKU · © año Marca"; si no, sin la repetición) y, si tampoco entra, en dos o más renglones hacia
+// arriba. Quien arma la página resta `alto` al margen de abajo. `sku` y `marca` ya vienen limpios.
 const PIE_Y = 290, PIE_RENGLON = 3.4, PIE_NUMERO_MAX = "000";
-export function armarPie(doc, sku, copia, M, W) {
+export function armarPie(doc, sku, marca, M, W) {
   doc.setFont("helvetica", "normal"); doc.setFontSize(8);
   const ancho = W - 2 * M - doc.getTextWidth(PIE_NUMERO_MAX) - 4;
-  const uno = [`El Motorcito · ${sku} · ${copia}`, `${sku} · ${copia}`].find((t) => doc.getTextWidth(t) <= ancho);
-  const renglones = uno ? [uno] : [...doc.splitTextToSize(sku, ancho), ...doc.splitTextToSize(copia, ancho)];
+  const copia = marca ? `© ${new Date().getFullYear()} ${marca}` : "";
+  const opciones = copia ? [`${marca} · ${sku} · ${copia}`, `${sku} · ${copia}`] : [sku];
+  const uno = opciones.find((t) => doc.getTextWidth(t) <= ancho);
+  const renglones = uno ? [uno] : [...doc.splitTextToSize(sku, ancho), ...(copia ? doc.splitTextToSize(copia, ancho) : [])];
   return { renglones, alto: (renglones.length - 1) * PIE_RENGLON };
 }
 export function dibujarPie(doc, pie, page, M, W, color) {
@@ -52,7 +56,9 @@ export function loadJsPDF() {
 const clean = (t) => String(t ?? "").replace(/[≈]/g, "aprox.").replace(/[→]/g, "->").replace(/[“”]/g, '"')
   .replace(/[‘’]/g, "'").replace(/[^\x00-\xFF–—…•€]/g, "");
 
-export async function makeGuide({ summary, plantas, compat, cobertura, selfWatering, photo, layers, fecha }) {
+export async function makeGuide({ summary, plantas, compat, cobertura, selfWatering, photo, layers, fecha, marca, material }) {
+  marca = clean(marcaPdf(marca));
+  const F = filamento(material);
   const jsPDF = await loadJsPDF();
   const doc = new jsPDF({ unit: "mm", format: "a4", compress: false });
   const W = 210, M = 16, CW = W - 2 * M;
@@ -60,7 +66,7 @@ export async function makeGuide({ summary, plantas, compat, cobertura, selfWater
   let y = 0;
   let page = 1;
 
-  const pie = armarPie(doc, clean(summary.sku), "© 2026 El Motorcito — Yoel Almirón. Uso personal, no comercial.", M, W);
+  const pie = armarPie(doc, clean(summary.sku), marca, M, W);
   const LIMITE = 280 - pie.alto;
   const footer = () => dibujarPie(doc, pie, page, M, W, GRIS);
   const newPage = () => {
@@ -110,7 +116,7 @@ export async function makeGuide({ summary, plantas, compat, cobertura, selfWater
   doc.setFillColor(...ACENTO); doc.rect(0, 30, W, 1.2, "F");
   doc.setTextColor(...CLARO);
   doc.setFont("helvetica", "bold"); doc.setFontSize(20);
-  doc.text("El Motorcito · Guía de uso", M, 14);
+  doc.text(clean(marca ? `${marca} · Guía de uso` : "Guía de uso"), M, 14);
   doc.setFont("helvetica", "normal"); doc.setFontSize(10);
   doc.setTextColor(...ACENTO);
   doc.text(clean(`${summary.sku} · ${fecha}`), M, 22);
@@ -140,7 +146,7 @@ export async function makeGuide({ summary, plantas, compat, cobertura, selfWater
     fact("Rosca", A.thread_turns !== undefined ? `${A.thread_turns} vueltas` : null);
   }
   fact("Agujeros de drenaje", summary.drain_holes);
-  fact("Material", `PLA · maceta ${r(summary.pot_g) ?? "-"} g`);
+  fact("Material", `${F.nombre} · maceta ${summary.pot_g != null ? gramosDe(summary.pot_g, F.id) : "-"} g`);
   if (cobertura) fact("Tierra elegida", cobertura.nombre);
   if (plantas.length) fact(plantas.length > 1 ? "Plantas" : "Planta", plantas.map((p) => p.nombre).join(", "));
   y = Math.max(y + imgH, yy) + 4;
@@ -191,16 +197,18 @@ export async function makeGuide({ summary, plantas, compat, cobertura, selfWater
   }
 
   // ---------------------------------------------------------------- la pieza
-  h2("Cuidado de la maceta (PLA)");
+  h2(`Cuidado de la maceta (${F.nombre})`);
   steps([
-    "El PLA se ablanda con calor: no la dejes dentro de un auto al sol ni cerca de estufas u hornos (más de 50 °C).",
+    F.id === "PLA" ? "El PLA se ablanda con calor: no la dejes dentro de un auto al sol ni cerca de estufas u hornos (más de 50 °C)."
+      : `Impresa en ${F.nombre}: ${F.notas[0]}`,
     "Lavala con agua tibia y jabón neutro. No uses lavavajillas ni agua hirviendo.",
     "Al exterior el sol fuerte puede decolorarla con el tiempo: mejor interior, balcón o media sombra.",
     "Enroscá y desenroscá a mano. Si la rosca se traba, sacá la tierra del filete con un cepillo.",
   ]);
   if (layers) {
     h2("Si la imprimís vos");
-    para(`Maceta: ${layers.maceta} capas de 0,2 mm${layers.plato ? ` · plato: ${layers.plato} capas` : ""}. Imprimí cada pieza por separado, apoyada sobre su base, en PLA.`);
+    para(`Maceta: ${layers.maceta} capas de 0,2 mm${layers.plato ? ` · plato: ${layers.plato} capas` : ""}. Imprimí cada pieza por separado, apoyada sobre su base, en ${F.nombre}.`);
+    para(`${F.nombre}: boquilla ${F.boquilla}, cama ${F.cama}. ${F.notas.slice(F.id === "PLA" ? 0 : 1).join(" ")}`);
     para("Los archivos descargados son para uso personal: no se pueden vender ni compartir.", { color: GRIS });
   }
   footer();
