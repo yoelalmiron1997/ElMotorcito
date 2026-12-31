@@ -46,7 +46,7 @@ def _esperar(url, t=20):
 def api():
     ps, pa = _puerto(), _puerto()
     web = tempfile.mkdtemp(prefix="tb_api_web_")
-    for f in ("guia.js", "guia-impresion.js", "care.js"):
+    for f in ("guia.js", "guia-impresion.js", "care.js", "filamentos.js"):
         shutil.copy2(os.path.join(REPO, "web", f), web)
     with open(os.path.join(web, "package.json"), "w") as fh:
         fh.write('{"type":"module"}')
@@ -206,3 +206,17 @@ def test_limites_del_feedback_en_la_base():
         assert "create trigger limite_feedback before insert on public.%s" % t in bloque
     fb = open(os.path.join(REPO, "web", "feedback.js"), encoding="utf-8").read()
     assert "limite_feedback: tope" in fb and "limite_feedback: espera" in fb
+
+
+@pytest.mark.spec("IDV-019")
+def test_pdf_con_marca_y_material_y_sus_limites(api):
+    sys.path.insert(0, os.path.join(REPO, "engine"))
+    import chapita_web
+    s = chapita_web.build({"nombre": "Roma"})["summary"]
+    pedido = {"tipo": "consideraciones", "herramienta": "chapita", "summary": s}
+    assert post(api, "/pdf", dict(pedido, marca="x" * 41), "tok-pro")[0] == 400
+    assert post(api, "/pdf", dict(pedido, material="MADERA"), "tok-pro")[0] == 400
+    if not shutil.which("node"):
+        pytest.skip("sin Node no se puede armar el PDF")
+    c, _, b = post(api, "/pdf", dict(pedido, marca="Taller Roma", material="PETG"), "tok-pro")
+    assert c == 200 and b.startswith(b"%PDF")

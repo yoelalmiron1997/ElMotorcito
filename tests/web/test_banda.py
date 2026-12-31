@@ -111,3 +111,41 @@ def test_banda_puesta_y_en_la_pared(browser, base_url):
     assert not pg.locator(T % "btn-repetir").is_visible()
     assert not errores, errores
     ctx.close()
+
+
+@pytest.mark.spec("BAN-006")
+def test_collar_y_pulsera_en_la_web(browser, base_url):
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s;" % json.dumps({"role": "sin-cuentas"}))
+    pg = ctx.new_page()
+    errores = []
+    pg.on("pageerror", lambda e: errores.append(str(e)))
+    pg.goto(base_url + "banda.html")
+    pg.wait_for_function("window.__banda && window.__banda.builds >= 1 && !window.__banda.busy", timeout=READY_MS)
+    rangos = "() => ['largo', 'diametro', 'agujero'].map((k) => { const e = document.getElementById(k); return [+e.min, +e.max, +e.value]; })"
+    assert pg.evaluate(rangos) == [[60, 180, 130], [26, 46, 38], [3, 9, 7]]
+    # pulsera: rangos y medidas de pulsera, sin la vista "puesta"
+    b = pg.evaluate("window.__banda.builds")
+    pg.locator(T % "tipo-pulsera").click()
+    esperar(pg, b)
+    s = pg.evaluate("window.__banda.summary")
+    assert s["valid"] and s["sku"].startswith("Pulsera-") and s["tipo"] == "pulsera", s
+    assert pg.evaluate(rangos) == [[15, 24, 18], [14, 20, 14], [1.2, 4, 1.5]]
+    assert abs(s["largo_cm"] - 18) < 1.5
+    assert pg.locator(T % "modo-persona").is_hidden()
+    assert pg.locator(T % "tipo-pulsera").get_attribute("aria-pressed") == "true"
+    assert "Pulsera" in pg.locator("#facts").inner_text()
+    # collar puesto: el lazo va al cuello del maniquí
+    b = pg.evaluate("window.__banda.builds")
+    pg.locator(T % "tipo-collar").click()
+    esperar(pg, b)
+    assert pg.evaluate("window.__banda.summary.sku").startswith("Collar-")
+    b = pg.evaluate("window.__banda.builds")
+    pg.locator(T % "modo-persona").click()
+    esperar(pg, b)
+    pg.wait_for_function("window.__banda.viewer.escena.modo === 'persona' && window.__banda.viewer.escena.tipo === 'collar'",
+                         timeout=READY_MS)
+    assert "cuello" in pg.locator(T % "hint-modo").inner_text()
+    assert pg.evaluate("window.__banda.summary.largo_cm") < 70
+    assert not errores, errores
+    ctx.close()

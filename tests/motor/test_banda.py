@@ -193,3 +193,55 @@ def test_cuentas_en_su_marco_para_animar():
         assert len(hits) == 0, nombre
         zs = [v[2] for v in V]
         assert abs(max(zs) + min(zs)) < 0.05, nombre
+
+
+# ----------------------------------------------------------------- BAN-006
+@pytest.mark.spec("BAN-006")
+@pytest.mark.parametrize("tipo", ["collar", "pulsera"])
+def test_collar_y_pulsera_con_sus_medidas_y_piezas_cerradas(tipo):
+    lim, d = bc.LIMITES_TIPO[tipo], bc.DEFECTO_TIPO[tipo]
+    r = bc.construir({"tipo": tipo, "texto": "SOFI"})
+    o = r["opciones"]
+    assert o["tipo"] == tipo and o["largo"] == d["largo"] and o["diametro"] == d["diametro"]
+    assert abs(r["reporte"]["largo_cm"] - d["largo"]) < 1.5
+    for (nombre, ch), (V, F) in r["piezas"].items():
+        m = malla(V, F)
+        assert bc.mesh_check(F)["ok"] and m.is_watertight and m.volume > 0, (tipo, nombre, ch)
+        if nombre != "LETRAS":
+            assert m.euler_number == 0, (tipo, nombre, ch)          # un agujero pasante
+    # lo que se pide fuera de rango se lleva al rango del tipo
+    r = bc.construir({"tipo": tipo, "texto": "SOFI", "largo": 500, "diametro": 1, "agujero": 99})
+    assert r["opciones"]["largo"] == lim["largo"][1] and r["opciones"]["diametro"] == lim["diametro"][0]
+    assert lim["agujero"][0] <= r["opciones"]["agujero"] <= lim["agujero"][1]
+    assert bw.build({"tipo": tipo, "texto": "SOFI"})["summary"]["sku"].startswith(tipo.capitalize() + "-")
+
+
+@pytest.mark.spec("BAN-006")
+@pytest.mark.parametrize("tipo", ["banda", "collar", "pulsera"])
+def test_la_pared_hasta_la_letra_nunca_queda_fina(tipo):
+    """Con los discos más chicos y la letra más honda, o queda 1,2 mm de pared o avisa."""
+    lim = bc.LIMITES_TIPO[tipo]
+    for prof in (0.6, 1.0, 2.0):
+        for caras in ("una", "dos"):
+            o = {"tipo": tipo, "texto": "AB", "diametro": lim["diametro"][0], "profundidad": prof, "caras": caras}
+            try:
+                op = bc.opciones(o)
+            except ValueError as e:
+                assert "muy finos" in str(e)
+                continue
+            h = bc.H_DISCO * op["escala"]
+            pared = h / 2 - op["agujero"] / 2 - op["profundidad"] * (2 if caras == "dos" else 1) / 2
+            assert pared >= 1.2 - 1e-6 and h / 2 - op["agujero"] / 2 - op["profundidad"] >= 1.2 - 1e-6, (o, op["agujero"])
+
+
+@pytest.mark.spec("BAN-006")
+def test_pulsera_casi_toda_de_letras_y_sin_tipo_es_la_banda():
+    r = bc.construir({"tipo": "pulsera", "texto": "ME RECIBÍ"})        # 9 discos en 18 cm: entra
+    assert r["reporte"]["tipo"] == "pulsera" and len(r["collar"]) >= 9
+    with pytest.raises(ValueError) as e:
+        bc.construir({"tipo": "pulsera", "texto": "LICENCIADA EN TODO", "largo": 15})
+    assert "una pulsera" in str(e.value)
+    sin = bc.construir({"texto": "ME RECIBÍ"})["opciones"]
+    assert sin["tipo"] == "banda" and sin["largo"] == bc.DEFECTO["largo"] and sin["diametro"] == bc.DEFECTO["diametro"]
+    with pytest.raises(ValueError):
+        bc.opciones({"tipo": "tobillera", "texto": "A"})

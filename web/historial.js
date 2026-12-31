@@ -22,6 +22,7 @@ import { montarColecciones } from "./colecciones.js";
 import { montarCupo, herramientaDeLaPagina, consumirAperturaDiseno } from "./planes.js";
 import { montarMakes } from "./makes.js";
 import { t, onLang } from "./i18n.js";
+import { compartir, disenoDelLink } from "./compartir.js";
 
 const MAX_PASOS = 100;
 
@@ -133,7 +134,8 @@ export function montarHistorial({ controles, extra = null, refrescar = () => {},
     <button type="button" data-h="deshacer" data-testid="btn-deshacer">↶</button>
     <button type="button" data-h="rehacer" data-testid="btn-rehacer">↷</button>
     <button type="button" data-h="cero" data-testid="btn-default"></button>
-    <button type="button" data-h="taller" data-testid="btn-taller" class="btn-taller"></button>`;
+    <button type="button" data-h="taller" data-testid="btn-taller" class="btn-taller"></button>
+    <button type="button" data-h="compartir" data-testid="btn-compartir" class="btn-compartir"></button>`;
   const pintarI18n = () => {
     bar.setAttribute("aria-label", t("hist.aria"));
     const bU = bar.querySelector("[data-h=deshacer]");
@@ -144,13 +146,15 @@ export function montarHistorial({ controles, extra = null, refrescar = () => {},
     bC.title = t("hist.default_title"); bC.textContent = t("hist.default");
     const bT = bar.querySelector("[data-h=taller]");
     bT.title = t("hist.taller_title"); bT.textContent = t("hist.taller");
+    const bS = bar.querySelector("[data-h=compartir]");
+    bS.title = t("share.button_title"); bS.textContent = t("share.button");
   };
   pintarI18n();
   onLang(pintarI18n);
   bar.addEventListener("click", (ev) => {
     const b = ev.target.closest("button[data-h]");
     if (!b || b.disabled) return;
-    ({ deshacer, rehacer, cero: deCero, taller: () => abrirEnTaller() })[b.dataset.h]();
+    ({ deshacer, rehacer, cero: deCero, taller: () => abrirEnTaller(), compartir: () => compartirDiseno() })[b.dataset.h]();
   });
   if (host) host.appendChild(bar);
 
@@ -159,6 +163,7 @@ export function montarHistorial({ controles, extra = null, refrescar = () => {},
     bar.querySelector("[data-h=rehacer]").disabled = pos >= pila.length - 1;
     bar.querySelector("[data-h=cero]").disabled = !origen || (pila[pos] && pila[pos].clave === origen.clave);
     bar.querySelector("[data-h=taller]").disabled = !visto || ocupado();
+    bar.querySelector("[data-h=compartir]").disabled = !visto || ocupado();
   }
   pintar();
 
@@ -215,13 +220,20 @@ export function montarHistorial({ controles, extra = null, refrescar = () => {},
     url.searchParams.delete("diseno");
     history.replaceState(null, "", url.pathname + (url.search || "") + url.hash);
   }
+  // un diseño compartido (#d=… en el link, WEB-043): se abre como uno guardado, después del primer modelo
+  disenoDelLink().then((d) => { if (d && !disenoPendiente) disenoPendiente = { datos: d }; });
+  const compartirDiseno = () => {
+    if (!visto || ocupado()) return null;
+    const p = capturar();
+    return compartir({ capturar: () => ({ c: p.c, x: p.x }), viewer, herramienta, nombre: t("tool." + herramienta) });
+  };
   const coleccion = montarColecciones({ herramienta, viewer, barra: bar, abrir: abrirDiseno, alTaller,
     capturar: () => { const p = capturar(); return { c: p.c, x: p.x }; } });
   montarCupo(herramienta);
   montarMakes(herramienta);                      // makes y comentarios, debajo del visor
 
   return {
-    deshacer, rehacer, deCero, coleccion, abrirEnTaller,
+    deshacer, rehacer, deCero, coleccion, abrirEnTaller, compartir: compartirDiseno,
     get pasos() { return pila.length; },
     get posicion() { return pos; },
     get origen() { return origen; },

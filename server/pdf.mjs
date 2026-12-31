@@ -20,9 +20,10 @@ const p = JSON.parse(entrada);
 let doc;
 if (p.tipo === "guia") {
   const { makeGuide } = await mod("guia.js");
-  doc = await makeGuide(p.datos);
+  doc = await makeGuide({ ...p.datos, marca: p.marca ?? p.datos.marca, material: p.material ?? p.datos.material });
 } else {
   const { pdfConsideraciones } = await mod("guia-impresion.js");
-  doc = await pdfConsideraciones(p.herramienta, p.summary, { foto: p.foto || undefined, numero: p.numero || undefined });
+  doc = await pdfConsideraciones(p.herramienta, p.summary, { foto: p.foto || undefined, numero: p.numero || undefined,
+    marca: p.marca || "", material: p.material || "PLA" });
 }
 process.stdout.write(Buffer.from(doc.output("arraybuffer")));

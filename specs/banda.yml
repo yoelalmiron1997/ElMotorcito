@@ -78,3 +78,21 @@ specs:
     prioridad: media
     nivel: web
     estado: activa
+  - id: BAN-006
+    titulo: La misma cadena de cuentas como banda, collar o pulsera, con sus medidas
+    descripcion: >
+      El generador de la banda de recibida también arma un collar (al cuello) o una pulsera, con las
+      medidas de cada uno: banda de 60 a 180 cm con discos de 26 a 46 mm; collar de 36 a 70 cm con
+      discos de 15 a 30 mm; pulsera de 15 a 24 cm con discos de 14 a 20 mm y agujero de 1,2 a 4 mm
+      para elástico. Al cambiar de tipo, los controles toman el rango y las medidas por defecto del
+      tipo. En la pulsera el texto puede ocupar casi todo el largo. Nunca queda menos de 1,2 mm de
+      pared entre el agujero y la letra: si los discos son muy finos, avisa.
+    criterio: >
+      Para collar y pulsera, las piezas son mallas cerradas con un agujero pasante, el largo armado
+      queda a menos de 1,5 cm del pedido, lo pedido fuera de rango se lleva al rango del tipo y el
+      SKU empieza con Collar- o Pulsera-; con los discos más chicos de cada tipo, la pared hasta la
+      letra es de al menos 1,2 mm o la opción se rechaza con «muy finos»; sin tipo es la banda de
+      siempre; en la web el selector de tipo cambia los rangos de los controles y la vista.
+    prioridad: alta
+    nivel: motor
+    estado: activa

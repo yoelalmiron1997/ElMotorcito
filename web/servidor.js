@@ -8,6 +8,7 @@ import { conexion, snapshot } from "./auth.js";
 import { conCupo, cupo, registrarDescarga, avisarCupo, LimiteError, LIMITE_DIARIO } from "./planes.js";
 import { avisarLimite } from "./premium.js";
 import { mostrarExportando } from "./exportando.js";
+import { opcionesPdf } from "./pdf-opciones.js";
 
 export const hayServidor = () => !!(API && API.url);
 
@@ -104,16 +105,18 @@ export async function exportar(herramienta, kind, args, call) {
 
 // PDF de consideraciones de impresión (chapita, banda, mate, topper, sopa, trofeo)
 export async function pdfConsideracionesArchivo(motor, summary, { foto, numero } = {}) {
-  if (hayServidor()) return pedir("/pdf", { tipo: "consideraciones", herramienta: motor, summary, foto, numero: numero || null });
+  const { marca, material } = opcionesPdf(motor);
+  if (hayServidor()) return pedir("/pdf", { tipo: "consideraciones", herramienta: motor, summary, foto, numero: numero || null, marca, material });
   const { pdfConsideraciones } = await import("./guia-impresion.js");
-  const doc = await pdfConsideraciones(motor, summary, { foto, numero });
+  const doc = await pdfConsideraciones(motor, summary, { foto, numero, marca, material });
   return { name: `${summary.sku}_consideraciones.pdf`, data: doc.output("arraybuffer"), pages: doc.getNumberOfPages() };
 }
 
 // guía de uso de la maceta
 export async function guiaArchivo(datos) {
-  if (hayServidor()) return pedir("/pdf", { tipo: "guia", herramienta: "macetas", datos });
+  const { marca, material } = opcionesPdf("macetas");
+  if (hayServidor()) return pedir("/pdf", { tipo: "guia", herramienta: "macetas", datos, marca, material });
   const { makeGuide } = await import("./guia.js");
-  const doc = await makeGuide(datos);
+  const doc = await makeGuide({ ...datos, marca, material });
   return { name: `${datos.summary.sku}_guia.pdf`, data: doc.output("arraybuffer"), pages: doc.getNumberOfPages() };
 }

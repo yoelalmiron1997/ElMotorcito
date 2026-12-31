@@ -296,6 +296,10 @@ def descargar(cuerpo, rol):
         _espera.release()
 
 
+# los ids de web/filamentos.js (IDV-019)
+MATERIALES_PDF = ("PLA", "PETG", "ABS", "ASA", "TPU", "PLA-CF", "PETG-CF", "PA", "PC")
+
+
 def pdf(cuerpo):
     tipo = cuerpo.get("tipo")
     if tipo not in ("consideraciones", "guia"):
@@ -307,6 +311,12 @@ def pdf(cuerpo):
             raise Error(400, "Pedido inválido.")
     elif not isinstance(cuerpo.get("datos"), dict) or not isinstance(cuerpo["datos"].get("summary"), dict):
         raise Error(400, "Pedido inválido.")
+    marca = cuerpo.get("marca")
+    if marca is not None and not (isinstance(marca, str) and len(marca) <= 40):
+        raise Error(400, "La marca puede tener hasta 40 letras.")
+    material = cuerpo.get("material")
+    if material is not None and material not in MATERIALES_PDF:
+        raise Error(400, "Material desconocido.")
     for clave in ("foto",):
         f = cuerpo.get(clave)
         if f is not None and not (isinstance(f, str) and f.startswith("data:image/jpeg;base64,")):
