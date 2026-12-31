@@ -119,12 +119,26 @@
               <button type="button" id="simplif-no" data-testid="simplif-cancelar" data-i18n="lg.cancel_prev">Cancelar y volver al anterior</button></div>
           </div>
           <details class="lg-ia" data-testid="ayuda-chatgpt">
-          <summary data-i18n="lg.chatgpt_q">¿No tenés el logo así? Pedíselo a ChatGPT</summary>
-          <p data-i18n="lg.chatgpt_p">Pedile a ChatGPT (o a otro generador de imágenes) que te arme el logo con este estilo. Cambiá lo que está entre corchetes y subí la imagen que te dé.</p>
+          <summary data-i18n="lg.chatgpt_q">¿Tu imagen no queda bien? Que ChatGPT la prepare</summary>
+          <p data-i18n="lg.chatgpt_p">Pasale tu imagen a ChatGPT (o a otro generador de imágenes) con el primer texto: la devuelve con colores planos, contornos gruesos y sin detalles que no se puedan imprimir. Si no tenés logo, los otros dos lo arman de cero (cambiá lo que está entre corchetes).</p>
           <div class="lg-ejemplos">
             <figure><img src="assets/herramientas/logo/ejemplo-frente.webp" alt="Ejemplo de frente: logo redondo celeste con aro negro, el texto Costa Acuática y un pulpo rojo" width="140" height="140" loading="lazy"><figcaption data-i18n="lg.front">Frente</figcaption></figure>
             <figure><img src="assets/herramientas/logo/ejemplo-dorso.webp" alt="Ejemplo de dorso: círculo celeste con aro negro, el ícono de Instagram y el usuario Costa.acuatica" width="140" height="140" loading="lazy"><figcaption data-i18n="lg.back">Dorso</figcaption></figure>
           </div>
+          <label><span data-i18n="lg.for_adapt">Para preparar tu imagen (recomendado)</span>
+            <textarea id="prompt-adaptar" data-testid="prompt-adaptar" rows="10" readonly>Te adjunto una imagen (foto, captura, logo o SVG). Rehacela como una ilustración plana tipo sticker, lista para convertirla en un llavero impreso en 3D, sin cambiar el diseño: los mismos elementos, la misma composición y los colores principales. Copiá los textos letra por letra, sin inventar, traducir ni corregir nada.
+Reglas:
+1. Máximo 4 colores planos en total, contando el negro y el blanco (los más parecidos a los del original). Cada zona de un solo color liso: sin degradados, sombras, brillos, reflejos, texturas, ruido ni efecto 3D.
+2. Un contorno negro grueso alrededor de cada forma y de cada letra.
+3. Nada más fino que el 1,5 % del ancho de la imagen: engrosá las líneas finas (hilos, antenas, bigotes, tallos) y sacá los detalles muy chicos que no se verían en un llavero de 4 cm.
+4. Letras grandes, gruesas y redondeadas, bien separadas, con los huecos de la o, la a y la e abiertos.
+5. Todo el dibujo unido en una sola pieza (o dentro de un aro): nada suelto flotando.
+6. Si el original es redondo, dejalo redondo con un aro negro grueso; si no, respetá su silueta.
+7. Afuera del dibujo, fondo blanco liso: sin marco, sin sombra, sin mockup ni foto de producto.
+8. Imagen cuadrada, de 1024 px o más, con el dibujo centrado ocupando casi todo (un margen chico).
+Si es la foto de una persona, una mascota o un objeto, convertila en una ilustración simple de ese estilo. Devolveme sólo la imagen.</textarea></label>
+          <button type="button" class="lg-copiar" data-copiar="prompt-adaptar" data-testid="copiar-adaptar" data-i18n="lg.copy_adapt">Copiar el texto para preparar la imagen</button>
+          <p class="hint small" data-i18n="lg.adapt_hint">Pegalo en ChatGPT junto con tu imagen y subí acá la que te devuelva. Para armar un logo de cero, usá los de abajo.</p>
           <label><span data-i18n="lg.for_front">Para el frente</span>
             <textarea id="prompt-frente" data-testid="prompt-frente" rows="7" readonly>Diseñá un logo redondo estilo sticker para imprimir en 3D como llavero. Un círculo con un aro negro grueso alrededor y adentro un fondo de un solo color plano [celeste]. Arriba, en arco, el texto «[CIUDAD]»; en el centro el nombre «[MI MARCA]» en letras redondeadas y gruesas, blancas con contorno negro; abajo un dibujo simple de [un pulpo rojo] con contornos negros gruesos. Máximo 4 colores planos en total contando el negro y el blanco: sin degradados, sin sombras, sin brillos difusos ni texturas, y sin detalles finos. Fuera del círculo, fondo blanco liso. Imagen cuadrada, el círculo ocupando casi todo.</textarea></label>
           <button type="button" class="lg-copiar" data-copiar="prompt-frente" data-testid="copiar-frente" data-i18n="lg.copy_front">Copiar el texto del frente</button>

@@ -767,3 +767,26 @@ def test_fondo_negro_y_lineas_finas(browser, base_url, tmp_path):
     assert r["ancho"] >= 0.3 and r["largo"] > 20 and r["hueco"] == 0, r
     assert not errores, errores
     ctx.close()
+
+
+@pytest.mark.spec("LOG-023")
+def test_prompt_para_preparar_cualquier_imagen(browser, base_url):
+    """El primer texto para ChatGPT sirve con cualquier imagen: pide lo que el motor necesita."""
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, permissions=["clipboard-read", "clipboard-write"])
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'sin-cuentas'};")
+    pg = ctx.new_page()
+    pg.goto(base_url + "logo.html")
+    pg.locator(T % "ayuda-chatgpt").locator("summary").click()
+    caja = pg.locator(T % "prompt-adaptar")
+    assert caja.is_visible()
+    texto = caja.input_value()
+    for pide in ("adjunto una imagen", "sin cambiar el diseño", "letra por letra", "Máximo 4 colores planos",
+                 "sin degradados", "contorno negro grueso", "1,5 %", "una sola pieza", "fondo blanco liso",
+                 "Imagen cuadrada", "Devolveme sólo la imagen"):
+        assert pide.lower() in texto.lower(), pide
+    assert "[" not in texto                        # no hay nada para completar: va tal cual
+    # es el primero, antes de los de armar un logo de cero
+    assert caja.bounding_box()["y"] < pg.locator(T % "prompt-frente").bounding_box()["y"]
+    pg.locator(T % "copiar-adaptar").click()
+    pg.wait_for_function("(t) => navigator.clipboard.readText().then((c) => c === t)", arg=texto, timeout=5000)
+    ctx.close()
