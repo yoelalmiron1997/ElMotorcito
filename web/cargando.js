@@ -101,18 +101,41 @@ export function pantallaCarga({ motor, worker, estado, contenedor }) {
     el.addEventListener("transitionend", () => el.remove(), { once: true });
     setTimeout(() => el.remove(), 700);
   };
+  // aviso con qué revisar y un botón para reintentar (WEB-041): el motor necesita WebAssembly y
+  // workers, y algunos navegadores los cortan (Edge con «seguridad mejorada», extensiones de bloqueo)
+  const avisar = (clave, conError) => {
+    if (el.querySelector("[data-testid=motor-no-carga]")) return;
+    const aviso = document.createElement("div");
+    aviso.className = "carga-aviso";
+    aviso.dataset.testid = "motor-no-carga";
+    aviso.innerHTML = `<p>${t(clave)}</p><p>${t("carga.tip_navegador")}</p>
+      <button type="button" class="btn" data-testid="motor-reintentar">${t("carga.retry")}</button>`;
+    aviso.querySelector("button").addEventListener("click", () => location.reload());
+    el.querySelector(".carga-caja").appendChild(aviso);
+    if (conError) el.classList.add("carga-error");
+  };
   const fallar = (msg) => {
     cerrada = true;
     el.classList.add("carga-error");
     el.querySelector(".carga-titulo").textContent = msg || t("carga.err_load");
+    avisar("carga.err_hint", true);
   };
 
   marcar(1);
+  if (typeof WebAssembly !== "object" || typeof Worker !== "function") {
+    fallar(t("carga.err_wasm"));
+    return { marcar, cerrar, fallar, el };
+  }
   if (worker) {
     worker.addEventListener("message", (ev) => {
       if (ev.data && ev.data.type === "progreso") marcar(ev.data.paso);
     });
+    worker.addEventListener("error", (ev) => {
+      if (!cerrada) fallar(ev && ev.message ? `${t("carga.err_load")}: ${ev.message}` : t("carga.err_load"));
+    });
   }
+  // si en 40 s no llegó ni a cargar Python, lo más probable es que algo lo esté frenando
+  setTimeout(() => { if (!cerrada && paso < 2) avisar("carga.slow", false); }, window.__CARGA_LENTA_MS || 40000);
   const mirar = () => {
     if (cerrada) return;
     if (estado) {

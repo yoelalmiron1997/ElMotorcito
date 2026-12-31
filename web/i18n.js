@@ -1143,7 +1143,7 @@ export const DICT = {
 
     // --- visor 3D y pantalla de carga ---
     "viewer.webgl_err_title": "No pudimos abrir la vista 3D",
-    "viewer.webgl_err_desc": "Tu diseño sigue acá y lo podés descargar igual. Puede ser el navegador o la placa de video: probá de nuevo o seguí sin la vista 3D.",
+    "viewer.webgl_err_desc": "Tu diseño sigue acá y lo podés descargar igual. Puede ser el navegador o la placa de video: probá de nuevo o seguí sin la vista 3D. En Firefox, Edge, Brave u Opera, fijate que esté activada la «aceleración por hardware» en la configuración.",
     "viewer.keep_2d": "Seguir en 2D",
     "viewer.shrink_aria": "Volver al tamaño normal",
     "viewer.shrink_html": "✕ Achicar <kbd>Esc</kbd>",
@@ -1166,6 +1166,11 @@ export const DICT = {
     "viewer.v_tres4_t": "Vista en perspectiva",
     "carga.svg_aria": "Una impresora 3D imprimiendo la pieza",
     "carga.err_load": "No se pudo cargar el motor",
+    "carga.err_wasm": "Tu navegador no deja correr el motor (falta WebAssembly)",
+    "carga.err_hint": "El motor no pudo arrancar en este navegador.",
+    "carga.slow": "Está tardando más de lo normal.",
+    "carga.tip_navegador": "Si usás Edge, sacá este sitio de «Seguridad mejorada» (Configuración › Privacidad). En Brave u Opera, probá bajando los escudos o el bloqueador para este sitio. También anda en Chrome y Firefox actualizados.",
+    "carga.retry": "Reintentar",
 
     // --- común de generadores ---
     "gen.nav_home": "Inicio",
@@ -2939,7 +2944,7 @@ export const DICT = {
 
     // --- 3D viewer & loading screen ---
     "viewer.webgl_err_title": "Could not open 3D view",
-    "viewer.webgl_err_desc": "Your design is still here and you can download it anyway. It may be your browser or graphics card: try again or continue without 3D view.",
+    "viewer.webgl_err_desc": "Your design is still here and you can download it anyway. It may be your browser or graphics card: try again or continue without 3D view. On Firefox, Edge, Brave or Opera, check that “hardware acceleration” is turned on in the settings.",
     "viewer.keep_2d": "Continue in 2D",
     "viewer.shrink_aria": "Return to normal size",
     "viewer.shrink_html": "✕ Shrink <kbd>Esc</kbd>",
@@ -2962,6 +2967,11 @@ export const DICT = {
     "viewer.v_tres4_t": "Perspective view",
     "carga.svg_aria": "A 3D printer printing the part",
     "carga.err_load": "Could not load the engine",
+    "carga.err_wasm": "Your browser does not let the engine run (WebAssembly is missing)",
+    "carga.err_hint": "The engine could not start in this browser.",
+    "carga.slow": "This is taking longer than usual.",
+    "carga.tip_navegador": "On Edge, remove this site from “Enhanced security” (Settings › Privacy). On Brave or Opera, try lowering the shields or the ad blocker for this site. It also works on up-to-date Chrome and Firefox.",
+    "carga.retry": "Retry",
 
     // --- common generator UI ---
     "gen.nav_home": "Home",

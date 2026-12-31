@@ -142,7 +142,7 @@ def test_si_el_filtro_revienta_corren_las_baterias():
     """Los jobs de baterías corren salvo un «false» explícito; control-docs solo con ese «false»."""
     with open(os.path.join(REPO, ".github", "workflows", "calidad.yml"), encoding="utf-8") as fh:
         ifs = [ln for ln in fh.read().splitlines() if "needs.cambios.outputs.baterias" in ln]
-    assert [("!= 'false'" in ln) for ln in ifs].count(True) == 3, ifs      # motor, web, calidad
+    assert [("!= 'false'" in ln) for ln in ifs].count(True) == 4, ifs      # motor, web, navegadores, calidad
     assert [("== 'false'" in ln) for ln in ifs].count(True) == 1, ifs      # control-docs
     assert not any("== 'true'" in ln for ln in ifs), ifs
 
