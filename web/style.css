@@ -1373,3 +1373,11 @@ html[data-theme="dark"] .tp-fuente img { filter: invert(1); }
 .pdf-opciones label { display: grid; gap: 4px; font-size: 12px; color: var(--color-text-muted); }
 .pdf-opciones select, .pdf-opciones input { min-height: 44px; width: 100%; box-sizing: border-box; }
 @media (max-width: 360px) { .pdf-opciones { grid-template-columns: 1fr; } }
+/* Compartir un diseño (WEB-043) */
+.historial .btn-compartir { color: var(--color-primary-text); }
+.compartir-caja { display: grid; gap: 12px; width: min(420px, 92vw); }
+.compartir-caja h2 { margin: 0; font-size: 18px; }
+.compartir-caja img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; border: 1px solid var(--line); border-radius: var(--radius-md); }
+.compartir-caja .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.compartir-link { display: grid; gap: 4px; font-size: 12px; color: var(--color-text-muted); }
+.compartir-link input { min-height: 44px; font: 400 12px/1.2 var(--font-mono); }
