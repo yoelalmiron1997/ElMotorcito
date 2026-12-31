@@ -602,3 +602,34 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+
+  - id: WEB-044
+    titulo: En la home, la barra lateral sólo con la sesión iniciada
+    descripcion: >
+      La barra lateral (Explorar, Mis colecciones, Taller 3D, Makes, Planes, Recientes y el plan) es de
+      quien ya usa la app: en la home se muestra sólo con la sesión iniciada. Al visitante la home le
+      queda limpia, con el logo de El Motorcito en la barra de arriba y el contenido a todo el ancho.
+      En el resto de las páginas la barra sigue como siempre.
+    criterio: >
+      En index.html a 1440 px, como visitante o sin cuentas configuradas, shell-rail no se ve,
+      topbar-marca se ve con «El Motorcito» y main empieza a menos de 200 px del borde; con sesión
+      (free o pro) shell-rail se ve y topbar-marca no; en herramientas.html shell-rail se ve siempre.
+    prioridad: media
+    nivel: web
+    estado: activa
+
+  - id: WEB-045
+    titulo: Las fotos de la home rotan entre todos los generadores
+    descripcion: >
+      Para que la home sea más llamativa, las cuatro fotos del principio van cambiando entre los 10
+      generadores con un fundido y un acercamiento lento, flotan apenas cada una a su ritmo y llevan el
+      nombre del generador; cada foto es un link al generador que muestra. Se frenan con el puntero o el
+      foco encima y con la pestaña oculta. Con «reducir movimiento» quedan quietas.
+    criterio: >
+      En index.html las cuatro fotos reparten los 10 generadores, son links a su página con el nombre
+      encima; en menos de 15 s cambian las cuatro, la foto visible está cargada y el link pasa al
+      generador nuevo; tocar una foto abre ese generador. Con reduced_motion no cambian en 6,5 s y no
+      tienen animación.
+    prioridad: media
+    nivel: web
+    estado: activa
