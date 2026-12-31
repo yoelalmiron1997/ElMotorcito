@@ -1356,3 +1356,14 @@ html[data-theme="dark"] .tp-fuente img { filter: invert(1); }
 /* el botón de feedback no tapa las herramientas del taller */
 .taller-pagina .fb-flotante { right: 340px; bottom: 72px; }
 @media (max-width: 860px) { .taller-pagina .fb-flotante { right: 12px; bottom: calc(92px + env(safe-area-inset-bottom)); } }
+
+/* Cancelar la generación en curso (WEB-042): dentro del cartel de "Calculando…" */
+.busy-cancelar {
+  min-height: 32px; padding: 0 12px; margin-left: 4px; border-radius: var(--radius-full);
+  border: 1px solid var(--line); background: var(--color-panel); color: var(--color-text);
+  font: 600 13px/1 var(--font-ui); cursor: pointer;
+}
+.busy-cancelar:hover { border-color: var(--color-primary-text); color: var(--color-primary-text); }
+.busy-cancelar:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.busy-cancelar[hidden] { display: none; }
+@media (max-width: 640px) { .busy-cancelar { min-height: 44px; } }
