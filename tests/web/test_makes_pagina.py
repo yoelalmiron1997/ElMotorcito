@@ -253,12 +253,10 @@ def test_error_reintentar_onlang_y_ergonomia_responsive(browser, base_url):
     }""")
     assert not bajos, f"Controles < 44 px en 390x844: {bajos}"
 
-    # DEBE 1: CTA móvil del drawer (#shell-drawer a[href="#subir"]) cierra drawer y llama onNuevo (visitante -> login)
-    pg.locator(T % "btn-menu").click()
-    pg.wait_for_selector("#shell-drawer:not([hidden])")
-    pg.locator('#shell-drawer a[href="#subir"]').click()
+    # WEB-046: el visitante no tiene el menú; la recomendación de ingresar le abre el ingreso
+    assert pg.locator(T % "btn-menu").is_hidden()
+    pg.locator(T % "aviso-crear").click()
     pg.wait_for_selector("dialog[open] [data-testid=login-email]")
-    assert pg.locator("#shell-drawer").evaluate("el => el.hidden")
     pg.locator("dialog[open] [data-close]").click()
 
     # DEBE 1 + DEBE 4: usuario logueado en 390x844 abre makes-dialogo desde el drawer y todos los controles >= 44 px

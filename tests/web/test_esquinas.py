@@ -180,7 +180,7 @@ def test_portada_foco_entero_radios_y_nada_recortado(browser, base_url):
             sin_recortes(page, "herramientas.html %d %s" % (ancho, t))
     # modal-planes: radios y anillo de Quiero Premium
     page.set_viewport_size({"width": 1360, "height": 900})
-    page.locator("[data-testid=nav-planes]").click()
+    page.goto(base_url + "herramientas.html#planes")        # el visitante no tiene la barra lateral (WEB-046)
     page.wait_for_selector("[data-testid=modal-planes][open]")
     page.keyboard.press("Tab")
     for t in ("light", "dark"):

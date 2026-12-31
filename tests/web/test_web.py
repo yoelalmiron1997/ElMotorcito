@@ -812,9 +812,11 @@ def test_inicio_catalogo_buscador_y_filtros(browser, base_url):
     assert page.locator(T % "logo-nav").evaluate("e => e.tagName") == "SPAN"
     assert logo_de(page, T % "logo-nav") == isotipo_del_tema(page)
     assert anim("logo-nav") == "none"
+    assert page.locator(T % "topbar-marca").is_visible()          # WEB-046: sin sesión el logo va arriba
     assert "rotate(360" not in open_css()
     # planes: en modal-planes, Premium por Instagram, "Crear cuenta gratis" abre el registro
-    page.locator(T % "nav-planes").click()
+    # (el visitante no tiene la barra lateral: entra por el link #planes, WEB-046)
+    page.goto(base_url + "herramientas.html#planes")
     page.wait_for_selector(T % "modal-planes" + "[open]")
     assert page.locator(T % "plan-premium").is_visible()
     premium = page.locator(T % "plan-premium").inner_text().lower()
@@ -847,7 +849,7 @@ def test_inicio_catalogo_buscador_y_filtros(browser, base_url):
 def test_inicio_celular_y_tablet(browser, base_url):
     for w, h in ((390, 844), (768, 1024)):
         ctx = browser.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce")
-        ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'visitante'};"
+        ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'usuario', email: 'u@eden3d.test'};"   # WEB-046
                             "try { localStorage.setItem('tb-popup-macetas', '1') } catch (e) {}")
         page = ctx.new_page()
         page.goto(base_url + "herramientas.html")
@@ -862,7 +864,7 @@ def test_inicio_celular_y_tablet(browser, base_url):
             assert not drawer.is_visible()
         else:
             assert page.locator(T % "shell-rail").is_visible()
-        assert page.locator(T % "btn-ingresar").is_visible() and page.locator(T % "btn-tema").is_visible()
+        assert page.locator(T % "btn-cuenta").is_visible() and page.locator(T % "btn-tema").is_visible()
         ctx.close()
 
 

@@ -1381,3 +1381,29 @@ html[data-theme="dark"] .tp-fuente img { filter: invert(1); }
 .compartir-caja .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .compartir-link { display: grid; gap: 4px; font-size: 12px; color: var(--color-text-muted); }
 .compartir-link input { min-height: 44px; font: 400 12px/1.2 var(--font-mono); }
+
+/* WEB-046: sin sesión no hay navegación del App Shell (barra lateral, menú y barra de abajo);
+   el logo queda en la barra de arriba y el contenido usa todo el ancho */
+body.sin-nav .shell-layout { grid-template-columns: minmax(0, 1fr); }
+body.sin-nav #shell-rail, body.sin-nav #shell-bottom, body.sin-nav #shell-drawer,
+body.sin-nav [data-testid="btn-menu"] { display: none !important; }
+body.sin-nav [data-shell-marca-top] { display: flex !important; }
+body.sin-nav main { padding-bottom: 2rem; }
+
+/* WEB-046: la recomendación de ingresar, siempre a la vista para quien no tiene sesión */
+.aviso-cuenta {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px;
+  padding: 8px 16px; border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-panel)); color: var(--color-text);
+  font: 400 13px/1.4 var(--font-ui); text-align: center;
+}
+.aviso-cuenta p { margin: 0; }
+.aviso-cuenta strong { font-weight: 600; }
+.aviso-cuenta .aviso-acciones { display: flex; gap: 8px; }
+.aviso-cuenta button {
+  min-height: 36px; padding: 0 14px; border-radius: var(--radius-full); cursor: pointer;
+  font: 600 13px/1 var(--font-ui); border: 1px solid var(--color-primary); background: var(--color-primary); color: var(--color-on-primary);
+}
+.aviso-cuenta button.sec { background: transparent; color: var(--color-primary-text); }
+.aviso-cuenta button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (max-width: 640px) { .aviso-cuenta button { min-height: 44px; } }

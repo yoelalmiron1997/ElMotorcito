@@ -633,3 +633,22 @@ specs:
     prioridad: media
     nivel: web
     estado: activa
+
+  - id: WEB-046
+    titulo: La navegación se habilita al ingresar y siempre se recomienda ingresar
+    descripcion: >
+      La navegación del App Shell (la barra lateral, el menú del celular y la barra de abajo) es para quien
+      tiene cuenta: se habilita al iniciar sesión, en todas las páginas (la home, el catálogo, Mis
+      colecciones, Makes). Sin sesión los generadores se usan igual y, debajo de la barra de arriba, una
+      franja recomienda siempre ingresar o crear la cuenta gratis, con lo que se gana (guardar diseños
+      en colecciones, retomar lo que venía haciendo, compartir impresiones). Sin cuentas configuradas no
+      hay a qué ingresar: la navegación va siempre. Amplía WEB-044, que lo hacía sólo en la home.
+    criterio: >
+      Como visitante, en index.html, herramientas.html, colecciones.html y makes.html, a 1440 y a 390 px,
+      aviso-cuenta se ve y ofrece crear la cuenta (abre el ingreso), shell-rail, shell-bottom y btn-menu
+      no se ven, topbar-marca sí y no hay desborde; en los generadores sin sesión la pieza se arma igual y
+      aviso-cuenta está debajo de la barra de arriba; con sesión (free o pro) o sin cuentas configuradas
+      la navegación se ve y aviso-cuenta no está.
+    prioridad: alta
+    nivel: web
+    estado: activa

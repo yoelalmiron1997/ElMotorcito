@@ -28,7 +28,7 @@ def rgb(hexa):
     return "rgb(%d, %d, %d)" % tuple(int(hexa[i:i + 2], 16) for i in (1, 3, 5))
 
 
-def abrir(browser, base_url, ancho, reducido=False, rol="visitante"):
+def abrir(browser, base_url, ancho, reducido=False, rol="usuario"):   # WEB-046: la navegación es con sesión
     ctx = browser.new_context(viewport={"width": ancho, "height": 900 if ancho > 600 else 844}, color_scheme="light",
                               reduced_motion="reduce" if reducido else "no-preference")
     ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: '%s', email: '%s@ejemplo.test'};" % (rol, rol))
@@ -100,7 +100,7 @@ def test_sin_lema_y_sin_hueco_en_el_hero(browser, base_url):
 def test_contraste_aa_en_la_portada_a_1360(browser, base_url, tema):
     """Todo texto de la portada llega a 4,5:1 en reposo, con el mouse encima, apretado, en el drawer del
     celular, en el pop-up de herramienta, en modal-planes y en el ingreso."""
-    ctx, page = abrir(browser, base_url, 1360)
+    ctx, page = abrir(browser, base_url, 1360, rol="visitante")     # el ingreso es del visitante
     poner_tema(page, tema)
     medidas = {}
 
@@ -112,7 +112,7 @@ def test_contraste_aa_en_la_portada_a_1360(browser, base_url, tema):
 
     medir("pagina", "body")
     medir("topbar", "#shell-topbar")
-    medir("rail", "#shell-rail")
+    medir("aviso-cuenta", "[data-testid=aviso-cuenta]")              # WEB-046: sin sesión, la recomendación
     page.locator("#tb-q").fill("zzzz")
     page.wait_for_selector("[data-testid=sin-resultados]", state="visible")
     medir("sin-resultados", "[data-testid=sin-resultados]")
@@ -129,9 +129,10 @@ def test_contraste_aa_en_la_portada_a_1360(browser, base_url, tema):
         medir("apretado-" + nombre, zona)
         page.mouse.up()
         page.mouse.move(0, 0)
-    # modal-planes
-    page.locator("[data-testid=nav-planes]").click()
+    # modal-planes (el visitante no tiene la barra lateral: entra por el link #planes)
+    page.goto(base_url + "herramientas.html#planes")
     page.wait_for_selector("[data-testid=modal-planes][open]")
+    poner_tema(page, tema)
     medir("planes", "[data-testid=modal-planes] .modal-box")
     for nombre, sel in (("premium", "[data-testid=plan-premium-cta]"), ("gratis", "[data-testid=plan-gratis-cta]")):
         el = page.locator(sel).first
@@ -167,6 +168,11 @@ def test_contraste_aa_en_la_portada_a_1360(browser, base_url, tema):
     medir("ingreso", "dialog[open] .modal-box")
     page.evaluate("document.querySelector('[data-testid=login-msg]').textContent = 'No pudimos ingresar'")
     medir("ingreso-aviso", "dialog[open] .modal-box")
+    ctx.close()
+    # la barra lateral es con sesión (WEB-046)
+    ctx, page = abrir(browser, base_url, 1360)
+    poner_tema(page, tema)
+    medir("rail", "#shell-rail")
     print("contraste mínimo %s: %.2f" % (tema, min(medidas.values())), medidas)
     ctx.close()
 
@@ -220,7 +226,7 @@ def test_menu_de_cuenta_y_etiquetas_de_rol_se_leen_y_calidad_va_centrada(browser
 def test_boton_principal_deshabilitado_se_distingue_en_el_ingreso(browser, base_url, tema):
     """En los diálogos de la portada el botón principal deshabilitado no se ve igual que el habilitado
     (relleno, borde o texto calculados distintos) y su texto también llega a 4,5:1."""
-    ctx, page = abrir(browser, base_url, 1360)
+    ctx, page = abrir(browser, base_url, 1360, rol="visitante")
     poner_tema(page, tema)
     page.locator("[data-testid=btn-ingresar]").click()
     page.wait_for_selector("dialog[open] [data-testid=login-ok]")

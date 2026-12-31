@@ -342,17 +342,19 @@ export function montarShell({
   ctaI18nKey = "shell.new_design",
   ctaHref = "logo.html",
   base = null,
-  // WEB-044: en la home la barra lateral (Explorar, Mis colecciones, Recientes, plan…) es del que ya
-  // usa la app: sólo se muestra con la sesión iniciada. Sin sesión, el logo pasa a la barra de arriba.
-  railSoloConCuenta = false,
+  // WEB-046 (antes WEB-044, sólo en la home): la navegación (la barra lateral, el menú del celular y la
+  // barra de abajo) se habilita con la sesión iniciada; sin sesión los generadores se usan igual y
+  // arriba queda el logo con la recomendación de ingresar. Sin cuentas configuradas, va siempre.
+  navSoloConCuenta = true,
+  railSoloConCuenta = null,                     // nombre viejo de la opción
 } = {}) {
   inyectarSprite();
-  const layout = document.querySelector(".shell-layout");
+  const soloConCuenta = railSoloConCuenta ?? navSoloConCuenta;
   const railConCuenta = (conCuenta) => {
-    if (!railSoloConCuenta || !layout) return;
-    layout.classList.toggle("sin-rail", !conCuenta);
+    if (!soloConCuenta) return;
+    document.body.classList.toggle("sin-nav", !conCuenta);
   };
-  railConCuenta(false);                         // hasta saber si hay sesión: sin barra (no parpadea al visitante)
+  railConCuenta(false);                         // hasta saber si hay sesión: sin navegación (no parpadea al visitante)
 
   const baseHref = base === null ? BASE_AUTO : base;
   const rail = document.getElementById("shell-rail");
@@ -626,7 +628,7 @@ export function montarShell({
   let ultimoAuth = null;
   onAuth((a) => {
     ultimoAuth = a;
-    railConCuenta(!!(a.configured && a.user));
+    railConCuenta(!a.configured || !!a.user);
     if (btnFeedback) btnFeedback.hidden = !a.configured;
     actualizarWidgetPlan(widgetPlan, a);
     if (perfilNota) perfilNota.hidden = !(a.configured && a.user);
