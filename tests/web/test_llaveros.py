@@ -156,3 +156,42 @@ def test_placa_en_la_impresora_y_cantidades(browser, base_url):
     assert pg.evaluate("window.__llaveros.viewer.meshes") == ["LLAVERO", "LETRAS"]
     assert not errores, errores
     ctx.close()
+
+
+@pytest.mark.spec("LLA-009")
+def test_la_vista_sigue_al_nombre_que_se_escribe(browser, base_url):
+    """Al escribir el segundo o el tercer nombre, la vista 3D muestra ese, no siempre el primero."""
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'sin-cuentas'};")
+    pg = ctx.new_page()
+    errores = []
+    pg.on("pageerror", lambda e: errores.append(str(e)))
+    pg.goto(base_url + "llaveros.html")
+    pg.wait_for_function("window.__llaveros && window.__llaveros.builds >= 1 && !window.__llaveros.busy", timeout=READY_MS)
+    ta = pg.locator("[data-testid=inp-nombres]")
+    ta.fill("")
+    b = pg.evaluate("window.__llaveros.builds")
+    ta.press_sequentially("Lucas")
+    esperar(pg, b)
+    assert pg.evaluate("window.__llaveros.summary.actual.nombre") == "Lucas"
+    for nombre, k in (("Sofía", 1), ("Valentino", 2)):
+        b = pg.evaluate("window.__llaveros.builds")
+        ta.press("End")
+        ta.press_sequentially("\n" + nombre)
+        esperar(pg, b)
+        s = pg.evaluate("window.__llaveros.summary")
+        assert s["actual"]["nombre"] == nombre and s["ver"] == k, (nombre, s["ver"])
+        assert pg.locator("[data-testid=sel-ver]").input_value() == str(k)
+    # volver a escribir en el primero lo muestra a él
+    b = pg.evaluate("window.__llaveros.builds")
+    ta.evaluate("(t) => { t.focus(); t.setSelectionRange(5, 5); }")
+    ta.press_sequentially("s")
+    esperar(pg, b)
+    assert pg.evaluate("window.__llaveros.summary.actual.nombre") == "Lucass"
+    # y elegir otro en «Ver en 3D» sigue andando
+    b = pg.evaluate("window.__llaveros.builds")
+    pg.locator("[data-testid=sel-ver]").select_option("2")
+    esperar(pg, b)
+    assert pg.evaluate("window.__llaveros.summary.actual.nombre") == "Valentino"
+    assert not errores, errores
+    ctx.close()

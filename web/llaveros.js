@@ -96,7 +96,7 @@ const SL = { alto: [1, " mm"], largo_max: [0, " mm"], contorno: [1, " mm"], gros
 const DENSIDAD = { 1: "Baja", 2: "Media", 3: "Alta", 4: "Muy alta", 5: "Máxima" };
 
 function opts() {
-  const o = { nombres: $("nombres").value, ver: +($("ver").value || 0), fuente: $("fuente").value,
+  const o = { nombres: $("nombres").value, ver: state.verPedido ?? +($("ver").value || 0), fuente: $("fuente").value,
     impresora: $("impresora").value, colores: $("colores").value };
   for (const k of Object.keys(SL)) o[k] = +$(k).value;
   return o;
@@ -213,6 +213,7 @@ async function build() {
   setBusy(true, t("llav.building"));
   try {
     const r = await call("build", { opts: o });
+    state.verPedido = null;                        // ya quedó en el selector (pintarVer)
     state.summary = r.summary;
     state.parts = r.parts.map((p) => ({ name: p.name, bytes: p.positions.byteLength }));
     showReport(r.summary);
@@ -424,7 +425,19 @@ onLang(() => {
 });
 
 let tTexto = null;
-$("nombres").addEventListener("input", () => { state.cantidades = null; pintarLista(); clearTimeout(tTexto); tTexto = setTimeout(build, 800); });
+// LLA-009: la vista 3D sigue al nombre que se está escribiendo (antes quedaba siempre en el primero)
+function nombreDelCursor() {
+  const ta = $("nombres"), txt = ta.value, fin = txt.indexOf("\n", ta.selectionEnd);
+  const hasta = leerNombres(fin < 0 ? txt : txt.slice(0, fin)).length;
+  return hasta ? hasta - 1 : null;
+}
+$("nombres").addEventListener("input", () => {
+  state.cantidades = null;
+  state.verPedido = nombreDelCursor();
+  pintarLista();
+  clearTimeout(tTexto);
+  tTexto = setTimeout(build, 800);
+});
 
 // ---- la lista editable: cada nombre con su cantidad y el total, al instante (el motor recalcula después)
 function pintarLista() {
