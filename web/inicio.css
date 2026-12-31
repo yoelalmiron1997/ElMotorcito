@@ -104,9 +104,3 @@
 @media (prefers-reduced-motion: reduce) {
   .inicio .in-foto, .inicio .in-foto .in-capa.activa { animation: none !important; transition: none !important; }
 }
-
-/* WEB-044: sin sesión, la home va sin la barra lateral; el logo queda en la barra de arriba */
-.shell-layout.sin-rail { grid-template-columns: minmax(0, 1fr); }
-.shell-layout.sin-rail #shell-rail { display: none !important; }
-.shell-layout.sin-rail [data-shell-marca-top] { display: flex !important; }
-.shell-layout.sin-rail [data-shell-marca-top] .tb-marca-txt { display: inline; }

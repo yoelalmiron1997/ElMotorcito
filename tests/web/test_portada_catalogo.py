@@ -14,7 +14,7 @@ FILTROS = {"Con mi logo": "logo", "Con nombres": "nombres", "Eventos": "eventos"
            "Mascotas": "mascotas", "Juegos y educación": "juegos"}
 
 
-def abrir(browser, base_url, ancho=1366, alto=900, rol="visitante"):
+def abrir(browser, base_url, ancho=1366, alto=900, rol="usuario"):   # WEB-046: la navegación es con sesión
     ctx = browser.new_context(viewport={"width": ancho, "height": alto}, reduced_motion="reduce")
     ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s;" % json.dumps({"role": rol}))
     pg = ctx.new_page()
@@ -255,7 +255,7 @@ def test_explorar_ordenamiento_atajo_cmdk_y_miniaturas_16_9(browser, base_url):
 @pytest.mark.spec("WEB-035")
 @pytest.mark.spec("PLN-003")
 def test_modales_planes_y_ayuda_y_deep_links(browser, base_url):
-    ctx, pg = abrir(browser, base_url, rol="visitante")
+    ctx, pg = abrir(browser, base_url)                    # la barra con Planes es con sesión (WEB-046)
     btn_planes = pg.locator(T % "nav-planes")
     btn_planes.click()
     pg.wait_for_selector(T % "modal-planes" + "[open]")
@@ -302,7 +302,8 @@ def test_shell_makes_bottom_5_y_aria_current(browser, base_url):
             locale="en-US" if idioma == "en" else "es-AR",
             reduced_motion="reduce",
         )
-        ctx.add_init_script(f'localStorage.setItem("tb-idioma", "{idioma}");')
+        ctx.add_init_script(f'localStorage.setItem("tb-idioma", "{idioma}");'
+                            "window.__EDEN_AUTH_MOCK = {role: 'usuario', email: 'u@ejemplo.test'};")   # WEB-046
         pg = ctx.new_page()
         pg.goto(base_url + "herramientas.html")
         pg.wait_for_selector(T % "bottom-makes")

@@ -111,3 +111,17 @@ specs:
     prioridad: alta
     nivel: motor
     estado: activa
+
+  - id: LLA-009
+    titulo: La vista 3D muestra el nombre que se está escribiendo
+    descripcion: >
+      Al escribir un nombre nuevo (el segundo, el tercero…) o cambiar uno de la lista, la vista 3D pasa a
+      ese nombre: antes quedaba siempre en el primero y parecía que los demás no se armaban. «Ver en 3D»
+      sigue sirviendo para elegir cualquiera.
+    criterio: >
+      En llaveros.html, escribiendo Lucas, Sofía y Valentino en renglones, después de cada uno la pieza
+      armada es la de ese nombre y «Ver en 3D» lo marca; al volver a escribir en el primer renglón se
+      muestra el primero; elegir otro en «Ver en 3D» lo muestra.
+    prioridad: alta
+    nivel: web
+    estado: activa
