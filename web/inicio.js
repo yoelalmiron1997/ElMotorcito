@@ -10,7 +10,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ico = (id) => `<svg class="tb-ico" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
-montarShell({ paginaActiva: "inicio", railSoloConCuenta: true });
+montarShell({ paginaActiva: "inicio" });
 
 function pintar() {
   $("#in-n").textContent = String(HERRAMIENTAS.length);

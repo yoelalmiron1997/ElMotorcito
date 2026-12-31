@@ -90,8 +90,8 @@ def test_home_en_celular_y_en_los_dos_idiomas(browser, base_url, idioma, texto):
     ctx.close()
 
 
-@pytest.mark.spec("WEB-044")
-@pytest.mark.parametrize("rol,con_barra", [("visitante", False), ("sin-cuentas", False), ("free", True), ("pro", True)])
+@pytest.mark.spec("WEB-044", "WEB-046")
+@pytest.mark.parametrize("rol,con_barra", [("visitante", False), ("sin-cuentas", True), ("free", True), ("pro", True)])
 def test_la_barra_lateral_de_la_home_es_solo_con_sesion(browser, base_url, rol, con_barra):
     ctx = browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
     mock = {"role": rol}
@@ -110,11 +110,58 @@ def test_la_barra_lateral_de_la_home_es_solo_con_sesion(browser, base_url, rol, 
     if not con_barra:
         assert "El Motorcito" in marca.inner_text()
         assert pg.locator("main").bounding_box()["x"] < 200        # el contenido usa todo el ancho
-    # en el catálogo la barra sigue estando siempre
+    # en el catálogo es igual (WEB-046)
     pg.goto(base_url + "herramientas.html")
     pg.wait_for_selector(T % "card-logo")
-    assert pg.locator(T % "shell-rail").is_visible()
+    pg.wait_for_timeout(600)
+    assert pg.locator(T % "shell-rail").is_visible() == con_barra
     assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("WEB-046")
+@pytest.mark.parametrize("ruta", ["", "herramientas.html", "colecciones.html", "makes.html"])
+def test_sin_sesion_no_hay_navegacion_y_se_recomienda_ingresar(browser, base_url, ruta):
+    for ancho, alto in ((1440, 900), (390, 844)):
+        ctx = browser.new_context(viewport={"width": ancho, "height": alto})
+        ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'visitante'};")
+        pg = ctx.new_page()
+        errores = []
+        pg.on("pageerror", lambda e: errores.append(str(e)))
+        pg.goto(base_url + ruta)
+        aviso = pg.locator(T % "aviso-cuenta")
+        aviso.wait_for()
+        assert "Ingresá gratis" in aviso.inner_text() and "colecciones" in aviso.inner_text()
+        for nav in ("shell-rail", "shell-bottom", "btn-menu"):
+            assert pg.locator(T % nav).is_hidden(), (nav, ancho)
+        assert pg.locator(T % "topbar-marca").is_visible()
+        assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        pg.locator(T % "aviso-crear").click()
+        pg.locator("dialog[open]").wait_for()
+        assert not errores, errores
+        ctx.close()
+
+
+@pytest.mark.spec("WEB-046")
+@pytest.mark.parametrize("herramienta,estado", [("llaveros", "__llaveros"), ("topper", "__topper")])
+def test_sin_sesion_los_generadores_andan_y_recomiendan_ingresar(browser, base_url, herramienta, estado):
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'visitante'};")
+    pg = ctx.new_page()
+    pg.goto(base_url + herramienta + ".html")
+    pg.wait_for_function("(w) => window[w] && window[w].builds >= 1 && !window[w].busy && window[w].summary.valid",
+                         arg=estado, timeout=180_000)
+    aviso = pg.locator(T % "aviso-cuenta")
+    assert aviso.is_visible()
+    assert aviso.bounding_box()["y"] < pg.locator("main").bounding_box()["y"]   # abajo de la barra de arriba
+    ctx.close()
+    # con sesión no aparece
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'free', email: 'free@eden3d.test'};")
+    pg = ctx.new_page()
+    pg.goto(base_url + herramienta + ".html")
+    pg.wait_for_selector(T % "btn-cuenta", timeout=30_000)
+    assert pg.locator(T % "aviso-cuenta").count() == 0
     ctx.close()
 
 

@@ -263,6 +263,27 @@ function pintarCara() {
 }
 
 // host: elemento del encabezado donde va el botón de cuenta
+// WEB-046: a quien no tiene sesión se le recomienda siempre ingresar (o crear la cuenta gratis), con lo
+// que gana. Va debajo de la barra de arriba: la del App Shell o la de cada generador.
+function avisoCuenta(mostrar) {
+  let el = document.querySelector("[data-testid=aviso-cuenta]");
+  if (el) el.remove();                          // se rearma: así sigue el idioma
+  if (!mostrar) return;
+  const arriba = document.getElementById("shell-topbar") || document.querySelector("header.top");
+  if (!arriba) return;
+  el = document.createElement("div");
+  el.className = "aviso-cuenta";
+  el.dataset.testid = "aviso-cuenta";
+  el.setAttribute("role", "region");
+  el.setAttribute("aria-label", t("auth.nudge_aria"));
+  el.innerHTML = `<p>${t("auth.nudge_text")}</p><span class="aviso-acciones">
+    <button type="button" data-testid="aviso-crear">${esc(t("auth.nudge_signup"))}</button>
+    <button type="button" class="sec" data-testid="aviso-ingresar">${esc(t("auth.sign_in"))}</button></span>`;
+  el.querySelector("[data-testid=aviso-crear]").addEventListener("click", () => openLogin(t("auth.nudge_why"), "up"));
+  el.querySelector("[data-testid=aviso-ingresar]").addEventListener("click", () => openLogin(t("auth.nudge_why")));
+  arriba.after(el);
+}
+
 export function mountAccount(host, { themeHost = null, sinBotonFeedbackFlotante = false } = {}) {
   if (!host) return;
   const langHost = document.createElement("span");
@@ -279,6 +300,7 @@ export function mountAccount(host, { themeHost = null, sinBotonFeedbackFlotante 
   let ultimoAuth = null;
   const render = (a) => {
     ultimoAuth = a;
+    avisoCuenta(a.configured && !a.user);
     // Calidad, specs y cobertura: sólo para administradores
     document.documentElement.classList.toggle("es-admin", !!a.perms.admin);
     if (!a.configured) { host.innerHTML = ""; return; }
