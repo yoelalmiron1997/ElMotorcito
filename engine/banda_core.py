@@ -56,6 +56,23 @@ DEFECTO = {"texto": "ME RECIBÍ", "separador": "corazon", "relleno": "alternado"
            "fuente": "archivo_black", "calidad": "preview"}
 LIMITES = {"largo": (60.0, 180.0), "diametro": (26.0, 46.0), "agujero": (3.0, 9.0),
            "profundidad": (0.6, 2.0), "letras": 24}
+# BAN-006: la misma cadena de cuentas como banda (del hombro a la cadera), collar o pulsera.
+# Cada tipo tiene sus medidas: un collar de 45 cm con discos de 20 mm, una pulsera de 18 cm con
+# discos de 15 mm y agujero para elástico. Sin "tipo", es la banda de siempre.
+TIPOS = [("banda", "Banda"), ("collar", "Collar"), ("pulsera", "Pulsera")]
+LIMITES_TIPO = {
+    "banda": {"largo": LIMITES["largo"], "diametro": LIMITES["diametro"], "agujero": LIMITES["agujero"]},
+    "collar": {"largo": (36.0, 70.0), "diametro": (15.0, 30.0), "agujero": (1.5, 5.0)},
+    "pulsera": {"largo": (15.0, 24.0), "diametro": (14.0, 20.0), "agujero": (1.2, 4.0)},
+}
+DEFECTO_TIPO = {
+    "banda": {},
+    "collar": {"largo": 45.0, "diametro": 20.0, "agujero": 2.5, "profundidad": 0.8},
+    "pulsera": {"largo": 18.0, "diametro": 14.0, "agujero": 1.5, "profundidad": 0.6},
+}
+# cuánto del largo puede ser texto: en la pulsera casi todo (las de nombre son todas letras)
+TEXTO_MAX = {"banda": 0.62, "collar": 0.62, "pulsera": 0.85}
+NOMBRE_TIPO = {"banda": "collar", "collar": "collar", "pulsera": "pulsera"}
 HUECO = 0.6        # mm entre cuentas en el hilo (el collar armado)
 MARGEN_LETRA = 1.6  # mm entre la letra y el borde plano del disco
 
@@ -79,14 +96,21 @@ def _quitar_tilde_si_falta(ch, glifos):
 
 
 def opciones(o):
-    o = dict(DEFECTO, **(o or {}))
+    o = dict(o or {})
+    tipo = o.get("tipo") or "banda"
+    if tipo not in LIMITES_TIPO:
+        raise ValueError("opción desconocida (tipo): %s" % tipo)
+    base = dict(DEFECTO, **DEFECTO_TIPO[tipo])
+    o = dict(base, **o)
+    o["tipo"] = tipo
+    lim = dict(LIMITES, **LIMITES_TIPO[tipo])
     for k, lista in (("separador", SEPARADORES), ("relleno", RELLENOS), ("caras", CARAS)):
         if o.get(k) not in [i for i, _ in lista]:
             raise ValueError("opción desconocida (%s): %s" % (k, o.get(k)))
     if o.get("fuente") not in IDS:
         raise ValueError("Tipografía desconocida: %s" % o.get("fuente"))
     for k in ("largo", "diametro", "agujero", "profundidad"):
-        o[k] = _f(o.get(k), DEFECTO[k], *LIMITES[k])
+        o[k] = _f(o.get(k), base[k], *lim[k])
     o["calidad"] = o.get("calidad") if o.get("calidad") in ("preview", "normal") else "preview"
     texto = " ".join(str(o.get("texto") or "").split()).upper()
     if not texto:
@@ -106,7 +130,11 @@ def opciones(o):
     tope = 2.0 * (h / 2.0 - o["profundidad"] * (2 if o["caras"] == "dos" else 1) / 2.0 - 1.2)
     tope = min(tope, 2.0 * (h / 2.0 - o["profundidad"] - 1.2), PELOTITA_D * s * 0.5)
     o["agujero_pedido"] = o["agujero"]
-    o["agujero"] = round(max(LIMITES["agujero"][0], min(o["agujero"], tope)), 2)
+    if tope < lim["agujero"][0] - 1e-6:          # ni el agujero más chico deja la pared de 1,2 mm
+        raise ValueError("Los discos son muy finos para el agujero: agrandá los discos o bajá la "
+                         "profundidad de la letra")
+    # redondeado para abajo: redondear para arriba comía centésimas de la pared
+    o["agujero"] = math.floor(max(lim["agujero"][0], min(o["agujero"], tope)) * 100 + 1e-9) / 100
     return o
 
 
@@ -648,9 +676,10 @@ def construir(opts):
     o = opciones(opts)
     s = o["escala"]
     txt, rell, total, l_txt = armar(o)
-    if l_txt > 0.62 * total:
-        raise ValueError("El texto es muy largo para un collar de %d cm: hacelo más largo, achicá las "
-                         "cuentas o acortá el texto" % round(o["largo"]))
+    if l_txt > TEXTO_MAX[o["tipo"]] * total:
+        raise ValueError("El texto es muy largo para %s de %d cm: hacelo más largo, achicá las "
+                         "cuentas o acortá el texto" % ("una pulsera" if o["tipo"] == "pulsera" else "un collar",
+                                                         round(o["largo"])))
     # piezas únicas
     piezas = {}
     letras_mm = {}
@@ -711,7 +740,7 @@ def construir(opts):
     rep = {"texto": o["texto"], "separador": o["separador"], "relleno": o["relleno"], "caras": o["caras"],
            "fuente": o["fuente"], "diametro_mm": round(D0 * s, 1), "agujero_mm": o["agujero"],
            "profundidad_mm": o["profundidad"], "largo_cm": round(total / 10.0, 1),
-           "largo_pedido_cm": o["largo"], "diametro_collar_mm": round(2 * Rc, 0),
+           "largo_pedido_cm": o["largo"], "diametro_collar_mm": round(2 * Rc, 0), "tipo": o["tipo"],
            "hilo_cm": int(math.ceil(total / 10.0 + 25)),
            "discos": [{"letra": ch, "cantidad": n} for ch, n in discos],
            "total_discos": sum(n for _, n in discos),

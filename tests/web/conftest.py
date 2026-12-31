@@ -56,8 +56,17 @@ def browser_context_args(browser_context_args):
 
 
 @pytest.fixture(scope="session")
-def browser_type_launch_args(browser_type_launch_args):
-    # WebGL por software en servidores sin GPU (CI)
+def browser_type_launch_args(browser_type_launch_args, browser_name):
+    # WebGL por software en servidores sin GPU (CI). Las banderas son de Chromium (también Edge y Chrome);
+    # Firefox y WebKit las ignoran o fallan con ellas: la prueba de navegadores (WEB-041) corre ahí sin banderas.
+    if browser_name == "firefox":
+        # sin placa de video Firefox no crea WebGL 2 («AllowWebgl2:false»): se fuerza por software
+        prefs = {"webgl.force-enabled": True, "webgl.disabled": False, "webgl.enable-webgl2": True,
+                 "gfx.webrender.software": True, "layers.acceleration.force-enabled": True}
+        return {**browser_type_launch_args,
+                "firefox_user_prefs": {**browser_type_launch_args.get("firefox_user_prefs", {}), **prefs}}
+    if browser_name != "chromium":
+        return browser_type_launch_args
     return {**browser_type_launch_args,
             "args": ["--use-gl=swiftshader", "--enable-unsafe-swiftshader",
                      "--ignore-gpu-blocklist"]}

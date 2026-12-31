@@ -549,3 +549,56 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+
+  - id: WEB-041
+    titulo: Los generadores andan en Chrome, Edge, Brave, Opera y Firefox, y si el navegador frena el motor lo dice
+    descripcion: >
+      Cada generador carga el motor, arma la primera pieza y descarga el archivo en Chromium (la base
+      de Chrome, Edge, Brave y Opera) y en Firefox. El job «Navegadores» de la CI repite la prueba en
+      Firefox, Microsoft Edge y Google Chrome reales. Si el navegador no tiene WebAssembly o el motor
+      no arranca, la pantalla de carga no se queda girando: avisa qué revisar (Edge con «seguridad
+      mejorada», escudos de Brave, bloqueador de Opera) y ofrece reintentar; si en 40 s Python no
+      cargó, avisa que tarda más de lo normal.
+    criterio: >
+      tests/web/test_navegadores.py pasa en chromium y en el job Navegadores con firefox, msedge y
+      chrome: los 10 generadores llegan a la primera pieza y descargan 3MF/STL sin errores de
+      página, y las páginas del shell abren sin desborde; sin WebAssembly aparece motor-no-carga
+      con el consejo y motor-reintentar; con la carga de Python frenada aparece el aviso de demora
+      y reintentar recarga la página.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-042
+    titulo: Cancelar una generación en curso
+    descripcion: >
+      Mientras un generador arma la pieza, el cartel de "Calculando…" muestra «Cancelar». Al tocarlo
+      se corta el motor (el worker de Python), se levanta uno nuevo solo y la pieza anterior queda en
+      el visor; el estado dice que se canceló, sin marcarlo como error. Sin nada en curso el botón no
+      aparece, y el arranque del motor no se puede cancelar.
+    criterio: >
+      En topper, mate, trofeo y banda, con un pedido que no vuelve, cancelar-generacion aparece en
+      el cartel, al tocarlo la página deja de estar ocupada, el estado dice «cancelada» sin la clase
+      err, el resumen sigue siendo el de antes, y la siguiente generación termina con una pieza
+      válida; sin generación en curso el botón está oculto.
+    prioridad: alta
+    nivel: web
+    estado: activa
+
+  - id: WEB-043
+    titulo: Compartir un diseño por WhatsApp con su foto y un link que lo abre igual
+    descripcion: >
+      En la barra de arriba del visor de cada generador, «Compartir» manda una foto de la pieza y un link
+      que abre el generador con ese mismo diseño armado. Los valores van comprimidos en el #d= del link,
+      sin pasar por ningún servidor. En el celular abre el menú de compartir del sistema (WhatsApp recibe
+      la foto y el link juntos); en la compu, una ventana con la foto, «Enviar por WhatsApp» (wa.me con el
+      texto y el link), copiar el link y bajar la foto. Un link roto no rompe la página.
+    criterio: >
+      En el topper, con un texto propio, el link del diálogo apunta a topper.html#d=z…, mide menos de 7000
+      caracteres y está dentro del texto de wa.me; la foto es JPEG y se baja; al abrir el link el texto y el
+      resumen del modelo son los mismos y el link queda sin #d=. Con navigator.share y canShare de archivos,
+      se comparte una foto JPEG con el link y el texto, sin diálogo. Con un #d= inválido la página arma su
+      modelo sin errores.
+    prioridad: alta
+    nivel: web
+    estado: activa

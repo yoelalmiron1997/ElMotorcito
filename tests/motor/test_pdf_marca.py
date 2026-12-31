@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # © 2026 Eden3D — Yoel Almirón. Todos los derechos reservados. Ver LICENSE.
-"""Los PDF dicen El Motorcito y usan los colores de la marca (IDV-010, diseño 044 parte 3.4).
+"""Los PDF usan los colores de la marca (IDV-010, diseño 044 parte 3.4) y llevan la marca de quien los
+arma, no la de El Motorcito, con el material elegido (IDV-019).
 Se arman de verdad con server/pdf.mjs (el mismo código que corre en el navegador) y se lee lo que
 quedó escrito: los textos, dónde va cada uno, su color y los rellenos y trazos. Hace falta Node y
 `npm ci`: sin Node el test se saltea, salvo en CI (variable CI), donde falla."""
@@ -22,6 +23,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 WEB = os.path.join(ROOT, "web")
 PDF_MJS = os.path.join(ROOT, "server", "pdf.mjs")
 SKU = "Eden3D-ñandú-001"
+MARCA = "Taller Ñandú"          # la marca de agua de quien manda el PDF a su cliente
+ANIO = __import__("datetime").date.today().year
 MM = 72 / 25.4          # puntos por milímetro
 
 # Cada color del PDF es el de DESIGN.md (tema claro: el papel es blanco) para este uso.
@@ -49,12 +52,13 @@ GUIA = {"tipo": "guia", "datos": {
                  "mascotas": {"toxica": False, "detalle": "No es tóxica."},
                  "senales": [{"sintoma": "Hojas blandas", "causa": "exceso de agua", "solucion": "Dejá secar"}]}],
     "compat": [], "cobertura": {"nombre": "Piedritas blancas", "descripcion": "Cubre la tierra."},
-    "selfWatering": True, "layers": {"maceta": 420, "plato": 90}, "fecha": "13/12/2026", "photo": _foto()}}
-CHAPITA = {"tipo": "consideraciones", "herramienta": "chapita", "foto": _foto(), "summary": {
+    "selfWatering": True, "layers": {"maceta": 420, "plato": 90}, "fecha": "13/12/2026", "photo": _foto()},
+    "marca": MARCA}
+CHAPITA = {"tipo": "consideraciones", "herramienta": "chapita", "foto": _foto(), "marca": MARCA, "summary": {
     "sku": SKU, "nombre": "Ñoquis", "linea2": "Añejo", "forma": "hueso", "medidas_mm": [40, 28, 3],
     "texto": "relieve", "relieve_mm": 1, "letra_mm": 9, "agujero_mm": 4, "capa_color_mm": 0, "cambio_mm": 2}}
 # Con foto, el título "Armado" caía solo al pie de la página 1 (la lista seguía en la 2).
-TROFEO = {"tipo": "consideraciones", "herramienta": "trofeo", "foto": _foto(), "summary": {
+TROFEO = {"tipo": "consideraciones", "herramienta": "trofeo", "foto": _foto(), "marca": MARCA, "summary": {
     "sku": SKU, "linea1": "CAMPEONES", "linea2": "Liga ñandú 2026", "figura": "numero", "caracter": "1",
     "texto_figura": "", "medidas_mm": [120, 90, 150], "figura_pieza_mm": [100, 80, 150],
     "figura_mm": [100, 80, 6], "base_mm": [120, 60, 20], "base": "redonda", "espiga_mm": [10, 6],
@@ -207,21 +211,52 @@ def test_los_colores_se_escriben_una_sola_vez_en_guia_js():
     assert 'mod("guia.js")' in mjs and 'mod("guia-impresion.js")' in mjs
 
 
-@pytest.mark.spec("IDV-010")
+@pytest.mark.spec("IDV-010", "IDV-019")
 @pytest.mark.parametrize("nombre", sorted(PEDIDOS))
-def test_el_pdf_dice_el_motorcito(nombre):
-    """El título o el encabezado y el pie dicen El Motorcito; ni TecnoBear ni Eden3D (salvo el SKU,
-    que es el código de la pieza); los acentos y la eñe salen bien."""
+def test_el_pdf_lleva_la_marca_del_usuario(nombre):
+    """El encabezado y el pie llevan la marca de quien arma el PDF, no El Motorcito; ni TecnoBear ni
+    Eden3D (salvo el SKU, que es el código de la pieza); los acentos y la eñe salen bien."""
     textos = _textos(_pdf(nombre)[0])
     todo = "\n".join(textos)
     if nombre == "guia":
-        assert "El Motorcito · Guía de uso" in textos
+        assert MARCA + " · Guía de uso" in textos
+    else:
+        assert MARCA in textos                          # arriba a la derecha, en la banda
     pies = [t for t in textos if "©" in t]
-    assert pies and all(t.startswith("El Motorcito · " + SKU + " · © 2026 El Motorcito — Yoel Almirón.")
-                        for t in pies), pies
-    assert "tecnobear" not in todo.lower()
+    assert pies and all(t.startswith("%s · %s · © %d %s" % (MARCA, SKU, ANIO, MARCA)) for t in pies), pies
+    assert "el motorcito" not in todo.lower() and "tecnobear" not in todo.lower()
     assert "Eden3D" not in todo.replace(SKU, "")
     assert SKU in todo and ESPERADO[nombre] in todo
+
+
+@pytest.mark.spec("IDV-019")
+@pytest.mark.parametrize("nombre", sorted(PEDIDOS))
+def test_sin_marca_el_pdf_sale_sin_marca(nombre):
+    p = json.loads(json.dumps(PEDIDOS[nombre]))
+    p.pop("marca", None)
+    textos = _textos(_armar(json.dumps(p, sort_keys=True))[0])
+    todo = "\n".join(textos)
+    assert "el motorcito" not in todo.lower() and "©" not in todo
+    if nombre == "guia":
+        assert "Guía de uso" in textos
+    assert SKU in textos                               # el pie es sólo el SKU
+
+
+@pytest.mark.spec("IDV-019")
+@pytest.mark.parametrize("nombre,material,esperado", [("chapita", "PA", "Nylon (PA)"), ("trofeo", "TPU", "TPU (flexible)"),
+                                                      ("guia", "PETG", "PETG")])
+def test_el_material_elegido_va_al_pdf(nombre, material, esperado):
+    p = dict(json.loads(json.dumps(PEDIDOS[nombre])), material=material)
+    textos = _textos(_armar(json.dumps(p, sort_keys=True))[0])
+    todo = "\n".join(textos)
+    assert esperado in todo
+    if nombre == "guia":
+        assert "Cuidado de la maceta (%s)" % esperado in textos and "boquilla" in todo
+    else:
+        assert "IMPRIMIR EN " + esperado.upper() in textos and "Boquilla" in todo
+    # sin material elegido es PLA
+    base = _textos(_pdf(nombre)[0])
+    assert ("Cuidado de la maceta (PLA)" if nombre == "guia" else "IMPRIMIR EN PLA") in base
 
 
 @pytest.mark.spec("IDV-010")
@@ -314,7 +349,7 @@ def test_el_pie_entra_antes_del_numero_de_pagina(nombre, sku):
     pie_texto = " ".join(b[4] for p in paginas[:1] for b in _bloques(p) if b[0] == 8 and b[3] < 70)
     assert sku in pie_texto.replace("  ", " ") or sku in "".join(
         b[4] for b in _bloques(paginas[0]) if b[0] == 8 and b[3] < 70), "el SKU se cortó"
-    assert "© 2026 El Motorcito — Yoel Almirón." in pie_texto
+    assert "© %d %s" % (ANIO, MARCA) in pie_texto
 
 
 @pytest.mark.spec("IDV-010")

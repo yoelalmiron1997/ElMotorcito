@@ -3,6 +3,7 @@
 // el render de la pieza, sus datos y cómo imprimirla, para tenerla a mano o mandarla al
 // cliente. (Las macetas tienen su propia guía: guia.js.)
 import { loadJsPDF, PDF_MARCA, armarPie, dibujarPie } from "./guia.js";
+import { filamento, gramosDe, marcaPdf } from "./filamentos.js";
 
 // Los colores son los de guia.js (PDF_MARCA = tema claro de DESIGN.md)
 const { tinta: TINTA, gris: GRIS, azul: AZUL, linea: LINEA, claro: CLARO, acento: ACENTO } = PDF_MARCA;
@@ -17,7 +18,7 @@ const MOTORES = {
     datos: [["Modelo", s.nombre], ["Hueco para", (s.insertos || []).join(" + ")],
       ["Medidas", `${Math.round(s.diam_max_mm)} x ${Math.round(s.altura_mm)} mm · boca ${Math.round(s.diam_boca_mm)} mm`],
       ["Pared mínima / fondo", `${n(s.pared_mm)} mm / ${n(s.fondo_mm)} mm`],
-      ["Hueco", `Ø ${Math.round(s.hueco_diam_mm)} x ${Math.round(s.hueco_prof_mm)} mm`], ["Peso", `${s.peso_g} g de PLA (al 100 %)`]],
+      ["Hueco", `Ø ${Math.round(s.hueco_diam_mm)} x ${Math.round(s.hueco_prof_mm)} mm`], ["Peso", `${gramosDe(s.peso_g, s.material)} g de ${filamento(s.material).nombre} (al 100 %)`]],
     secciones: [
       ["Preparar la impresión", [
         "Imprimilo parado, con la base apoyada en la cama: no necesita soportes.",
@@ -27,7 +28,7 @@ const MOTORES = {
       ]],
       ["Uso", [
         "El agua caliente va dentro del inserto, no en contacto con la pieza impresa.",
-        "El PLA se ablanda cerca de los 55 °C: para más resistencia al calor imprimilo en PETG.",
+        ...(s.material === "PLA" ? ["El PLA se ablanda cerca de los 55 °C: para más resistencia al calor imprimilo en PETG."] : []),
         "Lavalo a mano, sin lavavajillas ni microondas.",
       ]],
     ],
@@ -38,7 +39,7 @@ const MOTORES = {
       ["Tablero", `${Math.round(s.tablero_mm[0])} x ${Math.round(s.tablero_mm[1])} mm`],
       ["Piezas", `${s.piezas} (${s.piezas_x} x ${s.piezas_y}) · ${s.lenguetas} encastres`],
       ["Letra", `${n(s.letra_mm)} mm · celda ${n(s.celda_mm, 0)} mm`],
-      ["Cambio de color", `a ${n(s.cambio_color_mm)} mm`], ["Peso", `${s.peso_g} g de PLA (al 100 %)`]],
+      ["Cambio de color", `a ${n(s.cambio_color_mm)} mm`], ["Peso", `${gramosDe(s.peso_g, s.material)} g de ${filamento(s.material).nombre} (al 100 %)`]],
     secciones: [
       ["Preparar la impresión", [
         "Imprimí cada pieza acostada, con las letras para arriba: no hace falta soporte.",
@@ -117,7 +118,7 @@ const MOTORES = {
         s.cambio_mm ? `Dos colores en cualquier impresora: pausá en la capa de los ${n(s.cambio_mm)} mm y cambiá el filamento.`
           : (s.capa_color_mm ? `Dos colores en la misma capa con AMS / AMS lite (A1 mini): abrí el 3MF en Bambu Studio; la placa ya va con el filamento 1 y las letras con el 2. Son ${s.capas_color} capas de color (${s.capas_color} cambios de filamento).`
             : "Un color: elegí uno que se vea bien sobre el pelo de tu mascota."),
-        "PETG o TPU aguantan mejor el agua, el sol y los mordiscos que el PLA.",
+        ...(s.material === "PLA" ? ["PETG o TPU aguantan mejor el agua, el sol y los mordiscos que el PLA."] : []),
       ]],
       ["Uso", [
         "Pasá una argollita de metal por el agujero y colgala del collar.",
@@ -144,7 +145,7 @@ const MOTORES = {
         "Usá una buena adherencia en la primera capa: es una pieza fina y larga.",
       ]],
       ["En la torta", [
-        "El PLA no es apto para estar en contacto con alimentos: cubrí los palitos con film o papel aluminio antes de clavarlo.",
+        "Una pieza impresa en 3D no es apta para estar en contacto con alimentos: cubrí los palitos con film o papel aluminio antes de clavarlo.",
         "Clavalo justo antes de servir y sacalo antes de cortar la torta.",
         "Para limpiarlo, agua tibia (no caliente) y jabón; nada de lavavajillas.",
       ]],
@@ -152,14 +153,19 @@ const MOTORES = {
   }),
 };
 
-export async function pdfConsideraciones(motor, summary, { foto, numero } = {}) {
+export async function pdfConsideraciones(motor, summary, { foto, numero, marca, material } = {}) {
   const jsPDF = await loadJsPDF();
-  const s = { ...summary, numero };
+  const F = filamento(material);
+  const s = { ...summary, numero, material: F.id };
   const C = MOTORES[motor](s);
+  marca = clean(marcaPdf(marca));
+  // IDV-019: el material elegido va en los datos de la pieza y con su sección de cómo imprimirlo
+  C.datos.push(["Material", F.nombre]);
+  C.secciones.unshift([`Imprimir en ${F.nombre}`, [`Boquilla ${F.boquilla} y cama ${F.cama}.`, ...F.notas]]);
   const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
   const W = 210, M = 16, CW = W - 2 * M;
   let y = 0, page = 1;
-  const datosPie = armarPie(doc, clean(summary.sku), "© 2026 El Motorcito — Yoel Almirón. Uso personal y para tus clientes.", M, W);
+  const datosPie = armarPie(doc, clean(summary.sku), marca, M, W);
   const LIMITE = 280 - datosPie.alto;
   const pie = () => dibujarPie(doc, datosPie, page, M, W, GRIS);
   const necesita = (h) => { if (y + h > LIMITE) { pie(); doc.addPage(); page++; y = 18; } };
@@ -170,6 +176,17 @@ export async function pdfConsideraciones(motor, summary, { foto, numero } = {}) 
   doc.text(clean(C.titulo.toUpperCase()), M, 15);
   doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(...ACENTO);
   doc.text(clean(`Consideraciones de impresión · ${summary.sku}`), M, 22.5);
+  if (marca) {                                   // la marca de quien lo arma, arriba a la derecha
+    doc.setFont("helvetica", "bold"); doc.setFontSize(19);
+    const tw = doc.getTextWidth(clean(C.titulo.toUpperCase()));
+    doc.setFontSize(10);
+    const sw = doc.getTextWidth(clean(`Consideraciones de impresión · ${summary.sku}`));
+    doc.setFontSize(11);
+    const mw = doc.getTextWidth(marca);
+    // al lado del título si entra; si no, al lado de la bajada; si tampoco, sólo en el pie
+    const y = tw + mw + 8 <= CW ? 15 : sw + mw + 8 <= CW ? 22.5 : null;
+    if (y) { doc.setTextColor(...CLARO); doc.text(marca, W - M, y, { align: "right" }); }
+  }
   y = 40;
   if (foto) {
     const iw = CW, ih = CW * 0.62;

@@ -326,3 +326,21 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+
+  - id: LOG-023
+    titulo: Un texto para ChatGPT que prepara cualquier imagen para el llavero
+    descripcion: >
+      El primer texto de «¿Tu imagen no queda bien? Que ChatGPT la prepare» sirve con cualquier foto,
+      captura, logo o SVG, sin completar nada: le pide a ChatGPT que rehaga la imagen como ilustración
+      plana sin cambiar el diseño (mismos elementos, textos letra por letra), con hasta 4 colores planos,
+      contornos negros gruesos, nada más fino que el 1,5 % del ancho, letras gruesas con los huecos
+      abiertos, todo unido en una pieza, fondo blanco liso, cuadrada y centrada. Es lo que el motor
+      necesita para no perder líneas ni agregar colores. Los de armar un logo de cero quedan abajo.
+    criterio: >
+      En logo.html, prompt-adaptar está antes de prompt-frente, no tiene corchetes para completar y pide
+      la imagen adjunta, no cambiar el diseño, los textos letra por letra, máximo 4 colores planos sin
+      degradados, contorno negro grueso, el 1,5 %, una sola pieza, fondo blanco liso, imagen cuadrada y
+      sólo la imagen; copiar-adaptar lo deja en el portapapeles tal cual.
+    prioridad: media
+    nivel: web
+    estado: activa

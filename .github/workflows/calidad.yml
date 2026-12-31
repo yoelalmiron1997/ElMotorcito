@@ -205,6 +205,62 @@ jobs:
           if-no-files-found: ignore
           overwrite: true
 
+  navegadores:
+    # WEB-041: la prueba de humo de los generadores en navegadores reales. Chromium ya corre en los shards;
+    # acá van Firefox (motor propio), Microsoft Edge y Google Chrome (vienen instalados en ubuntu-24.04).
+    # Brave y Opera usan el mismo motor que Chrome. No entra al gate: es un aviso por navegador.
+    name: Navegadores (${{ matrix.navegador }})
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.baterias != 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        navegador: [firefox, msedge, chrome]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Dependencias
+        run: |
+          npm ci
+          pip install -r requirements-dev.txt
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+          if [ "${{ matrix.navegador }}" = "firefox" ]; then python -m playwright install --with-deps firefox; fi
+          if [ "${{ matrix.navegador }}" = "msedge" ]; then microsoft-edge --version; fi
+          if [ "${{ matrix.navegador }}" = "chrome" ]; then google-chrome --version; fi
+
+      - name: Armar la web
+        run: python tools/build_site.py --out _site
+
+      - name: Prueba de navegadores
+        env:
+          EDEN3D_SITE: _site
+          NAV_ESPERA_MS: "120000"
+        run: |
+          if [ "${{ matrix.navegador }}" = "firefox" ]; then ARGS="--browser firefox"; else ARGS="--browser chromium --browser-channel ${{ matrix.navegador }}"; fi
+          python -m pytest tests/web/test_navegadores.py -v -rf $ARGS --screenshot only-on-failure --output test-results-nav
+
+      - name: Guardar capturas de fallas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-navegador-${{ matrix.navegador }}
+          path: test-results-nav/
+          if-no-files-found: ignore
+          overwrite: true
+
   calidad:
     name: Calidad (gate + tablero)
     needs: [cambios, motor, web]

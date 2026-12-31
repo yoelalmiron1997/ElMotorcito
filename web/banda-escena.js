@@ -1,6 +1,6 @@
 // © 2026 TecnoBear — Yoel Almirón. Todos los derechos reservados.
 // Banda de recibida animada: la soga pasa por todas las cuentas y la banda queda
-//   · "persona": puesta de costado en un maniquí (del hombro a la cadera), o
+//   · "persona": puesta de costado en un maniquí (del hombro a la cadera); el collar, al cuello, o
 //   · "pared":   colgada de dos clavos como un colgante.
 // Todo en el marco del motor (z hacia arriba, el frente hacia -y): se arma dentro de viewer.model.
 import * as THREE from "three";
@@ -132,6 +132,56 @@ function recorridoPersona(L, grosor) {
   return rec;
 }
 
+// collar puesto (BAN-006): rodea la base del cuello y adelante cae sobre el pecho, apoyado en el
+// torso. Cuanto más largo el collar, más abajo llega adelante. Si es más corto que el cuello del
+// maniquí, el maniquí se achica (un collar de nene).
+function recorridoCuello(L, grosor) {
+  const ZN = 612;                                          // la base del cuello
+  const dentro = (p, k) => {
+    const z = p.z / k;
+    if (z < 0 || z > TORSO_H) return false;
+    return (p.x / (torsoA(z) * k)) ** 2 + (p.y / (torsoB(z) * k)) ** 2 <= 1;
+  };
+  const lazo = (k, caida) => {
+    const pts = [], N = 480, aire = grosor * 0.5 + 2;
+    let frente = 0;
+    for (let i = 0; i < N; i++) {
+      const th = Math.PI / 2 + (TAU * i) / N;              // empieza atrás (+y) y da la vuelta (el texto se lee de frente)
+      if (Math.abs(th - 1.5 * Math.PI) < Math.PI / N) frente = i;
+      const c = Math.cos(th), sn = Math.sin(th);
+      const w = sn < 0 ? Math.pow(-sn, 1.6) : 0;            // sólo cae por delante
+      const z = (ZN - caida * w) * k;
+      // radio en esa altura, más el aire para la cuenta: se busca el borde del torso hacia afuera
+      let lo = 0, hi = 600 * k;
+      for (let q = 0; q < 36; q++) {
+        const m = (lo + hi) / 2;
+        if (dentro(new THREE.Vector3(c * m, sn * m, z), k)) lo = m; else hi = m;
+      }
+      pts.push(new THREE.Vector3(c * (lo + aire), sn * (lo + aire), z + (w > 0 ? aire * 0.4 * w : 0)));
+    }
+    let P = 0, sFrente = 0;
+    for (let i = 1; i <= N; i++) { P += pts[i % N].distanceTo(pts[i - 1]); if (i === frente) sFrente = P; }
+    return { pts, P, sFrente, k };
+  };
+  let k = 1;
+  const corto = lazo(1, 0);
+  if (L < corto.P) k = L / corto.P;                         // más corto que el cuello: maniquí más chico
+  let lo = 0, hi = 420, d = lazo(k, 0);
+  if (L > d.P) {
+    for (let q = 0; q < 30 && Math.abs(d.P - L) > 0.003 * L; q++) {   // más caída adelante = más largo
+      const m = (lo + hi) / 2;
+      d = lazo(k, m);
+      if (d.P < L) lo = m; else hi = m;
+    }
+  }
+  const C = new THREE.Vector3(0, 0, ZN * k);
+  const rec = new Recorrido(d.pts, (p) => new THREE.Vector3(p.x, p.y, 0).normalize().add(new THREE.Vector3(0, 0, p.z < C.z - 20 * k ? 0.05 : 0.25)), L);
+  rec.sFrente = (d.sFrente / d.P) * rec.L;
+  rec.inicio = 0;
+  rec.k = k;
+  return rec;
+}
+
 // colgada en la pared: arriba recta entre dos clavos y abajo una catenaria con el texto
 function recorridoPared(L, grosor) {
   const w = 0.36 * L, Lc = L - w;
@@ -196,7 +246,8 @@ export class BandaEscena {
     const L = s.largo_mm, grosor = s.grosor_mm;
     this.hiloR = s.hilo_r_mm;
     this.grosor = grosor;
-    const rec = modo === "persona" ? recorridoPersona(L, grosor) : recorridoPared(L, grosor);
+    const rec = modo !== "persona" ? recorridoPared(L, grosor)
+      : s.tipo === "collar" ? recorridoCuello(L, grosor) : recorridoPersona(L, grosor);
     this.rec = rec;
     // posiciones de las cuentas sobre el hilo (el texto centrado en el frente)
     const sec = s.secuencia, pos = [];
@@ -268,6 +319,7 @@ export class BandaEscena {
     this.grupo = g;
     this.v.model.add(g);
     this.stats.modo = modo;
+    this.stats.tipo = s.tipo || "banda";
     this.stats.total = this.cuentas.length;
     this.stats.montajes++;
     this.empezar();
