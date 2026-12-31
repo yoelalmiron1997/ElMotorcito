@@ -88,3 +88,78 @@ def test_home_en_celular_y_en_los_dos_idiomas(browser, base_url, idioma, texto):
     assert pg.locator("html").get_attribute("lang") == idioma
     assert not pg.errores, pg.errores
     ctx.close()
+
+
+@pytest.mark.spec("WEB-044")
+@pytest.mark.parametrize("rol,con_barra", [("visitante", False), ("sin-cuentas", False), ("free", True), ("pro", True)])
+def test_la_barra_lateral_de_la_home_es_solo_con_sesion(browser, base_url, rol, con_barra):
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    mock = {"role": rol}
+    if rol in ("free", "pro"):
+        mock["email"] = rol + "@eden3d.test"
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = %s;" % json.dumps(mock))
+    pg = ctx.new_page()
+    errores = []
+    pg.on("pageerror", lambda e: errores.append(str(e)))
+    pg.goto(base_url)
+    pg.wait_for_selector(T % "inicio-titulo")
+    pg.wait_for_timeout(600)
+    assert pg.locator(T % "shell-rail").is_visible() == con_barra
+    marca = pg.locator(T % "topbar-marca")
+    assert marca.is_visible() != con_barra                       # sin barra, el logo va arriba
+    if not con_barra:
+        assert "El Motorcito" in marca.inner_text()
+        assert pg.locator("main").bounding_box()["x"] < 200        # el contenido usa todo el ancho
+    # en el catálogo la barra sigue estando siempre
+    pg.goto(base_url + "herramientas.html")
+    pg.wait_for_selector(T % "card-logo")
+    assert pg.locator(T % "shell-rail").is_visible()
+    assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("WEB-045")
+def test_las_fotos_rotan_entre_los_generadores_y_llevan_a_cada_uno(browser, base_url):
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'visitante'};")
+    pg = ctx.new_page()
+    errores = []
+    pg.on("pageerror", lambda e: errores.append(str(e)))
+    pg.goto(base_url)
+    pg.wait_for_function("window.__inicio && window.__inicio.mosaico")
+    mosaico = pg.evaluate("window.__inicio.mosaico")
+    assert len(mosaico) == 4 and sorted(sum(mosaico, [])) == sorted(
+        ["logo", "macetas", "topper", "trofeo", "llaveros", "mate", "medallas", "banda", "chapita", "sopa"])
+    for i in range(4):
+        foto = pg.locator(T % f"in-foto-{i}")
+        assert foto.get_attribute("href") == mosaico[i][0] + ".html"
+        assert foto.locator(".in-foto-nombre").inner_text().strip()
+    antes = pg.locator(T % "in-foto-0").get_attribute("href")
+    pg.wait_for_function("window.__inicio.cambios >= 4", timeout=15_000)      # rotaron las cuatro
+    despues = pg.locator(T % "in-foto-0").get_attribute("href")
+    assert despues != antes and despues[:-5] in mosaico[0]
+    vista = pg.locator(T % "in-foto-0").locator(".in-capa.activa")
+    assert vista.count() == 1 and vista.evaluate("(i) => i.complete && i.naturalWidth > 0")
+    pg.locator(T % "in-foto-1").hover(force=True)          # con el puntero encima no rota (flota: nunca está «quieta»)
+    pg.wait_for_timeout(1200)
+    destino = pg.locator(T % "in-foto-1").get_attribute("href")
+    pg.wait_for_timeout(4000)
+    assert pg.locator(T % "in-foto-1").get_attribute("href") == destino
+    pg.locator(T % "in-foto-1").click(force=True)
+    pg.wait_for_url("**/" + destino, wait_until="commit")
+    assert destino[:-5] in mosaico[1]
+    assert not errores, errores
+    ctx.close()
+
+
+@pytest.mark.spec("WEB-045")
+def test_con_reducir_movimiento_las_fotos_quedan_quietas(browser, base_url):
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    ctx.add_init_script("window.__EDEN_AUTH_MOCK = {role: 'visitante'};")
+    pg = ctx.new_page()
+    pg.goto(base_url)
+    pg.wait_for_function("window.__inicio && window.__inicio.mosaico")
+    pg.wait_for_timeout(6500)
+    assert pg.evaluate("window.__inicio.cambios") == 0
+    assert pg.locator(T % "in-foto-0").evaluate("(a) => getComputedStyle(a).animationName") == "none"
+    ctx.close()

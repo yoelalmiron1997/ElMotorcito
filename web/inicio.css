@@ -32,13 +32,34 @@
 
 .inicio .in-mosaico { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .inicio .in-foto {
-  overflow: hidden; border-radius: var(--radius-lg); border: 1px solid var(--color-border);
-  background: var(--color-panel); aspect-ratio: 16 / 9;
+  position: relative; display: block; overflow: hidden; border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border); background: var(--color-panel); aspect-ratio: 16 / 9;
+  text-decoration: none; color: var(--color-text);
+  transition: border-color .25s ease, translate .35s ease;
 }
 .inicio .in-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* WEB-045: dos capas que se funden; la que se ve se acerca despacio */
+.inicio .in-foto .in-capa { position: absolute; inset: 0; opacity: 0; transition: opacity .9s ease; }
+.inicio .in-foto .in-capa.activa { opacity: 1; animation: in-acercar 7s ease-out both; }
+.inicio .in-foto-nombre {
+  position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px);
+  padding: 4px 10px; border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-panel) 88%, transparent); border: 1px solid var(--color-border);
+  font: 600 12px/1.3 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.inicio a.in-foto:hover, .inicio a.in-foto:focus-visible { border-color: var(--color-primary-text); translate: 0 -4px; }
+.inicio a.in-foto:hover .in-capa.activa { animation-play-state: paused; }
+.inicio a.in-foto:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes in-acercar { from { transform: scale(1); } to { transform: scale(1.07); } }
+/* el mosaico flota apenas, cada foto a su ritmo */
+@keyframes in-flotar { from { transform: translateY(0); } to { transform: translateY(-8px); } }
 @media (min-width: 640px) {
-  .inicio .in-foto:nth-child(2), .inicio .in-foto:nth-child(4) { transform: translateY(24px); }
   .inicio .in-mosaico { padding-bottom: 24px; }
+  .inicio .in-foto:nth-child(2), .inicio .in-foto:nth-child(4) { top: 24px; }
+  .inicio .in-foto { animation: in-flotar 5s ease-in-out infinite alternate; }
+  .inicio .in-foto:nth-child(2) { animation-delay: -1.2s; }
+  .inicio .in-foto:nth-child(3) { animation-delay: -2.6s; }
+  .inicio .in-foto:nth-child(4) { animation-delay: -3.8s; }
 }
 
 /* ---------------------------------------------------------------- secciones */
@@ -81,5 +102,11 @@
   .inicio .in-seccion { padding: 40px 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .inicio .in-foto { transform: none !important; }
+  .inicio .in-foto, .inicio .in-foto .in-capa.activa { animation: none !important; transition: none !important; }
 }
+
+/* WEB-044: sin sesión, la home va sin la barra lateral; el logo queda en la barra de arriba */
+.shell-layout.sin-rail { grid-template-columns: minmax(0, 1fr); }
+.shell-layout.sin-rail #shell-rail { display: none !important; }
+.shell-layout.sin-rail [data-shell-marca-top] { display: flex !important; }
+.shell-layout.sin-rail [data-shell-marca-top] .tb-marca-txt { display: inline; }

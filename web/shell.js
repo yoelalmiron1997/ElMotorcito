@@ -342,8 +342,17 @@ export function montarShell({
   ctaI18nKey = "shell.new_design",
   ctaHref = "logo.html",
   base = null,
+  // WEB-044: en la home la barra lateral (Explorar, Mis colecciones, Recientes, plan…) es del que ya
+  // usa la app: sólo se muestra con la sesión iniciada. Sin sesión, el logo pasa a la barra de arriba.
+  railSoloConCuenta = false,
 } = {}) {
   inyectarSprite();
+  const layout = document.querySelector(".shell-layout");
+  const railConCuenta = (conCuenta) => {
+    if (!railSoloConCuenta || !layout) return;
+    layout.classList.toggle("sin-rail", !conCuenta);
+  };
+  railConCuenta(false);                         // hasta saber si hay sesión: sin barra (no parpadea al visitante)
 
   const baseHref = base === null ? BASE_AUTO : base;
   const rail = document.getElementById("shell-rail");
@@ -412,7 +421,7 @@ export function montarShell({
         class="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-md border border-border bg-input text-text cursor-pointer shrink-0 focus-ring">
         ${ico("menu")}
       </button>
-      <a href="${esc(resolverHrefShell("./", baseHref))}" class="md:hidden flex items-center justify-center sm:justify-start gap-2 min-w-[44px] sm:min-w-0 min-h-[44px] no-underline text-text mr-auto focus-ring rounded-md" aria-label="El Motorcito, inicio" data-i18n-aria="nav.home_aria">
+      <a href="${esc(resolverHrefShell("./", baseHref))}" data-shell-marca-top data-testid="topbar-marca" class="md:hidden flex items-center justify-center sm:justify-start gap-2 min-w-[44px] sm:min-w-0 min-h-[44px] no-underline text-text mr-auto focus-ring rounded-md" aria-label="El Motorcito, inicio" data-i18n-aria="nav.home_aria">
         <span class="tb-iso marca-iso w-7 h-7 shrink-0" aria-hidden="true" data-shell-logo="topbar"></span>
         <span class="tb-marca-txt hidden sm:inline font-bold text-sm tracking-tight truncate">El Motorcito</span>
       </a>
@@ -617,6 +626,7 @@ export function montarShell({
   let ultimoAuth = null;
   onAuth((a) => {
     ultimoAuth = a;
+    railConCuenta(!!(a.configured && a.user));
     if (btnFeedback) btnFeedback.hidden = !a.configured;
     actualizarWidgetPlan(widgetPlan, a);
     if (perfilNota) perfilNota.hidden = !(a.configured && a.user);
