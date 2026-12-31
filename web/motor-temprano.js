@@ -86,13 +86,26 @@ function montarCancelar(motor) {
   b.hidden = true;
   busy.appendChild(b);
   const estado = document.querySelector("[data-testid=estado]");
+  // la página marca el pedido cancelado como error ("Error: Generación cancelada…") cuando le toca,
+  // que puede ser varias vueltas después: mientras dure, ese mensaje se reescribe neutro
+  let neutro = null;
+  const limpiar = () => {
+    if (!estado) return;
+    const msg = t("gen.cancelled");
+    if (estado.textContent.includes(msg) && (estado.textContent !== msg || /\berr\b/.test(estado.className))) {
+      estado.textContent = msg;
+      estado.className = "status";
+    }
+  };
   b.addEventListener("click", () => {
     if (!motor.cancelar()) return;
     b.hidden = true;
-    // la página ya marcó el pedido con error: el mensaje final es neutro, no un error
-    setTimeout(() => {
-      if (estado) { estado.textContent = t("gen.cancelled"); estado.className = "status"; }
-    }, 0);
+    if (estado && !neutro) {
+      neutro = new MutationObserver(limpiar);
+      neutro.observe(estado, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+    }
+    limpiar();
+    setTimeout(limpiar, 0);
   });
   motor.alCambiar = (puede) => { b.hidden = !puede; b.textContent = t("gen.cancel"); };
 }
