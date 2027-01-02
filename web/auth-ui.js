@@ -49,6 +49,7 @@ function buildDialog() {
       <div class="login-captcha" id="login-captcha" data-testid="login-captcha"></div>
       <p class="login-msg" id="login-msg" role="alert" data-testid="login-msg"></p>
       <button type="submit" class="primary" data-testid="login-ok" id="login-ok">${esc(t("auth.sign_in"))}</button>
+      <p class="hint small login-legal" data-testid="login-legal">${t("auth.legal_note")}</p>
       <div class="login-alt">
         <button type="button" class="link" id="login-toggle" data-testid="login-toggle">${esc(t("auth.sign_up"))}</button>
         <button type="button" class="link" id="login-reset" data-solo="in">${esc(t("auth.forgot_pw"))}</button>

@@ -719,7 +719,7 @@ export const DICT = {
     "home.foot_tools": "Herramientas",
     "home.foot_contact": "Contacto",
     "home.foot_contact_note": "Escribinos por las redes del canal.",
-    "home.foot_legal": "© <span id=\"tb-anio\">2026</span> El Motorcito — Yoel Almirón. Todos los derechos reservados. <a href=\"licencia.html\">Licencia</a>.",
+    "home.foot_legal": "© <span id=\"tb-anio\">2026</span> El Motorcito — Yoel Almirón. Todos los derechos reservados. <a href=\"licencia.html\">Licencia</a> ·<a href=\"privacidad.html\">Privacidad</a> · <a href=\"terminos.html\">Términos</a>.",
     "home.modal_later": "Ahora no",
     "home.ig_sr": " (abre Instagram en otra pestaña)",
     "home.explorar_h1": "Catálogo de Generadores",
@@ -1154,6 +1154,11 @@ export const DICT = {
 
     // --- licencia ---
     "lic.seo_title": "Licencia · El Motorcito",
+    "priv.seo_title": "Política de privacidad · El Motorcito",
+    "priv.seo_desc": "Qué datos guarda El Motorcito, para qué los usa, con quién los comparte y cómo pedir verlos o borrarlos.",
+    "term.seo_title": "Términos y condiciones · El Motorcito",
+    "term.seo_desc": "Cómo se puede usar El Motorcito: la cuenta, los archivos que bajás, lo que publicás y el plan Premium.",
+    "auth.legal_note": "Al continuar aceptás los <a href=\"terminos.html\" target=\"_blank\" rel=\"noopener\">Términos</a> y la <a href=\"privacidad.html\" target=\"_blank\" rel=\"noopener\">Política de privacidad</a>.",
     "lic.seo_desc": "Licencia de uso de El Motorcito: qué podés hacer con la plataforma y con las piezas que armás.",
     "lic.sub": "Licencia",
 
@@ -1240,7 +1245,7 @@ export const DICT = {
     "gen.shape": "Forma",
     "gen.measures": "Medidas",
     "gen.weight": "Peso",
-    "gen.footer_license": "© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados. Descargas solo para <strong>uso personal</strong>: no se pueden vender ni compartir. <a href=\"licencia.html\">Licencia</a>.",
+    "gen.footer_license": "© 2026 El Motorcito — Yoel Almirón. Todos los derechos reservados. Descargas solo para <strong>uso personal</strong>: no se pueden vender ni compartir. <a href=\"licencia.html\">Licencia</a> ·<a href=\"privacidad.html\">Privacidad</a> · <a href=\"terminos.html\">Términos</a>.",
     "gen.footer_ig": "Seguinos en Instagram · @elmotorcito3d",
     "gen.runs_browser": "todo corre en tu navegador",
     "gen.srv_login": "Ingresá con tu cuenta para descargar.",
@@ -2555,7 +2560,7 @@ export const DICT = {
     "home.foot_tools": "Tools",
     "home.foot_contact": "Contact",
     "home.foot_contact_note": "Message us on the channel's social accounts.",
-    "home.foot_legal": "© <span id=\"tb-anio\">2026</span> El Motorcito — Yoel Almirón. All rights reserved. <a href=\"licencia.html\">License</a>.",
+    "home.foot_legal": "© <span id=\"tb-anio\">2026</span> El Motorcito — Yoel Almirón. All rights reserved. <a href=\"licencia.html\">License</a> ·<a href=\"privacidad.html\">Privacy</a> · <a href=\"terminos.html\">Terms</a>.",
     "home.modal_later": "Not now",
     "home.ig_sr": " (opens Instagram in a new tab)",
     "home.explorar_h1": "Generator Catalog",
@@ -2990,6 +2995,11 @@ export const DICT = {
 
     // --- license ---
     "lic.seo_title": "License · El Motorcito",
+    "priv.seo_title": "Privacy policy · El Motorcito",
+    "priv.seo_desc": "What data El Motorcito keeps, what it uses it for, who it shares it with and how to see or delete it.",
+    "term.seo_title": "Terms and conditions · El Motorcito",
+    "term.seo_desc": "How El Motorcito can be used: your account, the files you download, what you post and the Premium plan.",
+    "auth.legal_note": "By continuing you accept the <a href=\"terminos.html\" target=\"_blank\" rel=\"noopener\">Terms</a> and the <a href=\"privacidad.html\" target=\"_blank\" rel=\"noopener\">Privacy policy</a> (in Spanish).",
     "lic.seo_desc": "El Motorcito license: what you can do with the platform and the parts you generate.",
     "lic.sub": "License",
 
@@ -3076,7 +3086,7 @@ export const DICT = {
     "gen.shape": "Shape",
     "gen.measures": "Dimensions",
     "gen.weight": "Weight",
-    "gen.footer_license": "© 2026 El Motorcito — Yoel Almirón. All rights reserved. Downloads for <strong>personal use</strong> only: may not be sold or shared. <a href=\"licencia.html\">License</a>.",
+    "gen.footer_license": "© 2026 El Motorcito — Yoel Almirón. All rights reserved. Downloads for <strong>personal use</strong> only: may not be sold or shared. <a href=\"licencia.html\">License</a> ·<a href=\"privacidad.html\">Privacy</a> · <a href=\"terminos.html\">Terms</a>.",
     "gen.footer_ig": "Follow us on Instagram · @elmotorcito3d",
     "gen.runs_browser": "everything runs in your browser",
     "gen.srv_login": "Sign in to your account to download.",
