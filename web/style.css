@@ -1407,3 +1407,14 @@ body.sin-nav main { padding-bottom: 2rem; }
 .aviso-cuenta button.sec { background: transparent; color: var(--color-primary-text); }
 .aviso-cuenta button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 @media (max-width: 640px) { .aviso-cuenta button { min-height: 44px; } }
+
+/* Páginas legales (IDV-020): privacidad y términos */
+.legal { max-width: 760px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 24px 16px 48px; font: 400 15px/1.65 var(--font-ui); color: var(--color-text); }
+.legal h1 { font-size: clamp(26px, 4vw, 34px); line-height: 1.15; margin: 8px 0 4px; }
+.legal h2 { font-size: 19px; margin: 28px 0 6px; }
+.legal p, .legal li { color: var(--color-text); }
+.legal ul { padding-left: 20px; }
+.legal li { margin: 4px 0; }
+.legal a { color: var(--color-primary-text); }
+.legal-fecha { color: var(--color-text-muted) !important; font-size: 13px; margin: 0 0 16px; }
+.legal-pie { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--color-text-muted) !important; }

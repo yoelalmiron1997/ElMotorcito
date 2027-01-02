@@ -314,3 +314,24 @@ specs:
     prioridad: alta
     nivel: web
     estado: activa
+
+  - id: IDV-020
+    titulo: Política de privacidad y términos publicados y enlazados
+    descripcion: >
+      Para que Google muestre «El Motorcito» (y no el dominio de Supabase) al ingresar con Google, la app
+      tiene que tener una política de privacidad y términos en el mismo dominio que la home, y la home los
+      tiene que enlazar. privacidad.html cuenta qué datos se guardan (cuenta, datos de Google, lo que se
+      publica, uso del plan), para qué, qué es público, con qué servicios se comparten (Supabase, Google,
+      Cloudflare Turnstile, GitHub Pages), cuánto tiempo, los derechos según la Ley N° 25.326 con la
+      leyenda de la AAIP y cómo pedir el borrado. terminos.html cuenta la cuenta, los archivos (remite a la
+      Licencia), lo que se publica, el uso correcto, el plan Premium, el aviso de antes de imprimir y la
+      ley aplicable. Las enlazan el pie de la home, del catálogo y de cada generador, y la ventana de
+      ingreso avisa que al continuar se aceptan.
+    criterio: >
+      privacidad.html y terminos.html abren sin errores a 1280 y 390 px, sin desborde, con el logo hacia la
+      home, y traen los puntos de la descripción; index.html, herramientas.html y los generadores tienen en
+      el pie un link visible a privacidad.html y a terminos.html, y el de privacidad lleva a la página; el
+      diálogo de ingreso muestra login-legal con los dos links.
+    prioridad: alta
+    nivel: web
+    estado: activa
